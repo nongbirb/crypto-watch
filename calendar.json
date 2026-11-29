@@ -1,6 +1,6 @@
 {
  "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
- "updated": "2026-11-28T00:36:00Z",
+ "updated": "2026-11-29T00:40:00Z",
  "events": [
   {
    "date": "2026-11-03",
@@ -493,6 +493,31 @@
   },
   {
    "date": "2026-12-01",
+   "type": "macro",
+   "tokens": [],
+   "impact": "low",
+   "title": "Senate Agriculture Committee votes on CFTC nominees Anonick and Rowland (Mon evening, US time)",
+   "th_title": "กรรมาธิการเกษตรวุฒิสภาโหวตชื่อกรรมการ CFTC (Anonick กับ Rowland)",
+   "note": "Committee vote to advance the two CFTC commissioner nominations, reported by Eleanor Terrett. Time not given; a full Senate vote would still be needed.",
+   "th_note": "โหวตในชั้นกรรมาธิการเพื่อดันชื่อกรรมการ CFTC 2 คน (Eleanor Terrett รายงาน) ยังไม่บอกเวลา ผ่านแล้วต้องไปโหวตในวุฒิสภาเต็มคณะอีกรอบ",
+   "url": "https://x.com/EleanorTerrett/status/2126772710550163459"
+  },
+  {
+   "date": "2026-12-01",
+   "time": "03:00",
+   "type": "other",
+   "tokens": [
+    "AAVE"
+   ],
+   "impact": "low",
+   "title": "Aave livestream on risk tools and tokenized stocks (1 PM EST Nov 30)",
+   "th_title": "Aave ไลฟ์เรื่องเครื่องมือจัดการความเสี่ยงและหุ้นโทเคน",
+   "note": "Announced by Aave on X. Comes as an ARFC to accept Coinbase tokenized AMD, Netflix and Palantir shares as collateral is under discussion.",
+   "th_note": "Aave ประกาศบน X ช่วงเดียวกับที่ ARFC เรื่องรับหุ้นโทเคน AMD, Netflix และ Palantir ของ Coinbase เป็นหลักประกันกำลังถกกันอยู่",
+   "url": "https://x.com/aave/status/2126713410326770129"
+  },
+  {
+   "date": "2026-12-01",
    "time": "08:44",
    "type": "unlock",
    "tokens": [
@@ -509,6 +534,31 @@
    "vs_vol": 0.56
   },
   {
+   "date": "2026-12-02",
+   "time": "01:30",
+   "type": "macro",
+   "tokens": [],
+   "impact": "low",
+   "title": "Senate Banking Committee votes on SEC nominees Johnson and Levine (11:30 AM ET Dec 1)",
+   "th_title": "กรรมาธิการการธนาคารวุฒิสภาโหวตชื่อกรรมการ SEC (Johnson กับ Levine)",
+   "note": "Committee vote to advance Kristin Johnson and Steve Levine as SEC commissioners, reported by Eleanor Terrett. A full Senate vote would still be needed.",
+   "th_note": "โหวตในชั้นกรรมาธิการเพื่อดัน Kristin Johnson กับ Steve Levine เป็นกรรมการ SEC (Eleanor Terrett รายงาน) ผ่านแล้วต้องไปโหวตในวุฒิสภาเต็มคณะอีกรอบ",
+   "url": "https://x.com/EleanorTerrett/status/2126772710550163459"
+  },
+  {
+   "date": "2026-12-04",
+   "type": "other",
+   "tokens": [
+    "MON"
+   ],
+   "impact": "low",
+   "title": "Drake (Monad perp DEX) force-closes remaining positions",
+   "th_title": "Drake (perp DEX บน Monad) ปิดโพซิชันที่เหลือทั้งหมด",
+   "note": "Drake has been reduce-only since Nov 27 and is winding down; withdrawals stay open through Dec 31.",
+   "th_note": "Drake เปิดโหมด reduce-only ตั้งแต่ 27 พ.ย. และกำลังปิดตัว ถอนเงินได้ถึง 31 ธ.ค.",
+   "url": "https://www.tokenpost.com/news/business/64076"
+  },
+  {
    "date": "2026-12-04",
    "time": "22:30",
    "type": "macro",
@@ -519,6 +569,22 @@
    "note": "Last jobs print before the December Fed meeting.",
    "th_note": "ตัวเลขจ้างงานชุดสุดท้ายก่อนเฟดประชุมเดือน ธ.ค.",
    "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm"
+  },
+  {
+   "date": "2026-12-06",
+   "type": "unlock",
+   "tokens": [
+    "HYPE"
+   ],
+   "impact": "low",
+   "title": "Hyperliquid team distribution: 60,000 HYPE (~$3.8M)",
+   "th_title": "Hyperliquid แจกเหรียญให้ทีม: 60,000 HYPE (~$3.8M)",
+   "note": "Hyperliquid Labs unstaked 60,000 HYPE on Nov 28 for this distribution, reportedly the smallest monthly team payout so far. Value at ~$62.7.",
+   "th_note": "Hyperliquid Labs ถอน stake 60,000 HYPE ไว้ตั้งแต่ 28 พ.ย. เพื่อรอบนี้ มีรายงานว่าเป็นรอบแจกทีมที่เล็กสุดเท่าที่มีมา มูลค่าคิดที่ราคา ~$62.7",
+   "url": "https://www.tokenpost.com/news/business/64116",
+   "value_usd": 3762780,
+   "vs_vol": 0.007,
+   "supply_pct": 0.025
   },
   {
    "date": "2026-12-07",
