@@ -14,6 +14,10 @@ const D = JSON.parse(fs.readFileSync('data/rotation.json', 'utf8')), mine = JSON
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok', m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const pct = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
+// v81: every tail drawn ends at its own coin's logo (never cut at the edge, never ending in the air)
+const tailsEnd = (p) => p.evaluate(() => [...document.querySelectorAll('.ro-tl.on')].map((g) => { const ls = [...g.querySelectorAll('line.sg')], last = ls[ls.length - 1], svg = document.querySelector('.ro-svg'), sr = svg.getBoundingClientRect(), k = sr.width / svg.viewBox.baseVal.width;
+  const pt = document.querySelector(`.ro-pt[data-ros="${g.dataset.tl}"] .ro-ring`), pb = pt && pt.getBoundingClientRect(); if (!pb) return { s: g.dataset.tl, ok: false, why: 'no logo' };
+  const d = Math.hypot(sr.left + +last.getAttribute('x2') * k - (pb.x + pb.width / 2), sr.top + +last.getAttribute('y2') * k - (pb.y + pb.height / 2)); return { s: g.dataset.tl, ok: d <= pb.width / 2, why: Math.round(d) + 'px' }; }));
 const marks = (p) => p.$$eval('.ro-pt', (e) => e.map((x) => x.dataset.ros));
 for (const [vp, nm] of [[{ width: 1280, height: 1000 }, 'desktop'], [{ width: 768, height: 1000 }, 'tablet']]) for (const lang of ['en', 'th']) { // v80: phones have their own block below
   const tag = `${nm}-${lang}`, ph = nm !== 'desktop', c = await b.newContext({ viewport: vp, serviceWorkers: 'block', hasTouch: ph });
@@ -32,6 +36,7 @@ for (const [vp, nm] of [[{ width: 1280, height: 1000 }, 'desktop'], [{ width: 76
   ok(same === 0, `${tag} no two logos on the same spot (${same})`);
   ok(g.pts.every((x) => x.up === V.find((q) => q.s === x.s).up), `${tag} ring = the USD trend of each coin`);
   ok(g.qlIn === 0, `${tag} quadrant names outside the plot`);
+  { const T = await tailsEnd(p); ok(T.length >= 3 && T.every((x) => x.ok), `${tag} vs BTC: every tail ends at its logo (${T.map((x) => x.s + ' ' + x.why).join(', ')})`); }
   ok(/BTC/.test(g.exp) && (lang === 'en' ? /Compared/.test(g.exp) : /เทียบอะไร/.test(g.exp)), `${tag} strip above the chart says what is compared`);
   ok(g.tails.length > 0 && Math.max(...g.tails) <= 0.36, `${tag} leaders' tails stay faint (max opacity ${Math.max(...g.tails).toFixed(2)})`);
   // point at / tap a coin
@@ -59,6 +64,7 @@ for (const [vp, nm] of [[{ width: 1280, height: 1000 }, 'desktop'], [{ width: 76
   // weekly, Alpha, chips, my coins, search, backtest
   await p.click('[data-rotf="w"]'); await p.waitForTimeout(300); ok((await marks(p)).length === D.views['BTC.w'].coins.length, `${tag} weekly view: ${D.views['BTC.w'].coins.length} coins`); await p.click('[data-rotf="d"]');
   await p.click('[data-rolens="ALPHA"]'); await p.waitForTimeout(400); const AV = D.views['ALPHA.d'].coins, am = await marks(p);
+  { const T = await tailsEnd(p); ok(T.length >= 3 && T.every((x) => x.ok), `${tag} Alpha: every tail ends at its logo (${T.map((x) => x.s + ' ' + x.why).join(', ')})`); }
   const ar = await p.evaluate(() => ({ exp: document.querySelector('.ro-exp').innerText, first: (document.querySelector('.ro-list .ro-row') || {}).dataset, v: (document.querySelector('.ro-list .ro-row .v b') || {}).textContent }));
   const a0 = AV.find((x) => ar.first && x.s === ar.first.ros);
   ok(am.length === AV.length && !am.includes('BTC') && /Alpha/.test(ar.exp) && a0 && ar.v === pct(a0.chg), `${tag} Alpha: ${am.length} coins, strip explains alpha, list values = the file (${ar.first && ar.first.ros} ${ar.v})`);
@@ -78,11 +84,12 @@ for (const [w, h] of [[390, 844], [360, 780]]) for (const lang of ['en', 'th']) 
   await c.addInitScript((l) => { if (sessionStorage.getItem('i')) return; sessionStorage.setItem('i', 1); localStorage.setItem('cw-lang', l); localStorage.removeItem('cw-rot'); }, lang);
   const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(String(e)));
   await p.goto(B + 'index.html#/rotation'); await p.waitForSelector('.ro-svg', { timeout: 60000 }); await p.waitForTimeout(800);
-  const V = D.views['BTC.d'].coins, far = [...V].sort((a, x) => Math.hypot(x.tail[9][0] - 100, x.tail[9][1] - 100) - Math.hypot(a.tail[9][0] - 100, a.tail[9][1] - 100)).slice(0, 20).map((x) => x.s), focus = new Set([...far, ...mine.filter((s) => V.some((x) => x.s === s))]);
+  const V = D.views['BTC.d'].coins, far = [...V].sort((a, x) => Math.hypot(x.tail[9][0] - 100, x.tail[9][1] - 100) - Math.hypot(a.tail[9][0] - 100, a.tail[9][1] - 100)).slice(0, 20).map((x) => x.s), G = { real: V.filter((x) => x.q === 'L' && x.up).sort((a, x) => x.sc - a.sc), less: V.filter((x) => x.q === 'L' && !x.up).sort((a, x) => x.sc - a.sc) }, focus = new Set([...far, ...mine.filter((s) => V.some((x) => x.s === s)), ...G.real.slice(0, 3).map((x) => x.s), ...G.less.slice(0, 2).map((x) => x.s)]);
   const L = await p.evaluate(() => { const y = (s) => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; }; return { chart: y('#roCh'), bar: !!document.querySelector('.ro-bar'), chips: !!document.querySelector('.ro-ph > .ro-chips'), filtHidden: document.querySelector('#roFilt').hidden, exp: document.querySelector('.ro-exp1').getBoundingClientRect().height, full: !!document.querySelector('.ro-ph .ro-exp'), pts: [...document.querySelectorAll('.ro-pt')].map((e) => e.dataset.ros), dots: [...document.querySelectorAll('.ro-dot')].map((e) => e.dataset.ros), bt: document.querySelector('details[data-robt]'), rows: [...document.querySelectorAll('.ro-list .ro-sec')].map((s) => { let k = 0, e = s.nextElementSibling; while (e && !e.classList.contains('ro-sec')) { if (e.dataset.ros) k++; e = e.nextElementSibling; } return k; }) }; });
   ok(L.chart < 240 && !L.bar && !L.chips && L.filtHidden, `${tag} one control row, filters in a sheet: the chart starts at ${L.chart}px`);
   ok(L.exp < 40 && !L.full, `${tag} one-line explanation (${Math.round(L.exp)}px), the full one behind i`);
   ok(L.pts.length === focus.size && L.pts.every((s) => focus.has(s)) && L.dots.length === V.length - focus.size && mine.filter((s) => s !== 'BTC').every((s) => L.pts.includes(s)), `${tag} focus mode: ${L.pts.length} logos (20 farthest + yours), ${L.dots.length} dots`);
+  { const T = await tailsEnd(p); ok(T.length >= 3 && T.every((x) => x.ok), `${tag} every tail ends at its logo (${T.map((x) => x.s + ' ' + x.why).join(', ')})`); }
   ok(L.bt && !L.bt.open && L.rows.every((k) => k <= 5), `${tag} backtest folded, list groups of at most 5 rows (${L.rows.join(', ')})`);
   await p.click('[data-roexp]'); await p.waitForTimeout(200); ok(await p.evaluate(() => !!document.querySelector('.ro-ph .ro-exp') && !document.querySelector('.ro-ph .ro-exp [data-rozoom]')), `${tag} i opens the full explanation`); await p.click('[data-roexp]');
   // a logo: docked card under the chart, next / previous

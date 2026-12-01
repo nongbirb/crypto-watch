@@ -43,13 +43,18 @@ const roBase = (V) => { const vals = V.flatMap((c) => c.tail.slice(-5)), pc = (a
 let roGeo = null; // last drawn geometry, for zoom / pan / the hover window
 // phones: the logos worth seeing first: the 20 farthest from the middle (the strongest signals), your coins, the picked one
 function roFocus(V) { const mine = roMine(), f = new Set([...V].sort((a, b) => Math.hypot(...roHead(b).map((v) => v - 100)) - Math.hypot(...roHead(a).map((v) => v - 100))).slice(0, 20).map((c) => c.s));
-  V.forEach((c) => { if (mine.has(c.s)) f.add(c.s); }); if (RO.sel) f.add(RO.sel); if (RO.dock) f.add(RO.dock); return f; }
+  V.forEach((c) => { if (mine.has(c.s)) f.add(c.s); }); if (RO.sel) f.add(RO.sel); if (RO.dock) f.add(RO.dock);
+  const G = roGroups(V); G.real.slice(0, 3).concat(G.less.slice(0, 2)).forEach((c) => f.add(c.s)); return f; } // v81: a coin drawn with a tail is always a logo
 function roChart(V, W) {
-  const mob = W < 560, ph = roMob(), H = Math.round(ph ? (RO.fs ? Math.max(W, innerHeight - 150) : Math.max(W + 30, Math.min(innerHeight * 0.62, 620))) : mob ? W + 30 : Math.min(W * 0.9, 680)), pad = { l: 28, r: 10, t: 24, b: 46 }, [bx, by] = roBase(V), z = RO.z, rx = bx / z.k, ry = by / z.k;
+  const mob = W < 560, ph = roMob(), H = Math.round(ph ? (RO.fs ? Math.max(W, innerHeight - 150) : Math.max(W + 30, Math.min(innerHeight * 0.62, 620))) : mob ? W + 30 : Math.min(W * 0.9, 680)), pad = { l: 28, r: 10, t: 24, b: 46 }, z = RO.z;
+  // v81: the range also holds the whole 5-step tails of the leaders (the tails drawn by default), so a leader's tail is never cut at the
+  // edge; it grows at most 1.8x past the 96th-percentile range, so one extreme coin cannot squeeze the rest
+  const G0 = roGroups(V), leaders = G0.real.slice(0, 3).concat(G0.less.slice(0, 2)), [b0x, b0y] = roBase(V), ext = (i) => Math.max(0, ...leaders.flatMap((c) => c.tail.slice(-5).map((p) => Math.abs(p[i] - 100)))) * 1.08;
+  const bx = Math.min(b0x * 1.8, Math.max(b0x, ext(0))), by = Math.min(b0y * 1.8, Math.max(b0y, ext(1))), rx = bx / z.k, ry = by / z.k;
   const X = (v) => pad.l + ((v - (z.cx - rx)) / (2 * rx)) * (W - pad.l - pad.r), Y = (v) => pad.t + (1 - (v - (z.cy - ry)) / (2 * ry)) * (H - pad.t - pad.b);
   const inX = (x) => Math.max(pad.l, Math.min(W - pad.r, x)), inY = (y) => Math.max(pad.t, Math.min(H - pad.b, y));
   roGeo = { W, H, pad, bx, by, X, Y };
-  const G = roGroups(V), lead = new Set(RO.sel ? [] : G.real.slice(0, 3).concat(G.less.slice(0, 2)).map((c) => c.s));
+  const G = G0, lead = new Set(RO.sel ? [] : leaders.map((c) => c.s));
   const pick = ph ? RO.dock : null, foc = ph && !RO.all && !RO.q.trim() && z.k < 1.8 ? roFocus(V) : null; // phones: 20 logos + yours, the rest dots
   if (pick) lead.clear();
   const qf = (x1, y1, x2, y2, k) => { const a = inX(Math.min(x1, x2)), b = inX(Math.max(x1, x2)), c = inY(Math.min(y1, y2)), d = inY(Math.max(y1, y2)); return b > a && d > c ? `<rect x="${a}" y="${c}" width="${b - a}" height="${d - c}" fill="${RQ[k][2]}" opacity=".05"/>` : ''; };
@@ -62,9 +67,12 @@ function roChart(V, W) {
   s += `<text class="ro-axl" x="${(pad.l + W - pad.r) / 2}" y="${H - 9}" text-anchor="middle">${esc(RO.lens === 'ALPHA' ? XL('← less alpha · alpha vs its normal · more alpha →', '← alpha ต่ำกว่าปกติ · alpha · สูงกว่าปกติ →') : XL('← weaker than BTC · strength · stronger than BTC →', '← อ่อนกว่า BTC · ความแข็ง · แข็งกว่า BTC →'))}</text>`;
   s += `<text class="ro-axl" transform="translate(11 ${(pad.t + H - pad.b) / 2}) rotate(-90)" text-anchor="middle">${esc(XL('momentum →', 'โมเมนตัม →'))}</text><g clip-path="url(#roPlot)">`;
   // tails: 5 days, each step a bit stronger towards today; hidden unless a leader, pointed at or selected (CSS)
-  for (const c of V) { const tl = c.tail.slice(-5), col = RQ[c.q][2], on = lead.has(c.s) || c.s === RO.sel;
-    s += `<g class="ro-tl${on || c.s === pick ? ' on' : ''}${c.s === RO.sel || c.s === pick ? ' hov' : ''}" data-tl="${esc(c.s)}">` + tl.slice(0, -1).map((p, i) => { const q = tl[i + 1], f = ((i + 1) / (tl.length - 1)).toFixed(2);
-      return `<line class="sg" style="--f:${f}" x1="${X(p[0]).toFixed(1)}" y1="${Y(p[1]).toFixed(1)}" x2="${X(q[0]).toFixed(1)}" y2="${Y(q[1]).toFixed(1)}" stroke="${col}"/><circle class="sg" style="--f:${(i / (tl.length - 1) + 0.2).toFixed(2)}" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${(1.6 + i * 0.5).toFixed(1)}" fill="${col}"/>`; }).join('') + '</g>'; }
+  const unz = z.k <= 1.001, ptOf = (p) => { const x = X(p[0]), y = Y(p[1]), cx = inX(x), cy = inY(y); return unz ? [cx, cy, cx !== x || cy !== y] : [x, y, false]; };
+  for (const c of V) { const tl = c.tail.slice(-5), col = RQ[c.q][2], on = lead.has(c.s) || c.s === RO.sel, h = roHead(c);
+    if (!unz && (X(h[0]) < pad.l || X(h[0]) > W - pad.r || Y(h[1]) < pad.t || Y(h[1]) > H - pad.b)) continue; // zoomed: its logo is out of view
+    const Q = tl.map(ptOf);
+    s += `<g class="ro-tl${on || c.s === pick ? ' on' : ''}${c.s === RO.sel || c.s === pick ? ' hov' : ''}" data-tl="${esc(c.s)}">` + tl.slice(0, -1).map((p, i) => { const a = Q[i], b = Q[i + 1], f = ((i + 1) / (tl.length - 1)).toFixed(2);
+      return `<line class="sg${a[2] || b[2] ? ' ox' : ''}" style="--f:${f}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}"/>${a[2] ? '' : `<circle class="sg" style="--f:${(i / (tl.length - 1) + 0.2).toFixed(2)}" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="${(1.6 + i * 0.5).toFixed(1)}" fill="${col}"/>`}`; }).join('') + '</g>'; }
   // logos: true spot, nudged at most 8 px away from a neighbour (a thin line goes back); zoom in for a crowded corner
   const R = ph && foc ? 11 : mob ? 9 : 10, P0 = V.map((c) => { const h = roHead(c), x0 = X(h[0]), y0 = Y(h[1]); return { c, x0, y0, x: x0, y: y0, r: c.s === RO.sel || c.s === pick ? R + 3 : R, o: x0 < pad.l || x0 > W - pad.r || y0 < pad.t || y0 > H - pad.b }; }).filter((p) => z.k <= 1.001 || !p.o);
   const P = foc ? P0.filter((p) => foc.has(p.c.s)) : P0;
