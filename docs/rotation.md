@@ -29,3 +29,13 @@ A relative rotation graph: which coins are getting stronger or weaker against BT
   - A strip above the chart says what is compared.
   - 5-day tails fade towards the oldest day: faint by default, and stronger but never fully opaque on the coin pointed at.
   - Zoom with the wheel, a pinch or the buttons; drag to pan; double-click resets. When zoomed, coins outside the view are not drawn.
+
+## v80 (phones only, screen <= 560 px; desktop and tablets unchanged, checked pixel for pixel)
+- **Controls:** one row (daily / weekly, BTC / Alpha, Filter). Sectors, "My coins" and search live in a filter sheet; picking a filter closes it.
+- **Explanation:** one line; the full explanation and the method are behind the i button.
+- **Chart:** starts in the first screen and is taller (62% of the screen height).
+- **Focus mode:** the 20 coins farthest from the middle plus your coins are logos, the rest small dots; "All" shows every logo.
+- **Zoom:** tapping a spot with three or more coins within 26 px zooms there, and zoomed in, every coin in view is a logo.
+- **Full screen:** a button opens the chart full screen.
+- **Coin card:** tapping a logo docks a card under the chart (price, change vs the lens, USD change); ‹ › or a swipe goes to the next or previous coin by score; "More" opens the full sheet.
+- **Below the chart:** a one-line legend, five rows per list group with "Show all", and the backtest folded into one line.
