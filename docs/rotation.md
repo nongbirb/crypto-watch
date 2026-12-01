@@ -39,3 +39,9 @@ A relative rotation graph: which coins are getting stronger or weaker against BT
 - **Full screen:** a button opens the chart full screen.
 - **Coin card:** tapping a logo docks a card under the chart (price, change vs the lens, USD change); ‹ › or a swipe goes to the next or previous coin by score; "More" opens the full sheet.
 - **Below the chart:** a one-line legend, five rows per list group with "Show all", and the backtest folded into one line.
+
+## v81 tail fix
+- **The bug:** a leader whose latest point lay outside the 96th-percentile range was pinned to the edge, but its tail was drawn to the true spot and cut at the edge, so the tail ended in the air (e.g. HYPE in the Alpha view, momentum 103.3 vs an edge at 102.2).
+- **The range:** it now also holds the whole 5-step tails of the leaders (the tails drawn by default), growing at most 1.8× past the percentile range.
+- **A point still beyond the edge:** unzoomed, it is drawn on the edge with a dashed segment, so the tail runs to the pinned logo. Zoomed in, the tail of a coin out of view is not drawn.
+- **On phones:** a coin drawn with a tail is always a logo.
