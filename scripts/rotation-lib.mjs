@@ -1,0 +1,55 @@
+// Rotation (relative rotation graph) maths, shared by scripts/build_rotation.mjs and tests/rotation.mjs. Pure functions, no I/O.
+// RS = coin close / benchmark close at the same closed bar (matched by open time).
+// RS-Ratio = 100 + z-score of the smoothed RS (EMA `sm`) against its own `n`-bar mean and standard deviation: above 100 = stronger
+//   than the benchmark compared with its recent normal, 101 = one standard deviation stronger.
+// RS-Momentum = 100 + z-score of the ratio's `sm`-bar change against that change's own `n`-bar history: above 100 = getting stronger.
+// The same construction as the open-source approximations of de Kempenaer's RRG; the parameters are published in data/rotation.json.
+export const PARAMS = { d: { n: 21, sm: 5, tail: 10, ma: 50, chg: 7 }, w: { n: 10, sm: 2, tail: 10, ma: 10, chg: 4 } };
+export const STABLE = /^(USDT|USDC|DAI|USDE|FDUSD|TUSD|PYUSD|USDS|USD1|RLUSD|USDD|USDTB|BUIDL|USYC|USDF|GHO|FRAX|USDG|USDO|USD0|XAUT|PAXG|BSC-USD|SUSDE|SUSDS|USTB|OUSG|EURC|USDX|LISUSD|CRVUSD|USDB|DOLA|AUSD|BFUSD|WBTC|WETH|STETH|WSTETH|WEETH|CBBTC|LBTC|SOLVBTC|BTCB|RETH|METH|JITOSOL|MSOL|BNSOL|WBETH|TBTC|EZETH|RSETH|USDX)$/;
+export function ema(a, n) { const k = 2 / (n + 1), o = []; let e = null; for (const v of a) { e = e === null ? v : e + k * (v - e); o.push(e); } return o; }
+function zLast(a, i, n) { if (i < n - 1) return null; let s = 0, s2 = 0; for (let j = i - n + 1; j <= i; j++) { const v = a[j]; if (v == null) return null; s += v; s2 += v * v; }
+  const mu = s / n, sd = Math.sqrt(Math.max(0, s2 / n - mu * mu)); return sd > 0 ? (a[i] - mu) / sd : null; }
+export function rrg(rel, n, sm) {
+  const r = ema(rel, sm), ratio = r.map((_, i) => { const z = zLast(r, i, n); return z == null ? null : 100 + z; });
+  const roc = ratio.map((v, i) => (i >= sm && v != null && ratio[i - sm] != null ? v - ratio[i - sm] : null));
+  const mom = roc.map((_, i) => { const z = zLast(roc, i, n); return z == null ? null : 100 + z; });
+  return { ratio, mom };
+}
+export const quad = (r, m) => (r >= 100 && m >= 100 ? 'L' : r >= 100 ? 'W' : m < 100 ? 'G' : 'I'); // Leading, Weakening, lagGing, Improving
+// completed Monday-to-Sunday weeks from closed daily bars (the current, unfinished week is left out)
+export function weekly(k, now = Date.now()) {
+  const out = []; for (const x of k) { const d = new Date(x.t), t0 = x.t - ((d.getUTCDay() + 6) % 7) * 864e5, b = out[out.length - 1];
+    if (b && b.t === t0) { b.h = Math.max(b.h, x.h); b.l = Math.min(b.l, x.l); b.c = x.c; b.q += x.q || 0; b.n++; } else out.push({ t: t0, o: x.o, h: x.h, l: x.l, c: x.c, q: x.q || 0, n: 1 }); }
+  return out.filter((w) => w.t + 7 * 864e5 <= now && w.n === 7 || (w === out[0] && w.t + 7 * 864e5 <= now));
+}
+const sma = (a, i, n) => { if (i < n - 1) return null; let s = 0; for (let j = i - n + 1; j <= i; j++) s += a[j]; return s / n; };
+// one coin against one benchmark on one timeframe: the series the page and the backtest use. bars: [{t, c, q}] closed, ascending.
+export function series(bars, bench, p) {
+  const bm = new Map(bench.map((x) => [x.t, x.c])), k = bars.filter((x) => bm.has(x.t)); if (k.length < p.n * 2 + p.sm + p.tail) return null;
+  const rel = k.map((x) => x.c / bm.get(x.t)), { ratio, mom } = rrg(rel, p.n, p.sm), cl = k.map((x) => x.c);
+  return k.map((x, i) => ({ t: x.t, r: ratio[i], m: mom[i], rel: rel[i], c: x.c, up: (() => { const a = sma(cl, i, p.ma); return a == null ? null : x.c > a; })() })).filter((x) => x.r != null && x.m != null);
+}
+export const score = (r, m) => (r - 100) + (m - 100);
+// the current picture for one coin: tail of the last `tail` bars, quadrant, USD trend, change vs the benchmark and in USD over `chg` bars
+export function snapshot(S, p) {
+  if (!S || S.length < Math.max(p.tail, p.chg + 1)) return null; const h = S[S.length - 1], b = S[S.length - 1 - p.chg];
+  return { tail: S.slice(-p.tail).map((x) => [+x.r.toFixed(2), +x.m.toFixed(2)]), q: quad(h.r, h.m), up: h.up, sc: +score(h.r, h.m).toFixed(2), chg: +((h.rel / b.rel - 1) * 100).toFixed(2), usd: +((h.c / b.c - 1) * 100).toFixed(2), t: h.t };
+}
+/* Backtest: every `step` bars, each group's average forward change vs the benchmark over `h` bars, minus the whole universe's average
+   that date (so market-wide moves cancel). Reported: mean excess %, share of dates the group beat the universe, dates, t-statistic. */
+export function backtest(all, h, step) {
+  const dates = [...new Set(Object.values(all).flatMap((S) => S.map((x) => x.t)))].sort((a, b) => a - b), idx = Object.fromEntries(Object.entries(all).map(([s, S]) => [s, new Map(S.map((x, i) => [x.t, i]))]));
+  const res = { lead_up: [], lead_down: [], top20: [], bot20: [] };
+  for (let di = 0; di < dates.length; di += step) {
+    const t = dates[di], rows = [];
+    for (const [s, S] of Object.entries(all)) { const i = idx[s].get(t); if (i == null || i + h >= S.length) continue; const a = S[i], b = S[i + h]; if (b.t - a.t > (h + 1) * (S[1].t - S[0].t)) continue;
+      rows.push({ q: quad(a.r, a.m), up: a.up, sc: score(a.r, a.m), f: b.rel / a.rel - 1 }); }
+    if (rows.length < 20) continue; const avg = rows.reduce((x, y) => x + y.f, 0) / rows.length, mean = (xs) => xs.reduce((x, y) => x + y.f, 0) / xs.length;
+    const rk = rows.slice().sort((a, b) => a.sc - b.sc), q5 = Math.floor(rows.length / 5);
+    const G = { lead_up: rows.filter((x) => x.q === 'L' && x.up), lead_down: rows.filter((x) => x.q === 'L' && x.up === false), top20: rk.slice(-q5), bot20: rk.slice(0, q5) };
+    for (const [g, xs] of Object.entries(G)) if (xs.length >= 3) res[g].push(mean(xs) - avg);
+  }
+  const out = {}; for (const [g, v] of Object.entries(res)) { if (!v.length) { out[g] = null; continue; } const m = v.reduce((a, b) => a + b, 0) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length);
+    out[g] = { ex: +(m * 100).toFixed(2), win: +((v.filter((x) => x > 0).length / v.length) * 100).toFixed(0), n: v.length, t: sd ? +(m / (sd / Math.sqrt(v.length))).toFixed(1) : 0 }; }
+  return { ...out, from: dates.length ? dates[0] : null };
+}

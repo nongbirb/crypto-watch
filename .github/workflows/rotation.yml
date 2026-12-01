@@ -1,0 +1,29 @@
+name: rotation data
+# Rotation page (v78): once per closed UTC day, the relative rotation graph of the Market-health top 100 + the watchlist against BTC and
+# ETH, daily and weekly, plus its backtest (scripts/build_rotation.mjs -> data/rotation.json). Keyless: Binance vision, OKX, Gate, Hyperliquid.
+on:
+  schedule: [{ cron: '41 0 * * *' }, { cron: '41 6 * * *' }]   # after the daily close; the second run is a backup if the first was skipped
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: rotation, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build
+        run: node scripts/build_rotation.mjs
+      - name: Check (benchmarks, enough coins, every view fresh)
+        run: |
+          node -e "const d=require('./data/rotation.json'),ok=['BTC.d','BTC.w','ETH.d','ETH.w'].every(k=>d.views[k]&&d.views[k].coins.length>=40);const age=(Date.now()-Date.parse(d.asof))/864e5;
+          if(!ok||age>2.5){console.error('rotation.json rejected', Object.fromEntries(Object.entries(d.views).map(([k,v])=>[k,v.coins.length])), 'age', age);process.exit(1)}console.log('ok', d.asof)"
+      - name: Commit
+        run: |
+          git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rotation.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: rotation (Actions)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1

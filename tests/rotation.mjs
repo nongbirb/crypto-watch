@@ -1,0 +1,44 @@
+// v78 Rotation maths (scripts/rotation-lib.mjs) and the committed data/rotation.json. Usage: node tests/rotation.mjs
+//  - RS-Ratio / RS-Momentum equal a plain re-implementation (rolling z-scores written out loop by loop);
+//  - quadrants, weekly bars (Monday weeks, the unfinished week left out), the snapshot's changes;
+//  - the backtest cancels market-wide moves and finds a planted edge;
+//  - the data file agrees with itself: tails, quadrant = head, score = head, order, your coins always in (MON), no stablecoins, no benchmark.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { PARAMS, rrg, quad, weekly, series, snapshot, backtest, score, STABLE } from '../scripts/rotation-lib.mjs';
+let n = 0; const t = (name, f) => { f(); n++; console.log('ok', name); };
+const rnd = (() => { let x = 7; return () => ((x = (x * 16807) % 2147483647) / 2147483647); })();
+t('RS-Ratio and RS-Momentum = rolling z-scores written out by hand', () => {
+  const rel = Array.from({ length: 200 }, (_, i) => 1 + 0.1 * Math.sin(i / 9) + 0.02 * rnd()), N = 21, SM = 5, { ratio, mom } = rrg(rel, N, SM);
+  const e = []; let v = null; const k = 2 / (SM + 1); for (const x of rel) { v = v === null ? x : v + k * (x - v); e.push(v); }
+  const z = (a, i) => { const w = a.slice(i - N + 1, i + 1); if (w.length < N || w.some((x) => x == null)) return null; const mu = w.reduce((p, q) => p + q, 0) / N, sd = Math.sqrt(w.reduce((p, q) => p + (q - mu) ** 2, 0) / N); return (a[i] - mu) / sd; };
+  const R = e.map((_, i) => (i >= N - 1 ? 100 + z(e, i) : null)), roc = R.map((x, i) => (i >= SM && x != null && R[i - SM] != null ? x - R[i - SM] : null)), M = roc.map((_, i) => { const q = z(roc, i); return q == null ? null : 100 + q; });
+  let c = 0; for (let i = 0; i < rel.length; i++) { if (R[i] == null) { assert.equal(ratio[i], null); continue; } assert.ok(Math.abs(ratio[i] - R[i]) < 1e-9); if (M[i] != null) { assert.ok(Math.abs(mom[i] - M[i]) < 1e-9); c++; } }
+  assert.ok(c > 140, 'compared ' + c + ' bars');
+});
+t('quadrants', () => { assert.equal(quad(101, 101), 'L'); assert.equal(quad(101, 99), 'W'); assert.equal(quad(99, 99), 'G'); assert.equal(quad(99, 101), 'I'); assert.equal(quad(100, 100), 'L'); });
+t('weekly: Monday-to-Sunday weeks from closed days, the unfinished week left out', () => {
+  const mon = Date.UTC(2026, 10, 2), days = Array.from({ length: 24 }, (_, i) => ({ t: mon + i * 864e5, o: i + 1, h: i + 2, l: i, c: i + 1.5, q: 10 })); // 3 full weeks + 3 days
+  const w = weekly(days, mon + 24 * 864e5 + 3600e3);
+  assert.equal(w.length, 3); assert.ok(w.every((x) => new Date(x.t).getUTCDay() === 1)); assert.deepEqual([w[1].o, w[1].c, w[1].h, w[1].l, w[1].q], [8, 14.5, 15, 7, 70]);
+});
+t('snapshot: tail, quadrant of the last point, changes over the span', () => {
+  const p = PARAMS.d, bars = Array.from({ length: 120 }, (_, i) => ({ t: i * 864e5, c: 100 * 1.01 ** i })), bench = bars.map((x) => ({ t: x.t, c: 100 })), S = series(bars, bench, p), s = snapshot(S, p);
+  assert.equal(s.tail.length, p.tail); assert.equal(s.q, quad(...S[S.length - 1] ? [S[S.length - 1].r, S[S.length - 1].m] : [0, 0])); assert.ok(Math.abs(s.chg - (1.01 ** 7 - 1) * 100) < 0.01); assert.equal(s.up, true);
+});
+t('backtest: market-wide moves cancel, a planted edge is found', () => {
+  const mk = (edge) => { const all = {}; for (let c = 0; c < 40; c++) { const S = []; let rel = 1; for (let i = 0; i < 400; i++) { const sc = Math.sin(i / 7 + c) * 2; rel *= 1 + 0.002 * (rnd() - 0.5) + edge * sc / 100; S.push({ t: i * 864e5, r: 100 + sc, m: 100 + sc, rel, c: rel, up: sc > 0 }); } all['C' + c] = S; } return all; };
+  const none = backtest(mk(0), 7, 7), some = backtest(mk(0.05), 7, 7);
+  assert.ok(Math.abs(none.top20.ex) < 0.2, 'no edge planted: ' + none.top20.ex); assert.ok(some.top20.ex > 0.3 && some.bot20.ex < -0.3 && some.top20.t > 2, `edge planted: top ${some.top20.ex}, bottom ${some.bot20.ex}`);
+});
+t('data/rotation.json agrees with itself', () => {
+  const d = JSON.parse(fs.readFileSync('data/rotation.json', 'utf8')), tok = JSON.parse(fs.readFileSync('tokens.json', 'utf8')).tokens.map((x) => x.symbol);
+  for (const [k, v] of Object.entries(d.views)) { const [bench, tf] = k.split('.');
+    assert.ok(v.coins.length >= 40, k + ' coins'); assert.ok(!v.coins.some((c) => c.s === bench), k + ': no benchmark in its own view');
+    for (const c of v.coins) { const h = c.tail[c.tail.length - 1]; assert.equal(c.tail.length, d.params[tf].tail); assert.equal(c.q, quad(h[0], h[1]), `${k} ${c.s} quadrant`); assert.ok(Math.abs(c.sc - score(h[0], h[1])) < 0.02, `${k} ${c.s} score`); assert.ok(d.coins[c.s] && d.coins[c.s].n, c.s + ' meta'); assert.ok(!STABLE.test(c.s), c.s + ' is a stablecoin'); }
+    assert.ok(v.coins.every((c, i) => i === 0 || v.coins[i - 1].sc >= c.sc), k + ' sorted by score');
+    for (const s of tok.filter((x) => x !== bench && d.coins[x])) assert.ok(v.coins.some((c) => c.s === s), `${k}: your coin ${s} is always drawn`); }
+  assert.ok(d.views['BTC.d'].coins.some((c) => c.s === 'MON'), 'Monad (MON) is on the chart');
+  for (const tf of ['d', 'w']) for (const g of ['lead_up', 'lead_down', 'top20', 'bot20']) assert.ok(d.bt[tf][g] && Number.isFinite(d.bt[tf][g].ex) && d.bt[tf][g].n > 50, `backtest ${tf} ${g}`);
+});
+console.log(`PASS rotation (${n} groups)`);
