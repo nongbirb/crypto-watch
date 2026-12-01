@@ -1,6 +1,6 @@
 name: rotation data
 # Rotation page (v78): once per closed UTC day, the relative rotation graph of the Market-health top 100 + the watchlist against BTC and
-# ETH, daily and weekly, plus its backtest (scripts/build_rotation.mjs -> data/rotation.json). Keyless: Binance vision, OKX, Gate, Hyperliquid.
+# ETH, daily and weekly, plus its backtest (scripts/build_rotation.mjs -> data/rotation.json). v79: the ETH view became Alpha (beta-adjusted vs BTC). Keyless: Binance vision, OKX, Gate, Hyperliquid.
 on:
   schedule: [{ cron: '41 0 * * *' }, { cron: '41 6 * * *' }]   # after the daily close; the second run is a backup if the first was skipped
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
         run: node scripts/build_rotation.mjs
       - name: Check (benchmarks, enough coins, every view fresh)
         run: |
-          node -e "const d=require('./data/rotation.json'),ok=['BTC.d','BTC.w','ETH.d','ETH.w'].every(k=>d.views[k]&&d.views[k].coins.length>=40);const age=(Date.now()-Date.parse(d.asof))/864e5;
+          node -e "const d=require('./data/rotation.json'),ok=['BTC.d','BTC.w','ALPHA.d','ALPHA.w'].every(k=>d.views[k]&&d.views[k].coins.length>=40);const age=(Date.now()-Date.parse(d.asof))/864e5;
           if(!ok||age>2.5){console.error('rotation.json rejected', Object.fromEntries(Object.entries(d.views).map(([k,v])=>[k,v.coins.length])), 'age', age);process.exit(1)}console.log('ok', d.asof)"
       - name: Commit
         run: |
