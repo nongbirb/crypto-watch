@@ -19,3 +19,13 @@ A relative rotation graph: which coins are getting stronger or weaker against BT
   - **Groups:** Leading + USD uptrend, Leading + USD downtrend, top 20% and bottom 20% by (ratio − 100) + (momentum − 100).
   - **Caveats:** today's top 100 only (survivors), no fees.
 - **Build:** `node scripts/build_rotation.mjs` (`.github/workflows/rotation.yml`, 00:41 and 06:41 UTC).
+
+## v79
+- **Alpha lens** replaces "vs ETH". Each day's return minus beta × BTC's return. Beta comes from the previous 60 days only (at least 30; no look-ahead), and the running product is the coin's alpha index. RS-Ratio and RS-Momentum are computed on that index exactly as on the price ratio. The backtest measures the next week against BTC for both lenses, so they compare on one yardstick.
+  - **Why:** a high-beta alt that only moved more than BTC no longer shows up as strong. This is the same idea as the "residual momentum" quants use.
+  - **Result (since 2021, 82–95 coins):** Alpha separates strong from weak coins better than the plain ratio. Prototype top − bottom 20% gap: about +1.0%/week vs +0.76%/week, with both ends at |t| ≥ 2.
+- **Page:**
+  - Every coin is drawn as a logo, with no names on the chart; pointing at a coin opens a window with its numbers and a live price (exchange ticker, else the hourly CoinGecko price).
+  - A strip above the chart says what is compared.
+  - 5-day tails fade towards the oldest day: faint by default, and stronger but never fully opaque on the coin pointed at.
+  - Zoom with the wheel, a pinch or the buttons; drag to pan; double-click resets. When zoomed, coins outside the view are not drawn.

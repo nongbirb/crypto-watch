@@ -5,7 +5,7 @@
 // quadrant, USD trend and changes of each coin; the coin's name, logo and sector; and the backtest of the groups the page shows.
 import fs from 'node:fs';
 import { candles } from './klines-lib.mjs';
-import { PARAMS, STABLE, series, snapshot, backtest, weekly } from './rotation-lib.mjs';
+import { PARAMS, ALPHA, STABLE, series, snapshot, backtest, weekly, alphaBars } from './rotation-lib.mjs';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), iso = (t) => new Date(t).toISOString().replace('.000Z', 'Z');
 async function getJ(u) { let e; for (let i = 0; i < 3; i++) { try { const r = await fetch(u, { headers: { 'user-agent': 'kms-capital-rotation' }, signal: AbortSignal.timeout(25000) }); if (r.ok) return await r.json(); throw new Error('HTTP ' + r.status); } catch (x) { e = x; await sleep(800 * (i + 1)); } } throw e; }
 async function postJ(body) { const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(25000) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
@@ -27,19 +27,21 @@ export async function build(now = Date.now()) {
     catch (e) { skipped[w.s] = String(e.message).slice(0, 160); }
     await sleep(150);
   }
-  if (!bars.BTC || !bars.ETH) throw new Error('no BTC or ETH candles: ' + (skipped.BTC || skipped.ETH));
+  if (!bars.BTC) throw new Error('no BTC candles: ' + skipped.BTC);
   const asof = bars.BTC[bars.BTC.length - 1].t, views = {}, bt = {};
-  for (const bench of ['BTC', 'ETH']) for (const tf of ['d', 'w']) {
-    const p = PARAMS[tf], B = tf === 'd' ? bars[bench] : weekly(bars[bench], now), all = {}, coins = [];
-    for (const [s, k] of Object.entries(bars)) { if (s === bench) continue; const S = series(tf === 'd' ? k : weekly(k, now), B, p); if (!S) continue;
+  // lenses: BTC = price / BTC; ALPHA = alpha index vs BTC (beta-adjusted, v79). Both against BTC's bars; BTC itself is not drawn.
+  const AB = Object.fromEntries(Object.entries(bars).filter(([s]) => s !== 'BTC').map(([s, k]) => [s, alphaBars(k, bars.BTC)]));
+  for (const lens of ['BTC', 'ALPHA']) for (const tf of ['d', 'w']) {
+    const p = PARAMS[tf], bench = 'BTC', B = tf === 'd' ? bars.BTC : weekly(bars.BTC, now), all = {}, coins = [];
+    for (const [s, k0] of Object.entries(bars)) { if (s === bench) continue; const k = lens === 'ALPHA' ? AB[s] : k0; const S = series(tf === 'd' ? k : weekly(k, now), B, p, lens === 'ALPHA' ? 'alpha' : 'btc'); if (!S) continue;
       const snap = snapshot(S, p); if (!snap || snap.t !== B[B.length - 1].t) continue; // a coin without the latest bar is not drawn with stale data
       all[s] = S; if (!(meta[s].vol >= LIQ) && !meta[s].mine) continue; coins.push({ s, ...snap }); }
-    views[`${bench}.${tf}`] = { asof: B[B.length - 1].t, coins: coins.sort((a, b) => b.sc - a.sc) };
-    if (bench === 'BTC') bt[tf] = backtest(all, tf === 'd' ? 7 : 1, tf === 'd' ? 7 : 1);
+    views[`${lens}.${tf}`] = { asof: B[B.length - 1].t, coins: coins.sort((a, b) => b.sc - a.sc) };
+    bt[`${lens}.${tf}`] = backtest(all, tf === 'd' ? 7 : 1, tf === 'd' ? 7 : 1);
   }
-  const out = { schema: 1, updated: iso(now), asof: iso(asof), params: PARAMS, liq: LIQ, coins: meta, views, bt, skipped };
+  const out = { schema: 2, updated: iso(now), asof: iso(asof), params: PARAMS, alpha: ALPHA, liq: LIQ, coins: meta, views, bt, skipped };
   fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/rotation.json.tmp', JSON.stringify(out) + '\n'); fs.renameSync('data/rotation.json.tmp', 'data/rotation.json');
-  console.log(`rotation: ${Object.keys(bars).length} coins with candles, ${Object.keys(skipped).length} skipped; daily vs BTC ${views['BTC.d'].coins.length} drawn; backtest daily`, JSON.stringify(bt.d));
+  console.log(`rotation: ${Object.keys(bars).length} coins with candles, ${Object.keys(skipped).length} skipped; daily vs BTC ${views['BTC.d'].coins.length} drawn; backtest daily`, JSON.stringify({ btc: bt['BTC.d'], alpha: bt['ALPHA.d'] }));
   return out;
 }
 if (process.argv[1] && process.argv[1].endsWith('build_rotation.mjs')) build().catch((e) => { console.error(e.message || e); process.exitCode = 1; });

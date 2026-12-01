@@ -1610,3 +1610,19 @@ button.chg-i{cursor:pointer}button.chg-i:hover{border-color:var(--line2)}
 @media (min-width:900px){.ro-sheet{display:none}}
 @media (max-width:899px){.ro-grid{grid-template-columns:1fr}.ro-dcard{display:none}.ro-sts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.ro-bar{flex-direction:column;align-items:stretch}.ro-search{width:100%;height:40px;font-size:16px}.ro-ch{padding:6px 4px 10px}.ro-row{grid-template-columns:18px 28px minmax(0,1fr) 44px 64px;gap:6px}.ro-st b{font-size:18px}.ro-ctl{width:100%}.ro-ctl .seg{flex:1}.ro-ctl .seg button{flex:1}}
+/* v79 Rotation: every coin a logo (no names), what-is-compared strip, 5-day tails fading to the oldest day, hover window, zoom */
+.ro-exp{margin:2px 4px 10px;font-size:12.5px;color:var(--tx2);line-height:1.5}.ro-exp p{margin:0 0 6px}.ro-exp b{color:var(--tx)}
+.ro-flow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px}.ro-step{display:inline-flex;align-items:center;gap:5px;background:var(--sf2);border-radius:8px;padding:3px 8px}.ro-step i{width:8px;height:8px;border-radius:2px;display:inline-block}.ro-arr{color:var(--tx3)}
+.ro-cw{position:relative;touch-action:none}.ro-svg{cursor:grab;user-select:none;-webkit-user-select:none}.ro-svg:active{cursor:grabbing}
+.ro-tl{display:none}.ro-tl.on,.ro-tl.hov{display:inline}
+.ro-tl line.sg{stroke-width:1.5;stroke-linecap:round;opacity:calc(var(--f) * .34)}.ro-tl circle.sg{opacity:calc(var(--f) * .34)}
+.ro-tl.hov line.sg{stroke-width:2.2;opacity:calc(.12 + var(--f) * .73)}.ro-tl.hov circle.sg{opacity:calc(.12 + var(--f) * .73)}
+.ro-pt{transition:opacity .15s}.ro-svg.has-hov .ro-pt:not(.hv):not(.sel),.ro-svg.has-sel .ro-pt:not(.sel):not(.hv){opacity:.45}.ro-svg.has-hov .ro-tl.on:not(.hov){opacity:.4}
+.ro-ring{stroke-width:1.6}.ro-pt.hv .ro-ring,.ro-pt.sel .ro-ring{stroke-width:2.6}
+.ro-tip{position:absolute;z-index:5;width:236px;background:var(--sf);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;box-shadow:0 12px 32px #0007;font-size:12.5px;pointer-events:auto}
+.ro-th{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px}.ro-th b{font-size:14px}.ro-tip .ro-kv{font-size:12.5px;padding:2px 0}.ro-tip .ro-kv small{font-size:10.5px}
+.ro-hint{margin-top:6px;font-size:11px;color:var(--tx3)}.ro-more{margin-top:8px;width:100%}
+.ro-zb{position:absolute;right:16px;top:30px;display:flex;flex-direction:column;gap:4px;z-index:4}.ro-zb button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--sf);color:var(--tx);font-size:16px;line-height:1;cursor:pointer}.ro-zb button:disabled{opacity:.35;cursor:default}
+@media (max-width:560px){.ro-exp{font-size:12px}.ro-zb{top:28px;right:10px}.ro-zb button{width:34px;height:34px}.ro-tip{width:214px}}
+.ro-zb2{margin-left:auto;display:inline-flex;gap:4px}.ro-zb2 button{width:30px;height:28px;border-radius:8px;border:1px solid var(--line2);background:var(--sf);color:var(--tx);font-size:15px;line-height:1;cursor:pointer}.ro-zb2 button:disabled{opacity:.35;cursor:default}
+@media (max-width:560px){.ro-zb2 button{width:36px;height:34px}}

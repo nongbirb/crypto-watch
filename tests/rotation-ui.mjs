@@ -1,10 +1,11 @@
-// v78 Rotation page in Chromium, desktop + phone, EN + TH. Usage: node tests/rotation-ui.mjs [baseUrl]
+// v78/v79 Rotation page in Chromium, desktop + phone, EN + TH. Usage: node tests/rotation-ui.mjs [baseUrl]
 //  - menu: Rotation in Research, right after Market health;
-//  - chart: one mark per coin of the view, logos for the leaders + your coins (MON) + the selected one, logos never on top of each other,
-//    rings say the USD trend, quadrant names outside the plot;
-//  - list: "stronger and rising" / "stronger but still falling" = the file's groups in score order; turning up / weakest tabs;
-//  - a coin: its numbers = the file (side card on desktop, sheet on a phone), "open chart" only for your coins;
-//  - daily / weekly, BTC / ETH, sector chips, "My coins", search; backtest tiles = the file; no sideways scroll, no page errors.
+//  - chart: every coin of the view is a logo (no names on the chart), your coins (MON) always there, no two logos on one spot, ring = USD
+//    trend, quadrant names outside the plot, a strip above says what is compared (vs BTC / Alpha);
+//  - pointing at a coin (desktop) / tapping it (phone): a window with its numbers = the file and a live price, placed off the logo; its
+//    5-day tail gets stronger towards today but never fully opaque, other tails stay faint;
+//  - list groups and the detail card = the file; zoom in / reset; daily / weekly; vs BTC / Alpha (beta shown); sectors, "My coins",
+//    search; backtest tiles = the file for the lens; no sideways scroll; no page errors.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium } from '../node_modules/playwright-core/index.mjs';
@@ -13,47 +14,61 @@ const D = JSON.parse(fs.readFileSync('data/rotation.json', 'utf8')), mine = JSON
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok', m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const pct = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
+const marks = (p) => p.$$eval('.ro-pt', (e) => e.map((x) => x.dataset.ros));
 for (const [vp, nm] of [[{ width: 1280, height: 1000 }, 'desktop'], [{ width: 390, height: 844 }, 'phone']]) for (const lang of ['en', 'th']) {
-  const tag = `${nm}-${lang}`, c = await b.newContext({ viewport: vp, serviceWorkers: 'block' });
+  const tag = `${nm}-${lang}`, ph = nm === 'phone', c = await b.newContext({ viewport: vp, serviceWorkers: 'block', hasTouch: ph });
   await c.addInitScript((l) => { if (sessionStorage.getItem('i')) return; sessionStorage.setItem('i', 1); localStorage.setItem('cw-lang', l); localStorage.removeItem('cw-rot'); }, lang);
   const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(String(e)));
   await p.goto(B + 'index.html#/rotation'); await p.waitForSelector('.ro-svg', { timeout: 60000 }); await p.waitForTimeout(800);
-  if (nm === 'desktop') { const nav = await p.$$eval('.nav a[href^="#/"]', (a) => a.map((x) => x.getAttribute('href'))); ok(nav.indexOf('#/rotation') === nav.indexOf('#/breadth') + 1, `${tag} menu: Rotation right after Market health`); }
+  if (!ph) { const nav = await p.$$eval('.nav a[href^="#/"]', (a) => a.map((x) => x.getAttribute('href'))); ok(nav.indexOf('#/rotation') === nav.indexOf('#/breadth') + 1, `${tag} menu: Rotation right after Market health`); }
   const V = D.views['BTC.d'].coins;
-  const g = await p.evaluate(() => { const svg = document.querySelector('.ro-svg'), sr = svg.getBoundingClientRect(), pts = [...document.querySelectorAll('.ro-pt')].map((e) => { const r = e.querySelector('.ro-ring').getBoundingClientRect(); return { s: e.dataset.ros, x: r.x + r.width / 2, y: r.y + r.height / 2, up: e.querySelector('.ro-ring').classList.contains('up') }; });
+  const g = await p.evaluate(() => { const pts = [...document.querySelectorAll('.ro-pt')].map((e) => { const r = e.querySelector('.ro-ring').getBoundingClientRect(); return { s: e.dataset.ros, x: r.x + r.width / 2, y: r.y + r.height / 2, up: e.querySelector('.ro-ring').classList.contains('up'), img: !!e.querySelector('image') }; });
     const ql = [...document.querySelectorAll('.ro-ql')].map((e) => e.getBoundingClientRect()), plot = [...document.querySelectorAll('.ro-ax')].map((e) => e.getBoundingClientRect());
-    return { pts, dots: [...document.querySelectorAll('.ro-dot')].map((e) => e.dataset.ros), qlIn: ql.filter((q) => q.top > Math.min(...plot.map((x) => x.top)) + 2 && q.bottom < Math.max(...plot.map((x) => x.bottom)) - 2).length, ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
-  const drawn = [...g.pts.map((x) => x.s), ...g.dots];
-  ok(drawn.length === V.length && new Set(drawn).size === V.length && V.every((x) => drawn.includes(x.s)), `${tag} one mark per coin (${g.pts.length} logos + ${g.dots.length} dots = ${V.length})`);
-  ok(mine.filter((s) => s !== 'BTC').every((s) => g.pts.some((x) => x.s === s)) && g.pts.some((x) => x.s === 'MON'), `${tag} your coins (MON included) always shown with their logo`);
-  let close = 0; for (let i = 0; i < g.pts.length; i++) for (let j = i + 1; j < g.pts.length; j++) if (Math.hypot(g.pts[i].x - g.pts[j].x, g.pts[i].y - g.pts[j].y) < 24) close++;
-  ok(close === 0, `${tag} no logo on top of another (${close} pairs closer than a logo)`);
-  ok(g.pts.every((x) => x.up === V.find((c) => c.s === x.s).up), `${tag} ring = the USD trend of each coin`);
+    return { pts, dots: document.querySelectorAll('.ro-dot').length, names: document.querySelectorAll('.ro-svg .ro-lb').length, exp: document.querySelector('.ro-exp').innerText, qlIn: ql.filter((q) => q.top > Math.min(...plot.map((x) => x.top)) + 2 && q.bottom < Math.max(...plot.map((x) => x.bottom)) - 2).length,
+      tails: [...document.querySelectorAll('.ro-tl.on:not(.hov) line.sg')].map((e) => +getComputedStyle(e).opacity) }; });
+  ok(g.pts.length === V.length && g.dots === 0 && g.names === 0 && V.every((x) => g.pts.some((q) => q.s === x.s)) && g.pts.filter((q) => q.img).length >= V.length - 3, `${tag} every coin is a logo (${g.pts.length}), no plain dots, no names on the chart`);
+  ok(mine.filter((s) => s !== 'BTC').every((s) => g.pts.some((x) => x.s === s)) && g.pts.some((x) => x.s === 'MON'), `${tag} your coins (MON included) are on the chart`);
+  let same = 0; for (let i = 0; i < g.pts.length; i++) for (let j = i + 1; j < g.pts.length; j++) if (Math.hypot(g.pts[i].x - g.pts[j].x, g.pts[i].y - g.pts[j].y) < 4) same++;
+  ok(same === 0, `${tag} no two logos on the same spot (${same})`);
+  ok(g.pts.every((x) => x.up === V.find((q) => q.s === x.s).up), `${tag} ring = the USD trend of each coin`);
   ok(g.qlIn === 0, `${tag} quadrant names outside the plot`);
-  // list groups = the file
+  ok(/BTC/.test(g.exp) && (lang === 'en' ? /Compared/.test(g.exp) : /เทียบอะไร/.test(g.exp)), `${tag} strip above the chart says what is compared`);
+  ok(g.tails.length > 0 && Math.max(...g.tails) <= 0.36, `${tag} leaders' tails stay faint (max opacity ${Math.max(...g.tails).toFixed(2)})`);
+  // point at / tap a coin
+  const who = V.find((x) => x.q === 'L') || V[0], el = await p.$(`.ro-pt[data-ros="${who.s}"]`), bb = await el.boundingBox();
+  if (ph) await p.tap(`.ro-pt[data-ros="${who.s}"]`); else await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
+  await p.waitForFunction(() => { const t = document.querySelector('#roTip'); return t && !t.hidden && /\$/.test((t.querySelector('[data-ropx]') || {}).textContent || ''); }, null, { timeout: 20000 });
+  const tip = await p.evaluate((s) => { const t = document.querySelector('#roTip'), r = t.getBoundingClientRect(), l = document.querySelector(`.ro-pt[data-ros="${s}"] .ro-ring`).getBoundingClientRect();
+    const op = [...document.querySelectorAll(`.ro-tl[data-tl="${s}"] line.sg`)].map((e) => +getComputedStyle(e).opacity);
+    return { txt: t.innerText, chg: (t.querySelector('[data-rok="chg"] b') || {}).textContent, usd: (t.querySelector('[data-rok="usd"] b') || {}).textContent, px: t.querySelector('[data-ropx]').textContent, cover: !(r.right < l.left || r.left > l.right || r.bottom < l.top || r.top > l.bottom), op, more: !!t.querySelector('[data-romore]') }; }, who.s);
+  ok(tip.txt.includes(who.s) && tip.chg === pct(who.chg) && tip.usd === pct(who.usd) && /\$[\d,.]+/.test(tip.px), `${tag} ${who.s} window: ${tip.chg} / ${tip.usd} = the file, price ${tip.px.replace(/\s+/g, ' ')}`);
+  ok(!tip.cover, `${tag} the window does not cover the logo`);
+  ok(tip.op.length >= 3 && tip.op.every((v, i) => i === 0 || v > tip.op[i - 1]) && Math.max(...tip.op) < 0.9 && Math.max(...tip.op) >= 0.6, `${tag} its tail: stronger towards today, never full (${tip.op.map((v) => v.toFixed(2)).join(' → ')})`);
+  if (ph) { ok(tip.more, `${tag} the window has "More"`); await p.click('#roTip [data-romore]'); await p.waitForSelector('#roSheet:not([hidden]) .ro-det', { timeout: 5000 });
+    const det = await p.$eval('#roSheet .ro-det', (d) => [...d.querySelectorAll('.ro-kv b.num')].map((x) => x.textContent)); ok(det.includes(pct(who.chg)), `${tag} "More" opens the sheet with the same numbers`); await p.click('#roSheet [data-rox]'); await p.waitForTimeout(300); }
+  else { await p.mouse.move(2, 2); await p.waitForTimeout(200); ok(await p.evaluate(() => document.querySelector('#roTip').hidden), `${tag} the window goes away when the pointer leaves`);
+    await p.click(`.ro-list [data-ros="${who.s}"]`); await p.waitForTimeout(400); const det = await p.$$eval('.ro-dcard .ro-kv b.num', (e) => e.map((x) => x.textContent)); ok(det.includes(pct(who.chg)) && det.includes(pct(who.usd)), `${tag} clicking it in the list pins the side card`); await p.click('.ro-dcard [data-rox]'); }
+  // list = the file
   const L = await p.evaluate(() => [...document.querySelectorAll('.ro-list .ro-sec')].map((s) => { const out = []; let e = s.nextElementSibling; while (e && !e.classList.contains('ro-sec')) { if (e.dataset.ros) out.push(e.dataset.ros); e = e.nextElementSibling; } return out; }));
-  const real = V.filter((x) => x.q === 'L' && x.up).map((x) => x.s), less = V.filter((x) => x.q === 'L' && !x.up).map((x) => x.s);
-  ok(JSON.stringify(L[0]) === JSON.stringify(real.slice(0, 6)) && JSON.stringify(L[1]) === JSON.stringify(less.slice(0, 6)), `${tag} list: stronger and rising (${real.length}) / stronger but falling (${less.length}), in score order`);
-  // a coin
-  const pick = real[0] || V[0].s; await p.click(`.ro-list [data-ros="${pick}"]`); await p.waitForTimeout(400);
-  const det = await p.evaluate((ph) => { const d = document.querySelector(ph ? '#roSheet:not([hidden]) .ro-det' : '.ro-dcard .ro-det'); return d && { s: d.dataset.rodet, nums: [...d.querySelectorAll('.ro-kv b.num')].map((x) => x.textContent), go: !!d.querySelector('[data-rogo]') }; }, nm === 'phone');
-  const cv = V.find((x) => x.s === pick);
-  ok(det && det.s === pick && det.nums[0] === pct(cv.chg) && det.nums[1] === pct(cv.usd) && det.go === mine.includes(pick), `${tag} ${pick}: ${nm === 'phone' ? 'sheet' : 'side card'} shows ${det && det.nums.slice(0, 2).join(' / ')} = the file; chart link only for your coins`);
-  ok(await p.evaluate((s) => !!document.querySelector(`.ro-pt.sel[data-ros="${s}"]`) && !!document.querySelector('.ro-tail'), pick), `${tag} the selected coin is highlighted with its tail`);
-  if (nm === 'phone') { await p.click('#roSheet [data-rox]'); await p.waitForTimeout(300); ok(await p.evaluate(() => document.querySelector('#roSheet').hidden), `${tag} the sheet closes`); }
-  // weekly, ETH, chips, my coins, search
-  await p.click('[data-rotf="w"]'); await p.waitForTimeout(400); ok((await p.$$eval('.ro-pt, .ro-dot', (e) => e.length)) === D.views['BTC.w'].coins.length, `${tag} weekly view: ${D.views['BTC.w'].coins.length} coins`);
-  await p.click('[data-rotf="d"]'); await p.click('[data-robench="ETH"]'); await p.waitForTimeout(400);
-  const eth = await p.$$eval('.ro-pt, .ro-dot', (e) => e.map((x) => x.dataset.ros)); ok(eth.length === D.views['ETH.d'].coins.length && eth.includes('BTC') && !eth.includes('ETH'), `${tag} vs ETH: BTC drawn, ETH not (${eth.length} coins)`);
-  await p.click('[data-robench="BTC"]'); await p.click('[data-rocat="mine"]'); await p.waitForTimeout(400);
-  const my = await p.$$eval('.ro-pt, .ro-dot', (e) => e.map((x) => x.dataset.ros)); ok(my.length && my.every((s) => mine.includes(s)), `${tag} "My coins": ${my.join(', ')}`);
-  const cat = await p.$eval('[data-rocat]:nth-child(3)', (e) => e.dataset.rocat); await p.click(`[data-rocat="${cat}"]`); await p.waitForTimeout(400);
-  const cs = await p.$$eval('.ro-pt, .ro-dot', (e) => e.map((x) => x.dataset.ros)); ok(cs.length && cs.every((s) => D.coins[s].cat === cat), `${tag} sector ${cat}: ${cs.length} coins, all ${cat}`);
-  await p.click('[data-rocat="all"]'); await p.fill('[data-roq]', 'mon'); await p.waitForTimeout(300);
-  const q = await p.$$eval('.ro-pt, .ro-dot', (e) => e.map((x) => x.dataset.ros)); ok(q.includes('MON') && q.length < 6, `${tag} search "mon": ${q.join(', ')}`); await p.fill('[data-roq]', '');
-  // backtest tiles
-  const bt = await p.$$eval('[data-robt] .ro-st b', (e) => e.map((x) => x.textContent)), want = ['lead_up', 'lead_down', 'top20', 'bot20'].map((k) => { const v = D.bt.d[k].ex; return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`; });
-  ok(JSON.stringify(bt) === JSON.stringify(want), `${tag} backtest tiles = the file (${bt.join(' ')})`);
-  ok(g.ov <= 0 && (await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, `${tag} no sideways scroll`);
+  ok(JSON.stringify(L[0]) === JSON.stringify(V.filter((x) => x.q === 'L' && x.up).map((x) => x.s).slice(0, 6)) && JSON.stringify(L[1]) === JSON.stringify(V.filter((x) => x.q === 'L' && !x.up).map((x) => x.s).slice(0, 6)), `${tag} list groups = the file`);
+  // zoom
+  await p.click('[data-rozoom="in"]'); await p.click('[data-rozoom="in"]'); await p.waitForTimeout(300);
+  const zm = await p.evaluate(() => { const svg = document.querySelector('.ro-svg'), s = svg.getBoundingClientRect(), [l, tp, rr, bt] = svg.dataset.plot.split(',').map(Number), k = s.width / svg.viewBox.baseVal.width, r = { left: s.left + l * k, top: s.top + tp * k, right: s.left + rr * k, bottom: s.top + bt * k }; return { n: document.querySelectorAll('.ro-pt').length, inside: [...document.querySelectorAll('.ro-pt')].every((e) => { const q = e.querySelector('.ro-ring').getBoundingClientRect(), x = q.x + q.width / 2, y = q.y + q.height / 2; return x >= r.left - 1 && x <= r.right + 1 && y >= r.top - 1 && y <= r.bottom + 1; }) }; });
+  ok(zm.n < V.length && zm.n > 0 && zm.inside, `${tag} zoomed in: ${zm.n} of ${V.length} coins in view, none pinned to the edge`);
+  await p.click('[data-rozoom="reset"]'); await p.waitForTimeout(200); ok((await marks(p)).length === V.length, `${tag} reset shows every coin again`);
+  // weekly, Alpha, chips, my coins, search, backtest
+  await p.click('[data-rotf="w"]'); await p.waitForTimeout(300); ok((await marks(p)).length === D.views['BTC.w'].coins.length, `${tag} weekly view: ${D.views['BTC.w'].coins.length} coins`); await p.click('[data-rotf="d"]');
+  await p.click('[data-rolens="ALPHA"]'); await p.waitForTimeout(400); const AV = D.views['ALPHA.d'].coins, am = await marks(p);
+  const ar = await p.evaluate(() => ({ exp: document.querySelector('.ro-exp').innerText, first: (document.querySelector('.ro-list .ro-row') || {}).dataset, v: (document.querySelector('.ro-list .ro-row .v b') || {}).textContent }));
+  const a0 = AV.find((x) => ar.first && x.s === ar.first.ros);
+  ok(am.length === AV.length && !am.includes('BTC') && /Alpha/.test(ar.exp) && a0 && ar.v === pct(a0.chg), `${tag} Alpha: ${am.length} coins, strip explains alpha, list values = the file (${ar.first && ar.first.ros} ${ar.v})`);
+  const bt = await p.$$eval('[data-robt] .ro-st b', (e) => e.map((x) => x.textContent)), want = ['lead_up', 'lead_down', 'top20', 'bot20'].map((k) => { const v = D.bt['ALPHA.d'][k].ex; return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`; });
+  ok(JSON.stringify(bt) === JSON.stringify(want), `${tag} Alpha backtest tiles = the file (${bt.join(' ')})`);
+  await p.click('[data-rolens="BTC"]'); await p.click('[data-rocat="mine"]'); await p.waitForTimeout(300);
+  const my = await marks(p); ok(my.length && my.every((s) => mine.includes(s)), `${tag} "My coins": ${my.join(', ')}`);
+  const cat = await p.$eval('[data-rocat]:nth-child(3)', (e) => e.dataset.rocat); await p.click(`[data-rocat="${cat}"]`); await p.waitForTimeout(300);
+  const cs = await marks(p); ok(cs.length && cs.every((s) => D.coins[s].cat === cat), `${tag} sector ${cat}: ${cs.length} coins, all ${cat}`);
+  await p.click('[data-rocat="all"]'); await p.fill('[data-roq]', 'mon'); await p.waitForTimeout(300); const q = await marks(p); ok(q.includes('MON') && q.length < 6, `${tag} search "mon": ${q.join(', ')}`); await p.fill('[data-roq]', '');
+  ok((await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, `${tag} no sideways scroll`);
   ok(errs.length === 0, `${tag} no page errors ${errs.join(' | ')}`); await c.close(); }
 await b.close(); console.log(`PASS rotation-ui: ${n} checks`);

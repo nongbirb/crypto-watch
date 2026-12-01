@@ -5,7 +5,7 @@
 //  - the data file agrees with itself: tails, quadrant = head, score = head, order, your coins always in (MON), no stablecoins, no benchmark.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { PARAMS, rrg, quad, weekly, series, snapshot, backtest, score, STABLE } from '../scripts/rotation-lib.mjs';
+import { PARAMS, rrg, quad, weekly, series, snapshot, backtest, score, STABLE, alphaBars, ALPHA } from '../scripts/rotation-lib.mjs';
 let n = 0; const t = (name, f) => { f(); n++; console.log('ok', name); };
 const rnd = (() => { let x = 7; return () => ((x = (x * 16807) % 2147483647) / 2147483647); })();
 t('RS-Ratio and RS-Momentum = rolling z-scores written out by hand', () => {
@@ -15,6 +15,13 @@ t('RS-Ratio and RS-Momentum = rolling z-scores written out by hand', () => {
   const R = e.map((_, i) => (i >= N - 1 ? 100 + z(e, i) : null)), roc = R.map((x, i) => (i >= SM && x != null && R[i - SM] != null ? x - R[i - SM] : null)), M = roc.map((_, i) => { const q = z(roc, i); return q == null ? null : 100 + q; });
   let c = 0; for (let i = 0; i < rel.length; i++) { if (R[i] == null) { assert.equal(ratio[i], null); continue; } assert.ok(Math.abs(ratio[i] - R[i]) < 1e-9); if (M[i] != null) { assert.ok(Math.abs(mom[i] - M[i]) < 1e-9); c++; } }
   assert.ok(c > 140, 'compared ' + c + ' bars');
+});
+t('v79 alpha: a coin that is 2x BTC plus 0.1% a day keeps only the 0.1% (beta 2), with no look-ahead', () => {
+  const btc = [], coin = []; let b = 100, c = 50; for (let i = 0; i < 200; i++) { const rb = 0.02 * Math.sin(i * 1.3) + 0.004 * (rnd() - 0.5); if (i) { b *= 1 + rb; c *= 1 + 2 * rb + 0.001; } btc.push({ t: i * 864e5, c: b }); coin.push({ t: i * 864e5, c }); }
+  const A = alphaBars(coin, btc); assert.ok(A.length > 150 && A.every((x) => Math.abs(x.beta - 2) < 0.02), 'beta ~2: ' + A[5].beta);
+  for (let i = 1; i < A.length; i++) assert.ok(Math.abs(A[i].a / A[i - 1].a - 1.001) < 1e-3, 'alpha +0.1% a day at ' + i);
+  const late = coin.map((x, i) => (i === 120 ? { ...x, c: x.c * 3 } : x)), B = alphaBars(late, btc); assert.equal(B.find((x) => x.t === 119 * 864e5).beta, A.find((x) => x.t === 119 * 864e5).beta, 'a later jump does not change an earlier beta');
+  assert.deepEqual(ALPHA, { win: 60, min: 30 });
 });
 t('quadrants', () => { assert.equal(quad(101, 101), 'L'); assert.equal(quad(101, 99), 'W'); assert.equal(quad(99, 99), 'G'); assert.equal(quad(99, 101), 'I'); assert.equal(quad(100, 100), 'L'); });
 t('weekly: Monday-to-Sunday weeks from closed days, the unfinished week left out', () => {
@@ -33,12 +40,14 @@ t('backtest: market-wide moves cancel, a planted edge is found', () => {
 });
 t('data/rotation.json agrees with itself', () => {
   const d = JSON.parse(fs.readFileSync('data/rotation.json', 'utf8')), tok = JSON.parse(fs.readFileSync('tokens.json', 'utf8')).tokens.map((x) => x.symbol);
-  for (const [k, v] of Object.entries(d.views)) { const [bench, tf] = k.split('.');
+  assert.deepEqual(Object.keys(d.views).sort(), ['ALPHA.d', 'ALPHA.w', 'BTC.d', 'BTC.w']);
+  for (const [k, v] of Object.entries(d.views)) { const [lens, tf] = k.split('.'), bench = 'BTC';
     assert.ok(v.coins.length >= 40, k + ' coins'); assert.ok(!v.coins.some((c) => c.s === bench), k + ': no benchmark in its own view');
     for (const c of v.coins) { const h = c.tail[c.tail.length - 1]; assert.equal(c.tail.length, d.params[tf].tail); assert.equal(c.q, quad(h[0], h[1]), `${k} ${c.s} quadrant`); assert.ok(Math.abs(c.sc - score(h[0], h[1])) < 0.02, `${k} ${c.s} score`); assert.ok(d.coins[c.s] && d.coins[c.s].n, c.s + ' meta'); assert.ok(!STABLE.test(c.s), c.s + ' is a stablecoin'); }
     assert.ok(v.coins.every((c, i) => i === 0 || v.coins[i - 1].sc >= c.sc), k + ' sorted by score');
     for (const s of tok.filter((x) => x !== bench && d.coins[x])) assert.ok(v.coins.some((c) => c.s === s), `${k}: your coin ${s} is always drawn`); }
   assert.ok(d.views['BTC.d'].coins.some((c) => c.s === 'MON'), 'Monad (MON) is on the chart');
-  for (const tf of ['d', 'w']) for (const g of ['lead_up', 'lead_down', 'top20', 'bot20']) assert.ok(d.bt[tf][g] && Number.isFinite(d.bt[tf][g].ex) && d.bt[tf][g].n > 50, `backtest ${tf} ${g}`);
+  for (const k of Object.keys(d.views)) for (const g of ['lead_up', 'lead_down', 'top20', 'bot20']) assert.ok(d.bt[k][g] && Number.isFinite(d.bt[k][g].ex) && d.bt[k][g].n > 50, `backtest ${k} ${g}`);
+  assert.ok(d.views['ALPHA.d'].coins.every((c) => Number.isFinite(c.beta)) && d.views['BTC.d'].coins.every((c) => c.px > 0), 'alpha coins carry their beta, every coin its last close');
 });
 console.log(`PASS rotation (${n} groups)`);
