@@ -1626,3 +1626,25 @@ button.chg-i{cursor:pointer}button.chg-i:hover{border-color:var(--line2)}
 @media (max-width:560px){.ro-exp{font-size:12px}.ro-zb{top:28px;right:10px}.ro-zb button{width:34px;height:34px}.ro-tip{width:214px}}
 .ro-zb2{margin-left:auto;display:inline-flex;gap:4px}.ro-zb2 button{width:30px;height:28px;border-radius:8px;border:1px solid var(--line2);background:var(--sf);color:var(--tx);font-size:15px;line-height:1;cursor:pointer}.ro-zb2 button:disabled{opacity:.35;cursor:default}
 @media (max-width:560px){.ro-zb2 button{width:36px;height:34px}}
+
+/* v80 Rotation on phones (<= 560 px): one control row + filter sheet, one-line explanation, toolbar (top N / all, zoom, full screen),
+   one-line legend, coin card docked under the chart, folded backtest; desktop styles untouched */
+.ro-ph .ro-asof{margin:-4px 0 8px;display:flex;align-items:center;gap:6px}
+.ro-ctl1{display:flex;gap:6px;align-items:center;margin-bottom:10px}.ro-ctl1 .seg button{min-height:34px;padding:0 10px}
+.ro-fbtn{margin-left:auto;font:inherit;font-size:12.5px;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--sf);color:var(--tx2);white-space:nowrap}.ro-fbtn.on{border-color:var(--ac);color:var(--tx)}.ro-fbtn b{color:var(--ac);font-weight:650}
+.ro-exp1{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--tx2);margin:0 2px 6px}.ro-exp1 span{flex:1;min-width:0}
+.ro-ib{width:26px;height:26px;flex:none;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--tx2);font:600 12px/1 inherit;font-style:italic}
+.ro-tb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 4px}.ro-tb .seg button{min-height:32px;padding:0 10px;font-size:12px}
+.ro-ph .ro-zb2{margin-left:0}.ro-ph .ro-zb2 button{width:34px;height:32px}
+.ro-leg1{flex-wrap:nowrap;gap:12px;font-size:11.5px;padding-top:6px}.ro-leg1 .mut{margin-left:auto;white-space:nowrap}
+.ro-dock{margin:10px 2px 0;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--sf2)}
+.ro-dkh{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center}.ro-dkn b{font-size:14px}.ro-dkn .mut{font-size:12px}
+.ro-dkv{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin:8px 0}.ro-dkv div{display:flex;flex-direction:column;gap:1px}.ro-dkv span{font-size:11px;color:var(--tx3)}.ro-dkv b{font-size:13.5px}.ro-dkv small{display:none}
+.ro-dkb{display:grid;grid-template-columns:44px 1fr 44px;gap:6px}.ro-dkb .btn{min-height:36px}
+.ro-lmore{display:block;width:100%;margin:6px 0 4px;padding:8px;border:1px dashed var(--line2);border-radius:10px;background:none;color:var(--ac);font:inherit;font-size:12.5px}
+details.ro-bt summary{cursor:pointer;font-size:13.5px;font-weight:600;list-style-position:inside}details.ro-bt[open] summary{margin-bottom:6px}
+.ro-filt{display:grid;gap:10px}.ro-fh{display:flex;justify-content:space-between;align-items:center}.ro-chipw{flex-wrap:wrap;overflow:visible}
+.ro-ph{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.ro-ch.fs{position:fixed;inset:0;z-index:80;border-radius:0;margin:0;overflow:auto;padding:12px 10px calc(12px + env(safe-area-inset-bottom))}
+html.ro-fs-on,html.ro-fs-on body{overflow:hidden}
+.ro-filt[hidden]{display:none}.ro-hlp{margin:-2px 2px 8px}

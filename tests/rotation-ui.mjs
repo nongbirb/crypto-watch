@@ -15,8 +15,8 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok', m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const pct = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
 const marks = (p) => p.$$eval('.ro-pt', (e) => e.map((x) => x.dataset.ros));
-for (const [vp, nm] of [[{ width: 1280, height: 1000 }, 'desktop'], [{ width: 390, height: 844 }, 'phone']]) for (const lang of ['en', 'th']) {
-  const tag = `${nm}-${lang}`, ph = nm === 'phone', c = await b.newContext({ viewport: vp, serviceWorkers: 'block', hasTouch: ph });
+for (const [vp, nm] of [[{ width: 1280, height: 1000 }, 'desktop'], [{ width: 768, height: 1000 }, 'tablet']]) for (const lang of ['en', 'th']) { // v80: phones have their own block below
+  const tag = `${nm}-${lang}`, ph = nm !== 'desktop', c = await b.newContext({ viewport: vp, serviceWorkers: 'block', hasTouch: ph });
   await c.addInitScript((l) => { if (sessionStorage.getItem('i')) return; sessionStorage.setItem('i', 1); localStorage.setItem('cw-lang', l); localStorage.removeItem('cw-rot'); }, lang);
   const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(String(e)));
   await p.goto(B + 'index.html#/rotation'); await p.waitForSelector('.ro-svg', { timeout: 60000 }); await p.waitForTimeout(800);
@@ -69,6 +69,44 @@ for (const [vp, nm] of [[{ width: 1280, height: 1000 }, 'desktop'], [{ width: 39
   const cat = await p.$eval('[data-rocat]:nth-child(3)', (e) => e.dataset.rocat); await p.click(`[data-rocat="${cat}"]`); await p.waitForTimeout(300);
   const cs = await marks(p); ok(cs.length && cs.every((s) => D.coins[s].cat === cat), `${tag} sector ${cat}: ${cs.length} coins, all ${cat}`);
   await p.click('[data-rocat="all"]'); await p.fill('[data-roq]', 'mon'); await p.waitForTimeout(300); const q = await marks(p); ok(q.includes('MON') && q.length < 6, `${tag} search "mon": ${q.join(', ')}`); await p.fill('[data-roq]', '');
+  ok((await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, `${tag} no sideways scroll`);
+  ok(errs.length === 0, `${tag} no page errors ${errs.join(' | ')}`); await c.close(); }
+// v80 phones (<= 560 px): one control row + filter sheet, one-line explanation, chart in the first screen, focus mode, tap a crowded spot to
+// zoom, docked card with next / previous, full screen, five rows per list group, folded backtest
+for (const [w, h] of [[390, 844], [360, 780]]) for (const lang of ['en', 'th']) {
+  const tag = `phone${w}-${lang}`, c = await b.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block', hasTouch: true });
+  await c.addInitScript((l) => { if (sessionStorage.getItem('i')) return; sessionStorage.setItem('i', 1); localStorage.setItem('cw-lang', l); localStorage.removeItem('cw-rot'); }, lang);
+  const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(String(e)));
+  await p.goto(B + 'index.html#/rotation'); await p.waitForSelector('.ro-svg', { timeout: 60000 }); await p.waitForTimeout(800);
+  const V = D.views['BTC.d'].coins, far = [...V].sort((a, x) => Math.hypot(x.tail[9][0] - 100, x.tail[9][1] - 100) - Math.hypot(a.tail[9][0] - 100, a.tail[9][1] - 100)).slice(0, 20).map((x) => x.s), focus = new Set([...far, ...mine.filter((s) => V.some((x) => x.s === s))]);
+  const L = await p.evaluate(() => { const y = (s) => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; }; return { chart: y('#roCh'), bar: !!document.querySelector('.ro-bar'), chips: !!document.querySelector('.ro-ph > .ro-chips'), filtHidden: document.querySelector('#roFilt').hidden, exp: document.querySelector('.ro-exp1').getBoundingClientRect().height, full: !!document.querySelector('.ro-ph .ro-exp'), pts: [...document.querySelectorAll('.ro-pt')].map((e) => e.dataset.ros), dots: [...document.querySelectorAll('.ro-dot')].map((e) => e.dataset.ros), bt: document.querySelector('details[data-robt]'), rows: [...document.querySelectorAll('.ro-list .ro-sec')].map((s) => { let k = 0, e = s.nextElementSibling; while (e && !e.classList.contains('ro-sec')) { if (e.dataset.ros) k++; e = e.nextElementSibling; } return k; }) }; });
+  ok(L.chart < 240 && !L.bar && !L.chips && L.filtHidden, `${tag} one control row, filters in a sheet: the chart starts at ${L.chart}px`);
+  ok(L.exp < 40 && !L.full, `${tag} one-line explanation (${Math.round(L.exp)}px), the full one behind i`);
+  ok(L.pts.length === focus.size && L.pts.every((s) => focus.has(s)) && L.dots.length === V.length - focus.size && mine.filter((s) => s !== 'BTC').every((s) => L.pts.includes(s)), `${tag} focus mode: ${L.pts.length} logos (20 farthest + yours), ${L.dots.length} dots`);
+  ok(L.bt && !L.bt.open && L.rows.every((k) => k <= 5), `${tag} backtest folded, list groups of at most 5 rows (${L.rows.join(', ')})`);
+  await p.click('[data-roexp]'); await p.waitForTimeout(200); ok(await p.evaluate(() => !!document.querySelector('.ro-ph .ro-exp') && !document.querySelector('.ro-ph .ro-exp [data-rozoom]')), `${tag} i opens the full explanation`); await p.click('[data-roexp]');
+  // a logo: docked card under the chart, next / previous
+  const who = L.pts.find((s) => s !== 'BTC'), cv = V.find((x) => x.s === who); await p.tap(`.ro-pt[data-ros="${who}"]`);
+  await p.waitForFunction(() => /\$/.test((document.querySelector('#roDock [data-ropx]') || {}).textContent || ''), null, { timeout: 20000 });
+  const dk = await p.evaluate(() => { const d = document.querySelector('#roDock'), s = document.querySelector('.ro-svg').getBoundingClientRect(), r = d.getBoundingClientRect(); return { s: d.querySelector('[data-rodk]').dataset.rodk, nums: [...d.querySelectorAll('.ro-dkv b.num')].map((x) => x.textContent), below: r.top >= s.bottom - 1 }; });
+  ok(dk.s === who && dk.nums.includes(pct(cv.chg)) && dk.nums.includes(pct(cv.usd)) && dk.below, `${tag} ${who}: card under the chart (not over it) with ${dk.nums.slice(1).join(' / ')} = the file and a live price`);
+  const order = [...V].sort((a, x) => x.sc - a.sc).map((x) => x.s), i0 = order.indexOf(who);
+  await p.tap('[data-rodkn="1"]'); await p.waitForTimeout(300); ok((await p.evaluate(() => RO.dock)) === order[(i0 + 1) % order.length], `${tag} › moves to the next coin by score`);
+  await p.tap('[data-rodkx]'); await p.waitForTimeout(200);
+  // a crowded spot: zoom there, every logo in view
+  await p.evaluate(() => document.querySelector('.ro-svg').scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
+  const at = await p.evaluate(() => { const ds = [...document.querySelectorAll('.ro-dot')].map((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); let best = null, bn = 0; for (const [x, y] of ds) { const k = ds.filter(([a, q]) => Math.hypot(a - x, q - y) < 20).length; if (k > bn) { bn = k; best = [x, y]; } } return best; });
+  await p.touchscreen.tap(at[0], at[1]); await p.waitForTimeout(500);
+  const zm = await p.evaluate(() => ({ k: RO.z.k, dots: document.querySelectorAll('.ro-dot').length, pts: document.querySelectorAll('.ro-pt').length }));
+  ok(zm.k > 2 && zm.dots === 0 && zm.pts > 0, `${tag} tapping a crowded spot zooms there (×${zm.k}) and shows every logo in view (${zm.pts})`);
+  await p.tap('[data-rozoom="reset"]'); await p.tap('[data-roall="1"]'); await p.waitForTimeout(300); ok((await p.$$eval('.ro-pt', (e) => e.length)) === V.length, `${tag} "All" shows every logo`); await p.tap('[data-roall="0"]');
+  await p.tap('[data-rofs]'); await p.waitForTimeout(300); const fs = await p.evaluate(() => { const r = document.querySelector('.ro-ch').getBoundingClientRect(); return { pos: getComputedStyle(document.querySelector('.ro-ch')).position, h: document.querySelector('.ro-svg').getBoundingClientRect().height, w: r.width }; });
+  ok(fs.pos === 'fixed' && fs.w >= w - 1 && fs.h > h * 0.6, `${tag} full screen: chart ${Math.round(fs.h)}px tall`); await p.tap('[data-rofs]');
+  // filter sheet
+  await p.tap('[data-rofilt]'); await p.waitForTimeout(200); ok(await p.evaluate(() => !document.querySelector('#roFilt').hidden), `${tag} Filter opens the sheet`);
+  await p.tap('#roFilt [data-rocat="mine"]'); await p.waitForTimeout(300); const my = await marks(p); ok(my.length && my.every((s) => mine.includes(s)) && /Mine|ของฉัน/.test(await p.$eval('[data-rofilt]', (e) => e.textContent)) && await p.evaluate(() => document.querySelector('#roFilt').hidden), `${tag} "My coins" from the sheet: ${my.join(', ')}; the sheet closes, the button says so`);
+  await p.tap('[data-rofilt]'); await p.tap('#roFilt [data-rocat="all"]'); await p.waitForTimeout(200);
+  await p.tap('.ro-list [data-rolmore]').catch(() => {}); await p.waitForTimeout(200);
   ok((await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, `${tag} no sideways scroll`);
   ok(errs.length === 0, `${tag} no page errors ${errs.join(' | ')}`); await c.close(); }
 await b.close(); console.log(`PASS rotation-ui: ${n} checks`);

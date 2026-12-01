@@ -5,7 +5,8 @@
    v79: every coin is a logo (no names on the chart; point at one for its window), a strip above the chart says what is compared,
    5-day tails fade towards the oldest day, zoom (wheel / pinch / buttons) and pan (drag), double-click resets. */
 const RO = { d: null, err: '', req: null, sel: null, hov: null, list: 'top', px: {}, hp: null, z: { k: 1, cx: 100, cy: 100 }, ...(() => { try { return JSON.parse(localStorage.getItem('cw-rot') || '{}'); } catch (e) { return {}; } })() };
-RO.tf = RO.tf === 'w' ? 'w' : 'd'; RO.lens = RO.lens === 'ALPHA' ? 'ALPHA' : 'BTC'; RO.cat = RO.cat || 'all'; RO.q = ''; delete RO.bench;
+RO.tf = RO.tf === 'w' ? 'w' : 'd'; Object.assign(RO, { all: false, expOpen: false, fs: false, filt: false, more: {}, dock: null }); RO.lens = RO.lens === 'ALPHA' ? 'ALPHA' : 'BTC'; RO.cat = RO.cat || 'all'; RO.q = ''; delete RO.bench;
+const roMob = () => innerWidth <= 560; // v80: phones get their own, lighter layout; desktop and tablets keep v79
 const roSave = () => { try { localStorage.setItem('cw-rot', JSON.stringify({ tf: RO.tf, lens: RO.lens, cat: RO.cat })); } catch (e) {} };
 const RQ = { L: ['Leading', 'นำ', '#22c55e'], W: ['Weakening', 'แผ่ว', '#f59e0b'], G: ['Lagging', 'ตาม', '#f05252'], I: ['Improving', 'ฟื้น', '#7c9cff'] };
 const roQ = (k) => XL(RQ[k][0], RQ[k][1]);
@@ -40,12 +41,17 @@ async function roPrice(s) {
 const roBase = (V) => { const vals = V.flatMap((c) => c.tail.slice(-5)), pc = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))] || 0; };
   return [Math.max(1.6, pc(vals.map((p) => Math.abs(p[0] - 100)), 0.96)) * 1.12, Math.max(1.6, pc(vals.map((p) => Math.abs(p[1] - 100)), 0.96)) * 1.12]; };
 let roGeo = null; // last drawn geometry, for zoom / pan / the hover window
+// phones: the logos worth seeing first: the 20 farthest from the middle (the strongest signals), your coins, the picked one
+function roFocus(V) { const mine = roMine(), f = new Set([...V].sort((a, b) => Math.hypot(...roHead(b).map((v) => v - 100)) - Math.hypot(...roHead(a).map((v) => v - 100))).slice(0, 20).map((c) => c.s));
+  V.forEach((c) => { if (mine.has(c.s)) f.add(c.s); }); if (RO.sel) f.add(RO.sel); if (RO.dock) f.add(RO.dock); return f; }
 function roChart(V, W) {
-  const mob = W < 560, H = Math.round(mob ? W + 30 : Math.min(W * 0.9, 680)), pad = { l: 28, r: 10, t: 24, b: 46 }, [bx, by] = roBase(V), z = RO.z, rx = bx / z.k, ry = by / z.k;
+  const mob = W < 560, ph = roMob(), H = Math.round(ph ? (RO.fs ? Math.max(W, innerHeight - 150) : Math.max(W + 30, Math.min(innerHeight * 0.62, 620))) : mob ? W + 30 : Math.min(W * 0.9, 680)), pad = { l: 28, r: 10, t: 24, b: 46 }, [bx, by] = roBase(V), z = RO.z, rx = bx / z.k, ry = by / z.k;
   const X = (v) => pad.l + ((v - (z.cx - rx)) / (2 * rx)) * (W - pad.l - pad.r), Y = (v) => pad.t + (1 - (v - (z.cy - ry)) / (2 * ry)) * (H - pad.t - pad.b);
   const inX = (x) => Math.max(pad.l, Math.min(W - pad.r, x)), inY = (y) => Math.max(pad.t, Math.min(H - pad.b, y));
   roGeo = { W, H, pad, bx, by, X, Y };
   const G = roGroups(V), lead = new Set(RO.sel ? [] : G.real.slice(0, 3).concat(G.less.slice(0, 2)).map((c) => c.s));
+  const pick = ph ? RO.dock : null, foc = ph && !RO.all && !RO.q.trim() && z.k < 1.8 ? roFocus(V) : null; // phones: 20 logos + yours, the rest dots
+  if (pick) lead.clear();
   const qf = (x1, y1, x2, y2, k) => { const a = inX(Math.min(x1, x2)), b = inX(Math.max(x1, x2)), c = inY(Math.min(y1, y2)), d = inY(Math.max(y1, y2)); return b > a && d > c ? `<rect x="${a}" y="${c}" width="${b - a}" height="${d - c}" fill="${RQ[k][2]}" opacity=".05"/>` : ''; };
   const F = 1e4; let s = `<defs><clipPath id="roPlot"><rect x="${pad.l}" y="${pad.t}" width="${W - pad.l - pad.r}" height="${H - pad.t - pad.b}"/></clipPath></defs>`;
   s += qf(X(100), Y(F), X(F), Y(100), 'L') + qf(X(100), Y(100), X(F), Y(-F), 'W') + qf(X(-F), Y(100), X(100), Y(-F), 'G') + qf(X(-F), Y(F), X(100), Y(100), 'I');
@@ -57,23 +63,25 @@ function roChart(V, W) {
   s += `<text class="ro-axl" transform="translate(11 ${(pad.t + H - pad.b) / 2}) rotate(-90)" text-anchor="middle">${esc(XL('momentum →', 'โมเมนตัม →'))}</text><g clip-path="url(#roPlot)">`;
   // tails: 5 days, each step a bit stronger towards today; hidden unless a leader, pointed at or selected (CSS)
   for (const c of V) { const tl = c.tail.slice(-5), col = RQ[c.q][2], on = lead.has(c.s) || c.s === RO.sel;
-    s += `<g class="ro-tl${on ? ' on' : ''}${c.s === RO.sel ? ' hov' : ''}" data-tl="${esc(c.s)}">` + tl.slice(0, -1).map((p, i) => { const q = tl[i + 1], f = ((i + 1) / (tl.length - 1)).toFixed(2);
+    s += `<g class="ro-tl${on || c.s === pick ? ' on' : ''}${c.s === RO.sel || c.s === pick ? ' hov' : ''}" data-tl="${esc(c.s)}">` + tl.slice(0, -1).map((p, i) => { const q = tl[i + 1], f = ((i + 1) / (tl.length - 1)).toFixed(2);
       return `<line class="sg" style="--f:${f}" x1="${X(p[0]).toFixed(1)}" y1="${Y(p[1]).toFixed(1)}" x2="${X(q[0]).toFixed(1)}" y2="${Y(q[1]).toFixed(1)}" stroke="${col}"/><circle class="sg" style="--f:${(i / (tl.length - 1) + 0.2).toFixed(2)}" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${(1.6 + i * 0.5).toFixed(1)}" fill="${col}"/>`; }).join('') + '</g>'; }
   // logos: true spot, nudged at most 8 px away from a neighbour (a thin line goes back); zoom in for a crowded corner
-  const R = mob ? 9 : 10, P = V.map((c) => { const h = roHead(c), x0 = X(h[0]), y0 = Y(h[1]); return { c, x0, y0, x: x0, y: y0, r: c.s === RO.sel ? R + 3 : R, o: x0 < pad.l || x0 > W - pad.r || y0 < pad.t || y0 > H - pad.b }; }).filter((p) => z.k <= 1.001 || !p.o);
+  const R = ph && foc ? 11 : mob ? 9 : 10, P0 = V.map((c) => { const h = roHead(c), x0 = X(h[0]), y0 = Y(h[1]); return { c, x0, y0, x: x0, y: y0, r: c.s === RO.sel || c.s === pick ? R + 3 : R, o: x0 < pad.l || x0 > W - pad.r || y0 < pad.t || y0 > H - pad.b }; }).filter((p) => z.k <= 1.001 || !p.o);
+  const P = foc ? P0.filter((p) => foc.has(p.c.s)) : P0;
+  if (foc) for (const p of P0.filter((q) => !foc.has(q.c.s))) { const x = Math.max(pad.l + 3, Math.min(W - pad.r - 3, p.x0)), y = Math.max(pad.t + 3, Math.min(H - pad.b - 3, p.y0)); s += `<circle class="ro-dot" data-ros="${esc(p.c.s)}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${RQ[p.c.q][2]}" opacity=".5"/>`; }
   P.forEach((p) => { p.x = Math.max(pad.l + p.r, Math.min(W - pad.r - p.r, p.x)); p.y = Math.max(pad.t + p.r, Math.min(H - pad.b - p.r, p.y)); });
-  const CAP = 8; for (let it = 0; it < 60; it++) { let mv = false; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j]; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); const m = a.r + b.r + 1;
+  const CAP = foc ? 10 : 8; for (let it = 0; it < 60; it++) { let mv = false; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j]; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); const m = a.r + b.r + 1;
       if (d >= m) continue; if (d < 0.01) { dx = 0.7; dy = (i % 2 ? 1 : -1) * 0.7; d = 1; } const k = (m - d) / 2, ux = dx / d, uy = dy / d;
       for (const [q, sg] of [[a, -1], [b, 1]]) { let nx = q.x + sg * ux * k, ny = q.y + sg * uy * k; const ox = nx - q.x0, oy = ny - q.y0, od = Math.hypot(ox, oy); if (od > CAP && !q.o) { nx = q.x0 + (ox / od) * CAP; ny = q.y0 + (oy / od) * CAP; }
         nx = Math.max(pad.l + q.r, Math.min(W - pad.r - q.r, nx)); ny = Math.max(pad.t + q.r, Math.min(H - pad.b - q.r, ny)); if (Math.abs(nx - q.x) + Math.abs(ny - q.y) > 0.05) { q.x = nx; q.y = ny; mv = true; } } }
     if (!mv) break; }
   const order = P.slice().sort((a, b) => (a.c.s === RO.sel) - (b.c.s === RO.sel) || a.c.sc - b.c.sc);
-  for (const p of order) { const c = p.c, m = RO.d.coins[c.s] || {}, sel = c.s === RO.sel;
+  for (const p of order) { const c = p.c, m = RO.d.coins[c.s] || {}, sel = c.s === RO.sel || c.s === pick;
     if (!p.o && Math.hypot(p.x - p.x0, p.y - p.y0) > 3) s += `<line class="ro-lead" x1="${p.x0.toFixed(1)}" y1="${p.y0.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}"/>`;
     s += `<g class="ro-pt${sel ? ' sel' : ''}" data-ros="${esc(c.s)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(c.s)}"><circle r="${p.r + 2.5}" class="ro-ring ${c.up ? 'up' : 'dn'}"/>`
       + (m.img ? `<clipPath id="roc-${esc(c.s)}"><circle r="${p.r}"/></clipPath><image href="${esc(m.img)}" x="${-p.r}" y="${-p.r}" width="${2 * p.r}" height="${2 * p.r}" clip-path="url(#roc-${esc(c.s)})"/>` : `<text class="ro-lt" text-anchor="middle" y="4">${esc(c.s.slice(0, 1))}</text>`)
       + (p.o ? `<circle r="${p.r + 4}" class="ro-out"/>` : '') + '</g>'; }
-  return `<svg class="ro-svg${RO.sel ? ' has-sel' : ''}" data-plot="${pad.l},${pad.t},${W - pad.r},${H - pad.b}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(XL('Relative rotation graph', 'กราฟการหมุนของเหรียญ'))}">${s}</g></svg>`;
+  return `<svg class="ro-svg${RO.sel || pick ? ' has-sel' : ''}" data-plot="${pad.l},${pad.t},${W - pad.r},${H - pad.b}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(XL('Relative rotation graph', 'กราฟการหมุนของเหรียญ'))}">${s}</g></svg>`;
 }
 /* ---------- the window when pointing at a coin (desktop) or tapping it (phone) ---------- */
 function roDirOf(c) { const h = roHead(c), p = c.tail[c.tail.length - 2]; if (!p) return ''; const k = (Math.atan2(h[1] - p[1], h[0] - p[0]) * 180 / Math.PI + 360) % 360;
@@ -100,6 +108,14 @@ function roTip(s, pinned) {
   const cost = ([x, y]) => { const out = Math.max(0, 4 - x) + Math.max(0, x + tw - br.width + 4) + Math.max(0, 4 - y) + Math.max(0, y + th - br.height + 4), hit = tail.filter(([px, py]) => px > x - 6 && px < x + tw + 6 && py > y - 6 && py < y + th + 6).length; return out * 10 + hit * 60; };
   let [x, y] = cand.reduce((a, b) => (cost(b) < cost(a) ? b : a)); x = Math.max(4, Math.min(br.width - tw - 4, x)); y = Math.max(4, Math.min(br.height - th - 4, y)); tip.style.left = x + 'px'; tip.style.top = y + 'px';
 }
+function roDockHtml(c) { const m = RO.d.coins[c.s] || {};
+  return `<div class="ro-dk" data-rodk="${esc(c.s)}"><div class="ro-dkh">${roLogo(c.s)}<div class="ro-dkn"><b>${esc(c.s)}</b> <span class="mut">${esc(m.n || '')}</span><div>${roTag(c)}</div></div><button type="button" class="icon-btn" data-rodkx aria-label="${esc(XL('Close', 'ปิด'))}">✕</button></div>
+    <div class="ro-dkv"><div><span>${esc(XL('Price', 'ราคา'))}</span><b class="num" data-ropx="${esc(c.s)}">…</b></div><div><span>${esc(roChgL())}</span>${roPct(c.chg)}</div><div><span>${esc(XL(`${roSpan()} USD`, `${roSpan()} USD`))}</span>${roPct(c.usd)}</div></div>
+    <div class="ro-dkb"><button type="button" class="btn sm" data-rodkn="-1" aria-label="${esc(XL('Previous coin', 'เหรียญก่อนหน้า'))}">‹</button><button type="button" class="btn sm ro-dkm" data-romore="${esc(c.s)}">${esc(XL('More', 'ดูเพิ่ม'))} →</button><button type="button" class="btn sm" data-rodkn="1" aria-label="${esc(XL('Next coin', 'เหรียญถัดไป'))}">›</button></div></div>`; }
+function roDockShow(s) { const c = s && roVisible().find((x) => x.s === s), el = $('#roDock'); RO.dock = c ? s : null; roDraw(); if (!el) return; if (!c) { el.hidden = true; el.innerHTML = ''; return; }
+  el.innerHTML = roDockHtml(c); el.hidden = false; roFillPx(s); }
+const roOrder = () => roVisible().slice().sort((a, b) => b.sc - a.sc);
+function roDockStep(d) { const O = roOrder(), i = O.findIndex((c) => c.s === RO.dock); if (!O.length) return; roDockShow(O[(i + d + O.length) % O.length].s); }
 function roTipHide() { const tip = $('#roTip'); if (tip) tip.hidden = true; $$('.ro-tl.hov').forEach((e) => { if (e.dataset.tl !== RO.sel) e.classList.remove('hov'); }); $$('.ro-pt.hv').forEach((e) => e.classList.remove('hv')); const svg = $('.ro-svg'); if (svg) svg.classList.remove('has-hov'); RO.hov = null; }
 /* ---------- list, detail, backtest ---------- */
 const roRow = (c, i) => { const m = RO.d.coins[c.s] || {};
@@ -107,13 +123,14 @@ const roRow = (c, i) => { const m = RO.d.coins[c.s] || {};
 function roSpark(c) { const T = c.tail.slice(-5), xs = T.map((p) => p[0]), ys = T.map((p) => p[1]), a = Math.min(...xs), b = Math.max(...xs), e = Math.min(...ys), f = Math.max(...ys), col = RQ[c.q][2];
   const P = T.map((p) => [3 + ((p[0] - a) / (b - a || 1)) * 44, 21 - ((p[1] - e) / (f - e || 1)) * 18]); return `<svg class="ro-sp" width="50" height="24" aria-hidden="true">${P.slice(1).map((p, i) => `<line x1="${P[i][0].toFixed(1)}" y1="${P[i][1].toFixed(1)}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="${col}" stroke-width="1.6" stroke-linecap="round" opacity="${(0.3 + 0.7 * (i + 1) / (P.length - 1)).toFixed(2)}"/>`).join('')}<circle cx="${P[P.length - 1][0].toFixed(1)}" cy="${P[P.length - 1][1].toFixed(1)}" r="2.6" fill="${col}"/></svg>`; }
 function roList(V) {
+  const ph = roMob(), lim = (k, n) => (ph && !RO.more[k] ? 5 : n), moreB = (k, arr, n) => (ph && !RO.more[k] && arr.length > 5 ? `<button type="button" class="ro-lmore" data-rolmore="${k}">${esc(XL(`Show all (${Math.min(arr.length, n)})`, `ดูทั้งหมด (${Math.min(arr.length, n)})`))}</button>` : '');
   const G = roGroups(V), sec = (t, n) => `<div class="ro-sec">${esc(t)} <span class="mut">· ${n}</span></div>`, none = (t) => `<p class="mut sm ro-none">${esc(t)}</p>`, A = RO.lens === 'ALPHA';
   const tabs = `<div class="seg sm ro-tabs" role="tablist">${[['top', XL('Strongest', 'แข็งสุด')], ['imp', XL('Turning up', 'กำลังฟื้น')], ['weak', XL('Weakest', 'อ่อนสุด')]].map(([k, l]) => `<button type="button" data-rolist="${k}" aria-pressed="${RO.list === k}">${esc(l)}</button>`).join('')}</div>`;
   let body;
-  if (RO.list === 'imp') body = sec(A ? XL('Improving: alpha below normal, gaining momentum', 'ฟื้น: alpha ยังต่ำแต่เริ่มเร่งขึ้น') : XL('Improving: weaker than BTC, gaining momentum', 'ฟื้น: ยังอ่อนกว่า BTC แต่เริ่มเร่งขึ้น'), G.imp.length) + (G.imp.slice(0, 10).map(roRow).join('') || none(XL('None right now.', 'ตอนนี้ไม่มี')));
-  else if (RO.list === 'weak') body = sec(XL('Lowest strength + momentum', 'ความแข็ง + โมเมนตัม ต่ำสุด'), V.length) + G.weak.slice(0, 10).map(roRow).join('');
-  else body = sec(A ? XL('Strong alpha and rising in USD', 'alpha แข็ง และราคาขึ้นจริง') : XL('Stronger than BTC and rising in USD', 'แข็งกว่า BTC และราคาขึ้นจริง'), G.real.length) + (G.real.slice(0, 6).map(roRow).join('') || none(XL('No coin in a USD uptrend leads right now.', 'ตอนนี้ไม่มีเหรียญที่นำและราคาเป็นขาขึ้น')))
-    + sec(A ? XL('Strong alpha, but the USD price is still falling', 'alpha แข็ง แต่ราคายังลง') : XL('Stronger than BTC, but the USD price is still falling', 'แข็งกว่า BTC แต่ราคายังลง'), G.less.length) + (G.less.slice(0, 6).map(roRow).join('') || none(XL('None.', 'ไม่มี')));
+  if (RO.list === 'imp') body = sec(A ? XL('Improving: alpha below normal, gaining momentum', 'ฟื้น: alpha ยังต่ำแต่เริ่มเร่งขึ้น') : XL('Improving: weaker than BTC, gaining momentum', 'ฟื้น: ยังอ่อนกว่า BTC แต่เริ่มเร่งขึ้น'), G.imp.length) + (G.imp.slice(0, lim('imp', 10)).map(roRow).join('') || none(XL('None right now.', 'ตอนนี้ไม่มี'))) + moreB('imp', G.imp, 10);
+  else if (RO.list === 'weak') body = sec(XL('Lowest strength + momentum', 'ความแข็ง + โมเมนตัม ต่ำสุด'), V.length) + G.weak.slice(0, lim('weak', 10)).map(roRow).join('') + moreB('weak', G.weak, 10);
+  else body = sec(A ? XL('Strong alpha and rising in USD', 'alpha แข็ง และราคาขึ้นจริง') : XL('Stronger than BTC and rising in USD', 'แข็งกว่า BTC และราคาขึ้นจริง'), G.real.length) + (G.real.slice(0, lim('real', 6)).map(roRow).join('') || none(XL('No coin in a USD uptrend leads right now.', 'ตอนนี้ไม่มีเหรียญที่นำและราคาเป็นขาขึ้น'))) + moreB('real', G.real, 6)
+    + sec(A ? XL('Strong alpha, but the USD price is still falling', 'alpha แข็ง แต่ราคายังลง') : XL('Stronger than BTC, but the USD price is still falling', 'แข็งกว่า BTC แต่ราคายังลง'), G.less.length) + (G.less.slice(0, lim('less', 6)).map(roRow).join('') || none(XL('None.', 'ไม่มี'))) + moreB('less', G.less, 6);
   return `<div class="ro-lh"><h2>${esc(roLensL())}</h2>${tabs}</div>${body}`;
 }
 function roDetail(c) {
@@ -130,6 +147,9 @@ function roBt() {
   const tile = (k, l) => { const x = B[k]; if (!x) return ''; const clear = Math.abs(x.t) >= 2;
     return `<div class="ro-st"><span class="l">${esc(l)}</span><b class="num ${cls(x.ex)}">${x.ex > 0 ? '+' : x.ex < 0 ? '−' : ''}${Math.abs(x.ex).toFixed(2)}%</b><small>${esc(XL(`vs the average coin, ${per}`, `เทียบเหรียญเฉลี่ย ${per}`))}</small><span class="ro-sig ${clear ? 'ok' : ''}">${esc(clear ? XL('statistically clear', 'ชัดเจนทางสถิติ') : XL('not clear yet', 'ยังไม่ชัดทางสถิติ'))} · t ${x.t.toFixed(1)}</span></div>`; };
   const from = B.from ? new Date(B.from).toLocaleDateString(loc(), { month: 'short', year: 'numeric' }) : '';
+  if (roMob()) { const u = B.lead_up; return `<details class="card ro-bt" data-robt><summary>${esc(XL('How it worked before', 'ทดสอบย้อนหลัง'))}${u ? `: ${esc(XL('leading + uptrend', 'นำ + ขาขึ้น'))} <b class="num ${cls(u.ex)}">${u.ex > 0 ? '+' : u.ex < 0 ? '−' : ''}${Math.abs(u.ex).toFixed(2)}%</b> ${esc(per)}` : ''}</summary>
+    <div class="ro-sts">${tile('lead_up', XL('Leading + USD uptrend', 'นำ + ราคาขาขึ้น'))}${tile('lead_down', XL('Leading, USD downtrend', 'นำ แต่ราคาขาลง'))}${tile('top20', XL('Top 20% score', 'คะแนนสูงสุด 20%'))}${tile('bot20', XL('Bottom 20% score', 'คะแนนต่ำสุด 20%'))}</div>
+    <p class="sub sm">${esc(XL(`${roLensL()} · since ${from}. Next move measured against BTC. Small edges that fade after about a week; survivors only, no fees. Not a buy or sell call.`, `${roLensL()} · ตั้งแต่ ${from} · วัดผลถัดไปเทียบ BTC · ข้อได้เปรียบเล็ก หายไปหลังราว 1 สัปดาห์ · ทดสอบกับตัวที่รอดมา ไม่หักค่าธรรมเนียม · ไม่ใช่สัญญาณซื้อขาย`))}</p></details>`; }
   return `<section class="card ro-bt" data-robt><div class="ro-bth"><h2>${esc(XL('How it worked before', 'ที่ผ่านมาใช้ได้แค่ไหน'))}</h2><span class="ro-pill">${esc(XL(`${roLensL()} · since ${from} · ${B.top20 ? B.top20.n : 0} weeks`, `${roLensL()} · ตั้งแต่ ${from} · ${B.top20 ? B.top20.n : 0} สัปดาห์`))}</span></div>
     <div class="ro-sts">${tile('lead_up', XL('Leading + USD uptrend', 'นำ + ราคาขาขึ้น'))}${tile('lead_down', XL('Leading, USD downtrend', 'นำ แต่ราคาขาลง'))}${tile('top20', XL('Top 20% score', 'คะแนนสูงสุด 20%'))}${tile('bot20', XL('Bottom 20% score', 'คะแนนต่ำสุด 20%'))}</div>
     <p class="sub sm">${esc(XL('Next move measured against BTC for both lenses. Small edges that fade after about a week. Coins in today\'s top 100 only (survivors), no fees. Not a buy or sell call.', 'วัดผลถัดไปเทียบ BTC ทั้งสองแบบ · ข้อได้เปรียบเล็ก และหายไปหลังราว 1 สัปดาห์ · ทดสอบกับเหรียญที่อยู่ใน Top 100 วันนี้ (ตัวที่รอดมา) · ยังไม่หักค่าธรรมเนียม · ไม่ใช่สัญญาณซื้อขาย'))}</p></section>`;
@@ -156,6 +176,7 @@ function pRotation() {
   const seg = (k, opts) => `<div class="seg sm">${opts.map(([v, l]) => `<button type="button" data-ro${k}="${v}" aria-pressed="${RO[k] === v}">${esc(l)}</button>`).join('')}</div>`;
   const chips = [['all', XL('All', 'ทั้งหมด')], ['mine', XL('My coins', 'เหรียญของฉัน')], ...cats.map((k) => [k, k])].map(([k, l]) => `<button type="button" class="ro-chip" data-rocat="${esc(k)}" aria-pressed="${RO.cat === k}">${esc(l)}</button>`).join('');
   const sel = RO.sel && V.find((c) => c.s === RO.sel), zoomed = RO.z.k > 1.001;
+  if (roMob()) return roPagePhone({ m, head, d, V, all, cats, sel, asof, help, seg, chips });
   m.innerHTML = `<div class="page ro" id="roPg">${head}
     <div class="ro-top"><p class="sub ro-asof">${esc(XL(`${RO.tf === 'd' ? 'Daily' : 'Weekly'} · data to ${asof} · ${all.length} coins · updated once a day`, `${RO.tf === 'd' ? 'รายวัน' : 'รายสัปดาห์'} · ข้อมูลถึง ${asof} · ${all.length} เหรียญ · อัปเดตวันละครั้ง`))} ${help}</p>
       <div class="ro-ctl">${seg('tf', [['d', XL('Daily', 'รายวัน')], ['w', XL('Weekly', 'รายสัปดาห์')]])}${seg('lens', [['BTC', XL('vs BTC', 'เทียบ BTC')], ['ALPHA', XL('Alpha (BTC removed)', 'Alpha (ตัดผล BTC)')]])}</div></div>
@@ -167,7 +188,28 @@ function pRotation() {
     <div class="ro-sheet" id="roSheet"${sel && innerWidth < 900 ? '' : ' hidden'}>${sel ? roDetail(sel) : ''}</div></div>`;
   roDraw(V); if (sel) roFillPx(sel.s);
 }
-function roDraw(V) { const box = $('#roCh'); if (!box) return; const W = Math.round(box.getBoundingClientRect().width); if (!W) return; box.innerHTML = roChart(V || roVisible(), W); roTipHide(); }
+function roPagePhone({ m, head, d, V, all, cats, sel, asof, help, seg, chips }) {
+  const fl = RO.cat === 'all' && !RO.q.trim() ? '' : RO.cat === 'mine' ? XL('Mine', 'ของฉัน') : RO.cat !== 'all' ? RO.cat : `“${RO.q.trim()}”`;
+  const one = RO.lens === 'ALPHA' ? XL('Alpha (BTC removed) · right = more alpha · up = speeding up', 'Alpha (ตัดผล BTC) · ขวา = alpha สูง · บน = เร่งขึ้น') : XL('vs BTC · right = stronger · up = speeding up', 'เทียบ BTC · ขวา = แข็งกว่า · บน = เร่งขึ้น');
+  const z = RO.z.k > 1.001, n = V.length, nf = roFocus(V).size;
+  m.innerHTML = `<div class="page ro ro-ph" id="roPg">${head}
+    <p class="sub ro-asof">${esc(XL(`${RO.tf === 'd' ? 'Daily' : 'Weekly'} · to ${asof} · ${all.length} coins`, `${RO.tf === 'd' ? 'รายวัน' : 'รายสัปดาห์'} · ถึง ${asof} · ${all.length} เหรียญ`))}</p>
+    <div class="ro-ctl1">${seg('tf', [['d', XL('Daily', 'รายวัน')], ['w', XL('Weekly', 'สัปดาห์')]])}${seg('lens', [['BTC', 'BTC'], ['ALPHA', 'Alpha']])}<button type="button" class="ro-fbtn${fl ? ' on' : ''}" data-rofilt aria-expanded="${RO.filt}">${esc(XL('Filter', 'ตัวกรอง'))}${fl ? ` <b>${esc(fl)}</b>` : ''}</button></div>
+    <section class="card ro-ch${RO.fs ? ' fs' : ''}"><div class="ro-exp1"><span>${esc(one)}</span><button type="button" class="ro-ib" data-roexp aria-expanded="${RO.expOpen}" aria-label="${esc(XL('How to read', 'อ่านยังไง'))}">i</button></div>${RO.expOpen ? roExplain().replace(/<span class="ro-zb2">[\s\S]*?<\/span><\/div><\/div>$/, '</div></div>') + `<div class="ro-hlp">${help}</div>` : ''}
+      <div class="ro-tb"><div class="seg sm">${[[false, XL(`Top ${nf}`, `เด่น ${nf}`)], [true, XL(`All ${n}`, `ทั้งหมด ${n}`)]].map(([v, l]) => `<button type="button" data-roall="${v ? 1 : 0}" aria-pressed="${RO.all === v}">${esc(l)}</button>`).join('')}</div>
+        <span class="ro-zb2"><button type="button" data-rozoom="in" aria-label="${esc(XL('Zoom in', 'ซูมเข้า'))}">+</button><button type="button" data-rozoom="reset" aria-label="${esc(XL('Reset zoom', 'กลับขนาดเดิม'))}"${z ? '' : ' disabled'}>⟲</button><button type="button" data-rofs aria-pressed="${RO.fs}" aria-label="${esc(RO.fs ? XL('Exit full screen', 'ออกจากเต็มจอ') : XL('Full screen', 'เต็มจอ'))}">${RO.fs ? '✕' : '⛶'}</button></span></div>
+      <div class="ro-cw"><div id="roCh"></div></div>${V.length ? '' : `<p class="mut ro-empty">${esc(XL('No coin matches.', 'ไม่มีเหรียญที่ตรงกับตัวกรอง'))}</p>`}
+      <div class="ro-leg ro-leg1"><span><i class="ring up"></i>${esc(XL('USD up', 'ขาขึ้น'))}</span><span><i class="ring dn"></i>${esc(XL('USD down', 'ขาลง'))}</span><span class="mut">${esc(XL('tap a crowded spot to zoom', 'แตะจุดที่แน่นเพื่อซูม'))}</span></div>
+      <div class="ro-dock" id="roDock" hidden></div></section>
+    <section class="card ro-list">${roList(V)}</section>
+    ${roBt()}
+    <div class="ro-sheet ro-filt" id="roFilt"${RO.filt ? '' : ' hidden'}><div class="ro-fh"><b>${esc(XL('Filter', 'ตัวกรอง'))}</b><button type="button" class="btn sm" data-rofiltdone>${esc(XL('Done', 'เสร็จ'))}</button></div><input class="input ro-search" type="search" placeholder="${esc(XL('Find a coin', 'ค้นหาเหรียญ'))}" value="${esc(RO.q)}" data-roq aria-label="${esc(XL('Find a coin', 'ค้นหาเหรียญ'))}"><div class="ro-chips ro-chipw">${chips}</div></div>
+    <div class="ro-sheet" id="roSheet"${sel ? '' : ' hidden'}>${sel ? roDetail(sel) : ''}</div></div>`;
+  roDraw(V); if (RO.dock) roDockShow(RO.dock); if (sel) roFillPx(sel.s);
+}
+// phones: the marks within 26 px of a tap; three or more = a crowded spot worth zooming into
+function roCrowd(x, y) { const svg = $('.ro-svg'); if (!svg) return 0; const r = svg.getBoundingClientRect(); return [...svg.querySelectorAll('.ro-pt .ro-ring, .ro-dot')].filter((e) => { const b = e.getBoundingClientRect(); return Math.hypot(b.x + b.width / 2 - x, b.y + b.height / 2 - y) < 26; }).length; }
+function roDraw(V) { const box = $('#roCh'); if (!box) return; const W = Math.round(box.getBoundingClientRect().width); if (!W) return; box.innerHTML = roChart(V || roVisible(), W); roTipHide(); if (roMob()) { const z = RO.z.k > 1.001; $$('[data-rozoom="reset"]').forEach((b) => { b.disabled = !z; }); } }
 const roPick = (s) => { RO.sel = RO.sel === s ? null : s; pRotation(); if (RO.sel && innerWidth >= 900) { const c = $('.ro-dcard'); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'nearest' }); } };
 // zoom around a point (chart pixels); k from 1 to 8; the view never leaves the data
 function roZoom(f, px0, py0) { const g = roGeo; if (!g) return; const z = RO.z, k = Math.max(1, Math.min(8, z.k * f)); if (k === z.k) return;
@@ -180,13 +222,28 @@ document.addEventListener('click', (e) => {
   if (S.route !== 'rotation') return; let el;
   if (RO.drag && RO.drag.moved) { RO.drag = null; return; } // the end of a pan is not a click
   if ((el = e.target.closest('[data-romore]'))) { RO.sel = el.dataset.romore; return pRotation(); }
+  if (roMob()) {
+    if (e.target.closest('[data-rofilt]')) { RO.filt = !RO.filt; const f = $('#roFilt'); if (f) f.hidden = !RO.filt; return; }
+    if (e.target.closest('[data-rofiltdone]')) { RO.filt = false; return pRotation(); }
+    if ((el = e.target.closest('[data-roall]'))) { RO.all = el.dataset.roall === '1'; return pRotation(); }
+    if (e.target.closest('[data-rofs]')) { RO.fs = !RO.fs; RO.z = { k: 1, cx: 100, cy: 100 }; document.documentElement.classList.toggle('ro-fs-on', RO.fs); return pRotation(); }
+    if (e.target.closest('[data-roexp]')) { RO.expOpen = !RO.expOpen; return pRotation(); }
+    if ((el = e.target.closest('[data-rolmore]'))) { RO.more[el.dataset.rolmore] = true; const l = $('.ro-list'); if (l) l.innerHTML = roList(roVisible()); return; }
+    if (e.target.closest('[data-rodkx]')) return roDockShow(null);
+    if ((el = e.target.closest('[data-rodkn]'))) return roDockStep(+el.dataset.rodkn);
+    if ((el = e.target.closest('.ro-pt[data-ros]'))) return roDockShow(el.dataset.ros); // a logo: its card under the chart
+    const svg = e.target.closest('.ro-svg');
+    if (svg) { const dot = e.target.closest('.ro-dot[data-ros]'), n = roCrowd(e.clientX, e.clientY), r = svg.getBoundingClientRect();
+      if (n >= 3 && RO.z.k < 6) { roZoom(2.2, e.clientX - r.left, e.clientY - r.top); return; } // a crowded spot: zoom there
+      return roDockShow(dot ? dot.dataset.ros : null); }
+  }
   if ((el = e.target.closest('.ro-pt[data-ros]'))) { if (innerWidth < 900 && RO.hov !== el.dataset.ros) { RO.hov = el.dataset.ros; return roTip(RO.hov, false); } return roPick(el.dataset.ros); } // phone: first tap = window, second = details
   if ((el = e.target.closest('[data-ros]'))) return roPick(el.dataset.ros);
   if (e.target.closest('[data-rox]')) { RO.sel = null; return pRotation(); }
   if ((el = e.target.closest('[data-rozoom]'))) { const k = el.dataset.rozoom; if (k === 'reset') { RO.z = { k: 1, cx: 100, cy: 100 }; pRotationChartOnly(); } else roZoom(k === 'in' ? 1.6 : 1 / 1.6); return; }
   if ((el = e.target.closest('[data-rotf]'))) { RO.tf = el.dataset.rotf; RO.z = { k: 1, cx: 100, cy: 100 }; roSave(); return pRotation(); }
   if ((el = e.target.closest('[data-rolens]'))) { RO.lens = el.dataset.rolens; RO.z = { k: 1, cx: 100, cy: 100 }; roSave(); return pRotation(); }
-  if ((el = e.target.closest('[data-rocat]'))) { RO.cat = el.dataset.rocat; RO.sel = null; RO.z = { k: 1, cx: 100, cy: 100 }; roSave(); return pRotation(); }
+  if ((el = e.target.closest('[data-rocat]'))) { RO.cat = el.dataset.rocat; RO.sel = null; RO.filt = false; RO.dock = null; /* phones: picking a filter closes the sheet */ RO.z = { k: 1, cx: 100, cy: 100 }; roSave(); return pRotation(); }
   if ((el = e.target.closest('[data-rolist]'))) { RO.list = el.dataset.rolist; return pRotation(); }
   if ((el = e.target.closest('[data-rogo]'))) { S.sel = el.dataset.rogo; try { localStorage.setItem('cw-sel', S.sel); } catch (er) {} return; }
   if (e.target.closest('[data-roretry]')) { RO.err = ''; return pRotation(); }
@@ -211,4 +268,8 @@ document.addEventListener('dblclick', (e) => { if (S.route !== 'rotation' || !(e
 document.addEventListener('keydown', (e) => { if (S.route !== 'rotation') return; const el = e.target.closest && e.target.closest('g[data-ros]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); roPick(el.dataset.ros); } if (e.key === 'Escape' && RO.sel) { RO.sel = null; pRotation(); } });
 document.addEventListener('focusin', (e) => { if (S.route !== 'rotation') return; const el = e.target.closest && e.target.closest('.ro-pt[data-ros]'); if (el) roTip(el.dataset.ros, el.dataset.ros === RO.sel); });
 document.addEventListener('input', (e) => { if (S.route !== 'rotation' || !e.target.matches('[data-roq]')) return; RO.q = e.target.value; const V = roVisible(), l = $('.ro-list'); roDraw(V); if (l) l.innerHTML = roList(V); });
-let roRz = 0; addEventListener('resize', () => { if (S.route !== 'rotation') return; cancelAnimationFrame(roRz); roRz = requestAnimationFrame(() => roDraw()); }, { passive: true });
+let roRz = 0, roWasMob = null; addEventListener('resize', () => { if (S.route !== 'rotation') return; cancelAnimationFrame(roRz); roRz = requestAnimationFrame(() => { const m = roMob(); if (roWasMob !== null && m !== roWasMob) { roWasMob = m; return pRotation(); } roWasMob = m; roDraw(); }); }, { passive: true });
+// phones: swipe the docked card for the next / previous coin
+let roSw = null;
+document.addEventListener('touchstart', (e) => { if (S.route !== 'rotation' || !e.target.closest('#roDock')) return; const t = e.touches[0]; roSw = { x: t.clientX, y: t.clientY }; }, { passive: true });
+document.addEventListener('touchend', (e) => { if (!roSw || S.route !== 'rotation') return; const t = e.changedTouches[0], dx = t.clientX - roSw.x, dy = t.clientY - roSw.y; roSw = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) roDockStep(dx < 0 ? 1 : -1); }, { passive: true });
