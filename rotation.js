@@ -3,15 +3,27 @@
    previous 60 days), the "residual momentum" professionals use. Data: data/rotation.json (scripts/build_rotation.mjs, GitHub Action).
    Every number comes from that file except the live price in the hover window (exchange ticker; the hourly CoinGecko price if it fails).
    v79: every coin is a logo (no names on the chart; point at one for its window), a strip above the chart says what is compared,
-   5-day tails fade towards the oldest day, zoom (wheel / pinch / buttons) and pan (drag), double-click resets. */
+   5-day tails fade towards the oldest day, zoom (wheel / pinch / buttons) and pan (drag), double-click resets.
+   v82: hourly live head. data/rotation-live.json (same Action, every hour) holds each coin's point with the bar still forming (today; this
+   week in the weekly view). When it sits on the same closed bars as rotation.json and is under 3 hours old, it becomes the coin's newest
+   tail point (dashed last step, "not closed yet" in the window), and the lists follow it. The "Live" pill switches back to closed bars only. */
 const RO = { d: null, err: '', req: null, sel: null, hov: null, list: 'top', px: {}, hp: null, z: { k: 1, cx: 100, cy: 100 }, ...(() => { try { return JSON.parse(localStorage.getItem('cw-rot') || '{}'); } catch (e) { return {}; } })() };
-RO.tf = RO.tf === 'w' ? 'w' : 'd'; Object.assign(RO, { all: false, expOpen: false, fs: false, filt: false, more: {}, dock: null }); RO.lens = RO.lens === 'ALPHA' ? 'ALPHA' : 'BTC'; RO.cat = RO.cat || 'all'; RO.q = ''; delete RO.bench;
+RO.tf = RO.tf === 'w' ? 'w' : 'd'; RO.lv = RO.lv !== false; Object.assign(RO, { all: false, expOpen: false, fs: false, filt: false, more: {}, dock: null }); RO.lens = RO.lens === 'ALPHA' ? 'ALPHA' : 'BTC'; RO.cat = RO.cat || 'all'; RO.q = ''; delete RO.bench;
 const roMob = () => innerWidth <= 560; // v80: phones get their own, lighter layout; desktop and tablets keep v79
-const roSave = () => { try { localStorage.setItem('cw-rot', JSON.stringify({ tf: RO.tf, lens: RO.lens, cat: RO.cat })); } catch (e) {} };
+const roSave = () => { try { localStorage.setItem('cw-rot', JSON.stringify({ tf: RO.tf, lens: RO.lens, cat: RO.cat, lv: RO.lv })); } catch (e) {} };
 const RQ = { L: ['Leading', 'นำ', '#22c55e'], W: ['Weakening', 'แผ่ว', '#f59e0b'], G: ['Lagging', 'ตาม', '#f05252'], I: ['Improving', 'ฟื้น', '#7c9cff'] };
 const roQ = (k) => XL(RQ[k][0], RQ[k][1]);
-function roLoad() { if (RO.req) return RO.req; return (RO.req = getJSON('data/rotation.json?t=' + Math.floor(Date.now() / 6e5)).then((d) => { RO.d = d; RO.err = ''; }).catch((e) => { RO.err = e.message; RO.req = null; })); }
-const roView = () => (RO.d && RO.d.views[`${RO.lens}.${RO.tf}`]) || { coins: [] };
+function roLoad() { if (RO.req) return RO.req; const t = Math.floor(Date.now() / 3e5);
+  return (RO.req = Promise.all([getJSON('data/rotation.json?t=' + t), getJSON('data/rotation-live.json?t=' + t).catch(() => null)]).then(([d, l]) => { RO.d = d; RO.live = l; RO.lvc = null; RO.err = ''; }).catch((e) => { RO.err = e.message; RO.req = null; })); }
+const roClosed = () => (RO.d && RO.d.views[`${RO.lens}.${RO.tf}`]) || { coins: [] };
+// the live points for this view, or null: missing, older than 3 hours, or built on other closed bars than rotation.json
+function roLiveV() { const L = RO.live, v = L && L.views && L.views[`${RO.lens}.${RO.tf}`], c = roClosed();
+  return v && v.base === c.asof && v.t > c.asof && Date.now() - Date.parse(L.updated) < 3 * 36e5 && Object.keys(v.coins).length ? v : null; }
+function roView() { const v = roClosed(), L = RO.lv ? roLiveV() : null; if (!L) return v; const ck = `${RO.lens}.${RO.tf}|${RO.live.updated}`; if (RO.lvc && RO.lvc.k === ck) return RO.lvc.v;
+  const coins = v.coins.map((c) => { const x = L.coins[c.s]; if (!x) return c; const [r, m, chg, usd, up] = x;
+    return { ...c, tail: c.tail.concat([[r, m]]).slice(-c.tail.length), q: r >= 100 && m >= 100 ? 'L' : r >= 100 ? 'W' : m < 100 ? 'G' : 'I', sc: +(r - 100 + m - 100).toFixed(2), chg, usd, up: !!up, px: (RO.live.px || {})[c.s] || c.px, lv: 1 }; }).sort((a, b) => b.sc - a.sc);
+  RO.lvc = { k: ck, v: { ...v, coins, live: L } }; return RO.lvc.v; }
+const roLiveAt = () => lTime(Date.parse(RO.live.updated));
 const roMine = () => new Set(S.cfg.map((t) => t.symbol));
 function roVisible() {
   const V = roView().coins, M = RO.d.coins, mine = roMine(), q = RO.q.trim().toUpperCase();
@@ -72,7 +84,7 @@ function roChart(V, W) {
     if (!unz && (X(h[0]) < pad.l || X(h[0]) > W - pad.r || Y(h[1]) < pad.t || Y(h[1]) > H - pad.b)) continue; // zoomed: its logo is out of view
     const Q = tl.map(ptOf);
     s += `<g class="ro-tl${on || c.s === pick ? ' on' : ''}${c.s === RO.sel || c.s === pick ? ' hov' : ''}" data-tl="${esc(c.s)}">` + tl.slice(0, -1).map((p, i) => { const a = Q[i], b = Q[i + 1], f = ((i + 1) / (tl.length - 1)).toFixed(2);
-      return `<line class="sg${a[2] || b[2] ? ' ox' : ''}" style="--f:${f}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}"/>${a[2] ? '' : `<circle class="sg" style="--f:${(i / (tl.length - 1) + 0.2).toFixed(2)}" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="${(1.6 + i * 0.5).toFixed(1)}" fill="${col}"/>`}`; }).join('') + '</g>'; }
+      return `<line class="sg${a[2] || b[2] ? ' ox' : ''}${c.lv && i === tl.length - 2 ? ' lv' : ''}" style="--f:${f}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}"/>${a[2] ? '' : `<circle class="sg" style="--f:${(i / (tl.length - 1) + 0.2).toFixed(2)}" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="${(1.6 + i * 0.5).toFixed(1)}" fill="${col}"/>`}`; }).join('') + '</g>'; }
   // logos: true spot, nudged at most 8 px away from a neighbour (a thin line goes back); zoom in for a crowded corner
   const R = ph && foc ? 11 : mob ? 9 : 10, P0 = V.map((c) => { const h = roHead(c), x0 = X(h[0]), y0 = Y(h[1]); return { c, x0, y0, x: x0, y: y0, r: c.s === RO.sel || c.s === pick ? R + 3 : R, o: x0 < pad.l || x0 > W - pad.r || y0 < pad.t || y0 > H - pad.b }; }).filter((p) => z.k <= 1.001 || !p.o);
   const P = foc ? P0.filter((p) => foc.has(p.c.s)) : P0;
@@ -99,7 +111,8 @@ const roKv = (l, v, k = '') => `<div class="ro-kv"${k ? ` data-rok="${k}"` : ''}
 function roRows(c) { // the numbers shared by the window and the detail card
   return roKv(XL('Price', 'ราคาล่าสุด'), `<b class="num" data-ropx="${esc(c.s)}">…</b>`, 'px') + roKv(roChgL(), roPct(c.chg), 'chg') + roKv(XL(`${roSpan()} in USD`, `${roSpan()} ราคา USD`), roPct(c.usd), 'usd')
     + roKv(XL('USD trend', 'แนวโน้มราคา'), `<b class="${c.up ? 'up' : 'mut'}">${esc(c.up ? XL('above its average', 'เหนือค่าเฉลี่ย') : XL('below its average', 'ใต้ค่าเฉลี่ย'))}</b>`)
-    + (c.beta != null ? roKv('Beta vs BTC', `<b class="num">${c.beta.toFixed(2)}</b>`, 'beta') : '') + roKv(XL('Heading', 'กำลังมุ่งไป'), `<b>${esc(roDirOf(c))}</b>`);
+    + (c.beta != null ? roKv('Beta vs BTC', `<b class="num">${c.beta.toFixed(2)}</b>`, 'beta') : '') + roKv(XL('Heading', 'กำลังมุ่งไป'), `<b>${esc(roDirOf(c))}</b>`)
+    + (c.lv ? roKv(XL('Newest point', 'จุดล่าสุด'), `<b class="ro-lvt">${esc(RO.tf === 'd' ? XL(`today, not closed · ${roLiveAt()}`, `วันนี้ ยังไม่ปิด · ${roLiveAt()}`) : XL(`this week, not closed · ${roLiveAt()}`, `สัปดาห์นี้ ยังไม่ปิด · ${roLiveAt()}`))}</b>`, 'lv') : '');
 }
 function roFillPx(s) { roPrice(s).then((r) => { $$(`[data-ropx="${s}"]`).forEach((el) => { el.innerHTML = r ? `${esc(px(r.p))} <small class="mut">${esc(r.src)}</small>` : '<span class="mut">–</span>'; }); }); }
 function roTip(s, pinned) {
@@ -179,35 +192,39 @@ function pRotation() {
   const d = RO.d, V = roVisible(), all = roView().coins, cats = Object.entries(all.reduce((a, c) => { const k = (d.coins[c.s] || {}).cat; if (k && k !== 'Other') a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]).map(([k]) => k);
   if (RO.sel && !V.some((c) => c.s === RO.sel)) RO.sel = null;
   const asof = new Date(roView().asof || Date.parse(d.asof)).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  const help = uiHelp(XL(`Strength = 100 + z-score of the series (price / BTC, or the alpha index) against its ${d.params[RO.tf].n}-bar mean; momentum = the same for its ${d.params[RO.tf].sm}-bar change. Ring: solid green = the USD price is above its ${RO.tf === 'd' ? '50-day' : '10-week'} average; dashed grey = it is not. Coins with under $${(d.liq / 1e6).toFixed(0)}M daily volume are left out, except yours. Data from Binance, OKX, Gate and Hyperliquid daily candles, rebuilt by a GitHub Action after each daily close.`,
-    `ความแข็ง = 100 + z-score ของอนุกรม (ราคา ÷ BTC หรือดัชนี alpha) เทียบค่าเฉลี่ย ${d.params[RO.tf].n} แท่ง · โมเมนตัม = แบบเดียวกันกับการเปลี่ยนแปลง ${d.params[RO.tf].sm} แท่ง · วงเขียวทึบ = ราคา USD เหนือค่าเฉลี่ย ${RO.tf === 'd' ? '50 วัน' : '10 สัปดาห์'} วงเทาเส้นประ = ไม่ใช่ · ไม่แสดงเหรียญที่วอลุ่มต่อวันต่ำกว่า $${(d.liq / 1e6).toFixed(0)}M ยกเว้นเหรียญของคุณ · ข้อมูลแท่งรายวันจาก Binance, OKX, Gate และ Hyperliquid คำนวณใหม่ด้วย GitHub Action หลังปิดแท่งทุกวัน`), XL('How Rotation is calculated', 'Rotation คำนวณยังไง'));
+  const help = uiHelp(XL(`Strength = 100 + z-score of the series (price / BTC, or the alpha index) against its ${d.params[RO.tf].n}-bar mean; momentum = the same for its ${d.params[RO.tf].sm}-bar change. Ring: solid green = the USD price is above its ${RO.tf === 'd' ? '50-day' : '10-week'} average; dashed grey = it is not. Coins with under $${(d.liq / 1e6).toFixed(0)}M daily volume are left out, except yours. Data from Binance, OKX, Gate and Hyperliquid daily candles, rebuilt by a GitHub Action every hour: the tail up to the last close never changes during the day; "Live" adds the bar still forming as the newest point (dashed), and it moves until the close.`,
+    `ความแข็ง = 100 + z-score ของอนุกรม (ราคา ÷ BTC หรือดัชนี alpha) เทียบค่าเฉลี่ย ${d.params[RO.tf].n} แท่ง · โมเมนตัม = แบบเดียวกันกับการเปลี่ยนแปลง ${d.params[RO.tf].sm} แท่ง · วงเขียวทึบ = ราคา USD เหนือค่าเฉลี่ย ${RO.tf === 'd' ? '50 วัน' : '10 สัปดาห์'} วงเทาเส้นประ = ไม่ใช่ · ไม่แสดงเหรียญที่วอลุ่มต่อวันต่ำกว่า $${(d.liq / 1e6).toFixed(0)}M ยกเว้นเหรียญของคุณ · ข้อมูลแท่งรายวันจาก Binance, OKX, Gate และ Hyperliquid คำนวณใหม่ด้วย GitHub Action ทุกชั่วโมง · หางถึงแท่งที่ปิดแล้วไม่เปลี่ยนระหว่างวัน · "สด" เพิ่มแท่งที่ยังไม่ปิดเป็นจุดล่าสุด (เส้นประ) ซึ่งจะขยับไปจนกว่าจะปิดแท่ง`), XL('How Rotation is calculated', 'Rotation คำนวณยังไง'));
   const seg = (k, opts) => `<div class="seg sm">${opts.map(([v, l]) => `<button type="button" data-ro${k}="${v}" aria-pressed="${RO[k] === v}">${esc(l)}</button>`).join('')}</div>`;
   const chips = [['all', XL('All', 'ทั้งหมด')], ['mine', XL('My coins', 'เหรียญของฉัน')], ...cats.map((k) => [k, k])].map(([k, l]) => `<button type="button" class="ro-chip" data-rocat="${esc(k)}" aria-pressed="${RO.cat === k}">${esc(l)}</button>`).join('');
-  const sel = RO.sel && V.find((c) => c.s === RO.sel), zoomed = RO.z.k > 1.001;
-  if (roMob()) return roPagePhone({ m, head, d, V, all, cats, sel, asof, help, seg, chips });
+  const sel = RO.sel && V.find((c) => c.s === RO.sel), zoomed = RO.z.k > 1.001, LV = roLiveV(), lvOn = !!(LV && RO.lv);
+  const now = RO.tf === 'd' ? XL('today', 'วันนี้') : XL('this week', 'สัปดาห์นี้');
+  const pill = LV ? `<button type="button" class="ro-lv${lvOn ? ' on' : ''}" data-rolv aria-pressed="${lvOn}" title="${esc(lvOn ? XL(`Showing ${now} so far (not closed). Tap for closed bars only.`, `แสดง${now}ถึงตอนนี้ (ยังไม่ปิด) แตะเพื่อดูเฉพาะแท่งที่ปิดแล้ว`) : XL(`Closed bars only. Tap to add ${now} so far.`, `แสดงเฉพาะแท่งที่ปิดแล้ว แตะเพื่อรวม${now}`))}"><i></i>${esc(XL('Live', 'สด'))}</button>` : '';
+  const upd = lvOn ? XL(` + ${now} to ${roLiveAt()}`, ` + ${now}ถึง ${roLiveAt()}`) : '';
+  const lvLeg = lvOn ? `<span><i class="lvl"></i>${esc(XL(`${now}, not closed`, `${now} ยังไม่ปิด`))}</span>` : '';
+  if (roMob()) return roPagePhone({ m, head, d, V, all, cats, sel, asof, help, seg, chips, pill, upd, lvLeg });
   m.innerHTML = `<div class="page ro" id="roPg">${head}
-    <div class="ro-top"><p class="sub ro-asof">${esc(XL(`${RO.tf === 'd' ? 'Daily' : 'Weekly'} · data to ${asof} · ${all.length} coins · updated once a day`, `${RO.tf === 'd' ? 'รายวัน' : 'รายสัปดาห์'} · ข้อมูลถึง ${asof} · ${all.length} เหรียญ · อัปเดตวันละครั้ง`))} ${help}</p>
+    <div class="ro-top"><p class="sub ro-asof">${esc(XL(`${RO.tf === 'd' ? 'Daily' : 'Weekly'} · closed to ${asof}${upd} · ${all.length} coins · updated hourly`, `${RO.tf === 'd' ? 'รายวัน' : 'รายสัปดาห์'} · ปิดแท่งถึง ${asof}${upd} · ${all.length} เหรียญ · อัปเดตทุกชั่วโมง`))} ${pill} ${help}</p>
       <div class="ro-ctl">${seg('tf', [['d', XL('Daily', 'รายวัน')], ['w', XL('Weekly', 'รายสัปดาห์')]])}${seg('lens', [['BTC', XL('vs BTC', 'เทียบ BTC')], ['ALPHA', XL('Alpha (BTC removed)', 'Alpha (ตัดผล BTC)')]])}</div></div>
     <div class="ro-bar"><div class="ro-chips">${chips}</div><input class="input ro-search" type="search" placeholder="${esc(XL('Find a coin', 'ค้นหาเหรียญ'))}" value="${esc(RO.q)}" data-roq aria-label="${esc(XL('Find a coin', 'ค้นหาเหรียญ'))}"></div>
     <div class="ro-grid"><section class="card ro-ch">${roExplain()}<div class="ro-cw"><div id="roCh"></div><div class="ro-tip" id="roTip" hidden></div></div>${V.length ? '' : `<p class="mut ro-empty">${esc(XL('No coin matches.', 'ไม่มีเหรียญที่ตรงกับตัวกรอง'))}</p>`}
-      <div class="ro-leg"><span><i class="ring up"></i>${esc(XL('USD price in an uptrend', 'ราคา USD ขาขึ้น'))}</span><span><i class="ring dn"></i>${esc(XL('USD price falling', 'ราคา USD ขาลง'))}</span><span><i class="ring out"></i>${esc(XL('beyond the edge', 'เกินขอบกราฟ'))}</span><span class="mut">${esc(XL(`tail = last 5 ${RO.tf === 'd' ? 'days' : 'weeks'}, faint = older · scroll or pinch to zoom, drag to move`, `หาง = ${RO.tf === 'd' ? '5 วัน' : '5 สัปดาห์'}ล่าสุด จาง = เก่ากว่า · หมุนล้อหรือถ่างนิ้วเพื่อซูม ลากเพื่อเลื่อน`))}</span></div></section>
+      <div class="ro-leg"><span><i class="ring up"></i>${esc(XL('USD price in an uptrend', 'ราคา USD ขาขึ้น'))}</span><span><i class="ring dn"></i>${esc(XL('USD price falling', 'ราคา USD ขาลง'))}</span><span><i class="ring out"></i>${esc(XL('beyond the edge', 'เกินขอบกราฟ'))}</span>${lvLeg}<span class="mut">${esc(XL(`tail = last 5 ${RO.tf === 'd' ? 'days' : 'weeks'}, faint = older · scroll or pinch to zoom, drag to move`, `หาง = ${RO.tf === 'd' ? '5 วัน' : '5 สัปดาห์'}ล่าสุด จาง = เก่ากว่า · หมุนล้อหรือถ่างนิ้วเพื่อซูม ลากเพื่อเลื่อน`))}</span></div></section>
       <aside class="ro-side">${sel ? `<section class="card ro-dcard">${roDetail(sel)}</section>` : ''}<section class="card ro-list">${roList(V)}</section></aside></div>
     ${roBt()}
     <div class="ro-sheet" id="roSheet"${sel && innerWidth < 900 ? '' : ' hidden'}>${sel ? roDetail(sel) : ''}</div></div>`;
   roDraw(V); if (sel) roFillPx(sel.s);
 }
-function roPagePhone({ m, head, d, V, all, cats, sel, asof, help, seg, chips }) {
+function roPagePhone({ m, head, d, V, all, cats, sel, asof, help, seg, chips, pill, upd, lvLeg }) {
   const fl = RO.cat === 'all' && !RO.q.trim() ? '' : RO.cat === 'mine' ? XL('Mine', 'ของฉัน') : RO.cat !== 'all' ? RO.cat : `“${RO.q.trim()}”`;
   const one = RO.lens === 'ALPHA' ? XL('Alpha (BTC removed) · right = more alpha · up = speeding up', 'Alpha (ตัดผล BTC) · ขวา = alpha สูง · บน = เร่งขึ้น') : XL('vs BTC · right = stronger · up = speeding up', 'เทียบ BTC · ขวา = แข็งกว่า · บน = เร่งขึ้น');
   const z = RO.z.k > 1.001, n = V.length, nf = roFocus(V).size;
   m.innerHTML = `<div class="page ro ro-ph" id="roPg">${head}
-    <p class="sub ro-asof">${esc(XL(`${RO.tf === 'd' ? 'Daily' : 'Weekly'} · to ${asof} · ${all.length} coins`, `${RO.tf === 'd' ? 'รายวัน' : 'รายสัปดาห์'} · ถึง ${asof} · ${all.length} เหรียญ`))}</p>
+    <p class="sub ro-asof">${esc(XL(`${RO.tf === 'd' ? 'Daily' : 'Weekly'} · to ${asof}${upd} · ${all.length} coins`, `${RO.tf === 'd' ? 'รายวัน' : 'รายสัปดาห์'} · ถึง ${asof}${upd} · ${all.length} เหรียญ`))} ${pill}</p>
     <div class="ro-ctl1">${seg('tf', [['d', XL('Daily', 'รายวัน')], ['w', XL('Weekly', 'สัปดาห์')]])}${seg('lens', [['BTC', 'BTC'], ['ALPHA', 'Alpha']])}<button type="button" class="ro-fbtn${fl ? ' on' : ''}" data-rofilt aria-expanded="${RO.filt}">${esc(XL('Filter', 'ตัวกรอง'))}${fl ? ` <b>${esc(fl)}</b>` : ''}</button></div>
     <section class="card ro-ch${RO.fs ? ' fs' : ''}"><div class="ro-exp1"><span>${esc(one)}</span><button type="button" class="ro-ib" data-roexp aria-expanded="${RO.expOpen}" aria-label="${esc(XL('How to read', 'อ่านยังไง'))}">i</button></div>${RO.expOpen ? roExplain().replace(/<span class="ro-zb2">[\s\S]*?<\/span><\/div><\/div>$/, '</div></div>') + `<div class="ro-hlp">${help}</div>` : ''}
       <div class="ro-tb"><div class="seg sm">${[[false, XL(`Top ${nf}`, `เด่น ${nf}`)], [true, XL(`All ${n}`, `ทั้งหมด ${n}`)]].map(([v, l]) => `<button type="button" data-roall="${v ? 1 : 0}" aria-pressed="${RO.all === v}">${esc(l)}</button>`).join('')}</div>
         <span class="ro-zb2"><button type="button" data-rozoom="in" aria-label="${esc(XL('Zoom in', 'ซูมเข้า'))}">+</button><button type="button" data-rozoom="reset" aria-label="${esc(XL('Reset zoom', 'กลับขนาดเดิม'))}"${z ? '' : ' disabled'}>⟲</button><button type="button" data-rofs aria-pressed="${RO.fs}" aria-label="${esc(RO.fs ? XL('Exit full screen', 'ออกจากเต็มจอ') : XL('Full screen', 'เต็มจอ'))}">${RO.fs ? '✕' : '⛶'}</button></span></div>
       <div class="ro-cw"><div id="roCh"></div></div>${V.length ? '' : `<p class="mut ro-empty">${esc(XL('No coin matches.', 'ไม่มีเหรียญที่ตรงกับตัวกรอง'))}</p>`}
-      <div class="ro-leg ro-leg1"><span><i class="ring up"></i>${esc(XL('USD up', 'ขาขึ้น'))}</span><span><i class="ring dn"></i>${esc(XL('USD down', 'ขาลง'))}</span><span class="mut">${esc(XL('tap a crowded spot to zoom', 'แตะจุดที่แน่นเพื่อซูม'))}</span></div>
+      <div class="ro-leg ro-leg1"><span><i class="ring up"></i>${esc(XL('USD up', 'ขาขึ้น'))}</span><span><i class="ring dn"></i>${esc(XL('USD down', 'ขาลง'))}</span>${lvLeg}<span class="mut">${esc(XL('tap a crowded spot to zoom', 'แตะจุดที่แน่นเพื่อซูม'))}</span></div>
       <div class="ro-dock" id="roDock" hidden></div></section>
     <section class="card ro-list">${roList(V)}</section>
     ${roBt()}
@@ -249,6 +266,7 @@ document.addEventListener('click', (e) => {
   if ((el = e.target.closest('[data-ros]'))) return roPick(el.dataset.ros);
   if (e.target.closest('[data-rox]')) { RO.sel = null; return pRotation(); }
   if ((el = e.target.closest('[data-rozoom]'))) { const k = el.dataset.rozoom; if (k === 'reset') { RO.z = { k: 1, cx: 100, cy: 100 }; pRotationChartOnly(); } else roZoom(k === 'in' ? 1.6 : 1 / 1.6); return; }
+  if (e.target.closest('[data-rolv]')) { RO.lv = !RO.lv; RO.lvc = null; roSave(); return pRotation(); }
   if ((el = e.target.closest('[data-rotf]'))) { RO.tf = el.dataset.rotf; RO.z = { k: 1, cx: 100, cy: 100 }; roSave(); return pRotation(); }
   if ((el = e.target.closest('[data-rolens]'))) { RO.lens = el.dataset.rolens; RO.z = { k: 1, cx: 100, cy: 100 }; roSave(); return pRotation(); }
   if ((el = e.target.closest('[data-rocat]'))) { RO.cat = el.dataset.rocat; RO.sel = null; RO.filt = false; RO.dock = null; /* phones: picking a filter closes the sheet */ RO.z = { k: 1, cx: 100, cy: 100 }; roSave(); return pRotation(); }

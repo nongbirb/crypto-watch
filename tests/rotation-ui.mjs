@@ -21,6 +21,7 @@ const tailsEnd = (p) => p.evaluate(() => [...document.querySelectorAll('.ro-tl.o
 const marks = (p) => p.$$eval('.ro-pt', (e) => e.map((x) => x.dataset.ros));
 for (const [vp, nm] of [[{ width: 1280, height: 1000 }, 'desktop'], [{ width: 768, height: 1000 }, 'tablet']]) for (const lang of ['en', 'th']) { // v80: phones have their own block below
   const tag = `${nm}-${lang}`, ph = nm !== 'desktop', c = await b.newContext({ viewport: vp, serviceWorkers: 'block', hasTouch: ph });
+  await c.route('**/data/rotation-live.json*', (r) => r.abort()); // closed bars only here; the live head has its own block below
   await c.addInitScript((l) => { if (sessionStorage.getItem('i')) return; sessionStorage.setItem('i', 1); localStorage.setItem('cw-lang', l); localStorage.removeItem('cw-rot'); }, lang);
   const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(String(e)));
   await p.goto(B + 'index.html#/rotation'); await p.waitForSelector('.ro-svg', { timeout: 60000 }); await p.waitForTimeout(800);
@@ -81,6 +82,7 @@ for (const [vp, nm] of [[{ width: 1280, height: 1000 }, 'desktop'], [{ width: 76
 // zoom, docked card with next / previous, full screen, five rows per list group, folded backtest
 for (const [w, h] of [[390, 844], [360, 780]]) for (const lang of ['en', 'th']) {
   const tag = `phone${w}-${lang}`, c = await b.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block', hasTouch: true });
+  await c.route('**/data/rotation-live.json*', (r) => r.abort()); // closed bars only here; the live head has its own block below
   await c.addInitScript((l) => { if (sessionStorage.getItem('i')) return; sessionStorage.setItem('i', 1); localStorage.setItem('cw-lang', l); localStorage.removeItem('cw-rot'); }, lang);
   const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(String(e)));
   await p.goto(B + 'index.html#/rotation'); await p.waitForSelector('.ro-svg', { timeout: 60000 }); await p.waitForTimeout(800);

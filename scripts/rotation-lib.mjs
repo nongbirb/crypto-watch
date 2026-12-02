@@ -71,3 +71,46 @@ export function backtest(all, h, step) {
     out[g] = { ex: +(m * 100).toFixed(2), win: +((v.filter((x) => x > 0).length / v.length) * 100).toFixed(0), n: v.length, t: sd ? +(m / (sd / Math.sqrt(v.length))).toFixed(1) : 0 }; }
   return { ...out, from: dates.length ? dates[0] : null };
 }
+/* v82 live head: the current, unfinished week as a provisional last bar. Completed weeks exactly as weekly(); the week still forming
+   (Monday 00:00 UTC to the latest bar) is appended with its bars so far. Used only for the hourly "today / this week, not closed" point. */
+export function weeklyLive(k, now = Date.now()) {
+  const day = Math.floor(now / 864e5) * 864e5, ws = day - ((new Date(day).getUTCDay() + 6) % 7) * 864e5, cur = k.filter((x) => x.t >= ws), done = weekly(k.filter((x) => x.t < ws), now);
+  if (!cur.length) return done;
+  const w = { t: ws, o: cur[0].o, h: -Infinity, l: Infinity, c: 0, q: 0, n: 0 }; for (const x of cur) { w.h = Math.max(w.h, x.h); w.l = Math.min(w.l, x.l); w.c = x.c; w.q += x.q || 0; w.n++; if (x.a != null) { w.a = x.a; w.beta = x.beta; } }
+  return done.concat([w]);
+}
+/* v82 Volatility (closed daily bars). rv = annualised standard deviation of daily log returns (30 and 7 days), in %.
+   Rank = where today's value sits among the past `look` days of the same coin (0 = calmest of the year, 100 = wildest).
+   Squeeze = Bollinger band width (20 days, ±2 sd, as a share of the 20-day average) at or below its own `sq`th percentile of the year:
+   the price has been unusually quiet for that coin. Ranks need `look` + 30 bars; a younger coin gets the rv numbers only. */
+export const VOL = { rv: 30, rvs: 7, bb: 20, look: 365, sq: 10, h: 7, step: 7 };
+const sdv = (a) => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); };
+export function volSeries(k, P = VOL) { // per bar: rv30, rv7, bbw (null until enough bars)
+  const lr = k.map((x, i) => (i ? Math.log(x.c / k[i - 1].c) : null)), out = [];
+  for (let i = 0; i < k.length; i++) {
+    const rv = (n) => (i >= n ? sdv(lr.slice(i - n + 1, i + 1)) * Math.sqrt(365) * 100 : null);
+    let bbw = null; if (i >= P.bb - 1) { const w = k.slice(i - P.bb + 1, i + 1).map((x) => x.c), m = w.reduce((a, b) => a + b, 0) / w.length, sd = Math.sqrt(w.reduce((a, b) => a + (b - m) ** 2, 0) / w.length); bbw = m > 0 ? (4 * sd) / m * 100 : null; }
+    out.push({ t: k[i].t, c: k[i].c, rv30: rv(P.rv), rv7: rv(P.rvs), bbw });
+  }
+  return out;
+}
+const rankAt = (S, i, key, look) => { if (i < look - 1 || S[i][key] == null) return null; let n = 0, le = 0; for (let j = i - look + 1; j <= i; j++) { const v = S[j][key]; if (v == null) return null; n++; if (v <= S[i][key]) le++; } return Math.round((le / n) * 100); };
+export function volSnap(k, P = VOL) {
+  const S = volSeries(k, P), i = S.length - 1; if (i < P.rv + 1) return null; const h = S[i], rvp = rankAt(S, i, 'rv30', P.look), bbp = rankAt(S, i, 'bbw', P.look);
+  let sqd = 0; for (let j = i; j >= 0; j--) { const b = rankAt(S, j, 'bbw', P.look); if (b == null || b > P.sq) break; sqd++; }
+  return { rv30: +h.rv30.toFixed(1), rv7: +h.rv7.toFixed(1), rvp, bbp, sqz: bbp != null && bbp <= P.sq, sqd, t: h.t };
+}
+/* Backtest of the squeeze: every `step` days per coin (dates on a fixed weekly grid, so samples do not overlap), the absolute price
+   move over the next `h` days. Compared: squeeze dates vs all dates, in % and in units of what the coin's own 30-day volatility implied
+   (|move| ÷ (rv30 × sqrt(h/365))). Survivors only (today's universe). */
+export function volBacktest(all, P = VOL) {
+  const ev = { sq: [], all: [] };
+  for (const k of Object.values(all)) { const S = volSeries(k, P);
+    for (let i = P.look + P.bb; i + P.h < S.length; i++) { if (Math.floor(S[i].t / 864e5) % P.step) continue; const b = S[i + P.h]; if (b.t - S[i].t !== P.h * 864e5 || S[i].rv30 == null) continue;
+      const mv = Math.abs(b.c / S[i].c - 1), x = { mv, nz: mv / ((S[i].rv30 / 100) * Math.sqrt(P.h / 365)), up: b.c > S[i].c }, bp = rankAt(S, i, 'bbw', P.look);
+      if (bp == null) continue; ev.all.push(x); if (bp <= P.sq) ev.sq.push(x); } }
+  const sum = (a) => { if (!a.length) return null; const m = (f) => a.reduce((s, x) => s + f(x), 0) / a.length; return { n: a.length, mv: +(m((x) => x.mv) * 100).toFixed(2), nz: +m((x) => x.nz).toFixed(2), up: Math.round(m((x) => +x.up) * 100) }; };
+  const sq = sum(ev.sq), al = sum(ev.all); let t = null;
+  if (sq && al && ev.sq.length > 2) { const a = ev.sq.map((x) => x.nz), b = ev.all.map((x) => x.nz), va = sdv(a) ** 2 / a.length, vb = sdv(b) ** 2 / b.length; t = +((sq.nz - al.nz) / Math.sqrt(va + vb)).toFixed(1); }
+  return { sq, all: al, t, h: P.h };
+}

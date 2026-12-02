@@ -45,3 +45,24 @@ A relative rotation graph: which coins are getting stronger or weaker against BT
 - **The range:** it now also holds the whole 5-step tails of the leaders (the tails drawn by default), growing at most 1.8× past the percentile range.
 - **A point still beyond the edge:** unzoomed, it is drawn on the edge with a dashed segment, so the tail runs to the pinned logo. Zoomed in, the tail of a coin out of view is not drawn.
 - **On phones:** a coin drawn with a tail is always a logo.
+
+## v82: hourly live head, volatility
+
+**Live head.** The Action now runs every hour (`41 * * * *`).
+- **When a new UTC day has closed:** the first run rebuilds `data/rotation.json` (closed bars, backtest) and `data/vol.json`. Later runs leave both alone, so the closed tails never change during the day.
+- **Every run:** writes `data/rotation-live.json`. It holds the same maths with the bar still forming appended: today for the daily view, and this week so far (from Monday 00:00 UTC) for the weekly view.
+- **Per coin and view:** `[strength, momentum, change vs BTC, change in USD, USD trend]`, plus `base` (the closed bar it extends) and `t`.
+- **Page behaviour:** the page uses the file only when `base` equals the closed view's `asof` and the file is under 3 hours old. The live point then becomes the coin's newest tail point, the last step is dashed, and the window says "today, not closed · time". The lists and quadrants follow it.
+- **The "Live" pill** switches back to closed bars only, and the choice is remembered.
+- **No look-ahead:** appending the forming bar leaves every closed point unchanged (tested in `tests/rotation.mjs`).
+
+**Volatility** (`data/vol.json`, Screener).
+- **Volatility (`rv30`, `rv7`):** the annualised standard deviation of daily log returns, over 30 and 7 days.
+- **Rank** = the share of the past 365 days whose 30-day volatility was at or below today's (0 = calmest of its year).
+- **Squeeze** = Bollinger band width (20 days, ±2 sd, ÷ the 20-day average) at or below its own 10th percentile of the past year. `sqd` = the number of days in a row.
+
+**Squeeze backtest.** Every 7 days per coin, on a fixed weekly grid, it looks at the absolute move over the next 7 days.
+- First build (98 coins, 1,839 squeezes): after a squeeze the average move was 7.5%, against 8.5% on every date. So a squeezed coin still moved less than a typical one.
+- Measured in units of what its own quiet 30-day volatility implied, the move was 1.13× (every date: 1.00×, t 4.4). So the quiet tends to end.
+- The direction was up 45% and down 55%: no direction.
+- The page states all three.
