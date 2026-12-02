@@ -1,8 +1,10 @@
 name: rotation data
 # Rotation page (v78): once per closed UTC day, the relative rotation graph of the Market-health top 100 + the watchlist against BTC and
 # ETH, daily and weekly, plus its backtest (scripts/build_rotation.mjs -> data/rotation.json). v79: the ETH view became Alpha (beta-adjusted vs BTC). Keyless: Binance vision, OKX, Gate, Hyperliquid.
+# v82: every hour. data/rotation-live.json (the bar still forming as a provisional head) every run; data/rotation.json and data/vol.json
+# (volatility for the Screener) only when a new day has closed, so the closed tails never change during the day.
 on:
-  schedule: [{ cron: '41 0 * * *' }, { cron: '41 6 * * *' }]   # after the daily close; the second run is a backup if the first was skipped
+  schedule: [{ cron: '41 * * * *' }]   # hourly; the first run after 00:00 UTC rebuilds the closed files, a skipped run is caught up by the next
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: rotation, cancel-in-progress: false }
@@ -16,14 +18,16 @@ jobs:
         with: { node-version: 20 }
       - name: Build
         run: node scripts/build_rotation.mjs
-      - name: Check (benchmarks, enough coins, every view fresh)
+      - name: Check (benchmarks, enough coins, every view fresh; live file fresh)
         run: |
+          node -e "const l=require('./data/rotation-live.json'),v=require('./data/vol.json');const n=Object.keys(((l.views||{})['BTC.d']||{}).coins||{}).length;
+          if((Date.now()-Date.parse(l.updated))>2*36e5||(n<40&&l.views['BTC.d'])||Object.keys(v.coins).length<40){console.error('live/vol rejected',n,Object.keys(v.coins).length);process.exit(1)}console.log('live ok',n,'vol',Object.keys(v.coins).length)"
           node -e "const d=require('./data/rotation.json'),ok=['BTC.d','BTC.w','ALPHA.d','ALPHA.w'].every(k=>d.views[k]&&d.views[k].coins.length>=40);const age=(Date.now()-Date.parse(d.asof))/864e5;
           if(!ok||age>2.5){console.error('rotation.json rejected', Object.fromEntries(Object.entries(d.views).map(([k,v])=>[k,v.coins.length])), 'age', age);process.exit(1)}console.log('ok', d.asof)"
       - name: Commit
         run: |
           git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/rotation.json
+          git add data/rotation.json data/rotation-live.json data/vol.json
           git diff --cached --quiet && exit 0
           git commit -m "data: rotation (Actions)"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1

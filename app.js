@@ -6,7 +6,11 @@ const CG = 'https://api.coingecko.com/api/v3';
 const VERSION = '2.1';
 const S = { cfg: [], defaults: [], judg: null, cal: null, cg: {}, global: null, fng: null, sel: null, tab: 'chart', tf: '1D',
   errors: {}, lastOk: 0, ws: {}, charts: [], busy: false, route: 'markets', calView: 'list', calFilter: 'all', calMine: null, calPast: false, calMonth: null, calPick: null, jFilter: 'open' };
-let LANG = (() => { try { return localStorage.getItem('cw-lang') || 'en'; } catch (e) { return 'en'; } })();
+/* v82 language: a ?lang=th|en link wins (and is remembered), then the saved choice, then the device's own language order (first of
+   Thai or English), else English. The switch is the globe in the header (phones, tablets) and beside the logo (desktop); Settings too. */
+let LANG = (() => { try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'th' || q === 'en') { try { localStorage.setItem('cw-lang', q); } catch (e) {} return q; } } catch (e) {}
+  try { const s = localStorage.getItem('cw-lang'); if (s === 'th' || s === 'en') return s; } catch (e) {}
+  const nl = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).map((x) => String(x).slice(0, 2).toLowerCase()); return nl.find((x) => x === 'th' || x === 'en') || 'en'; })();
 const T = (k) => (I18N[LANG] && I18N[LANG][k] !== undefined ? I18N[LANG][k] : I18N.en[k] !== undefined ? I18N.en[k] : k);
 /* pick localized text from a judgment/calendar object: obj.th[key] (or obj['th_'+key]) when Thai */
 const L = (o, k) => { if (!o) return ''; if (LANG === 'th') { const v = (o.th && o.th[k]) ?? o['th_' + k]; if (v != null && v !== '') return v; } return o[k]; };
@@ -219,10 +223,10 @@ function renderShell() {
   $('#tabBar').innerHTML = items.join('') + `<button class="tb-more ${MORE.includes(S.route) ? 'on' : ''}" data-gear aria-haspopup="true" aria-expanded="false">${svg('more')}<span>${esc(T('more'))}</span></button>`;
   $('#pageTitle').textContent = T(S.route);
   $('#gearMenu').innerHTML = `${moreGroups().map(([g, rs]) => `<div class="gm-sep">${esc(g)}</div>` + rs.map((r) => `<a href="#/${r}" ${S.route === r ? 'aria-current="page"' : ''}>${svg(r, 18)}<span>${esc(T(r))}</span></a>`).join('')).join('')}<hr>
-    <div class="gm-row"><span>${esc(T('language'))}</span><div class="seg sm"><button data-lang="en" aria-pressed="${LANG === 'en'}">EN</button><button data-lang="th" aria-pressed="${LANG === 'th'}">ไทย</button></div></div>
     <div class="gm-row"><span>${esc(T('theme'))}</span><div class="seg sm">${['auto', 'light', 'dark'].map((k) => `<button data-theme="${k}" aria-pressed="${store.get('cw-theme-v', 'auto') === k}">${esc(T(k))}</button>`).join('')}</div></div>`;
   $$('[data-langsw]').forEach((el) => el.innerHTML = `<button data-lang="en" aria-pressed="${LANG === 'en'}">EN</button><button data-lang="th" aria-pressed="${LANG === 'th'}">ไทย</button>`);
   $$('[data-i]').forEach((el) => el.textContent = T(el.dataset.i));
+  $$('[data-langm] .lang-cur').forEach((el) => { el.textContent = LANG === 'th' ? 'TH' : 'EN'; }); $$('[data-langm]').forEach((b) => b.setAttribute('aria-label', LANG === 'th' ? 'ภาษา · Language: ไทย' : 'Language · ภาษา: English'));
   renderStatus();
 }
 function renderStatus() {
@@ -267,7 +271,7 @@ function deepLink(m) {
   if (S.route === 'screener' && m[2] && typeof PRESETS !== 'undefined' && PRESETS[m[2]] && S.sc) { S.sc.preset = m[2]; scSave(); }
 }
 /* Lazy-loaded modules (Flows map, Wallets): fetched on first use only. */
-const ASSETV = 81, LAZY = {};
+const ASSETV = 82, LAZY = {};
 const loadJS = (name) => LAZY[name] || (LAZY[name] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = `min/${name}.js?v=${ASSETV}`; s.onload = ok; s.onerror = () => { delete LAZY[name]; no(new Error(name + '.js failed to load')); }; document.body.appendChild(s); }));
 const pBreadthL = () => loadJS('health-core').then(() => loadJS('health')).then(() => { if (S.route === 'breadth') pBreadth(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 const pRotationL = () => loadJS('rotation').then(() => { if (S.route === 'rotation') pRotation(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v78 Rotation page
@@ -790,15 +794,17 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('.ui-help')) return;
   const q = (s) => e.target.closest(s);
   let el;
-  if ((el = q('[data-gear]'))) { const m = $('#gearMenu'); if (m.hidden) openGear(el); else closeGear(); return; }
+  if ((el = q('[data-gear]'))) { closeLang(); const m = $('#gearMenu'); if (m.hidden) openGear(el); else closeGear(); return; }
   if (!q('#gearMenu') && !$('#gearMenu').hidden) closeGear();
+  if ((el = q('[data-langm]'))) { const m = $('#langMenu'); if (m.hidden) openLang(el); else closeLang(); return; }
+  if (!q('#langMenu') && !$('#langMenu').hidden) closeLang();
   if ((el = q('[data-sel]'))) { const fromTable = !el.hasAttribute('data-chip'); select(el.dataset.sel); if (fromTable) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if ((el = q('[data-tab]'))) { S.tab = el.dataset.tab; $$('[data-tab]').forEach((x) => x.setAttribute('aria-selected', x.dataset.tab === S.tab)); return renderTab(tokBySym(S.sel)); }
   if ((el = q('[data-tf]'))) { S.tf = el.dataset.tf; return renderTab(tokBySym(S.sel)); }
   if (q('[data-fngretry]')) { S.errors.fng = null; renderMarketTop(); loadGlobal().then(() => { if (S.route === 'markets') renderMarketTop(); }); return; }
   if ((el = q('[data-retry]'))) { const t = tokBySym(el.dataset.retry); t.err = null; render(); loadToken(t).then(() => render(true)); return; }
   if ((el = q('[data-refresh]'))) return refreshAll(true);
-  if ((el = q('[data-lang]'))) { LANG = el.dataset.lang; try { localStorage.setItem('cw-lang', LANG); } catch (er) {} const d = $('#detail'); if (d) d.dataset.sym = ''; render(); return; }
+  if ((el = q('[data-lang]'))) { const fromMenu = !!q('#langMenu'), btn = LANG_BTN; closeLang(); LANG = el.dataset.lang; try { localStorage.setItem('cw-lang', LANG); } catch (er) {} const d = $('#detail'); if (d) d.dataset.sym = ''; render(); if (fromMenu && btn && btn.isConnected) btn.focus(); return; }
   if ((el = q('[data-theme]')) && el.tagName === 'BUTTON') { applyTheme(el.dataset.theme); render(); return; }
   if ((el = q('[data-mv]'))) { const [i, dd] = el.dataset.mv.split(':').map(Number); const a = S.cfg; [a[i], a[i + dd]] = [a[i + dd], a[i]]; saveCfg(); pWatchlist(); return; }
   if ((el = q('[data-rm]'))) { const s = el.dataset.rm; if (S.cfg.length <= 1) return; S.cfg = S.cfg.filter((t) => t.symbol !== s); if (S.sel === s) S.sel = S.cfg[0].symbol; saveCfg(); syncWS(); toast(T('removed')(s)); pWatchlist(); return; }
@@ -818,7 +824,19 @@ document.addEventListener('click', (e) => {
 });
 function openGear(btn) { const m = $('#gearMenu'), r = btn.getBoundingClientRect(); m.hidden = false; m.style.top = (r.bottom + 6 > innerHeight - 260 ? Math.max(8, r.top - m.offsetHeight - 6) : r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + 'px'; $$('[data-gear]').forEach((b) => b.setAttribute('aria-expanded', 'true')); }
 function closeGear() { const m = $('#gearMenu'); if (m) m.hidden = true; $$('[data-gear]').forEach((b) => b.setAttribute('aria-expanded', 'false')); }
-addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGear(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeGear(); if (!$('#langMenu').hidden) { closeLang(); if (LANG_BTN) LANG_BTN.focus(); } } });
+/* v82 language menu: native names, the current one checked; arrow keys move, Esc closes and returns focus to the globe */
+let LANG_BTN = null;
+function openLang(btn) { closeGear(); const m = $('#langMenu'); LANG_BTN = btn;
+  const it = [['en', 'English', XL('English', 'อังกฤษ')], ['th', 'ไทย', XL('Thai', 'ภาษาไทย')]];
+  m.innerHTML = `<div class="lm-h">${esc(XL('Language', 'ภาษา'))}</div>` + it.map(([k, n, sub]) => `<button type="button" role="menuitemradio" aria-checked="${LANG === k}" data-lang="${k}" lang="${k}"><span class="lm-n">${n}</span><span class="lm-s">${esc(sub)}</span><svg class="lm-c" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
+  m.hidden = false; const r = btn.getBoundingClientRect(), side = !!btn.closest('.side');
+  m.style.top = r.bottom + 6 + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, side ? r.left : r.right - m.offsetWidth)) + 'px';
+  btn.setAttribute('aria-expanded', 'true'); const cur = m.querySelector('[aria-checked="true"]'); if (cur) cur.focus(); }
+function closeLang() { const m = $('#langMenu'); if (m) m.hidden = true; $$('[data-langm]').forEach((b) => b.setAttribute('aria-expanded', 'false')); }
+document.addEventListener('keydown', (e) => { const m = $('#langMenu'); if (!m || m.hidden || !m.contains(document.activeElement)) return; const b = [...m.querySelectorAll('[data-lang]')], i = b.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); b[(i + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus(); } else if (e.key === 'Tab') closeLang(); });
+addEventListener('resize', closeLang, { passive: true });
 addEventListener('hashchange', route);
 addEventListener('scroll', () => $('#top').classList.toggle('scrolled', scrollY > 4), { passive: true });
 addEventListener('online', () => { renderStatus(); refreshAll(); });
