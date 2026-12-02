@@ -186,6 +186,7 @@ function roExplain() { // what is compared and how to read it, in one strip abov
 /* ---------- page ---------- */
 function pRotation() {
   const m = $('#main'), head = pageHead('Rotation');
+  if (S.roPick) { const s = S.roPick; S.roPick = null; RO.cat = 'all'; RO.q = ''; RO.lens = 'BTC'; RO.tf = 'd'; RO.z = { k: 1, cx: 100, cy: 100 }; if (roMob()) RO.dock = s; else RO.sel = s; } // v84: opened from a coin's page
   if (!RO.d) { m.innerHTML = `<div class="page ro">${head}${RO.err ? `<p class="err">${esc(XL('Rotation data did not load', 'โหลดข้อมูล Rotation ไม่สำเร็จ'))}: ${esc(RO.err)}</p><button class="btn" data-roretry>${esc(T('retry'))}</button>` : '<div class="sk" style="height:420px;margin-top:12px"></div>'}</div>`;
     if (!RO.err) roLoad().then(() => { if (S.route === 'rotation') pRotation(); }); return; }
   if (!RO.d.views[`${RO.lens}.${RO.tf}`]) RO.lens = 'BTC';

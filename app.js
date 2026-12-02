@@ -272,7 +272,7 @@ function deepLink(m) {
   if (S.route === 'screener' && m[2] && typeof PRESETS !== 'undefined' && PRESETS[m[2]] && S.sc) { S.sc.preset = m[2]; scSave(); }
 }
 /* Lazy-loaded modules (Flows map, Wallets): fetched on first use only. */
-const ASSETV = 83, LAZY = {};
+const ASSETV = 84, LAZY = {};
 const loadJS = (name) => LAZY[name] || (LAZY[name] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = `min/${name}.js?v=${ASSETV}`; s.onload = ok; s.onerror = () => { delete LAZY[name]; no(new Error(name + '.js failed to load')); }; document.body.appendChild(s); }));
 const pBreadthL = () => loadJS('health-core').then(() => loadJS('health')).then(() => { if (S.route === 'breadth') pBreadth(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 const pBigPictureL = (soft) => loadJS('bigpicture').then(() => { if (S.route === 'bigpicture') pBigPicture(soft); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v83 Big Picture page
@@ -300,6 +300,49 @@ function pMarkets(soft) {
     <div id="mtop"></div><div id="chg"></div><div class="sec" id="ovSec"></div><section class="detail" id="detail"></section><span id="srcErr" class="err"></span></div>`;
   renderMarketTop(); chg(); renderOverview(); renderDetail();
 }
+/* ---------- v84 "Today at a glance" (Markets) and the coin's Rotation / volatility line (coin detail) ----------
+   Reads the files the Big Picture, Rotation and Screener pages already use (no new source): data/bigpicture.json, data/vol.json,
+   data/rotation.json + data/rotation-live.json (the live head only when it sits on the same closed bars and is under 3 hours old,
+   the same rule as the Rotation page). Loaded once after the page shows, again after 10 minutes. */
+const TD = { at: 0, req: null, bp: null, vol: null, rot: null, live: null };
+function tdLoad() { if (TD.req) return TD.req; if (TD.at && Date.now() - TD.at < 6e5) return Promise.resolve(); const t = Math.floor(Date.now() / 3e5), g = (u) => getJSON(u + '?t=' + t).catch(() => null);
+  return (TD.req = Promise.all([g('data/bigpicture.json'), g('data/vol.json'), g('data/rotation.json'), g('data/rotation-live.json')]).then(([bp, vol, rot, live]) => { Object.assign(TD, { bp, vol, rot, live, at: Date.now() }); }).finally(() => { TD.req = null; })); }
+const TDQ = { L: ['Leading', 'นำ', '#22c55e'], W: ['Weakening', 'แผ่ว', '#f59e0b'], G: ['Lagging', 'ตาม', '#f05252'], I: ['Improving', 'ฟื้น', '#7c9cff'] };
+// Rotation vs BTC, daily: each coin's newest point (live when fresh) -> { s, r, m, q, up, chg, lv }
+function tdRot() { const v = TD.rot && TD.rot.views && TD.rot.views['BTC.d']; if (!v) return null; const L = TD.live && TD.live.views && TD.live.views['BTC.d'];
+  const ok = L && L.base === v.asof && L.t > v.asof && Date.now() - Date.parse(TD.live.updated) < 3 * 36e5;
+  return { asof: v.asof, lv: ok ? Date.parse(TD.live.updated) : 0, coins: v.coins.map((c) => { const x = ok && L.coins[c.s]; const h = c.tail[c.tail.length - 1], r = x ? x[0] : h[0], m = x ? x[1] : h[1];
+    return { s: c.s, r, m, q: r >= 100 && m >= 100 ? 'L' : r >= 100 ? 'W' : m < 100 ? 'G' : 'I', up: x ? !!x[4] : c.up, chg: x ? x[2] : c.chg, sc: r - 100 + m - 100, lv: !!x }; }).sort((a, b) => b.sc - a.sc) }; }
+const tdImg = (s) => { const m = TD.rot && TD.rot.coins && TD.rot.coins[s]; return m && m.img ? `<img class="td-lg" src="${esc(m.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="td-lg lt">${esc(s.slice(0, 1))}</span>`; };
+const tdP = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
+function renderToday() { const el = $('#today'); if (!el) return;
+  if (!TD.at) { el.innerHTML = `<div class="td"><div class="sk" style="height:56px"></div></div>`; tdLoad().then(() => { if (S.route === 'markets') { renderToday(); tdLinks(); } }); return; }
+  if (Date.now() - TD.at > 6e5) tdLoad().then(() => { if (S.route === 'markets') { renderToday(); tdLinks(); } });
+  const items = [];
+  const bp = TD.bp; if (bp && bp.lights) { const nm = { liq: XL('Liquidity', 'สภาพคล่อง'), macro: XL('Dollar & rates', 'ดอลลาร์'), stable: XL('Stablecoins', 'สเตเบิล'), cycle: XL('BTC value', 'มูลค่า BTC'), inst: XL('Institutions', 'สถาบัน') }, st = { g: XL('supportive', 'หนุน'), y: XL('neutral', 'กลางๆ'), r: XL('headwind', 'กดดัน') };
+    const cnt = { g: 0, y: 0, r: 0 }; bp.lights.forEach((l) => { if (l.c) cnt[l.c]++; });
+    items.push(`<a class="td-i" href="#/bigpicture" data-tdgo="bp"><span class="td-l">${esc(XL('Big Picture', 'ภาพใหญ่'))} <span class="td-c">${['g', 'y', 'r'].filter((c) => cnt[c]).map((c) => `${cnt[c]} ${esc(st[c])}`).join(' · ')}</span></span>
+      <span class="td-dots">${bp.lights.map((l) => `<span class="td-d ${l.c || 'na'}" title="${esc(nm[l.k] + ': ' + (l.c ? st[l.c] : XL('no data', 'ไม่มีข้อมูล')))}"><i></i>${esc(nm[l.k])}</span>`).join('')}</span></a>`); }
+  const vb = TD.vol && TD.vol.coins && TD.vol.coins.BTC; if (vb) { const sq = Object.values(TD.vol.coins).filter((x) => x.sqz).length, lvl = vb.rvp == null ? '' : vb.rvp >= 80 ? XL('high', 'สูง') : vb.rvp <= 20 ? XL('low', 'ต่ำ') : XL('normal', 'ปกติ');
+    const wk = vb.rv7 < vb.rv30 * 0.6 ? XL('last 7 days much calmer', '7 วันล่าสุดเงียบลงมาก') : vb.rv7 > vb.rv30 * 1.4 ? XL('last 7 days much wilder', '7 วันล่าสุดแกว่งแรงขึ้น') : '';
+    items.push(`<a class="td-i" href="#/screener" data-tdgo="vol"><span class="td-l">${esc(XL('BTC volatility', 'ความผันผวน BTC'))}</span><span class="td-v num">${vb.rv30.toFixed(0)}% <small>${esc(XL('a year', 'ต่อปี'))}${vb.rvp != null ? ` · ${esc(XL(`rank ${vb.rvp}/100, ${lvl}`, `อันดับ ${vb.rvp}/100 ${lvl}`))}` : ''}</small></span>
+      <span class="td-s">${esc([wk, sq ? XL(`${sq} coin${sq > 1 ? 's' : ''} in a squeeze`, `บีบตัว ${sq} เหรียญ`) : XL('no coin in a squeeze', 'ไม่มีเหรียญบีบตัว')].filter(Boolean).join(' · '))}</span></a>`); }
+  const R0 = tdRot(); if (R0) { const top = R0.coins.filter((c) => c.q === 'L' && c.up).slice(0, 3), alt = top.length ? null : R0.coins.filter((c) => c.q === 'L').slice(0, 3), show = top.length ? top : alt;
+    items.push(`<a class="td-i" href="#/rotation" data-tdgo="rot"><span class="td-l">${esc(top.length ? XL('Rotation · leading, rising in USD', 'Rotation · นำและราคาขึ้น') : XL('Rotation · leading (USD still falling)', 'Rotation · นำ (ราคายังลง)'))}</span>
+      <span class="td-coins">${show.length ? show.map((c) => `<span class="td-coin">${tdImg(c.s)}<b>${esc(c.s)}</b><small class="${c.chg >= 0 ? 'up' : 'dn'}">${esc(tdP(c.chg))}</small></span>`).join('') : `<span class="mut">${esc(XL('none right now', 'ตอนนี้ไม่มี'))}</span>`}</span>
+      <span class="td-s">${esc(R0.lv ? XL(`vs BTC, 7 days · incl. today to ${lTime(R0.lv)}`, `เทียบ BTC 7 วัน · รวมวันนี้ถึง ${lTime(R0.lv)}`) : XL('vs BTC, 7 days · closed bars', 'เทียบ BTC 7 วัน · แท่งที่ปิดแล้ว'))}</span></a>`); }
+  el.innerHTML = items.length ? `<section class="td" aria-label="${esc(XL('Today at a glance', 'ภาพรวมวันนี้'))}"><div class="td-h">${esc(XL('Today at a glance', 'ภาพรวมวันนี้'))}</div><div class="td-g">${items.join('')}</div></section>` : '';
+}
+// the coin's line under its name: Rotation quadrant vs BTC (live when fresh) and its 30-day volatility rank; each opens its page
+function tdLinksHTML(sym) {
+  const R0 = tdRot(), c = R0 && R0.coins.find((x) => x.s === sym), v = TD.vol && TD.vol.coins && TD.vol.coins[sym], out = [];
+  if (c) out.push(`<a class="dl" href="#/rotation" data-roto="${esc(sym)}"><span class="dl-k">Rotation</span><span class="dl-q" style="--q:${TDQ[c.q][2]}">${esc(c.q === 'L' && !c.up ? XL('Leading, falling less', 'นำ (ลงน้อยกว่า)') : XL(TDQ[c.q][0], TDQ[c.q][1]))}</span><span class="dl-x">${esc(XL(`vs BTC 7d ${tdP(c.chg)}`, `เทียบ BTC 7 วัน ${tdP(c.chg)}`))}${c.lv ? ` · ${esc(XL('live', 'สด'))}` : ''}</span><span class="dl-a" aria-hidden="true">›</span></a>`);
+  else if (sym === 'BTC') out.push(`<a class="dl" href="#/bigpicture"><span class="dl-k">${esc(XL('Big Picture', 'ภาพใหญ่'))}</span><span class="dl-x">${esc(XL('the backdrop for BTC', 'ภาพรวมของ BTC'))}</span><span class="dl-a" aria-hidden="true">›</span></a>`);
+  if (v) { const lvl = v.rvp == null ? '' : v.rvp >= 80 ? XL('high for it', 'สูงสำหรับตัวมัน') : v.rvp <= 20 ? XL('low for it', 'ต่ำสำหรับตัวมัน') : XL('normal for it', 'ปกติสำหรับตัวมัน');
+    out.push(`<a class="dl" href="#/screener" data-volto="${v.sqz ? 'sqz' : 'all'}"><span class="dl-k">${esc(XL('Volatility', 'ความผันผวน'))}</span><span class="dl-x num">${v.rv30.toFixed(0)}%${v.rvp != null ? ` · ${esc(XL(`rank ${v.rvp}/100 (${lvl})`, `อันดับ ${v.rvp}/100 (${lvl})`))}` : ''}</span>${v.sqz ? `<span class="dl-sq">${esc(XL(`squeeze ${v.sqd}d`, `บีบตัว ${v.sqd} วัน`))}</span>` : ''}<span class="dl-a" aria-hidden="true">›</span></a>`); }
+  return out.join('');
+}
+function tdLinks() { const el = $('#dLinks'); if (!el) return; if (!TD.at) { tdLoad().then(() => { if (S.route === 'markets') tdLinks(); }); return; } el.innerHTML = tdLinksHTML(el.dataset.sym); }
 function briefNow() {
   const g = S.global, f = S.fng, b = S.cfg.find((t) => t.symbol === 'BTC'); const parts = [];
   if (f) parts.push(`F&G ${f[0].value}`);
@@ -320,7 +363,7 @@ function renderMarketTop() {
   else h += sk;
   const j = S.judg;
   const brief = j ? `<div class="brief"><span class="bar"></span><div><div class="eyebrow">${esc(T('brief'))} · ${esc(XL('written ', 'เขียนเมื่อ ') + fmtUpdated(j.updated))} ${fresh(j.updated, 24)}</div>${briefHTML(L(j, 'market_note'))}</div></div>` : (S.errors.judg ? `<p class="err" style="margin-top:16px">${esc(T('analysisFail'))}</p>` : '');
-  $('#mtop').innerHTML = `<div class="mstats">${h}</div>${brief}`;
+  $('#mtop').innerHTML = `<div class="mstats">${h}</div><div id="today"></div>${brief}`; renderToday(); // v84: the glance strip right under the three numbers, above the brief
   const u = $('#mkUpd'); if (u) u.textContent = S.lastOk ? T('updated') + ' ' + jst(new Date(S.lastOk)) : '';
   const errs = Object.values(S.errors).filter(Boolean); const se = $('#srcErr'); if (se) se.textContent = errs.join(' · ');
 }
@@ -399,13 +442,14 @@ function renderDetail(soft) {
       <div><span class="big num" data-px="${t.symbol}">${px(t.price)}</span><span class="chg num ${cls(ch24(t))}" data-ch="${t.symbol}">${pct(ch24(t))}</span></div></div></div>
     ${L(j, 'what') ? `<p class="what">${esc(L(j, 'what'))}</p>` : ''}
     <div class="meta dmeta"><span>${esc(T('trend'))} <b>${esc(T(I.trend))}</b></span><span>${esc(T('setup'))} ${vd(P.bias)}</span>${j.risk ? `<span>${esc(T('risk'))} <b>${esc(T(j.risk))}</b></span>` : ''}${j.sentiment ? `<span>X <b>${esc(T(j.sentiment))}</b></span>` : ''}</div>
+    <div class="dlinks" id="dLinks" data-sym="${esc(t.symbol)}">${TD.at ? tdLinksHTML(t.symbol) : ''}</div>
     <div class="dgrid"><div style="min-width:0"><div class="tabs" role="tablist">${TABS.map((x) => `<button class="tab" role="tab" aria-selected="${S.tab === x}" data-tab="${x}">${esc(T('tabs')[x])}</button>`).join('')}</div><div id="tabBody"></div></div>
       <div class="plan" id="planBox">${planHTML(t)}</div></div>
     <div class="sec"><div class="sec-h"><h2>${esc(T('stats'))}</h2></div><div class="kv" id="kv">${kvHTML(t)}</div></div>
     ${typeof puHTML === 'function' ? `<div class="sec" id="pulseBox">${puHTML(t)}</div>` : ''}
     <div class="sec"><div class="sec-h"><h2>${esc(T('indicators'))}</h2><span class="sub" data-indasof>${esc(T('asOfClose'))} · ${esc(EXNAME[(t._hsrc || t._src).ex])}</span></div><div class="ind" id="indBox">${indHTML(t)}</div></div>
     ${analysisHTML(t)}`;
-  renderTab(t);
+  renderTab(t); if (!TD.at) tdLinks();
 }
 function biasWhyL(t) {
   const I = t.I, P = I.plan, p = t.price, q = P.close ?? p, th = LANG === 'th', r = [];
@@ -806,6 +850,9 @@ document.addEventListener('click', (e) => {
   if (q('[data-fngretry]')) { S.errors.fng = null; renderMarketTop(); loadGlobal().then(() => { if (S.route === 'markets') renderMarketTop(); }); return; }
   if ((el = q('[data-retry]'))) { const t = tokBySym(el.dataset.retry); t.err = null; render(); loadToken(t).then(() => render(true)); return; }
   if ((el = q('[data-refresh]'))) return refreshAll(true);
+  if ((el = q('[data-roto]'))) { S.roPick = el.dataset.roto; return; } // v84: Rotation opens with this coin picked (rotation.js reads S.roPick)
+  if ((el = q('[data-volto]'))) { if (S.sc) { S.sc.preset = el.dataset.volto; store.set('kms-screener', S.sc); } return; }
+  if ((el = q('[data-tdgo="vol"]'))) { const sq = TD.vol && Object.values(TD.vol.coins || {}).some((x) => x.sqz); if (S.sc && sq) { S.sc.preset = 'sqz'; store.set('kms-screener', S.sc); } return; }
   if ((el = q('[data-lang]'))) { const fromMenu = !!q('#langMenu'), btn = LANG_BTN; closeLang(); LANG = el.dataset.lang; try { localStorage.setItem('cw-lang', LANG); } catch (er) {} const d = $('#detail'); if (d) d.dataset.sym = ''; render(); if (fromMenu && btn && btn.isConnected) btn.focus(); return; }
   if ((el = q('[data-theme]')) && el.tagName === 'BUTTON') { applyTheme(el.dataset.theme); render(); return; }
   if ((el = q('[data-mv]'))) { const [i, dd] = el.dataset.mv.split(':').map(Number); const a = S.cfg; [a[i], a[i + dd]] = [a[i + dd], a[i]]; saveCfg(); pWatchlist(); return; }
