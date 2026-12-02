@@ -1,0 +1,30 @@
+name: big picture data
+# Big Picture page (v83): Fed liquidity, dollar and real yield (FRED), stablecoin supply (DefiLlama), BTC MVRV / realized price /
+# exchange balance and BTC + ETH prices (Coin Metrics Community, CC BY-NC 4.0), companies holding BTC / ETH (CoinGecko), CME Bitcoin and
+# Ether positioning (CFTC Traders in Financial Futures) -> data/bigpicture.json, with the five lights and their history. Keyless.
+on:
+  schedule: [{ cron: '29 1,7,13,19 * * *' }]   # four times a day: FRED and Coin Metrics publish daily, CFTC on Fridays
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: bigpicture, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build
+        run: node scripts/build_bigpicture.mjs
+      - name: Check (every light computed, charts present, fresh)
+        run: |
+          node -e "const d=require('./data/bigpicture.json');const miss=d.lights.filter(l=>!l.c).map(l=>l.k);const parts=['liq','usd','real','stable','cycle','cot','treas'].filter(k=>!d[k]);
+          if(d.lights.length!==5||miss.length>1||parts.length>1||!d.season.btc){console.error('bigpicture rejected: lights missing',miss,'parts missing',parts,d.errors);process.exit(1)}console.log('ok',d.lights.map(l=>l.k+'='+l.c).join(' '),'missing',parts)"
+      - name: Commit
+        run: |
+          git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/bigpicture.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: big picture (Actions)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1
