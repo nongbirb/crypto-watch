@@ -1,0 +1,140 @@
+{
+ "schema": 1,
+ "id": "2026-12-03-brk-1732",
+ "kind": "breaking",
+ "type": "news",
+ "title": "Quantum-ready coins rally",
+ "th_title": "เหรียญสาย quantum-ready พุ่ง",
+ "at": "2026-12-03T17:32:00Z",
+ "time_known": true,
+ "impact": "high",
+ "tokens": [
+  "HYPE"
+ ],
+ "source": {
+  "name": "Wu Blockchain",
+  "url": "https://x.com/WuBlockchain/status/2128542824803299467"
+ },
+ "unclear": false,
+ "candidates": [
+  {
+   "title": "Quantum-ready coins rally",
+   "th_title": "เหรียญสาย quantum-ready พุ่ง",
+   "url": "https://x.com/WuBlockchain/status/2128542824803299467",
+   "src": "Wu Blockchain",
+   "tier": "T2",
+   "at": "2026-12-03T17:32:10.503Z",
+   "gate": {
+    "pass": true,
+    "by": "BTC",
+    "thr": {
+     "btc": 2.0402,
+     "eth": 2.4685
+    },
+    "m": {
+     "btc": -2.8916,
+     "eth": -1.7661
+    },
+    "u": {
+     "btc": {
+      "avg": 0.4186,
+      "p98": 2.0402,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.4764,
+      "p98": 2.4685,
+      "n": 719
+     }
+    },
+    "tok": {
+     "sym": "HYPE",
+     "rel": 1.1343,
+     "usual": {
+      "avg": 0.4827,
+      "p98": 1.9167,
+      "n": 719
+     }
+    },
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  }
+ ],
+ "pre_move": {
+  "BTC": {
+   "pct": -1.9726,
+   "from": {
+    "price": 54522.43,
+    "at": "2026-12-03T16:32:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796315520000&limit=1"
+   },
+   "to": {
+    "price": 53446.93,
+    "at": "2026-12-03T17:32:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796319120000&limit=1"
+   },
+   "measured_at": "2026-12-03T17:32:00Z"
+  },
+  "ETH": {
+   "pct": -0.9899,
+   "from": {
+    "price": 1622.45,
+    "at": "2026-12-03T16:32:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796315520000&limit=1"
+   },
+   "to": {
+    "price": 1606.39,
+    "at": "2026-12-03T17:32:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796319120000&limit=1"
+   },
+   "measured_at": "2026-12-03T17:32:00Z"
+  }
+ },
+ "created_at": "2026-12-03T23:41:34.719Z",
+ "qualifies": true,
+ "gate_check": {
+  "rule": "|1h| > max(3x mean, p98) of trailing 720h",
+  "checked_at": "2026-12-03T23:41:34.719Z",
+  "pass": true,
+  "results": [
+   {
+    "pass": true,
+    "by": "BTC",
+    "thr": {
+     "btc": 2.0402,
+     "eth": 2.4685
+    },
+    "m": {
+     "btc": -2.8916,
+     "eth": -1.7661
+    },
+    "u": {
+     "btc": {
+      "avg": 0.4186,
+      "p98": 2.0402,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.4764,
+      "p98": 2.4685,
+      "n": 719
+     }
+    },
+    "tok": {
+     "sym": "HYPE",
+     "rel": 1.1343,
+     "usual": {
+      "avg": 0.4827,
+      "p98": 1.9167,
+      "n": 719
+     }
+    },
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  ]
+ }
+}
