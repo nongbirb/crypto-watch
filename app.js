@@ -272,7 +272,7 @@ function deepLink(m) {
   if (S.route === 'screener' && m[2] && typeof PRESETS !== 'undefined' && PRESETS[m[2]] && S.sc) { S.sc.preset = m[2]; scSave(); }
 }
 /* Lazy-loaded modules (Flows map, Wallets): fetched on first use only. */
-const ASSETV = 84, LAZY = {};
+const ASSETV = 85, LAZY = {};
 const loadJS = (name) => LAZY[name] || (LAZY[name] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = `min/${name}.js?v=${ASSETV}`; s.onload = ok; s.onerror = () => { delete LAZY[name]; no(new Error(name + '.js failed to load')); }; document.body.appendChild(s); }));
 const pBreadthL = () => loadJS('health-core').then(() => loadJS('health')).then(() => { if (S.route === 'breadth') pBreadth(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 const pBigPictureL = (soft) => loadJS('bigpicture').then(() => { if (S.route === 'bigpicture') pBigPicture(soft); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v83 Big Picture page
@@ -286,8 +286,9 @@ function render(soft) {
   const pg = { markets: () => pMarkets, portfolio: () => pPortfolioL, screener: () => pScreener, smart: () => pSmart, reports: () => pReports, record: () => pRecord, breadth: () => pBreadthL, rotation: () => pRotationL, bigpicture: () => pBigPictureL, watchlist: () => pWatchlist, calendar: () => pCalendar, journal: () => pJournal, learn: () => pLearnL, settings: () => pSettings, onchain: () => pOnchain }[S.route];
   let fn; try { fn = pg && pg(); } catch (e) { fn = null; } // a page script that failed to load must not crash the app
   if (typeof fn !== 'function') { $('#main').innerHTML = `<div class="page"><div class="empty empty-cat"><img class="cat-quiet" src="icons/favicon.png" alt="" width="40" height="40" decoding="async"><p class="err">${esc(XL('This page did not load.', 'หน้านี้โหลดไม่สำเร็จ'))}</p><button class="btn" type="button" onclick="location.reload()">${esc(T('retry'))}</button></div></div>`; return; }
+  const kept = $('#main').firstElementChild; // v85: a page that keeps itself on a soft refresh (Big Picture) must not have its scroll reset, which cancelled a smooth scroll in progress
   try { const r = fn(soft); if (r && r.catch) r.catch((e) => console.warn('page', e)); } catch (e) { console.warn('page', e); }
-  if (soft) scrollTo(0, y);
+  if (soft && !(kept && kept === $('#main').firstElementChild && kept.id === 'bpPg')) scrollTo(0, y);
 }
 const pageHead = (title, right = '') => `<div class="page-h"><h1>${esc(title)}</h1>${right}</div>`;
 
@@ -339,7 +340,8 @@ function tdLinksHTML(sym) {
   if (c) out.push(`<a class="dl" href="#/rotation" data-roto="${esc(sym)}"><span class="dl-k">Rotation</span><span class="dl-q" style="--q:${TDQ[c.q][2]}">${esc(c.q === 'L' && !c.up ? XL('Leading, falling less', 'นำ (ลงน้อยกว่า)') : XL(TDQ[c.q][0], TDQ[c.q][1]))}</span><span class="dl-x">${esc(XL(`vs BTC 7d ${tdP(c.chg)}`, `เทียบ BTC 7 วัน ${tdP(c.chg)}`))}${c.lv ? ` · ${esc(XL('live', 'สด'))}` : ''}</span><span class="dl-a" aria-hidden="true">›</span></a>`);
   else if (sym === 'BTC') out.push(`<a class="dl" href="#/bigpicture"><span class="dl-k">${esc(XL('Big Picture', 'ภาพใหญ่'))}</span><span class="dl-x">${esc(XL('the backdrop for BTC', 'ภาพรวมของ BTC'))}</span><span class="dl-a" aria-hidden="true">›</span></a>`);
   if (v) { const lvl = v.rvp == null ? '' : v.rvp >= 80 ? XL('high for it', 'สูงสำหรับตัวมัน') : v.rvp <= 20 ? XL('low for it', 'ต่ำสำหรับตัวมัน') : XL('normal for it', 'ปกติสำหรับตัวมัน');
-    out.push(`<a class="dl" href="#/screener" data-volto="${v.sqz ? 'sqz' : 'all'}"><span class="dl-k">${esc(XL('Volatility', 'ความผันผวน'))}</span><span class="dl-x num">${v.rv30.toFixed(0)}%${v.rvp != null ? ` · ${esc(XL(`rank ${v.rvp}/100 (${lvl})`, `อันดับ ${v.rvp}/100 (${lvl})`))}` : ''}</span>${v.sqz ? `<span class="dl-sq">${esc(XL(`squeeze ${v.sqd}d`, `บีบตัว ${v.sqd} วัน`))}</span>` : ''}<span class="dl-a" aria-hidden="true">›</span></a>`); }
+    const rk = v.rvp != null ? ` · ${esc(XL(`rank ${v.rvp}/100 (${lvl})`, `อันดับ ${v.rvp}/100 (${lvl})`))}` : v.rvx != null ? ` · ${esc(XL(`rank ${v.rvx}/100 among all coins`, `อันดับ ${v.rvx}/100 เทียบทุกเหรียญ`))}` : ''; // v85: a coin under a year old is ranked against the others
+    out.push(`<a class="dl" href="#/screener" data-volto="${v.sqz ? 'sqz' : 'all'}"><span class="dl-k">${esc(XL('Volatility', 'ความผันผวน'))}</span><span class="dl-x num">${v.rv30.toFixed(0)}%${rk}</span>${v.sqz ? `<span class="dl-sq">${esc(XL(`squeeze ${v.sqd}d`, `บีบตัว ${v.sqd} วัน`))}</span>` : ''}<span class="dl-a" aria-hidden="true">›</span></a>`); }
   return out.join('');
 }
 function tdLinks() { const el = $('#dLinks'); if (!el) return; if (!TD.at) { tdLoad().then(() => { if (S.route === 'markets') tdLinks(); }); return; } el.innerHTML = tdLinksHTML(el.dataset.sym); }

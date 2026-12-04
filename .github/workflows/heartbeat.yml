@@ -1,6 +1,6 @@
 name: heartbeat (hourly backup trigger)
 # GitHub skips many scheduled runs (Nov 10-11: events.yml ran 6 times in 24h instead of 120). This keeps events.yml,
-# smart_money.yml, ledger.yml, positioning.yml (hourly open-interest recording, Phase 4) and health.yml (Market Health) running about hourly, and onchain.yml (Business Pulse
+# smart_money.yml, ledger.yml, positioning.yml (hourly open-interest recording, Phase 4), health.yml (Market Health) and rotation.yml (v85) running about hourly, bigpicture.yml about every 6 hours, and onchain.yml (Business Pulse
 # history, Phase 5) about every 3 hours, without a secret, a box cron or an AI run:
 #  - one job stays alive up to ~5h50m; every hour it dispatches events.yml / smart_money.yml / ledger.yml / positioning.yml unless that workflow already
 #    started a run in the last 50 min (so a normal scheduled run is never doubled);
@@ -50,6 +50,10 @@ jobs:
               if recent "$w"; then echo "$(date -u +%FT%TZ) $w ran recently, skip"
               else gh workflow run "$w" && echo "$(date -u +%FT%TZ) dispatched $w" || echo "::warning::dispatch $w failed"; fi
             done
+            # v85: rotation.yml (hourly live head) and bigpicture.yml (about every 6 h) were skipped by GitHub's scheduler too
+            if recent rotation.yml; then echo "$(date -u +%FT%TZ) rotation.yml ran recently, skip"; else gh workflow run rotation.yml && echo "$(date -u +%FT%TZ) dispatched rotation.yml" || echo "::warning::dispatch rotation.yml failed"; fi
+            since6=$(date -u -d '-340 min' +%FT%TZ); n6=$(gh run list -w bigpicture.yml -L 20 --json createdAt -q "[.[] | select(.createdAt > \"$since6\")] | length") || n6=0
+            if [ "${n6:-0}" -gt 0 ]; then echo "$(date -u +%FT%TZ) bigpicture.yml ran in the last 340 min, skip"; else gh workflow run bigpicture.yml && echo "$(date -u +%FT%TZ) dispatched bigpicture.yml" || echo "::warning::dispatch bigpicture.yml failed"; fi
             [ "$r" -lt "$ROUNDS" ] && sleep 3600 || true
           done
       - name: Relay to the next heartbeat

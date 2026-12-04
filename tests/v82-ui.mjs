@@ -19,7 +19,8 @@ const quad = (r, m) => (r >= 100 && m >= 100 ? 'L' : r >= 100 ? 'W' : m < 100 ? 
 // a live file built on the committed closed bars: every coin's newest point moved a little, the first coin moved into Leading
 function liveFile({ ageH = 0.2, base = true } = {}) {
   const views = {}; for (const [k, v] of Object.entries(D.views)) { const step = k.endsWith('.d') ? 864e5 : 7 * 864e5, coins = {};
-    v.coins.forEach((c, i) => { const h = c.tail[c.tail.length - 1]; coins[c.s] = i === 0 ? [101.7, 101.9, c.chg + 2, c.usd + 2, 1] : [+(h[0] + 0.15).toFixed(2), +(h[1] - 0.25).toFixed(2), +(c.chg + 0.5).toFixed(2), +(c.usd + 0.5).toFixed(2), c.up ? 1 : 0]; });
+    const tops = v.coins.slice(1).map((c) => { const h = c.tail[c.tail.length - 1]; return [h[0] + 0.15, h[1] - 0.25]; }).sort((a, b) => b[0] + b[1] - a[0] - a[1])[0]; // v85: just past today's top scorer, so it leads and stays inside the chart
+    v.coins.forEach((c, i) => { const h = c.tail[c.tail.length - 1]; coins[c.s] = i === 0 ? [+(Math.max(tops[0], 100.2) + 0.3).toFixed(2), +(Math.max(tops[1], 100.2) + 0.3).toFixed(2), c.chg + 2, c.usd + 2, 1] : [+(h[0] + 0.15).toFixed(2), +(h[1] - 0.25).toFixed(2), +(c.chg + 0.5).toFixed(2), +(c.usd + 0.5).toFixed(2), c.up ? 1 : 0]; });
     views[k] = { base: base ? v.asof : v.asof - step, t: v.asof + step, coins }; }
   return { schema: 1, updated: new Date(Date.now() - ageH * 36e5).toISOString(), day: new Date(D.views['BTC.d'].asof + 864e5).toISOString(), views, px: {} };
 }

@@ -6,7 +6,7 @@
 //  - the data file agrees with itself (five lights, realized price = price ÷ MVRV, CME units, seasonality, sources).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { at, monthly, states, fwdStats, lights, RULES } from '../scripts/bigpicture-lib.mjs';
+import { at, monthly, states, fwdStats, lights, RULES, HORIZON } from '../scripts/bigpicture-lib.mjs';
 let n = 0; const t = (name, f) => { f(); n++; console.log('ok', name); };
 const D = 864e5, day = (y, m, d) => Date.UTC(y, m, d);
 t('at(): the last value on or before the day, stale data refused', () => {
@@ -49,7 +49,7 @@ t('fwdStats: BTC\'s next-90-day change grouped by colour', () => {
 t('data/bigpicture.json agrees with itself', () => {
   const d = JSON.parse(fs.readFileSync('data/bigpicture.json', 'utf8'));
   assert.deepEqual(d.lights.map((l) => l.k), ['liq', 'macro', 'stable', 'cycle', 'inst']); assert.ok(d.lights.filter((l) => l.c).length >= 4, 'at most one light without data');
-  for (const l of d.lights.filter((x) => x.c)) { assert.ok(['g', 'y', 'r'].includes(l.c) && Number.isFinite(l.v), l.k); assert.ok(l.bt && l.bt.all && l.bt.all.n >= 50 && l.bt.h === 90, l.k + ' backtest'); }
+  for (const l of d.lights.filter((x) => x.c)) { assert.ok(['g', 'y', 'r'].includes(l.c) && Number.isFinite(l.v), l.k); assert.ok(l.bt && l.bt.all && l.bt.all.n >= 50 && l.bt.h === HORIZON[l.k], l.k + ' backtest'); }
   const liq = d.lights.find((l) => l.k === 'liq'); if (liq.c) assert.equal(liq.c, liq.v > RULES.liq.up ? 'g' : liq.v < RULES.liq.dn ? 'r' : 'y', 'liquidity colour = its rule');
   const cy = d.lights.find((l) => l.k === 'cycle'); if (cy.c) assert.equal(cy.c, cy.v2 <= RULES.cycle.lo ? 'g' : cy.v2 >= RULES.cycle.hi ? 'r' : 'y', 'valuation colour = its rule');
   if (d.cycle) { for (const [, m, p, rp] of d.cycle.d.slice(-30)) assert.ok(Math.abs(rp / (p / m) - 1) < 1e-3, 'realized price = price ÷ MVRV (MVRV stored to 3 decimals)'); assert.ok(Math.abs(d.cycle.d.at(-1)[1] - cy.v) < 0.01, 'MVRV light = the series'); }

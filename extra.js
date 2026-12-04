@@ -165,7 +165,7 @@ async function loadScreener() {
   }
 }
 function scRows(only) { // only: a fixed filter set (the bell passes PRESETS.momo) instead of the user's preset + filters
-  const VC = (S.vol && S.vol.coins) || {}, vOf = (id, s) => { const v = VC[String(s || '').toUpperCase()]; return v && (!v.id || !id || v.id === id) ? { rv30: v.rv30, rv7: v.rv7, rvp: v.rvp, sqz: v.sqz, sqd: v.sqd } : {}; };
+  const VC = (S.vol && S.vol.coins) || {}, vOf = (id, s) => { const v = VC[String(s || '').toUpperCase()]; return v && (!v.id || !id || v.id === id) ? { rv30: v.rv30, rv7: v.rv7, rvp: v.rvp, rvx: v.rvx, sqz: v.sqz, sqd: v.sqd } : {}; };
   const rows = (S.scr && S.scr.coins || []).map((c) => ({ ...c, mcb: c.mc ? c.mc / 1e9 : null, ...vOf(c.id, c.s) }));
   S.cfg.forEach((t) => { if (!t.I) return; let r = rows.find((x) => x.id === t.coingecko); const P = t.I.plan; const sup = P.sup[0];
     const live = { p: t.price, rsi: +t.I.rsi.toFixed(1), d50: t.I.ma50 ? +((t.price / t.I.ma50 - 1) * 100).toFixed(2) : null, d200: t.I.ma200 ? +((t.price / t.I.ma200 - 1) * 100).toFixed(2) : null, sup, dsup: sup ? +((t.price / sup - 1) * 100).toFixed(2) : null, wl: 1 };
@@ -174,8 +174,9 @@ function scRows(only) { // only: a fixed filter set (the bell passes PRESETS.mom
   const k = S.sc.sort, d = S.sc.dir; return rows.filter((c) => scOk(c, f)).sort((a, b) => ((a[k] ?? (d > 0 ? 1e18 : -1e18)) - (b[k] ?? (d > 0 ? 1e18 : -1e18))) * d);
 }
 /* v82 volatility: annualised 30-day volatility, with its rank against the coin's own past year as a small bar (0 = calmest) */
-function scVolCell(c) { if (c.rv30 == null) return '<span class="mut">–</span>'; const r = c.rvp, cl = r == null ? '' : r >= 80 ? 'hi' : r <= 20 ? 'lo' : '';
-  return `${c.rv30.toFixed(0)}%${r != null ? `<span class="sc-vb ${cl}" title="${esc(XL(`Rank ${r} of 100 against its own past year (0 = calmest)`, `อันดับ ${r} จาก 100 เทียบกับปีที่ผ่านมาของตัวเอง (0 = นิ่งที่สุด)`))}"><i style="width:${Math.max(4, r)}%"></i></span>` : ''}`; }
+function scVolCell(c) { if (c.rv30 == null) return '<span class="mut">–</span>'; const own = c.rvp != null, r = own ? c.rvp : c.rvx, cl = r == null ? '' : r >= 80 ? 'hi' : r <= 20 ? 'lo' : '';
+  const tt = own ? XL(`Rank ${r} of 100 against its own past year (0 = calmest)`, `อันดับ ${r} จาก 100 เทียบกับปีที่ผ่านมาของตัวเอง (0 = นิ่งที่สุด)`) : XL(`Under a year of history: rank ${r} of 100 against every coin today (0 = calmest)`, `ประวัติไม่ถึงปี: อันดับ ${r} จาก 100 เทียบกับทุกเหรียญวันนี้ (0 = นิ่งที่สุด)`);
+  return `${c.rv30.toFixed(0)}%${r != null ? `<span class="sc-vb ${cl}${own ? '' : ' x'}" title="${esc(tt)}"><i style="width:${Math.max(4, r)}%"></i></span>` : ''}`; }
 function scVolMkt() { const b = S.vol && S.vol.coins && S.vol.coins.BTC; if (!b) return '';
   const lvl = b.rvp == null ? '' : b.rvp >= 80 ? XL('high for BTC', 'สูงสำหรับ BTC') : b.rvp <= 20 ? XL('low for BTC', 'ต่ำสำหรับ BTC') : XL('normal for BTC', 'ปกติสำหรับ BTC');
   const wk = b.rv7 < b.rv30 * 0.6 ? XL('the last 7 days were much calmer', '7 วันล่าสุดเงียบลงมาก') : b.rv7 > b.rv30 * 1.4 ? XL('the last 7 days were much wilder', '7 วันล่าสุดแกว่งแรงขึ้นมาก') : '';
@@ -185,7 +186,7 @@ function scSqzBt() { const B = S.vol && S.vol.bt; if (!B || !B.sq || !B.all) ret
     <ul><li>${esc(XL(`Average move ${B.sq.mv.toFixed(1)}% (every date: ${B.all.mv.toFixed(1)}%): a squeezed coin still moved less than a typical one.`, `ขยับเฉลี่ย ${B.sq.mv.toFixed(1)}% (ทุกช่วง ${B.all.mv.toFixed(1)}%) คือเหรียญที่บีบตัวยังขยับน้อยกว่าเหรียญทั่วไป`))}</li>
     <li>${esc(XL(`But ${k.toFixed(2)}× the move its own quiet volatility implied (every date: 1.00×) · ${clear ? 'statistically clear' : 'not clear yet'} (t ${(B.t || 0).toFixed(1)}): quiet tends to end.`, `แต่ขยับแรงกว่าที่ความผันผวนช่วงเงียบบอกไว้ ${k.toFixed(2)} เท่า (ทุกช่วง 1.00 เท่า) · ${clear ? 'ชัดเจนทางสถิติ' : 'ยังไม่ชัดทางสถิติ'} (t ${(B.t || 0).toFixed(1)}) คือความเงียบมักจบลง`))}</li>
     <li>${esc(XL(`Up ${B.sq.up}% of the time, down ${100 - B.sq.up}%: it says a move may come, not which way.`, `ขึ้น ${B.sq.up}% ลง ${100 - B.sq.up}% ของครั้ง คือบอกว่าอาจมีแรง แต่ไม่บอกทิศ`))}</li></ul>
-    <p class="mut sm">${esc(XL('Coins in today\'s universe only (survivors), closed daily bars, no fees. Not a buy or sell call.', 'ทดสอบเฉพาะเหรียญที่อยู่ในกลุ่มวันนี้ (ตัวที่รอดมา) · ใช้แท่งรายวันที่ปิดแล้ว · ไม่หักค่าธรรมเนียม · ไม่ใช่สัญญาณซื้อขาย'))}</p></div>`; }
+    <p class="mut sm">${esc(S.vol.delisted ? XL(`Includes ${S.vol.delisted} coins Binance has since delisted (they exit at their last close); a date counts only when the coin traded $10M+ a day. Yang-Zhang volatility (open, high, low, close), closed daily bars, no fees. Not a buy or sell call.`, `รวม ${S.vol.delisted} เหรียญที่ Binance ถอดออกไปแล้ว (นับถึงราคาปิดวันสุดท้าย) · นับเฉพาะวันที่ซื้อขาย $10M+ ต่อวัน · ความผันผวนแบบ Yang-Zhang (เปิด สูง ต่ำ ปิด) · แท่งรายวันที่ปิดแล้ว · ไม่หักค่าธรรมเนียม · ไม่ใช่สัญญาณซื้อขาย`) : XL('Coins in today\'s universe only (survivors), closed daily bars, no fees. Not a buy or sell call.', 'ทดสอบเฉพาะเหรียญที่อยู่ในกลุ่มวันนี้ (ตัวที่รอดมา) · ใช้แท่งรายวันที่ปิดแล้ว · ไม่หักค่าธรรมเนียม · ไม่ใช่สัญญาณซื้อขาย'))}</p></div>`; }
 async function pScreener(soft) {
   const m = $('#main');
   if (!S.scr) m.innerHTML = `<div class="page">${pageHead(T('screener'))}<div class="sk" style="height:300px"></div></div>`;

@@ -29,18 +29,35 @@ export function states({ liq, usd, real, stable, mvrv, cot }) {
       const a = row(t), b = row(t - R.inst.back * D); if (!a || !b || !a[1]) return null; const x = (a[2] - b[2]) / a[1]; return { c: x > R.inst.up ? 'g' : x < R.inst.dn ? 'r' : 'y', v: x, v2: a[2] }; },
   };
 }
-// BTC's change over the next `h` days from weekly dates, grouped by the light's colour on that date
+/* v85 publication lags: a value counts from the day it was public, not the day it describes (no look-ahead in the history).
+   Fed H.4.1 (balance sheet, TGA): Wednesday data out Thursday 16:30 ET -> usable 2 days later. Reverse repo, 10-year real yield,
+   stablecoins, Coin Metrics: the next day. Broad dollar (H.10): a week's daily values come out the following Monday -> usable on Tuesday.
+   CFTC: Tuesday positions out Friday 15:30 ET -> usable Saturday (4 days). */
+export const LAGS = { walcl: 2, tga: 2, rrp: 1, real: 2, stable: 1, mvrv: 1, cot: 4 };
+const dollarLag = (t) => { const wd = new Date(t).getUTCDay(); return (wd === 0 ? 2 : wd === 6 ? 3 : 9 - wd) * D; }; // to the Tuesday after the next Monday release
+export const shift = (S, lag) => (S ? S.map((p) => [p[0] + (typeof lag === 'function' ? lag(p[0]) : lag * D), ...p.slice(1)]) : S);
+export const HORIZON = { liq: 90, macro: 90, stable: 90, cycle: 365, inst: 90 }; // MVRV is a valuation measure: judged over a year
+// BTC's change over the next `h` days from weekly dates, grouped by the light's colour on that date; also split into the first and
+// second half of the dates, to show whether the pattern held in both (stable) or came from one period
 export function fwdStats(stateAt, btcPx, from, h = 90) {
-  const last = btcPx[btcPx.length - 1][0], g = { g: [], y: [], r: [] }, all = [];
-  for (let t = Math.floor(from / (7 * D)) * 7 * D + 3 * D; t + h * D <= last; t += 7 * D) { const s = stateAt(t); if (!s) continue; const a = at(btcPx, t, 2), b = at(btcPx, t + h * D, 2); if (a == null || b == null) continue; const f = b / a - 1; g[s.c].push(f); all.push(f); }
+  const last = btcPx[btcPx.length - 1][0], S = [];
+  for (let t = Math.floor(from / (7 * D)) * 7 * D + 3 * D; t + h * D <= last; t += 7 * D) { const s = stateAt(t); if (!s) continue; const a = at(btcPx, t, 2), b = at(btcPx, t + h * D, 2); if (a == null || b == null) continue; S.push({ t, c: s.c, f: b / a - 1 }); }
   const sum = (a) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return { n: a.length, avg: +((a.reduce((x, y) => x + y, 0) / a.length) * 100).toFixed(1), med: +(s[Math.floor(s.length / 2)] * 100).toFixed(1), up: Math.round((a.filter((x) => x > 0).length / a.length) * 100) }; };
-  return { h, g: sum(g.g), y: sum(g.y), r: sum(g.r), all: sum(all) };
+  const grp = (A) => ({ g: sum(A.filter((x) => x.c === 'g').map((x) => x.f)), y: sum(A.filter((x) => x.c === 'y').map((x) => x.f)), r: sum(A.filter((x) => x.c === 'r').map((x) => x.f)), all: sum(A.map((x) => x.f)) });
+  const out = { h, ...grp(S) }; if (S.length < 40) return out;
+  const mid = S[Math.floor(S.length / 2)].t, H1 = grp(S.filter((x) => x.t < mid)), H2 = grp(S.filter((x) => x.t >= mid)), ex = (G, c) => (G[c] && G[c].n >= 8 && G.all ? G[c].avg - G.all.avg : null);
+  const same = (c) => { const a = ex(H1, c), b = ex(H2, c); return a == null || b == null ? null : Math.sign(a) === Math.sign(b); }, sg = same('g'), sr = same('r');
+  out.halves = { split: mid, h1: { from: S[0].t, g: ex(H1, 'g'), r: ex(H1, 'r') }, h2: { to: S[S.length - 1].t, g: ex(H2, 'g'), r: ex(H2, 'r') }, stable: sg === false || sr === false ? false : sg || sr ? true : null };
+  for (const k of ['h1', 'h2']) for (const c of ['g', 'r']) if (out.halves[k][c] != null) out.halves[k][c] = +out.halves[k][c].toFixed(1);
+  return out;
 }
-export function lights({ liq, usd, real, stable, mvrv, cot, btcPx, now = Date.now() }) {
-  const S = states({ liq, usd, real, stable, mvrv, cot }), today = Math.floor(now / D) * D, out = [];
+export function lights({ liq, usd, real, stable, mvrv, cot, btcPx, now = Date.now(), lagged = false }) {
+  // series are moved to the day each value became public (LAGS) unless the caller already did; the colour today uses what is public today
+  const L = lagged ? { liq, usd, real, stable, mvrv, cot } : { liq: shift(liq, LAGS.walcl), usd: shift(usd, dollarLag), real: shift(real, LAGS.real), stable: shift(stable, LAGS.stable), mvrv: shift(mvrv, LAGS.mvrv), cot: shift(cot, LAGS.cot) };
+  const S = states(L), today = Math.floor(now / D) * D, out = [];
   const starts = { liq: Date.UTC(2015, 0, 1), macro: Date.UTC(2015, 0, 1), stable: Date.UTC(2020, 0, 1), cycle: Date.UTC(2013, 0, 1), inst: Date.UTC(2018, 0, 1) };
-  const ages = { liq: 14, macro: 10, stable: 5, cycle: 5, inst: 21 };
-  for (const k of Object.keys(S)) { const s = S[k](today, ages[k]); let bt = null; try { bt = btcPx && btcPx.length ? fwdStats((t) => S[k](t), btcPx, starts[k]) : null; } catch (e) { bt = null; }
+  const ages = { liq: 16, macro: 14, stable: 6, cycle: 6, inst: 24 };
+  for (const k of Object.keys(S)) { const s = S[k](today, ages[k]); let bt = null; try { bt = btcPx && btcPx.length ? fwdStats((t) => S[k](t), btcPx, starts[k], HORIZON[k]) : null; } catch (e) { bt = null; }
     out.push({ k, c: s ? s.c : null, v: s ? +s.v.toFixed(4) : null, v2: s && s.v2 != null ? +s.v2.toFixed(3) : null, rule: RULES[k], bt, from: starts[k] }); }
   return out;
 }
