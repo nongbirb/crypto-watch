@@ -24,7 +24,8 @@ function dnRows() { const C = DN.d.coins, L = DN.live || {};
   return Object.entries(C).map(([s, c]) => ({ s, ...c.st, now: dnApr(L[s] ? L[s].rate : c.rate), oi: L[s] ? L[s].oi : c.oi, spot: c.spot, mine: c.mine, maxLev: c.maxLev }))
     .sort((a, b) => ((a[DN.sort] ?? -1e9) - (b[DN.sort] ?? -1e9)) * DN.dir || b.oi - a.oi); }
 /* ---------- page ---------- */
-function pDelta() {
+function pDelta(soft) {
+  if (soft && DN.d && $('#dnPg')) return; // the app's price refresh: this page reads its own live rates
   const m = $('#main'), head = pageHead('Delta-neutral');
   if (!DN.d) { m.innerHTML = `<div class="page dnp">${head}${DN.err ? `<p class="err">${esc(XL('Funding data did not load', 'โหลดข้อมูล funding ไม่สำเร็จ'))}: ${esc(DN.err)}</p><button class="btn" data-dnretry>${esc(T('retry'))}</button>` : '<div class="sk" style="height:420px;margin-top:12px"></div>'}</div>`;
     if (!DN.err) dnLoad().then(() => { if (S.route === 'delta') pDelta(); }); return; }

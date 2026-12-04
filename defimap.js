@@ -107,7 +107,8 @@ function dmCmpHTML() { const P = DM.cmp.map((id) => DM.d.paths.find((p) => p.id 
     ${row(XL('Last 90 days, simulated', 'จำลอง 90 วันที่ผ่านมา'), (p) => `<span class="num up">+${sim(p).toFixed(2)}%</span>`)}${row(XL('Risk', 'ความเสี่ยง'), (p) => `<span class="dm-risk r-${p.risk}">${esc(XL(...DMR[p.risk]))}</span>`)}
     ${row(XL('Things that can go wrong', 'สิ่งที่ผิดพลาดได้'), (p) => `${p.why.length}`)}</tbody></table></div></section>`; }
 /* ---------- page ---------- */
-function pDefiMap() {
+function pDefiMap(soft) {
+  if (soft && DM.d && $('#dmPg')) return; // the app's price refresh: nothing here depends on it, so the page (and a scroll in progress) stays
   const m = $('#main'), head = pageHead(XL('DeFi map', 'แผนที่ DeFi'), '<span class="dm-chain">Monad</span>');
   if (!DM.d) { m.innerHTML = `<div class="page dmp">${head}${DM.err ? `<p class="err">${esc(XL('DeFi data did not load', 'โหลดข้อมูล DeFi ไม่สำเร็จ'))}: ${esc(DM.err)}</p><button class="btn" data-dmretry>${esc(T('retry'))}</button>` : '<div class="sk" style="height:420px;margin-top:12px"></div>'}</div>`;
     if (!DM.err) dmLoad().then(() => { if (S.route === 'defimap') pDefiMap(); }); return; }

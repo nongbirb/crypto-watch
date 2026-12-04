@@ -278,8 +278,8 @@ const ASSETV = 87, LAZY = {};
 const loadJS = (name) => LAZY[name] || (LAZY[name] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = `min/${name}.js?v=${ASSETV}`; s.onload = ok; s.onerror = () => { delete LAZY[name]; no(new Error(name + '.js failed to load')); }; document.body.appendChild(s); }));
 const pBreadthL = () => loadJS('health-core').then(() => loadJS('health')).then(() => { if (S.route === 'breadth') pBreadth(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 const pBigPictureL = (soft) => loadJS('bigpicture').then(() => { if (S.route === 'bigpicture') pBigPicture(soft); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v83 Big Picture page
-const pDefiMapL = () => loadJS('defimap').then(() => { if (S.route === 'defimap') pDefiMap(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v87 DeFi map
-const pDeltaL = () => loadJS('delta').then(() => { if (S.route === 'delta') pDelta(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v86 Delta-neutral
+const pDefiMapL = (soft) => loadJS('defimap').then(() => { if (S.route === 'defimap') pDefiMap(soft); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v87 DeFi map
+const pDeltaL = (soft) => loadJS('delta').then(() => { if (S.route === 'delta') pDelta(soft); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v86 Delta-neutral
 const pRotationL = () => loadJS('rotation').then(() => { if (S.route === 'rotation') pRotation(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v78 Rotation page
 const pLearnL = () => loadJS('learn').then(() => { if (S.route === 'learn') pLearn2(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v66 lessons live in learn.js
 const pPortfolioL = (soft) => loadJS('wallets').then(() => { if (S.route === 'portfolio') pPortfolio(soft); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
@@ -292,7 +292,7 @@ function render(soft) {
   if (typeof fn !== 'function') { $('#main').innerHTML = `<div class="page"><div class="empty empty-cat"><img class="cat-quiet" src="icons/favicon.png" alt="" width="40" height="40" decoding="async"><p class="err">${esc(XL('This page did not load.', 'หน้านี้โหลดไม่สำเร็จ'))}</p><button class="btn" type="button" onclick="location.reload()">${esc(T('retry'))}</button></div></div>`; return; }
   const kept = $('#main').firstElementChild; // v85: a page that keeps itself on a soft refresh (Big Picture) must not have its scroll reset, which cancelled a smooth scroll in progress
   try { const r = fn(soft); if (r && r.catch) r.catch((e) => console.warn('page', e)); } catch (e) { console.warn('page', e); }
-  if (soft && !(kept && kept === $('#main').firstElementChild && kept.id === 'bpPg')) scrollTo(0, y);
+  if (soft && !(kept && kept === $('#main').firstElementChild && ['bpPg', 'dmPg', 'dnPg'].includes(kept.id))) scrollTo(0, y); // v87: the DeFi pages keep themselves too
 }
 const pageHead = (title, right = '') => `<div class="page-h"><h1>${esc(title)}</h1>${right}</div>`;
 
