@@ -403,7 +403,7 @@ function drawPrice(t, c, tf) {
     const y = b0 && e.pser.priceToCoordinate(sn && sn.e === e ? sn.v : b0.c), x = pm && pm.time != null ? chart.timeScale().timeToCoordinate(pm.time) : null; if (!b0 || !el || y == null || x == null) { e.dot.hidden = true; return; }
     const pr = el.getBoundingClientRect(); Object.assign(e.dot.style, { left: `${pr.left - wr.left + x}px`, top: `${pr.top - wr.top + y}px`, background: b0.c >= b0.o ? Cc.up : Cc.dn }); e.dot.hidden = false; }); };
   chart.subscribeCrosshairMove((pm) => { const i = pm && pm.time != null ? idx.get(pm.time) : undefined; read(i != null ? i : lastClosed(), i != null); vtI = i != null ? i : null; vtObs = []; vtDraw(); cmpDots(i, pm);
-    const x = i != null ? k[i] : null, ph = chart.panes()[0].getHTMLElement(); cursorTag(pm); if (!x || !pm.point || !ph) { cdot.hidden = hl.hidden = hlP.hidden = true; return; }
+    const x = i != null ? k[i] : null, ph = chart.panes()[0].getHTMLElement(); try { cursorTag(pm); } catch (er) { ctag.hidden = true; console.warn('cursor tag', er); } if (!x || !pm.point || !ph) { cdot.hidden = hl.hidden = hlP.hidden = true; return; }
     if (pm.paneIndex > 0) { // v75: the line snaps in lower panes too: a compare pane to the nearest O/H/L/C of that coin's candle, an indicator pane to the nearest line
       const pe = chart.panes()[pm.paneIndex], el = pe && pe.getHTMLElement(), ce = CE.find((q) => q.pser && q.pi === pm.paneIndex); let sn = null;
       if (el && ce) { const b0 = ce.A && ce.A[i], at = ce.pser.coordinateToPrice(pm.point.y);
