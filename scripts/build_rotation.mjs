@@ -7,11 +7,18 @@
 // every run writes data/rotation-live.json: the same maths with the bar still forming appended (today, and this week for the weekly
 // view), so the page can draw a provisional "today, not closed yet" head. The closed tails never change during the day.
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import { candles } from './klines-lib.mjs';
 import { PARAMS, ALPHA, STABLE, VOL, series, snapshot, backtest, weekly, weeklyLive, alphaBars, volSnap, volBacktest } from './rotation-lib.mjs';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), iso = (t) => new Date(t).toISOString().replace('.000Z', 'Z');
 async function getJ(u) { let e; for (let i = 0; i < 3; i++) { try { const r = await fetch(u, { headers: { 'user-agent': 'kms-capital-rotation' }, signal: AbortSignal.timeout(25000) }); if (r.ok) return await r.json(); throw new Error('HTTP ' + r.status); } catch (x) { e = x; await sleep(800 * (i + 1)); } } throw e; }
 async function postJ(body) { const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(25000) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+// v85: coins Binance has delisted (scripts/fetch_delisted.py), for the backtests only: daily rows [close, high above close (bp),
+// low below close (bp), round(20 log10 quote volume)], open = the previous close
+export function delisted(file = 'data/rotation-delisted.json.gz') { let d; try { d = JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString()); } catch (e) { return {}; }
+  const out = {}; for (const [s, c] of Object.entries(d.coins || {})) { const k = []; let pc = null;
+    c.k.forEach((r, i) => { if (!r) return; const [cl, hb, lb, lq] = r; k.push({ t: c.t0 + i * 864e5, o: pc || cl, h: cl * (1 + hb / 1e4), l: cl * (1 - lb / 1e4), c: cl, q: 10 ** (lq / 20) }); pc = cl; });
+    if (k.length > 120) out[s] = k; } return out; }
 const LIQ = 5e6; // CoinGecko 24h volume (all markets) below this: left off the chart (thin markets swing for no reason); your own coins always stay
 export async function build(now = Date.now()) {
   const H = JSON.parse(fs.readFileSync('health.json', 'utf8')), TOK = JSON.parse(fs.readFileSync('tokens.json', 'utf8')).tokens, cg = new Map(H.coins.map((c) => [c.id, c]));
@@ -39,19 +46,22 @@ export async function build(now = Date.now()) {
   const lensBars = (B) => ({ BTC: B, ALPHA: Object.fromEntries(Object.entries(B).filter(([s]) => s !== 'BTC').map(([s, k]) => [s, alphaBars(k, B.BTC)])) });
   let out = old;
   if (full) {
-    const L = lensBars(bars), views = {}, bt = {};
+    const L = lensBars(bars), views = {}, bt = {}, DL = Object.fromEntries(Object.entries(delisted()).filter(([s]) => !bars[s])), dead = new Set(Object.keys(DL)), LD = lensBars({ ...DL, BTC: bars.BTC });
     for (const lens of ['BTC', 'ALPHA']) for (const tf of ['d', 'w']) {
       const p = PARAMS[tf], B = tf === 'd' ? bars.BTC : weekly(bars.BTC, now), all = {}, coins = [];
       for (const s of Object.keys(bars)) { if (s === 'BTC') continue; const k = L[lens][s]; const S = series(tf === 'd' ? k : weekly(k, now), B, p, lens === 'ALPHA' ? 'alpha' : 'btc'); if (!S) continue;
         const snap = snapshot(S, p); if (!snap || snap.t !== B[B.length - 1].t) continue; // a coin without the latest bar is not drawn with stale data
         all[s] = S; if (!(meta[s].vol >= LIQ) && !meta[s].mine) continue; coins.push({ s, ...snap }); }
       views[`${lens}.${tf}`] = { asof: B[B.length - 1].t, coins: coins.sort((a, b) => b.sc - a.sc) };
-      bt[`${lens}.${tf}`] = backtest(all, tf === 'd' ? 7 : 1, tf === 'd' ? 7 : 1);
+      for (const s of dead) { const k = LD[lens][s]; if (!k || k.length < 120) continue; const S = series(tf === 'd' ? k : weekly(k, now), B, p, lens === 'ALPHA' ? 'alpha' : 'btc'); if (S && S.length > 10) all[s] = S; }
+      bt[`${lens}.${tf}`] = backtest(all, tf === 'd' ? 7 : 1, tf === 'd' ? 7 : 1, dead);
     }
-    out = { schema: 2, updated: iso(now), asof: iso(asof), params: PARAMS, alpha: ALPHA, liq: LIQ, coins: meta, views, bt, skipped };
+    out = { schema: 2, updated: iso(now), asof: iso(asof), params: PARAMS, alpha: ALPHA, liq: LIQ, coins: meta, views, bt, skipped, delisted: dead.size };
     // v82 volatility of every coin with candles (Screener columns and the squeeze preset), with its backtest
     const vc = {}; for (const [s, k] of Object.entries(bars)) { const v = volSnap(k); if (v && v.t === asof) vc[s] = { id: meta[s].id, ...(({ t, ...x }) => x)(v) }; }
-    const vol = { schema: 1, updated: iso(now), asof: iso(asof), params: VOL, coins: vc, bt: volBacktest(bars) };
+    // v85: a coin with under a year of history gets rvx = its rank against every coin today (0 = calmest), instead of no rank at all
+    const all30 = Object.values(vc).map((x) => x.rv30).sort((a, b) => a - b); for (const x of Object.values(vc)) if (x.rvp == null) x.rvx = Math.round((all30.filter((v) => v <= x.rv30).length / all30.length) * 100);
+    const vol = { schema: 2, updated: iso(now), asof: iso(asof), params: VOL, coins: vc, bt: volBacktest({ ...bars, ...DL }, VOL, dead), delisted: dead.size };
     write('data/rotation.json', out); write('data/vol.json', vol);
     console.log(`rotation: ${Object.keys(bars).length} coins with candles, ${Object.keys(skipped).length} skipped; daily vs BTC ${views['BTC.d'].coins.length} drawn; backtest daily`, JSON.stringify({ btc: bt['BTC.d'], alpha: bt['ALPHA.d'] }));
     console.log(`vol: ${Object.keys(vc).length} coins, ${Object.values(vc).filter((v) => v.sqz).length} in a squeeze; backtest`, JSON.stringify(vol.bt));
@@ -65,7 +75,7 @@ export async function build(now = Date.now()) {
       const key = `${lens}.${tf}`, p = PARAMS[tf], B = tf === 'd' ? LB.BTC : weeklyLive(LB.BTC, now), cv = (out.views[key] || { coins: [] }).coins, o = {};
       for (const { s } of cv) { const k = L[lens][s]; if (!k) continue; const S = series(tf === 'd' ? k : weeklyLive(k, now), B, p, lens === 'ALPHA' ? 'alpha' : 'btc'), n = S && snapshot(S, p);
         if (!n || n.t !== B[B.length - 1].t) continue; const h = n.tail[n.tail.length - 1]; o[s] = [h[0], h[1], n.chg, n.usd, n.up ? 1 : 0]; }
-      live.views[key] = { base: out.views[key] ? out.views[key].asof : null, t: B[B.length - 1].t, coins: o };
+      live.views[key] = { base: out.views[key] ? out.views[key].asof : null, t: B[B.length - 1].t, coins: o, ...(tf === 'w' ? { n: B[B.length - 1].n } : {}) }; // v85: n = days of the week so far
     }
   }
   write('data/rotation-live.json', live);

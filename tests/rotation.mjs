@@ -47,7 +47,7 @@ t('data/rotation.json agrees with itself', () => {
     assert.ok(v.coins.every((c, i) => i === 0 || v.coins[i - 1].sc >= c.sc), k + ' sorted by score');
     for (const s of tok.filter((x) => x !== bench && d.coins[x])) assert.ok(v.coins.some((c) => c.s === s), `${k}: your coin ${s} is always drawn`); }
   assert.ok(d.views['BTC.d'].coins.some((c) => c.s === 'MON'), 'Monad (MON) is on the chart');
-  for (const k of Object.keys(d.views)) for (const g of ['lead_up', 'lead_down', 'top20', 'bot20']) assert.ok(d.bt[k][g] && Number.isFinite(d.bt[k][g].ex) && d.bt[k][g].n > 50, `backtest ${k} ${g}`);
+  for (const k of Object.keys(d.views)) for (const g of ['lead_up', 'lead_down', 'top20', 'bot20']) assert.ok(d.bt[k][g] && Number.isFinite(d.bt[k][g].ex) && d.bt[k][g].n > 30, `backtest ${k} ${g} (v85: liquid dates only, so fewer weeks)`);
   assert.ok(d.views['ALPHA.d'].coins.every((c) => Number.isFinite(c.beta)) && d.views['BTC.d'].coins.every((c) => c.px > 0), 'alpha coins carry their beta, every coin its last close');
 });
 t('v82 live head: appending the bar still forming leaves every closed point unchanged (no look-ahead), daily and weekly', () => {
@@ -63,10 +63,11 @@ t('v82 live head: appending the bar still forming leaves every closed point unch
   const pw = PARAMS.w, w0 = series(W0, weekly(closed(btc), now), pw), w1 = series(W1, weeklyLive(btc, now), pw);
   for (let i = 0; i < w0.length; i++) assert.ok(Math.abs(w1[i].r - w0[i].r) < 1e-9, 'weekly point ' + i);
 });
-t('v82 volatility: annualised stdev of log returns, ranks against the coin\'s own past year, squeeze = narrow Bollinger band', () => {
-  const day = 864e5, k = [], rs = []; let c = 100; for (let i = 0; i < 500; i++) { const r = (i < 470 ? 0.03 : 0.004) * (rnd() - 0.5) * 2; if (i) { c *= Math.exp(r); rs.push(r); } k.push({ t: i * day, c, h: c, l: c }); }
+t('v82/v85 volatility: Yang-Zhang (annualised), ranks against the coin\'s own past year, squeeze = narrow Bollinger band', () => {
+  const day = 864e5, k = [], rs = []; let c = 100; for (let i = 0; i < 500; i++) { const r = (i < 470 ? 0.03 : 0.004) * (rnd() - 0.5) * 2; if (i) { c *= Math.exp(r); rs.push(r); } k.push({ t: i * day, c, h: c, l: c, q: 5e7 }); }
   const S = volSeries(k), last = rs.slice(-30), m = last.reduce((a, b) => a + b, 0) / 30, sd = Math.sqrt(last.reduce((a, b) => a + (b - m) ** 2, 0) / 29);
-  assert.ok(Math.abs(S[S.length - 1].rv30 - sd * Math.sqrt(365) * 100) < 1e-9, 'rv30 by hand');
+  const kk = 0.34 / (1.34 + 31 / 29); // v85 Yang-Zhang: these bars have no open (= the previous close) and high = low = close, so only k x var(close/open) is left
+  assert.ok(Math.abs(S[S.length - 1].rv30 - Math.sqrt(kk) * sd * Math.sqrt(365) * 100) < 1e-9, 'rv30 by hand (Yang-Zhang)');
   const w = k.slice(-20).map((x) => x.c), mu = w.reduce((a, b) => a + b, 0) / 20, sw = Math.sqrt(w.reduce((a, b) => a + (b - mu) ** 2, 0) / 20); assert.ok(Math.abs(S[S.length - 1].bbw - 4 * sw / mu * 100) < 1e-9, 'band width by hand');
   const v = volSnap(k); assert.ok(v.sqz && v.bbp <= VOL.sq && v.sqd >= 5, `the quiet last 30 days are a squeeze (rank ${v.bbp}, ${v.sqd} days)`); assert.ok(v.rv7 > 0 && v.rv30 < 30, 'quiet: rv30 ' + v.rv30);
   const loud = k.slice(0, 470), lv = volSnap(loud); assert.ok(!lv.sqz && lv.rvp != null, 'no squeeze while the price swings as usual');

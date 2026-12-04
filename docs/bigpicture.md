@@ -51,3 +51,33 @@ Under each light, the page shows BTC's average change over the next 90 days at p
 - **Method:** month-end close ÷ the previous month-end close, from Coin Metrics prices (BTC since 2010, ETH since 2015).
 - **The running month** is shown but kept out of the statistics.
 - **Sample size:** about 10–16 samples a month, so it is labelled as a calendar habit, not a forecast.
+
+## v85: publication dates, horizons, stability, carried data
+
+**Publication lags** (`LAGS` in `scripts/bigpicture-lib.mjs`). Each series is moved to the day its value became public, both for today's colour and for the history:
+
+| Series | Usable from |
+|---|---|
+| Fed H.4.1 (Wednesday data) | 2 days later |
+| Reverse repo, real yield, stablecoins, Coin Metrics | the next day |
+| Broad dollar (H.10: a week's values come out the following Monday) | the Tuesday after |
+| CFTC (Tuesday data, out Friday) | Saturday |
+
+**Horizons.** BTC valuation (MVRV) is judged over 365 days and shown as the median. A few +1,000% years swamp the average. The other lights use 90 days.
+
+**Split-half check.** The weekly samples are cut in half by date. ✓ means each colour's result against "all" pointed the same way in both halves; ⚠ means it flipped.
+
+First run:
+
+| Light | Result |
+|---|---|
+| Liquidity | ✓ |
+| Dollar & real rates | ✓ |
+| Stablecoins | ⚠ |
+| BTC valuation | ⚠ |
+| Institutions | ⚠ |
+
+**Carried data.**
+- **A source that fails a run:** its section and light keep the last good data. They are listed in `carried`, and the light says "last run's value".
+- **Section dates:** each section shows its data date, amber when older than usual (liquidity 12 d, dollar/real 12 d, stablecoins 3 d, valuation 4 d, CME 12 d).
+- **Heartbeat:** `heartbeat.yml` now also dispatches `rotation.yml` (hourly) and `bigpicture.yml` (about every 6 hours), since GitHub skips many scheduled runs.

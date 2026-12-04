@@ -18,7 +18,9 @@ function roLoad() { if (RO.req) return RO.req; const t = Math.floor(Date.now() /
 const roClosed = () => (RO.d && RO.d.views[`${RO.lens}.${RO.tf}`]) || { coins: [] };
 // the live points for this view, or null: missing, older than 3 hours, or built on other closed bars than rotation.json
 function roLiveV() { const L = RO.live, v = L && L.views && L.views[`${RO.lens}.${RO.tf}`], c = roClosed();
-  return v && v.base === c.asof && v.t > c.asof && Date.now() - Date.parse(L.updated) < 3 * 36e5 && Object.keys(v.coins).length ? v : null; }
+  return v && v.base === c.asof && v.t > c.asof && Date.now() - Date.parse(L.updated) < 3 * 36e5 && Object.keys(v.coins).length && !(RO.tf === 'w' && v.n != null && v.n < 3) ? v : null; }
+// v85: in the weekly view a week with under 3 days so far is too noisy to draw as a point: say so instead
+function roWeekEarly() { const L = RO.live, v = L && L.views && L.views[`${RO.lens}.w`], c = roClosed(); return RO.tf === 'w' && v && v.base === c.asof && v.n != null && v.n < 3 && Date.now() - Date.parse(L.updated) < 3 * 36e5 ? v.n : 0; }
 function roView() { const v = roClosed(), L = RO.lv ? roLiveV() : null; if (!L) return v; const ck = `${RO.lens}.${RO.tf}|${RO.live.updated}`; if (RO.lvc && RO.lvc.k === ck) return RO.lvc.v;
   const coins = v.coins.map((c) => { const x = L.coins[c.s]; if (!x) return c; const [r, m, chg, usd, up] = x;
     return { ...c, tail: c.tail.concat([[r, m]]).slice(-c.tail.length), q: r >= 100 && m >= 100 ? 'L' : r >= 100 ? 'W' : m < 100 ? 'G' : 'I', sc: +(r - 100 + m - 100).toFixed(2), chg, usd, up: !!up, px: (RO.live.px || {})[c.s] || c.px, lv: 1 }; }).sort((a, b) => b.sc - a.sc);
@@ -162,6 +164,8 @@ function roDetail(c) {
     <p class="ro-says ${c.q === 'L' && c.up ? 'up' : ''}">${esc(says)}</p>${roRows(c)}${roKv(XL('Strength · momentum', 'ความแข็ง · โมเมนตัม'), `<b class="num">${roHead(c)[0].toFixed(1)} · ${roHead(c)[1].toFixed(1)}</b>`)}
     ${mine ? `<a class="btn sm ro-go" href="#/markets" data-rogo="${esc(c.s)}">${esc(XL(`Open ${c.s} chart`, `เปิดกราฟ ${c.s}`))} →</a>` : ''}</div>`;
 }
+// v85: the backtest includes the coins Binance has delisted (exit at their last close) and counts a date only when the coin was liquid
+const roDeadL = (en) => { const n = RO.d.delisted; return n ? (en ? `Includes ${n} coins Binance has since delisted (they exit at their last close); a date counts only when the coin traded $10M+ a day.` : `รวม ${n} เหรียญที่ Binance ถอดออกไปแล้ว (นับขาดทุนถึงวันสุดท้าย) · นับเฉพาะวันที่เหรียญซื้อขาย $10M+ ต่อวัน`) : (en ? 'Coins in today\'s top 100 only (survivors).' : 'ทดสอบกับเหรียญที่อยู่ใน Top 100 วันนี้ (ตัวที่รอดมา)'); };
 function roBt() {
   const B = RO.d.bt && RO.d.bt[`${RO.lens}.${RO.tf}`]; if (!B) return '';
   const per = RO.tf === 'd' ? XL('per week', 'ต่อสัปดาห์') : XL('next week', 'สัปดาห์ถัดไป');
@@ -170,10 +174,10 @@ function roBt() {
   const from = B.from ? new Date(B.from).toLocaleDateString(loc(), { month: 'short', year: 'numeric' }) : '';
   if (roMob()) { const u = B.lead_up; return `<details class="card ro-bt" data-robt><summary>${esc(XL('How it worked before', 'ทดสอบย้อนหลัง'))}${u ? `: ${esc(XL('leading + uptrend', 'นำ + ขาขึ้น'))} <b class="num ${cls(u.ex)}">${u.ex > 0 ? '+' : u.ex < 0 ? '−' : ''}${Math.abs(u.ex).toFixed(2)}%</b> ${esc(per)}` : ''}</summary>
     <div class="ro-sts">${tile('lead_up', XL('Leading + USD uptrend', 'นำ + ราคาขาขึ้น'))}${tile('lead_down', XL('Leading, USD downtrend', 'นำ แต่ราคาขาลง'))}${tile('top20', XL('Top 20% score', 'คะแนนสูงสุด 20%'))}${tile('bot20', XL('Bottom 20% score', 'คะแนนต่ำสุด 20%'))}</div>
-    <p class="sub sm">${esc(XL(`${roLensL()} · since ${from}. Next move measured against BTC. Small edges that fade after about a week; survivors only, no fees. Not a buy or sell call.`, `${roLensL()} · ตั้งแต่ ${from} · วัดผลถัดไปเทียบ BTC · ข้อได้เปรียบเล็ก หายไปหลังราว 1 สัปดาห์ · ทดสอบกับตัวที่รอดมา ไม่หักค่าธรรมเนียม · ไม่ใช่สัญญาณซื้อขาย`))}</p></details>`; }
+    <p class="sub sm">${esc(XL(`${roLensL()} · since ${from}. Next move measured against BTC. Small edges that fade after about a week. ${roDeadL(true)} No fees. Not a buy or sell call.`, `${roLensL()} · ตั้งแต่ ${from} · วัดผลถัดไปเทียบ BTC · ข้อได้เปรียบเล็ก หายไปหลังราว 1 สัปดาห์ · ${roDeadL(false)} · ไม่หักค่าธรรมเนียม · ไม่ใช่สัญญาณซื้อขาย`))}</p></details>`; }
   return `<section class="card ro-bt" data-robt><div class="ro-bth"><h2>${esc(XL('How it worked before', 'ที่ผ่านมาใช้ได้แค่ไหน'))}</h2><span class="ro-pill">${esc(XL(`${roLensL()} · since ${from} · ${B.top20 ? B.top20.n : 0} weeks`, `${roLensL()} · ตั้งแต่ ${from} · ${B.top20 ? B.top20.n : 0} สัปดาห์`))}</span></div>
     <div class="ro-sts">${tile('lead_up', XL('Leading + USD uptrend', 'นำ + ราคาขาขึ้น'))}${tile('lead_down', XL('Leading, USD downtrend', 'นำ แต่ราคาขาลง'))}${tile('top20', XL('Top 20% score', 'คะแนนสูงสุด 20%'))}${tile('bot20', XL('Bottom 20% score', 'คะแนนต่ำสุด 20%'))}</div>
-    <p class="sub sm">${esc(XL('Next move measured against BTC for both lenses. Small edges that fade after about a week. Coins in today\'s top 100 only (survivors), no fees. Not a buy or sell call.', 'วัดผลถัดไปเทียบ BTC ทั้งสองแบบ · ข้อได้เปรียบเล็ก และหายไปหลังราว 1 สัปดาห์ · ทดสอบกับเหรียญที่อยู่ใน Top 100 วันนี้ (ตัวที่รอดมา) · ยังไม่หักค่าธรรมเนียม · ไม่ใช่สัญญาณซื้อขาย'))}</p></section>`;
+    <p class="sub sm">${esc(XL(`Next move measured against BTC for both lenses. Small edges that fade after about a week. ${roDeadL(true)} No fees. Not a buy or sell call.`, `วัดผลถัดไปเทียบ BTC ทั้งสองแบบ · ข้อได้เปรียบเล็ก และหายไปหลังราว 1 สัปดาห์ · ${roDeadL(false)} · ยังไม่หักค่าธรรมเนียม · ไม่ใช่สัญญาณซื้อขาย`))}</p></section>`;
 }
 const roZoomBtns = () => { const z = RO.z.k > 1.001; return `<button type="button" data-rozoom="in" aria-label="${esc(XL('Zoom in', 'ซูมเข้า'))}">+</button><button type="button" data-rozoom="out" aria-label="${esc(XL('Zoom out', 'ซูมออก'))}"${z ? '' : ' disabled'}>−</button><button type="button" data-rozoom="reset" aria-label="${esc(XL('Reset zoom', 'กลับขนาดเดิม'))}"${z ? '' : ' disabled'}>⟲</button>`; };
 function roExplain() { // what is compared and how to read it, in one strip above the chart
@@ -201,10 +205,11 @@ function pRotation() {
   const now = RO.tf === 'd' ? XL('today', 'วันนี้') : XL('this week', 'สัปดาห์นี้');
   const pill = LV ? `<button type="button" class="ro-lv${lvOn ? ' on' : ''}" data-rolv aria-pressed="${lvOn}" title="${esc(lvOn ? XL(`Showing ${now} so far (not closed). Tap for closed bars only.`, `แสดง${now}ถึงตอนนี้ (ยังไม่ปิด) แตะเพื่อดูเฉพาะแท่งที่ปิดแล้ว`) : XL(`Closed bars only. Tap to add ${now} so far.`, `แสดงเฉพาะแท่งที่ปิดแล้ว แตะเพื่อรวม${now}`))}"><i></i>${esc(XL('Live', 'สด'))}</button>` : '';
   const upd = lvOn ? XL(` + ${now} to ${roLiveAt()}`, ` + ${now}ถึง ${roLiveAt()}`) : '';
-  const lvLeg = lvOn ? `<span><i class="lvl"></i>${esc(XL(`${now}, not closed`, `${now} ยังไม่ปิด`))}</span>` : '';
-  if (roMob()) return roPagePhone({ m, head, d, V, all, cats, sel, asof, help, seg, chips, pill, upd, lvLeg });
+  const lvLeg = lvOn ? `<span><i class="lvl"></i>${esc(XL(`${now}, not closed`, `${now} ยังไม่ปิด`))}</span>` : '', early = roWeekEarly();
+  const earlyNote = early ? ` <span class="ro-early">${esc(XL(`this week has ${early} day${early > 1 ? 's' : ''} so far: its live point shows from day 3`, `สัปดาห์นี้เพิ่ง ${early} วัน จุดสดจะแสดงตั้งแต่วันที่ 3`))}</span>` : '';
+  if (roMob()) return roPagePhone({ m, head, d, V, all, cats, sel, asof, help, seg, chips, pill, upd, lvLeg, earlyNote });
   m.innerHTML = `<div class="page ro" id="roPg">${head}
-    <div class="ro-top"><p class="sub ro-asof">${esc(XL(`${RO.tf === 'd' ? 'Daily' : 'Weekly'} · closed to ${asof}${upd} · ${all.length} coins · updated hourly`, `${RO.tf === 'd' ? 'รายวัน' : 'รายสัปดาห์'} · ปิดแท่งถึง ${asof}${upd} · ${all.length} เหรียญ · อัปเดตทุกชั่วโมง`))} ${pill} ${help}</p>
+    <div class="ro-top"><p class="sub ro-asof">${esc(XL(`${RO.tf === 'd' ? 'Daily' : 'Weekly'} · closed to ${asof}${upd} · ${all.length} coins · updated hourly`, `${RO.tf === 'd' ? 'รายวัน' : 'รายสัปดาห์'} · ปิดแท่งถึง ${asof}${upd} · ${all.length} เหรียญ · อัปเดตทุกชั่วโมง`))}${earlyNote} ${pill} ${help}</p>
       <div class="ro-ctl">${seg('tf', [['d', XL('Daily', 'รายวัน')], ['w', XL('Weekly', 'รายสัปดาห์')]])}${seg('lens', [['BTC', XL('vs BTC', 'เทียบ BTC')], ['ALPHA', XL('Alpha (BTC removed)', 'Alpha (ตัดผล BTC)')]])}</div></div>
     <div class="ro-bar"><div class="ro-chips">${chips}</div><input class="input ro-search" type="search" placeholder="${esc(XL('Find a coin', 'ค้นหาเหรียญ'))}" value="${esc(RO.q)}" data-roq aria-label="${esc(XL('Find a coin', 'ค้นหาเหรียญ'))}"></div>
     <div class="ro-grid"><section class="card ro-ch">${roExplain()}<div class="ro-cw"><div id="roCh"></div><div class="ro-tip" id="roTip" hidden></div></div>${V.length ? '' : `<p class="mut ro-empty">${esc(XL('No coin matches.', 'ไม่มีเหรียญที่ตรงกับตัวกรอง'))}</p>`}
@@ -214,12 +219,12 @@ function pRotation() {
     <div class="ro-sheet" id="roSheet"${sel && innerWidth < 900 ? '' : ' hidden'}>${sel ? roDetail(sel) : ''}</div></div>`;
   roDraw(V); if (sel) roFillPx(sel.s);
 }
-function roPagePhone({ m, head, d, V, all, cats, sel, asof, help, seg, chips, pill, upd, lvLeg }) {
+function roPagePhone({ m, head, d, V, all, cats, sel, asof, help, seg, chips, pill, upd, lvLeg, earlyNote }) {
   const fl = RO.cat === 'all' && !RO.q.trim() ? '' : RO.cat === 'mine' ? XL('Mine', 'ของฉัน') : RO.cat !== 'all' ? RO.cat : `“${RO.q.trim()}”`;
   const one = RO.lens === 'ALPHA' ? XL('Alpha (BTC removed) · right = more alpha · up = speeding up', 'Alpha (ตัดผล BTC) · ขวา = alpha สูง · บน = เร่งขึ้น') : XL('vs BTC · right = stronger · up = speeding up', 'เทียบ BTC · ขวา = แข็งกว่า · บน = เร่งขึ้น');
   const z = RO.z.k > 1.001, n = V.length, nf = roFocus(V).size;
   m.innerHTML = `<div class="page ro ro-ph" id="roPg">${head}
-    <p class="sub ro-asof">${esc(XL(`${RO.tf === 'd' ? 'Daily' : 'Weekly'} · to ${asof}${upd} · ${all.length} coins`, `${RO.tf === 'd' ? 'รายวัน' : 'รายสัปดาห์'} · ถึง ${asof}${upd} · ${all.length} เหรียญ`))} ${pill}</p>
+    <p class="sub ro-asof">${esc(XL(`${RO.tf === 'd' ? 'Daily' : 'Weekly'} · to ${asof}${upd} · ${all.length} coins`, `${RO.tf === 'd' ? 'รายวัน' : 'รายสัปดาห์'} · ถึง ${asof}${upd} · ${all.length} เหรียญ`))}${earlyNote} ${pill}</p>
     <div class="ro-ctl1">${seg('tf', [['d', XL('Daily', 'รายวัน')], ['w', XL('Weekly', 'สัปดาห์')]])}${seg('lens', [['BTC', 'BTC'], ['ALPHA', 'Alpha']])}<button type="button" class="ro-fbtn${fl ? ' on' : ''}" data-rofilt aria-expanded="${RO.filt}">${esc(XL('Filter', 'ตัวกรอง'))}${fl ? ` <b>${esc(fl)}</b>` : ''}</button></div>
     <section class="card ro-ch${RO.fs ? ' fs' : ''}"><div class="ro-exp1"><span>${esc(one)}</span><button type="button" class="ro-ib" data-roexp aria-expanded="${RO.expOpen}" aria-label="${esc(XL('How to read', 'อ่านยังไง'))}">i</button></div>${RO.expOpen ? roExplain().replace(/<span class="ro-zb2">[\s\S]*?<\/span><\/div><\/div>$/, '</div></div>') + `<div class="ro-hlp">${help}</div>` : ''}
       <div class="ro-tb"><div class="seg sm">${[[false, XL(`Top ${nf}`, `เด่น ${nf}`)], [true, XL(`All ${n}`, `ทั้งหมด ${n}`)]].map(([v, l]) => `<button type="button" data-roall="${v ? 1 : 0}" aria-pressed="${RO.all === v}">${esc(l)}</button>`).join('')}</div>

@@ -66,3 +66,37 @@ A relative rotation graph: which coins are getting stronger or weaker against BT
 - Measured in units of what its own quiet 30-day volatility implied, the move was 1.13× (every date: 1.00×, t 4.4). So the quiet tends to end.
 - The direction was up 45% and down 55%: no direction.
 - The page states all three.
+
+## v85: survivorship, liquidity, Yang-Zhang, weekly live from day 3
+
+**Delisted coins.** `data/rotation-delisted.json.gz` holds daily candles from Binance's public archive for every USDT pair Binance has delisted since 2020:
+- 182 coins.
+- Excluded: stablecoins and leveraged tokens.
+- Built by `scripts/fetch_delisted.py`, refreshed by hand.
+
+The Rotation and squeeze backtests now include these coins. A coin that disappears inside the horizon exits at its last close, so a pre-delisting crash counts. A live coin whose future is not known yet is still skipped.
+
+**Liquidity filter.** A date counts for a coin only if that coin's 30-day average quote volume was at least $10M a day ($70M a week for weekly bars). This applies to live and delisted coins alike.
+- **Why $10M:** at $1M, dead small caps made up about 2/3 of the sample, while today's universe is only the top 100.
+- **Effect:** at $10M the universe is about "coins that traded like a top-100 coin then".
+
+**Results after the change (closed bars, 4 Dec 2026):**
+
+| Test | Before | After |
+|---|---|---|
+| Daily vs BTC, leading + up | +0.58% (t 1.0) | +1.05% (t 1.6) |
+| Daily vs BTC, top 20% | +0.46% | +0.42% |
+| Weekly top 20% | +0.42% | +0.15% |
+| Alpha weekly top 20% | +0.61% (t 2.5) | +0.29% (t 0.9) |
+
+The weekly edges mostly disappeared.
+
+**Squeeze, after the change:** a squeezed coin moved 8.5% over the next 7 days, against 10.5% on all dates. Against its own quiet volatility it moved 1.17× (t 4.3). Same conclusion as before.
+
+**Volatility estimator.** Volatility is now Yang-Zhang: open, high, low and close, with a missing open taken as the previous close. It is less noisy than close-to-close and reads higher in crypto (BTC 68% vs 57% close-to-close), because the daily range is wide relative to the close-to-close move.
+
+**Coins under a year old** have no rank against their own year. They get `rvx`, their rank against every coin today, shown as a striped bar and "among all coins".
+
+**Weekly live point.** `rotation-live.json` weekly views carry `n` (days of the week so far). The page draws the live point only from day 3, and says so before that.
+
+**Quadrant rounding.** The quadrant and score come from the rounded point the file stores. A coin at exactly 100.00 used to get a quadrant from the unrounded value.

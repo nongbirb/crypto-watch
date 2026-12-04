@@ -7,7 +7,9 @@
 //   CoinGecko public treasury: companies holding BTC and ETH (a snapshot; this file keeps its own daily history from v83 on).
 //   CFTC Traders in Financial Futures (futures only): CME Bitcoin (5 BTC a contract) and Ether (50 ETH a contract), weekly.
 // Five lights, each a published rule on one series, plus how BTC did over the next 90 days in the past whenever that light had that
-// colour (weekly samples, overlapping windows, so not independent; no publication lags modelled for the weekly Fed data).
+// colour (weekly samples, overlapping windows, so not independent). v85: each value counts from the day it was published (LAGS in
+// bigpicture-lib.mjs); BTC valuation is judged over 365 days; each light says whether its pattern held in both halves of its history.
+// v85: a source that fails keeps its last good data (listed in `carried`, its section shows its own date and turns amber when old).
 import fs from 'node:fs';
 import { lights as LIGHTS, monthly, fwdStats, at } from './bigpicture-lib.mjs';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), iso = (t) => new Date(t).toISOString().replace('.000Z', 'Z'), D = 864e5;
@@ -31,7 +33,7 @@ export async function build(now = Date.now(), prev = null) {
   const mvrv = btcRows ? btcRows.filter((x) => +x.CapMVRVCur > 0 && day(x) >= Date.UTC(2011, 0, 1)).map((x) => [day(x), +x.CapMVRVCur]) : null, exs = btcRows ? btcRows.filter((x) => +x.SplyExNtv > 0).map((x) => [day(x), +x.SplyExNtv]) : null;
   // ---- treasuries (CoinGecko), with our own daily history ----
   const tr = await safe('coingecko treasury', async () => { const o = {}; for (const a of ['bitcoin', 'ethereum']) { const r = await get(`https://api.coingecko.com/api/v3/companies/public_treasury/${a}`); await sleep(6000);
-    o[a === 'bitcoin' ? 'btc' : 'eth'] = { total: r2(r.total_holdings, 0), usd: r2(r.total_value_usd, 0), pct: r2(r.market_cap_dominance, 2), n: (r.companies || []).length, top: (r.companies || []).slice(0, 10).map((c) => ({ n: c.name, s: c.symbol, cc: c.country, h: r2(c.total_holdings, 0), usd: r2(c.total_current_value_usd, 0), pct: r2(c.percentage_of_total_supply, 3) })) }; } return o; });
+    o[a === 'bitcoin' ? 'btc' : 'eth'] = { at: iso(now), total: r2(r.total_holdings, 0), usd: r2(r.total_value_usd, 0), pct: r2(r.market_cap_dominance, 2), n: (r.companies || []).length, top: (r.companies || []).slice(0, 10).map((c) => ({ n: c.name, s: c.symbol, cc: c.country, h: r2(c.total_holdings, 0), usd: r2(c.total_current_value_usd, 0), pct: r2(c.percentage_of_total_supply, 3) })) }; } return o; });
   const today = Math.floor(now / D) * D, th0 = (prev && prev.treas && prev.treas.hist) || [];
   const thist = tr ? th0.filter((x) => x[0] !== today).concat([[today, tr.btc.total, tr.eth.total]]).slice(-400) : th0;
   // ---- CFTC COT, CME Bitcoin and Ether (Traders in Financial Futures, futures only) ----
@@ -39,9 +41,10 @@ export async function build(now = Date.now(), prev = null) {
     const rows = await get(`https://publicreporting.cftc.gov/resource/gpe5-46if.json?$where=cftc_contract_market_code='${code}'&$order=report_date_as_yyyy_mm_dd&$limit=2000`);
     o[k] = { mult, rows: rows.map((x) => [Date.parse(x.report_date_as_yyyy_mm_dd.slice(0, 10) + 'T00:00:00Z'), +x.open_interest_all, +x.asset_mgr_positions_long - +x.asset_mgr_positions_short, +x.lev_money_positions_long - +x.lev_money_positions_short, +x.dealer_positions_long_all - +x.dealer_positions_short_all]).filter((x) => x.every(Number.isFinite)) }; } return o; });
   // ---- lights and their history ----
-  const L = LIGHTS({ liq, usd, real, stable, mvrv, cot: cot && cot.btc.rows, btcPx, now });
+  const SRC = { liq: ['WALCL', 'WTREGEN', 'RRPONTSYD'], macro: ['DTWEXBGS', 'DFII10'], stable: ['stablecoins'], cycle: ['coinmetrics btc'], inst: ['cftc'] }, pl = (k) => prev && prev.lights && prev.lights.find((x) => x.k === k);
+  const L = LIGHTS({ liq, usd, real, stable, mvrv, cot: cot && cot.btc.rows, btcPx, now }).map((l) => { const p = pl(l.k); if ((SRC[l.k].some((e) => errs[e]) || !l.c) && p) return { ...p, carried: true }; return !l.bt && p && p.bt ? { ...l, bt: p.bt } : l; });
   const out = {
-    schema: 1, updated: iso(now), errors: errs,
+    schema: 2, updated: iso(now), errors: errs,
     sources: { fred: 'https://fred.stlouisfed.org', llama: 'https://defillama.com/stablecoins', coinmetrics: 'https://coinmetrics.io/community-network-data/', coingecko: 'https://www.coingecko.com/en/treasuries/bitcoin', cftc: 'https://publicreporting.cftc.gov' },
     lights: L,
     liq: liq && { w: liq.filter(([t]) => t >= now - 3 * 365 * D) },
@@ -52,6 +55,10 @@ export async function build(now = Date.now(), prev = null) {
     cot: cot && Object.fromEntries(Object.entries(cot).map(([k, v]) => [k, { mult: v.mult, w: v.rows.filter(([t]) => t >= now - 3 * 365 * D) }])),
     season: { btc: btcPx && monthly(btcPx, now), eth: ethPx && monthly(ethPx, now) },
   };
+  const carried = []; // a part that failed this run keeps the last good one
+  for (const k of ['liq', 'usd', 'real', 'stable', 'cycle', 'treas', 'cot']) if (!out[k] && prev && prev[k]) { out[k] = prev[k]; carried.push(k); }
+  for (const k of ['btc', 'eth']) if (!out.season[k] && prev && prev.season && prev.season[k]) { out.season[k] = prev.season[k]; carried.push('season.' + k); }
+  out.carried = carried.concat(L.filter((l) => l.carried).map((l) => 'light.' + l.k));
   return out;
 }
 if (process.argv[1] && process.argv[1].endsWith('build_bigpicture.mjs')) {
