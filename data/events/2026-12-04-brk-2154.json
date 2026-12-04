@@ -1,0 +1,242 @@
+{
+ "schema": 1,
+ "id": "2026-12-04-brk-2154",
+ "kind": "breaking",
+ "type": "news",
+ "title": "Market move: cause unclear",
+ "th_title": "ตลาดขยับแรง ยังไม่ชัดว่าเพราะข่าวไหน",
+ "at": "2026-12-04T21:54:00Z",
+ "time_known": true,
+ "impact": "high",
+ "tokens": [],
+ "source": {
+  "name": "The Kobeissi Letter",
+  "url": "https://x.com/KobeissiLetter/status/2128971250064388556"
+ },
+ "unclear": true,
+ "candidates": [
+  {
+   "title": "Nvidia filing delay hits AI stocks",
+   "th_title": "Nvidia ส่งงบช้า ทุบหุ้น AI",
+   "url": "https://x.com/KobeissiLetter/status/2128971250064388556",
+   "src": "The Kobeissi Letter",
+   "tier": "T2",
+   "at": "2026-12-04T21:54:35.045Z",
+   "gate": {
+    "pass": true,
+    "by": "BTC",
+    "thr": {
+     "btc": 2.2073,
+     "eth": 2.4685
+    },
+    "m": {
+     "btc": -4.5397,
+     "eth": -6.405
+    },
+    "u": {
+     "btc": {
+      "avg": 0.4413,
+      "p98": 2.2073,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.4855,
+      "p98": 2.4685,
+      "n": 719
+     }
+    },
+    "tok": null,
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  },
+  {
+   "title": "Nvidia accounting questions",
+   "th_title": "คำถามเรื่องบัญชีของ Nvidia",
+   "url": "https://x.com/KobeissiLetter/status/2128972322115584353",
+   "src": "The Kobeissi Letter",
+   "tier": "T2",
+   "at": "2026-12-04T21:58:50.642Z",
+   "gate": {
+    "pass": true,
+    "by": "BTC",
+    "thr": {
+     "btc": 2.2073,
+     "eth": 2.4685
+    },
+    "m": {
+     "btc": -4.6749,
+     "eth": -6.9549
+    },
+    "u": {
+     "btc": {
+      "avg": 0.4413,
+      "p98": 2.2073,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.4855,
+      "p98": 2.4685,
+      "n": 719
+     }
+    },
+    "tok": null,
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  },
+  {
+   "title": "Trump Media loan under pressure",
+   "th_title": "เงินกู้ค้ำ BTC ของ Trump Media เริ่มตึง",
+   "url": "https://x.com/DecryptMedia/status/2128974440063021231",
+   "src": "Decrypt",
+   "tier": "T2",
+   "at": "2026-12-04T22:07:15.600Z",
+   "gate": {
+    "pass": true,
+    "by": "BTC",
+    "thr": {
+     "btc": 2.2689,
+     "eth": 2.5635
+    },
+    "m": {
+     "btc": -8.5619,
+     "eth": -10.0088
+    },
+    "u": {
+     "btc": {
+      "avg": 0.4469,
+      "p98": 2.2689,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.4936,
+      "p98": 2.5635,
+      "n": 719
+     }
+    },
+    "tok": null,
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  }
+ ],
+ "pre_move": {
+  "BTC": {
+   "pct": -0.4539,
+   "from": {
+    "price": 48284.7,
+    "at": "2026-12-04T20:54:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796417640000&limit=1"
+   },
+   "to": {
+    "price": 48065.53,
+    "at": "2026-12-04T21:54:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796421240000&limit=1"
+   },
+   "measured_at": "2026-12-04T21:54:00Z"
+  },
+  "ETH": {
+   "pct": -1.7241,
+   "from": {
+    "price": 1530.69,
+    "at": "2026-12-04T20:54:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796417640000&limit=1"
+   },
+   "to": {
+    "price": 1504.3,
+    "at": "2026-12-04T21:54:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796421240000&limit=1"
+   },
+   "measured_at": "2026-12-04T21:54:00Z"
+  }
+ },
+ "created_at": "2026-12-04T23:58:33.276Z",
+ "qualifies": true,
+ "gate_check": {
+  "rule": "|1h| > max(3x mean, p98) of trailing 720h",
+  "checked_at": "2026-12-04T23:58:33.276Z",
+  "pass": true,
+  "results": [
+   {
+    "pass": true,
+    "by": "BTC",
+    "thr": {
+     "btc": 2.2073,
+     "eth": 2.4685
+    },
+    "m": {
+     "btc": -4.5397,
+     "eth": -6.405
+    },
+    "u": {
+     "btc": {
+      "avg": 0.4413,
+      "p98": 2.2073,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.4855,
+      "p98": 2.4685,
+      "n": 719
+     }
+    },
+    "tok": null,
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   },
+   {
+    "pass": true,
+    "by": "BTC",
+    "thr": {
+     "btc": 2.2073,
+     "eth": 2.4685
+    },
+    "m": {
+     "btc": -4.6749,
+     "eth": -6.9549
+    },
+    "u": {
+     "btc": {
+      "avg": 0.4413,
+      "p98": 2.2073,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.4855,
+      "p98": 2.4685,
+      "n": 719
+     }
+    },
+    "tok": null,
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   },
+   {
+    "pass": true,
+    "by": "BTC",
+    "thr": {
+     "btc": 2.2689,
+     "eth": 2.5635
+    },
+    "m": {
+     "btc": -8.5619,
+     "eth": -10.0088
+    },
+    "u": {
+     "btc": {
+      "avg": 0.4469,
+      "p98": 2.2689,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.4936,
+      "p98": 2.5635,
+      "n": 719
+     }
+    },
+    "tok": null,
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  ]
+ }
+}
