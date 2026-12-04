@@ -54,6 +54,7 @@ jobs:
             if recent rotation.yml; then echo "$(date -u +%FT%TZ) rotation.yml ran recently, skip"; else gh workflow run rotation.yml && echo "$(date -u +%FT%TZ) dispatched rotation.yml" || echo "::warning::dispatch rotation.yml failed"; fi
             since6=$(date -u -d '-340 min' +%FT%TZ); n6=$(gh run list -w bigpicture.yml -L 20 --json createdAt -q "[.[] | select(.createdAt > \"$since6\")] | length") || n6=0
             if [ "${n6:-0}" -gt 0 ]; then echo "$(date -u +%FT%TZ) bigpicture.yml ran in the last 340 min, skip"; else gh workflow run bigpicture.yml && echo "$(date -u +%FT%TZ) dispatched bigpicture.yml" || echo "::warning::dispatch bigpicture.yml failed"; fi
+            if recent3h funding.yml; then echo "$(date -u +%FT%TZ) funding.yml ran in the last 170 min, skip"; else gh workflow run funding.yml && echo "$(date -u +%FT%TZ) dispatched funding.yml" || echo "::warning::dispatch funding.yml failed"; fi # v86 Delta-neutral
             [ "$r" -lt "$ROUNDS" ] && sleep 3600 || true
           done
       - name: Relay to the next heartbeat

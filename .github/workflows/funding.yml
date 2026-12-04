@@ -1,0 +1,30 @@
+name: funding data
+# Delta-neutral page (v86): Hyperliquid funding history (hourly, summed per day) for perps with $10M+ open interest and every watchlist
+# coin, with maximum leverage, spot availability and the table's statistics (scripts/build_funding.mjs -> data/funding.json). Keyless.
+# Each run fetches only the hours after the last one stored. heartbeat.yml dispatches it too when GitHub skips the schedule.
+on:
+  schedule: [{ cron: '37 */3 * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: funding, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build
+        run: node scripts/build_funding.mjs
+      - name: Check (enough coins, fresh, BTC / ETH / HYPE with a year of history)
+        run: |
+          node -e "const d=require('./data/funding.json'),c=d.coins,n=Object.keys(c).length,age=(Date.now()-Date.parse(d.updated))/36e5;
+          const ok=['BTC','ETH','HYPE'].every(s=>c[s]&&c[s].d.length>=300&&c[s].st.a30!=null);if(n<10||age>1||!ok){console.error('funding.json rejected',n,age,ok);process.exit(1)}console.log('ok',n,'coins')"
+      - name: Commit
+        run: |
+          git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/funding.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: funding (Actions)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1
