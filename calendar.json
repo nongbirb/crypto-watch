@@ -1,43 +1,7 @@
 {
  "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
- "updated": "2026-12-03T00:31:00Z",
+ "updated": "2026-12-04T00:29:00Z",
  "events": [
-  {
-   "date": "2026-11-03",
-   "type": "exchange",
-   "tokens": [
-    "BTC"
-   ],
-   "impact": "medium",
-   "title": "Binance full proof of reserves due",
-   "th_title": "Binance ต้องเปิดหลักฐานทุนสำรองฉบับเต็ม",
-   "note": "Zero-knowledge proof of reserves after the hack, a day later than first promised (UTC).",
-   "th_note": "หลักฐานว่ามีเงินสำรองครบหลังโดนแฮก เลื่อนมาช้ากว่าที่สัญญาไว้ 1 วัน (เวลา UTC)",
-   "url": "https://www.coinlive.com/news-flash/1163213"
-  },
-  {
-   "date": "2026-11-03",
-   "type": "macro",
-   "tokens": [],
-   "impact": "high",
-   "title": "U.S. midterm elections",
-   "th_title": "เลือกตั้งกลางเทอมสหรัฐฯ",
-   "note": "House/Senate results can swing crypto-regulation odds and risk appetite into the week.",
-   "th_note": "ผลสภาผู้แทน/วุฒิฯ อาจสวิงโอกาสกำกับคริปโตและความอยากเสี่ยงของตลาดทั้งสัปดาห์",
-   "url": "https://www.coindesk.com/markets/2026/11/02/bitcoin-traders-eye-post-election-rally-as-exchange-outflows-point-to-supply-squeeze"
-  },
-  {
-   "date": "2026-11-03",
-   "type": "airdrop",
-   "kind": "snapshot",
-   "tokens": [],
-   "impact": "low",
-   "title": "NeoSoul StandX snapshot wallet submission ends",
-   "th_title": "ปิดรับส่งกระเป๋า snapshot StandX ของ NeoSoul",
-   "url": "https://airdrops.io/calendar/",
-   "time": "15:59",
-   "th_note": "ปิดรับส่งกระเป๋าสำหรับ snapshot StandX ของ NeoSoul — เลยเส้นนี้ไม่ได้เข้า snapshot"
-  },
   {
    "date": "2026-11-06",
    "type": "unlock",
@@ -740,6 +704,19 @@
    "note": "USTR proposed new tariffs on 14 economies, including up to 20% on China, 18% on Thailand and 15% on Japan and the EU. Written comments are due Jan 5, 2027 and hearings start Jan 25.",
    "th_note": "USTR เสนอภาษีใหม่กับ 14 เขตเศรษฐกิจ จีนสูงสุด 20% ไทย 18% ญี่ปุ่นกับ EU 15% ส่งความเห็นได้ถึง 5 ม.ค. 2027 และเริ่มไต่สวน 25 ม.ค.",
    "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/november/ustr-makes-determinations-and-proposes-actions-14-section-301-investigations-relating-structural"
+  },
+  {
+   "date": "2027-01-31",
+   "type": "upgrade",
+   "tokens": [
+    "BTC"
+   ],
+   "impact": "medium",
+   "title": "Bitcoin Core developers' target for draft post-quantum proposals (end of January 2027)",
+   "th_title": "เป้าที่ทีม Bitcoin Core จะร่างข้อเสนอ post-quantum ให้เสร็จ (ปลาย ม.ค. 2027)",
+   "note": "Matt Corallo and other Bitcoin Core developers said they intend to draft proposals by end of January 2027 for a post-quantum signature scheme, its integration into Bitcoin Script and at least one new output type. Adoption depends on public review and users.",
+   "th_note": "Matt Corallo กับทีม Bitcoin Core บอกว่าจะร่างข้อเสนอให้เสร็จภายในปลาย ม.ค. 2027 มีทั้งลายเซ็นแบบ post-quantum การเชื่อมเข้ากับ Bitcoin Script และ output type ใหม่อย่างน้อยหนึ่งแบบ จะใช้จริงหรือไม่ต้องผ่านการรีวิวสาธารณะและให้ผู้ใช้ตัดสิน",
+   "url": "https://www.coindesk.com/markets/2026/12/03/live-updates-bitcoin-nosedives-below-usd53-000-as-quantum-fears-grip-crypto"
   }
  ]
 }
