@@ -60,7 +60,7 @@ for (const [w, h, lang, sch] of [[1280, 900, 'en', 'dark'], [390, 844, 'th', 'da
   ok(g.ow <= 0, `${tag} no sideways scroll (${g.ow})`);
   ok(g.help.length > 0 && g.help.every((x) => (mob ? x.w === 44 && x.h === 44 && x.rw === 20 : x.w === 20 && x.h === 20)), `${tag} "?" help buttons are round: ${JSON.stringify(g.help[0])}`);
   ok(g.nav.every((x) => x === (lang === 'th' ? 'ข่าว' : 'News')) && g.nav.length > 0, `${tag} menu label ${g.nav[0]}`);
-  ok(JSON.stringify(g.groups) === JSON.stringify(lang === 'th' ? ['วิเคราะห์', 'เครื่องมือของคุณ', 'แอป'] : ['Research', 'Your tools', 'App']), `${tag} More menu groups ${g.groups}`);
+  ok(JSON.stringify(g.groups) === JSON.stringify(lang === 'th' ? ['วิเคราะห์', 'DeFi', 'เครื่องมือของคุณ', 'แอป'] : ['Research', 'DeFi', 'Your tools', 'App']), `${tag} More menu groups ${g.groups}`);
   ok(g.logo === 'rgba(0, 0, 0, 0)', `${tag} image logo has no disc behind it`);
   // crosshair: hover on desktop, press-and-drag on a phone
   { const el = await p.$('#pcw'); await el.scrollIntoViewIfNeeded(); await p.waitForTimeout(300); const r = await el.boundingBox(), r0 = (await state(p)).read; let cdp = null;
