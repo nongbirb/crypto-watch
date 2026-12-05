@@ -1,15 +1,19 @@
-// v87 DeFi map maths (scripts/defimap-lib.mjs), the page's simulator and data/defimap.json. Usage: node tests/defimap.mjs
+// v87 / v88 DeFi map maths (scripts/defimap-lib.mjs), the page's simulator and cost, and data/defimap.json. Usage: node tests/defimap.mjs
 //  - pools -> actions: lending supply, a Morpho vault (share out), a collateral market (what you borrow, LTV, borrow rate), a liquid
 //    staking pool (LST out), Pendle "buy PT" (PT out, maturity from its name) and Pendle LP; tiny and outlier pools left out;
 //  - tokens: each made token's family and own rate; known Monad LSTs and yield-bearing dollars by name;
 //  - paths: one deposit; make a token then put it to work (rates add); a Pendle second step replaces the token's own rate (no double
 //    count); a loop at half the allowed LTV = r + (r - borrow) x (lev - 1), shown only when it beats holding; PTs within 3 weeks left out;
 //  - risk reasons and levels; the simulator compounds each day's rates (the page's copy computes the same);
-//  - the data file agrees with itself.
+//  - v88 across chains: well-known addresses per chain (native ETH, Solana mints kept case-sensitive); a receipt named like a coin is
+//    no new token; real-world assets bought with dollars (USDY, BUIDL) with their KYC tags; half dollars / half a stock or gold token in
+//    one pool for a dollar holder (high risk, a half swap); a one-day burst of fees uses the 30-day average; the cost of moving in and
+//    out (gas per step, swap fees, Circle's bridge for dollars, swap - bridge - swap for coins) = the page's copy; packed histories;
+//  - the data file agrees with itself (4 chains).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { actions, tokens, paths, simulate, ptMaturity, stepRisk, level, SAFE_LTV, MIN_PT_DAYS } from '../scripts/defimap-lib.mjs';
+import { actions, tokens, paths, simulate, ptMaturity, stepRisk, level, cost, packHist, unpackHist, CHAINS, SAFE_LTV, MIN_PT_DAYS, SWAP_FEE } from '../scripts/defimap-lib.mjs';
 let n = 0; const t = (name, f) => { f(); n++; console.log('ok', name); };
 const now = Date.UTC(2026, 11, 1), A_ = (o) => ({ chain: 'Monad', tvlUsd: 5e6, apy: 5, apyBase: 5, apyReward: 0, outlier: false, ilRisk: 'no', exposure: 'single', poolMeta: null, ...o });
 const USDC = '0xusdc', AUSD = '0xausd', WMON = '0xwmon', SHMON = '0xshmon', EARN = '0xearn';
@@ -67,11 +71,48 @@ t('simulate: daily compounding of each step\'s rate; the page computes the same'
   assert.ok(Math.abs(ctx.__dm.dmSimulate(p, 60, 1000, to).end - R.end) < 1e-9, 'defimap.js = the library');
   const lp = P.find((x) => x.loop), H2 = { upshift: [[to - 400 * D, 8]], mcoll: [[to - 400 * D, 0]] }, L = simulate(lp, H2, 30, 1000, to), want = 1000 * (1 + lp.apy / 100 / 365) ** 30; assert.ok(Math.abs(L.end - want) < 1e-6, 'loop at a flat history = its rate');
 });
+const ctxPage = () => { const ctx = { document: { addEventListener() {} }, addEventListener() {}, localStorage: { getItem: () => null, setItem() {} }, S: {}, console, TextEncoder, crypto }; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync('defimap.js', 'utf8') + '\n;globalThis.__dm = { DM, dmSimulate, dmCost, dmUnpack };', ctx); return ctx.__dm; };
+t('v88 chains: well-known addresses, receipts, real-world assets and KYC, stock and gold halves, bursts', () => {
+  const E = (o) => A_({ chain: 'Ethereum', tvlUsd: 2e7, ...o }), Z = '0x0000000000000000000000000000000000000000', WETH = '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2', USDCe = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', USDT = '0xdac17f958d2ee523a2206206994597c13d831ec7';
+  const ep = [E({ pool: 'lido', project: 'lido', symbol: 'STETH', underlyingTokens: [Z], apy: 3 }), E({ pool: 'spark-eth', project: 'spark-savings', symbol: 'ETH', underlyingTokens: [WETH.toUpperCase().replace('0X', '0x')], apy: 2 }),
+    E({ pool: 'usdy', project: 'ondo-yield-assets', symbol: 'USDY', underlyingTokens: ['0x96f6ef951840721adbf46ac996b59e0235cb985c'], apy: 3.8 }), E({ pool: 'buidl', project: 'blackrock-buidl', symbol: 'BUIDL', underlyingTokens: ['0x6a9da2d710bb9b700acde7cb81f10f1ff8c89041'], apy: 3.9 }),
+    E({ pool: 'gold', project: 'uniswap-v3', symbol: 'XAUT-USDT', underlyingTokens: ['0x68749665ff8d2d112fa859aa293f07a622782f38', USDT], apy: 20, ilRisk: 'yes', tvlUsd: 1.5e6 }),
+    E({ pool: 'burst', project: 'uniswap-v3', symbol: 'WETH-WSTETH', underlyingTokens: [WETH, '0x7f39'], apy: 92, apyBase: 92, apyMean30d: 1.7 }), E({ pool: 'small-eth', project: 'aave-v3', symbol: 'USDC', underlyingTokens: [USDCe], tvlUsd: 3e6 })];
+  const ec = { lido: 'Liquid Staking', 'spark-savings': 'Yield', 'ondo-yield-assets': 'RWA', 'blackrock-buidl': 'RWA', 'uniswap-v3': 'Dexs', 'aave-v3': 'Lending' }, EA = actions(ep, ec, {}, 'Ethereum'), ET = tokens(EA), ef = (id) => EA.find((a) => a.id === id);
+  const eapps = Object.fromEntries(Object.keys(ec).map((k) => [k, { name: k, tvls: { Ethereum: 5e8 }, listed: now / 1000 - 900 * 86400, audited: k !== 'blackrock-buidl' }])), EP = paths(EA, ET, eapps, now, 'Ethereum');
+  assert.deepEqual([ef('lido').ins, ef('lido').out, ef('lido').chain], [['ETH'], 'STETH', 'Ethereum'], 'native ETH (the zero address) stakes into stETH');
+  assert.equal(ef('spark-eth').out, null, 'a savings receipt called "ETH" is not a new token');
+  assert.deepEqual([ef('usdy').ins, ef('usdy').out, ef('usdy').kyc, ef('buidl').kyc], [['USDC'], 'USDY', 'dex', 'kyc'], 'treasury tokens are bought with dollars; BUIDL for verified investors only, USDY KYC only to buy direct');
+  const by = (id) => EP.find((p) => p.steps.some((s) => s.id === id)), bu = by('buidl'); assert.ok(bu && bu.fam === 'USD' && bu.via === 'rwa' && bu.kyc === 'kyc' && bu.why.includes('kyc') && bu.why.includes('noaudit') && bu.risk === 'mid', 'BUIDL: a dollar path through RWA, tagged KYC, no audit penalty for a fund');
+  const g = by('gold'); assert.ok(g && g.fam === 'USD' && g.via === 'gold' && g.mix.tok === 'XAUT' && g.risk === 'high' && g.why.includes('halfexp'), 'gold half: a dollar path, high risk'); assert.deepEqual(g.steps.filter((s) => !s.id).map((s) => [s.from, s.to, !!s.half]), [['USDC', 'USDT', false], ['USDT', 'XAUT', true]]);
+  assert.ok(!actions([E({ pool: 'tiny-gold', project: 'uniswap-v3', symbol: 'XAUT-USDT', underlyingTokens: ['0x6874', USDT], tvlUsd: 4e5 })], ec, {}, 'Ethereum').length && !ef('small-eth'), 'stock / gold pools from $500k, others from the chain\'s bar ($5M on Ethereum)');
+  assert.deepEqual([ef('burst').apy, ef('burst').now, ef('burst').base], [1.7, 92, 1.7], 'a one-day burst: the 30-day average is the rate'); assert.ok(stepRisk(ef('burst'), eapps['uniswap-v3'], now).why.includes('spike'));
+  const sp = [A_({ chain: 'Solana', pool: 'jito', project: 'jito-liquid-staking', symbol: 'JITOSOL', underlyingTokens: ['So11111111111111111111111111111111111111112'], tvlUsd: 2e9 }), A_({ chain: 'Solana', pool: 'nv', project: 'raydium-amm', symbol: 'NVDAX-USDC', underlyingTokens: ['Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'], apy: 39.8, tvlUsd: 2.3e6, ilRisk: 'yes' })];
+  const SA = actions(sp, { 'jito-liquid-staking': 'Liquid Staking', 'raydium-amm': 'Dexs' }, {}, 'Solana'), SP = paths(SA, tokens(SA), {}, now, 'Solana');
+  assert.deepEqual(SA[0].ins, ['SOL'], 'Solana mints are matched case-sensitively'); const nv = SP.find((p) => p.mix); assert.ok(nv && nv.mix.tok === 'NVDAX' && nv.via === 'stock' && nv.chain === 'Solana' && nv.steps[0].half, 'a dollar holder: half USDC, half NVDAx in one pool');
+  assert.ok(SP.some((p) => p.fam === 'SOL' && p.steps[0].id === 'jito'), 'SOL stakes into JitoSOL');
+});
+t('v88 cost of moving in and out = the page\'s copy', () => {
+  const C = { tx: { Monad: 0.001, Ethereum: 0.5, Hyperliquid: 0.002, Solana: 0.003 } }, p1 = { fam: 'USD', chain: 'Ethereum', apy: 5, steps: [{ act: 'swap', from: 'USDC', to: 'USDT' }, { id: 'x', act: 'lend' }] };
+  let c = cost(p1, 'Ethereum', 1000, 90, C); assert.ok(Math.abs(c.usd - 2 * (2 * 0.5 + SWAP_FEE.stable * 1000)) < 1e-9 && !c.away, 'same chain: a transaction per step and the swap fee, both ways');
+  assert.ok(Math.abs(c.off - (c.usd / 1000) * (365 / 90) * 100) < 1e-9 && Math.abs(c.net - (5 - c.off)) < 1e-9, 'as a yearly rate over the days held');
+  c = cost(p1, 'Monad', 1000, 90, C); assert.ok(c.away && Math.abs(c.usd - 2 * (2 * 0.5 + 0.001 + 0.5 + 0.1)) < 1e-9, 'dollars from Monad: Circle\'s bridge adds a transaction on each side, no fee');
+  const p2 = { fam: 'ETH', chain: 'Monad', apy: 6, steps: [{ id: 'y', act: 'lend' }], loop: { lev: 2 } }; c = cost(p2, 'Ethereum', 2000, 30, C);
+  assert.ok(Math.abs(c.usd - 2 * ((0.001 + 3 * 0.001) + 2 * (0.5 + 0.001) + 2 * SWAP_FEE.major * 2000)) < 1e-9, 'a coin from another chain: swap to USDC, bridge, swap back; a loop takes 3 more transactions');
+  const half = { fam: 'USD', chain: 'Solana', apy: 30, steps: [{ act: 'swap', from: 'USDC', to: 'NVDAX', half: true }, { id: 'z', act: 'lp' }] }; assert.ok(Math.abs(cost(half, 'Solana', 1000, 90, C).usd - 2 * (2 * 0.003 + 0.5 * SWAP_FEE.mix * 1000)) < 1e-9, 'half into a stock: the swap fee on half');
+  const pg = ctxPage(); pg.DM.d = { costs: C, usd: ['USDC', 'USDT', 'AUSD'] }; for (const [p, h, a, d] of [[p1, 'Ethereum', 1000, 90], [p1, 'Monad', 500, 365], [p2, 'Ethereum', 2000, 30], [half, 'Monad', 1000, 7]]) { const x = pg.dmCost(p, h, a, d), y = cost(p, h, a, d, C); assert.ok(Math.abs(x.usd - y.usd) < 1e-12 && x.away === y.away, `page = library (${p.chain} from ${h})`); }
+  const H = [[now - 3 * 864e5, 4], [now - 864e5, 5.5]], k = packHist(H); assert.deepEqual(unpackHist(k), H); assert.deepEqual(JSON.parse(JSON.stringify(pg.dmUnpack(k))), H, 'histories packed by day, unpacked the same by the page');
+});
 t('data/defimap.json agrees with itself', () => {
-  const d = JSON.parse(fs.readFileSync('data/defimap.json', 'utf8')), ids = new Set(d.actions.map((a) => a.id));
-  assert.equal(d.chain, 'Monad'); assert.ok(d.paths.length >= 20 && d.paths.some((p) => p.fam === 'MON') && d.paths.filter((p) => p.fam === 'USD').length >= 10);
-  for (const p of d.paths) { assert.ok(p.steps.every((s) => !s.id || ids.has(s.id)), p.id + ' steps exist'); assert.ok(['low', 'mid', 'high'].includes(p.risk)); assert.ok(Math.abs(p.apy - (p.base + p.rew)) < 0.05 || p.loop, `${p.id} rate = base + incentives`);
+  const d = JSON.parse(fs.readFileSync('data/defimap.json', 'utf8')), ids = new Set(d.actions.map((a) => a.id)); for (const k of Object.keys(d.hist)) d.hist[k] = unpackHist(d.hist[k]);
+  assert.equal(d.schema, 2); assert.deepEqual(d.chains, Object.keys(CHAINS)); for (const c of d.chains) { assert.ok(d.paths.filter((p) => p.chain === c).length >= 10, c + ' has paths'); assert.ok(d.costs.tx[c] > 0 && d.costs.tx[c] < 50, c + ' gas cost'); assert.ok(d.tokens[c].USDC && d.tokens[c].USDC.addr, c + ' USDC address for wallets'); assert.deepEqual(d.start[c], CHAINS[c].start); }
+  assert.ok(/[A-Z]/.test(d.tokens.Solana.USDC.addr) && /^0x[0-9a-f]{40}$/.test(d.tokens.Ethereum.USDC.addr), 'Solana addresses keep their case, EVM ones are lower case');
+  assert.ok(d.paths.filter((p) => p.fam === 'USD').length >= 50 && ['MON', 'ETH', 'BTC', 'HYPE', 'SOL'].every((f) => d.paths.some((p) => p.fam === f)), 'every family');
+  assert.ok(d.paths.some((p) => p.via === 'rwa' && p.kyc === 'kyc') && d.paths.some((p) => p.via === 'stock'), 'treasuries with KYC tags and stock halves are in');
+  for (const p of d.paths) { assert.ok(d.chains.includes(p.chain) && (!p.via || ['rwa', 'stock', 'gold'].includes(p.via)) && (!p.kyc || ['kyc', 'dex'].includes(p.kyc)), p.id + ' chain / via / kyc'); assert.ok(p.steps.every((s) => !s.id || (ids.has(s.id) && d.actions.find((a) => a.id === s.id).chain === p.chain)), p.id + ' steps exist, on its chain'); assert.ok(['low', 'mid', 'high'].includes(p.risk)); assert.ok(Math.abs(p.apy - (p.base + p.rew)) < 0.05 || p.loop, `${p.id} rate = base + incentives`);
     assert.ok(p.steps.filter((s) => s.id).every((s) => d.apps[s.app]), p.id + ' apps known'); if (p.loop) assert.ok(p.loop.ltv <= p.loop.maxLtv * SAFE_LTV + 1e-3 && p.apy > p.loop.breakEven, p.id + ' loop within half the LTV (stored to 3 decimals)'); }
+  assert.ok(d.paths.every((p, i) => i === 0 || d.paths[i - 1].apy >= p.apy), 'best rate first');
   assert.ok(d.actions.every((a) => a.tvl >= 2.5e5), 'no pool under $250k'); assert.ok(Object.keys(d.hist).length >= d.paths.length * 0.5, 'histories for the simulator');
   assert.ok(d.paths.every((p) => p.steps.every((s) => { const a = d.actions.find((x) => x.id === s.id); return !a || !a.mat || a.mat - Date.parse(d.updated) >= MIN_PT_DAYS * 864e5; })), 'no PT within 3 weeks of maturity');
 });

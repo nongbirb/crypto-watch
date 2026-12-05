@@ -1,6 +1,6 @@
-# DeFi map (v87, with v88's "Yours" and "Build your own")
+# DeFi map (v87 Monad; v88 four chains, "Yours" and "Build your own")
 
-What MON, dollars, ETH and BTC can actually do on Monad, in one place:
+What dollars, MON, ETH, BTC, HYPE and SOL can actually do on **Monad, Ethereum, Hyperliquid (HyperEVM) and Solana**, every chain ranked together after the cost of moving in and out, in one place:
 - a map of how the apps connect;
 - paths you can compare and simulate;
 - what a pasted wallet could do with its idle coins;
@@ -10,11 +10,49 @@ No community features or leaderboard: this site has few users.
 
 - **Data:** `data/defimap.json`, built by `scripts/build_defimap.mjs`. The Action `defimap.yml` runs every 6 hours, and the heartbeat dispatches it too.
 - **Maths:** `scripts/defimap-lib.mjs`.
-- **Sources** (keyless): DefiLlama yields (pools, lendBorrow, per-pool history) and protocols (category, link, logo, audits, listing date).
+- **Sources** (keyless): DefiLlama yields (pools, lendBorrow, per-pool history), protocols and parent protocols (category, link, logo, audits, listing date) and coin prices; each EVM chain's public RPC for its gas price.
+
+## Chains (v88)
+
+| Chain | Pools from | A holder starts with |
+|---|---|---|
+| Monad | $250k | USDC, MON, WETH, cbBTC |
+| Ethereum | $5M (there are thousands of pools) | USDC, ETH, WBTC |
+| Hyperliquid (HyperEVM) | $250k | USDC, HYPE, UETH, UBTC |
+| Solana | $1M | USDC, SOL, cbBTC |
+
+A pool with a tokenised stock or gold in it counts from $500k on every chain, because there are few of them.
+
+Each chain has its well-known token addresses (native ETH / HYPE as the zero address, WETH, USDC, Solana's mints). The rest come from single-token lending pools, where the most common symbol for an address wins. Solana addresses keep their case; EVM addresses are lower-cased.
+
+**Moving in and out** (`cost` in the library, repeated on the page). The page asks where your coins are, how much, and for how many days (default $1,000 for 90 days). Each way, in and then out again:
+- one transaction per step on the path's chain (a loop takes 3 more);
+- each swap's fee: dollar to dollar 0.01%, otherwise 0.05%, and a half swap into a stock or gold token 0.3% on that half;
+- a path on another chain:
+  - dollars use Circle's own bridge (CCTP): burn on one chain, mint on the other, with no fee on a standard transfer, plus one transaction on each side. All four chains support it; a transfer from Ethereum takes about 15 to 19 minutes;
+  - other coins are costed by the plain route that always exists: swap to USDC, Circle's bridge, swap back. That adds 2 swaps and 2 transactions each way; a dedicated bridge can be cheaper;
+  - the path's risk score goes up 0.5 and it gets a reason.
+
+A transaction's cost is the chain's gas price at the update × 200,000 gas × the coin's price, or 0.00005 SOL on Solana. The rate shown = the pool rate − (cost ÷ amount × 365 ÷ days). Paths are ranked by that.
+
+**One-day bursts.** A pool whose rate today is more than twice its 30-day average plus 2 points (fees from one big price move) uses the 30-day average, and says so with today's rate.
+
+**Stocks, gold and real-world assets** (for a dollar holder):
+- **Treasury / RWA tokens** (USDY, BUIDL, USTB, OUSG, Midas, Spiko and others) are bought with USDC. The card shows "Buy X at app".
+- **KYC tags:**
+  - `kyc`: verified investors only; the issuer must approve the wallet before it can buy or hold. Applies to BUIDL, USTB, OUSG, USYC, Securitize and Centrifuge funds, Spiko and others. BUIDL's $5M minimum for professional investors is stated.
+  - `dex`: KYC only to buy from the issuer; the token can also be bought on an exchange (USDY, Midas).
+  - A filter hides `kyc` paths.
+  - A fund gets no "no audit" penalty: its risk is the issuer and its legal set-up. The reason is still shown.
+- **Half dollars, half a stock or gold token in one pool** (xStocks like NVDAx or TSLAx on Raydium; XAUT or PAXG with USDC or USDT on Ethereum). Swap half, provide both. At least high risk: half the money moves with that price, and the pool sells the winner as it rises.
+- **Lending dollars in a market that takes tokenised stocks as collateral** (Kamino's xStocks markets): +0.5 risk, because stock markets close and gap.
+- Monad lists many tokenised stocks, but no DeFi pool uses them yet. When one appears it is picked up the same way.
+
+**Parents and unknown apps.** Some pools are listed under a parent app (Lido, Vesper, Project 0). That app takes its name, link and logo from DefiLlama's parent list and its category from its biggest child. An app holds at least what its own pools on a chain hold. An app found only in the yields list counts as having no audit.
 
 ## Model
 
-**Actions.** Every pool of at least $250k (outliers removed) becomes an action:
+**Actions.** Every pool above the chain's size bar (outliers removed) becomes an action:
 
 | Pool type | Becomes |
 |---|---|
@@ -24,12 +62,12 @@ No community features or leaderboard: this site has few users.
 | Pendle "For buying PT-X" | fixed rate; maturity read from the name |
 | Pendle LP, DEX LP | liquidity |
 | Vaults / allocators / yield | vault |
-| RWA | real-world assets |
+| RWA | real-world assets (bought with dollars when the token itself is the yield) |
 | Uncollateralised lending | credit |
 
 Every action splits its rate into base and incentives. When DefiLlama gives no split, the remainder counts as base.
 
-**Tokens.** Each token has a family: MON, USD, ETH or BTC. Tokens made by an action get that action's rate. Known Monad LSTs and yield-bearing dollars are listed by name, so their family is known even without a pool that makes them.
+**Tokens.** Each token has a family: USD, MON, ETH, BTC, HYPE or SOL (per chain). Tokens made by an action get that action's rate. Known Monad LSTs and yield-bearing dollars are listed by name, so their family is known even without a pool that makes them.
 
 **Paths.** A path is at most two steps, plus a swap into the needed token:
 - **One deposit.**
@@ -53,7 +91,7 @@ A PT maturing within 21 days is left out.
 Adjustments:
 - +1 for an LP with impermanent loss.
 - +1 for a pool under $1M.
-- +0.5 for an app under $5M on Monad.
+- +0.5 for an app under $5M on that chain.
 - +0.5 for an app listed under 180 days.
 - +1 for no audit link.
 - +0.5 for a rate over 15%.
@@ -68,26 +106,28 @@ The page lists the reasons in plain language.
 **Simulate.** Each step at its pool's own daily rate (DefiLlama history, 180 days kept), compounded daily, in the start token's units: the token's own price is left out.
 - A step swapped into the next one earns nothing.
 - A loop uses today's borrow rate, because DefiLlama's borrow history is paid.
-- Fees and gas are not included.
+- Fees and gas are not included; the note under it gives the cost of moving in and out.
 
 ## "Yours" (v88)
 
 **Reading the wallet**
-- **Balances:** the pasted address is read from Monad's public RPC (`rpc3.monad.xyz`), with `balanceOf` for every map token that has a contract address, in batches of at most 10 calls (the RPC refuses larger ones).
-- **Prices and decimals:** from `coins.llama.fi`.
+- **EVM (one 0x address):** read on Monad (`rpc3.monad.xyz`), Ethereum (`ethereum-rpc.publicnode.com`) and HyperEVM (`rpc.hyperliquid.xyz/evm`), with `balanceOf` for every map token that has a contract address on that chain, in batches of at most 10 calls (public RPCs refuse larger ones). Decimals come from DefiLlama, or else from the token's own `decimals()`.
+- **Solana (optional second address):** public RPCs do not serve "every token account of a wallet". Instead the page derives each map token's associated token account (wallet + token program, both the classic one and Token-2022, + mint; a SHA-256 program address that must be off the ed25519 curve) and reads them all in one `getMultipleAccounts` call, plus `getBalance` for SOL. The derivation was checked against a real wallet on mainnet.
+- **A chain that does not answer** is named; the others still show.
+- **Prices:** from `coins.llama.fi`.
 - **Privacy:** the address is kept only in this browser.
 - **Limit:** money already deposited inside apps is not seen.
 
-**Matching.** An idle token (MON, dollars, ETH, BTC) gets up to three paths that fit three answers:
+**Matching.** An idle token (dollars, MON, ETH, BTC, HYPE, SOL) gets up to three paths that fit three answers. The paths can be on any chain, ranked after the cost of moving from the chain the token is on, for its dollar value and the page's days:
 - **Risk:** at or below the chosen level.
 - **When you may need the money back:**
   - "any time" drops staking, PTs, credit and loops;
   - "within a month" drops PTs maturing later.
 - **MON / ETH / BTC:** earn in the same coin, or sell for dollars first.
 
-Each suggestion shows what it would pay over a year at today's rate. Tokens that already earn (an LST, a yield-bearing dollar) are labelled as such.
+Each suggestion shows what it would pay over a year after costs. Opening one sets "where your coins are" to that holding's chain. Tokens that already earn (an LST, a yield-bearing dollar) are labelled as such.
 
-**Token addresses** come from single-token pools whose symbol is that token. A pool whose underlying is a known token under another name is a vault taking that token, so its address is not used.
+**Token addresses:** see Chains above.
 
 ## Build your own (v88)
 

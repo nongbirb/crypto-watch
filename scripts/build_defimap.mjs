@@ -1,31 +1,56 @@
-// DeFi strategy map data (v87, GitHub Action every 6 hours): what holders of MON, dollars, ETH and BTC can do on Monad, as actions,
-// tokens and paths (scripts/defimap-lib.mjs), with each app's details and 180 days of rate history for the simulator.
-// Sources (keyless): DefiLlama yields (pools, lendBorrow, per-pool history) and protocols (category, link, logo, audits, listing date).
-// data/defimap.json. A run that cannot reach DefiLlama keeps the last good file (the Action's check rejects a broken one).
+// DeFi strategy map data (v87 Monad; v88 Monad + Ethereum + Hyperliquid + Solana; GitHub Action every 6 hours): what holders of
+// dollars, MON, ETH, BTC, HYPE and SOL can do on each chain, as actions, tokens and paths (scripts/defimap-lib.mjs), with each app's
+// details, 180 days of rate history for the simulator, and what a transaction costs on each chain (for the page's moving costs).
+// Sources (keyless): DefiLlama yields (pools, lendBorrow, per-pool history), protocols (category, link, logo, audits, listing date) and
+// coin prices; each chain's public RPC for its gas price. data/defimap.json. A run that cannot reach DefiLlama keeps the last good
+// file (the Action's check rejects a broken one); a gas price that cannot be read keeps the last one.
 import fs from 'node:fs';
-import { actions, tokens, paths, registry } from './defimap-lib.mjs';
-const CHAIN = 'Monad', DAY = 864e5, HIST_DAYS = 180;
+import { CHAINS, CHAIN_LIST, FAM_BASE, actions, tokens, paths, registry, packHist, SWAP_FEE } from './defimap-lib.mjs';
+const DAY = 864e5, HIST_DAYS = 180, GAS_UNITS = 200000, SOL_FEE = 5e-5; // an approve + deposit on an EVM chain; a Solana transaction with a priority fee
+const RPC = { Monad: 'https://rpc3.monad.xyz', Ethereum: 'https://ethereum-rpc.publicnode.com', Hyperliquid: 'https://rpc.hyperliquid.xyz/evm' };
+const NATIVE_ADDR = { Monad: 'MON', Ethereum: 'ETH', Hyperliquid: 'HYPE', Solana: 'SOL' }; // the chain's own coin: an account balance, not a token contract
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), iso = (t) => new Date(t).toISOString().replace('.000Z', 'Z');
-async function get(u) { let e; for (let i = 0; i < 4; i++) { try { const r = await fetch(u, { headers: { 'user-agent': 'kms-capital-defimap' }, signal: AbortSignal.timeout(60000) }); if (r.ok) return r.json(); throw new Error('HTTP ' + r.status); } catch (x) { e = x; await sleep(/429/.test(x.message) ? 20000 : 2000 * (i + 1)); } } throw new Error(u.replace(/\?.*/, '') + ': ' + e.message); }
-export async function build(now = Date.now()) {
-  const [pools, lbRows, protos] = await Promise.all([get('https://yields.llama.fi/pools'), get('https://yields.llama.fi/lendBorrow'), get('https://api.llama.fi/protocols')]);
-  const P = pools.data.filter((p) => p.chain === CHAIN), lb = {}, cat = {}, apps = {};
-  for (const x of lbRows) lb[x.pool] = x;
-  for (const p of protos) { cat[p.slug] = p.category; apps[p.slug] = { name: p.name, cat: p.category, url: p.url || null, logo: p.logo || null, tvl: p.chainTvls && p.chainTvls[CHAIN] != null ? Math.round(p.chainTvls[CHAIN]) : null, listed: p.listedAt || null, audited: +p.audits > 0 || (p.audit_links || []).length > 0, audit: (p.audit_links || [])[0] || null }; }
-  const A = actions(P, cat, lb), T = tokens(A), PT = paths(A, T, apps, now);
-  // v88: each token's contract address on Monad (from single-token pools whose symbol is that token), for reading a pasted wallet
-  const pref = ['aave-v3', 'euler-v2', 'neverland', 'curvance', 'morpho-blue', 'townsquare-lending'];
-  const reg = registry(P); // a pool whose underlying is a known token under another name is a vault taking that token: not the share's address
-  for (const p of P.slice().sort((a, b) => (pref.indexOf(a.project) + 1 || 99) - (pref.indexOf(b.project) + 1 || 99))) { const u = p.underlyingTokens || [], s = String(p.symbol || '').toUpperCase(); if (u.length !== 1 || !T[s] || T[s].addr || /-/.test(s)) continue; const known = reg[u[0].toLowerCase()]; if (known && known !== s) continue; T[s].addr = u[0].toLowerCase(); }
-  if (T.MON) T.MON.native = true; // MON itself has no contract: its balance is the account balance
-  const used = new Set(PT.flatMap((p) => p.steps.map((s) => s.id).filter(Boolean))), hist = {}, errs = {};
-  for (const id of used) { try { const r = await get(`https://yields.llama.fi/chart/${id}`); hist[id] = (r.data || []).filter((x) => Date.parse(x.timestamp) >= now - HIST_DAYS * DAY && x.apy != null).map((x) => [Math.floor(Date.parse(x.timestamp) / DAY) * DAY, +(+x.apy).toFixed(3)]); } catch (e) { errs[id] = String(e.message).slice(0, 100); } await sleep(200); }
-  const usedApps = [...new Set(A.map((a) => a.app))].filter((s) => apps[s]);
-  return { schema: 1, chain: CHAIN, updated: iso(now), sources: { yields: 'https://defillama.com/yields?chain=Monad', protocols: 'https://defillama.com/chain/monad' },
-    apps: Object.fromEntries(usedApps.map((s) => [s, apps[s]])), tokens: T, actions: A, paths: PT.map((p, i) => ({ id: 'p' + i, ...p })), hist, errors: errs };
+async function get(u, opt = {}) { let e; for (let i = 0; i < 4; i++) { try { const r = await fetch(u, { headers: { 'user-agent': 'kms-capital-defimap', ...(opt.headers || {}) }, method: opt.method || 'GET', body: opt.body, signal: AbortSignal.timeout(60000) }); if (r.ok) return r.json(); throw new Error('HTTP ' + r.status); } catch (x) { e = x; await sleep(/429/.test(x.message) ? 20000 : 2000 * (i + 1)); } } throw new Error(u.replace(/\?.*/, '') + ': ' + e.message); }
+async function gas(prev) {
+  const px = await get('https://coins.llama.fi/prices/current/' + CHAIN_LIST.map((c) => 'coingecko:' + CHAINS[c].cg).join(',')).catch(() => ({ coins: {} })), out = { tx: {}, gwei: {}, px: {} };
+  for (const c of CHAIN_LIST) { const p = (px.coins['coingecko:' + CHAINS[c].cg] || {}).price; let g = null;
+    if (RPC[c]) { try { const r = await get(RPC[c], { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_gasPrice', params: [] }) }); g = Number(BigInt(r.result)) / 1e9; } catch (e) { g = null; } }
+    const tx = p == null ? null : c === 'Solana' ? SOL_FEE * p : g == null ? null : (g * 1e-9 * GAS_UNITS) * p;
+    if (tx == null && prev && prev.tx && prev.tx[c] != null) { out.tx[c] = prev.tx[c]; out.gwei[c] = prev.gwei[c]; out.px[c] = prev.px[c]; out.carried = (out.carried || []).concat(c); continue; }
+    out.tx[c] = tx == null ? null : +tx.toFixed(4); out.gwei[c] = g == null ? null : +g.toPrecision(3); out.px[c] = p == null ? null : +p.toPrecision(6); }
+  return { ...out, gasUnits: GAS_UNITS, solFee: SOL_FEE, swap: SWAP_FEE };
 }
-if (process.argv[1] && process.argv[1].endsWith('build_defimap.mjs')) build().then((o) => {
-  if (o.paths.length < 20 || Object.keys(o.apps).length < 8) throw new Error(`too little: ${o.paths.length} paths, ${Object.keys(o.apps).length} apps`);
-  fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/defimap.json.tmp', JSON.stringify(o) + '\n'); fs.renameSync('data/defimap.json.tmp', 'data/defimap.json');
-  console.log(`defimap: ${o.actions.length} actions, ${o.paths.length} paths (${['MON', 'USD', 'ETH', 'BTC'].map((f) => f + ' ' + o.paths.filter((p) => p.fam === f).length).join(', ')}), ${Object.keys(o.hist).length} histories, errors ${Object.keys(o.errors).length}`);
-}).catch((e) => { console.error(e.message || e); process.exitCode = 1; });
+export async function build(now = Date.now(), prev = null) {
+  const [pools, lbRows, protos, lite] = await Promise.all([get('https://yields.llama.fi/pools'), get('https://yields.llama.fi/lendBorrow'), get('https://api.llama.fi/protocols'), get('https://api.llama.fi/lite/protocols2').catch(() => ({ parentProtocols: [] }))]);
+  const lb = {}, cat = {}, apps = {}; for (const x of lbRows) lb[x.pool] = x;
+  for (const p of protos) { cat[p.slug] = p.category; apps[p.slug] = { name: p.name, cat: p.category, url: p.url || null, logo: p.logo || null, tvls: Object.fromEntries(CHAIN_LIST.map((c) => [c, p.chainTvls && p.chainTvls[CHAINS[c].llama] != null ? Math.round(p.chainTvls[CHAINS[c].llama]) : null])), listed: p.listedAt || null, audited: +p.audits > 0 || (p.audit_links || []).length > 0, audit: (p.audit_links || [])[0] || null }; }
+  // some pools are listed under a parent (Lido, Vesper, Project 0...): its name, link and logo, and its biggest child's category
+  for (const pp of lite.parentProtocols || []) { const slug = String(pp.id).replace('parent#', ''), kids = protos.filter((p) => p.parentProtocol === pp.id); if (apps[slug] || !kids.length) continue; const best = kids.slice().sort((a, b) => (b.tvl || 0) - (a.tvl || 0))[0];
+    cat[slug] = best.category; apps[slug] = { name: pp.name, cat: best.category, url: pp.url || null, logo: pp.logo || null, tvls: Object.fromEntries(CHAIN_LIST.map((c) => { const v = kids.reduce((s, k) => s + ((k.chainTvls || {})[CHAINS[c].llama] || 0), 0); return [c, v ? Math.round(v) : null]; })),
+      listed: Math.min(...kids.map((k) => k.listedAt || Infinity)) || null, audited: kids.some((k) => +k.audits > 0 || (k.audit_links || []).length > 0), audit: kids.flatMap((k) => k.audit_links || [])[0] || null }; if (!isFinite(apps[slug].listed)) apps[slug].listed = null; }
+  const A = [], T = {}, PT = [];
+  for (const c of CHAIN_LIST) { const P = pools.data.filter((p) => p.chain === CHAINS[c].llama), a = actions(P, cat, lb, c), t = tokens(a);
+    // an app holds at least what its own pools hold on this chain (DefiLlama's per-chain split can miss a parent's main product)
+    const inPools = {}; for (const p of P) inPools[p.project] = (inPools[p.project] || 0) + (p.tvlUsd || 0);
+    for (const s of Object.keys(inPools)) if (!apps[s]) apps[s] = { name: s.replace(/-/g, ' ').replace(/\b\w/g, (x) => x.toUpperCase()), cat: null, url: null, logo: null, tvls: {}, listed: null, audited: false, audit: null }; // listed in yields only: no audit we can point to for (const [s, v] of Object.entries(inPools)) if (apps[s]) apps[s].tvls[c] = Math.max(apps[s].tvls[c] || 0, Math.round(v));
+    // each token's contract on this chain, for reading a pasted wallet: the chain's well-known tokens, then single-token lending pools
+    const reg = registry(P, CHAINS[c].seed); for (const [addr, s] of Object.entries(reg)) if (t[s] && !t[s].addr && !/^0x0{40}$/.test(addr)) t[s].addr = addr;
+    for (const [s, x] of Object.entries(CHAINS[c].seed)) if (t[x] && !/^0x0{40}$/.test(s)) t[x].addr = /^0x/i.test(s) ? s.toLowerCase() : s; // the well-known address wins
+    if (t[NATIVE_ADDR[c]]) { t[NATIVE_ADDR[c]].native = true; delete t[NATIVE_ADDR[c]].addr; }
+    A.push(...a); T[c] = t; PT.push(...paths(a, t, apps, now, c)); }
+  PT.sort((a, b) => b.apy - a.apy);
+  const used = new Set(PT.flatMap((p) => p.steps.map((s) => s.id).filter(Boolean))), hist = {}, errs = {}, ids = [...used];
+  for (let i = 0; i < ids.length; i += 3) await Promise.all(ids.slice(i, i + 3).map(async (id) => { try { const r = await get(`https://yields.llama.fi/chart/${id}`); hist[id] = packHist((r.data || []).filter((x) => Date.parse(x.timestamp) >= now - HIST_DAYS * DAY && x.apy != null).map((x) => [Math.floor(Date.parse(x.timestamp) / DAY) * DAY, +(+x.apy).toFixed(2)])); } catch (e) { errs[id] = String(e.message).slice(0, 100); } await sleep(250); }));
+  const usedApps = [...new Set(PT.flatMap((p) => p.steps.map((s) => s.app).filter(Boolean)))].filter((s) => apps[s]);
+  return { schema: 2, chains: CHAIN_LIST, updated: iso(now), sources: { yields: 'https://defillama.com/yields', protocols: 'https://defillama.com/', cctp: 'https://developers.circle.com/cctp' },
+    start: Object.fromEntries(CHAIN_LIST.map((c) => [c, CHAINS[c].start])), usd: FAM_BASE.USD, costs: await gas(prev && prev.costs), apps: Object.fromEntries(usedApps.map((s) => [s, apps[s]])), tokens: T, actions: A.filter((a) => used.has(a.id)), paths: PT.map((p, i) => ({ id: 'p' + i, ...p })), hist, errors: errs };
+}
+if (process.argv[1] && process.argv[1].endsWith('build_defimap.mjs')) {
+  let prev = null; try { prev = JSON.parse(fs.readFileSync('data/defimap.json', 'utf8')); } catch (e) {}
+  build(Date.now(), prev).then((o) => {
+    const n = (c, f) => o.paths.filter((p) => p.chain === c && (!f || p.fam === f)).length;
+    if (n('Monad') < 20 || n('Ethereum') < 50 || n('Solana') < 20 || n('Hyperliquid') < 10 || Object.keys(o.apps).length < 40) throw new Error(`too little: ${CHAIN_LIST.map((c) => c + ' ' + n(c)).join(', ')}, ${Object.keys(o.apps).length} apps`);
+    fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/defimap.json.tmp', JSON.stringify(o) + '\n'); fs.renameSync('data/defimap.json.tmp', 'data/defimap.json');
+    console.log(`defimap: ${o.actions.length} actions, ${o.paths.length} paths (${CHAIN_LIST.map((c) => c + ' ' + n(c)).join(', ')}), ${Object.keys(o.hist).length} histories, errors ${Object.keys(o.errors).length}, tx $ ${JSON.stringify(o.costs.tx)}`);
+  }).catch((e) => { console.error(e.message || e); process.exitCode = 1; });
+}
