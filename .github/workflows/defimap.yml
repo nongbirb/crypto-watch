@@ -1,6 +1,6 @@
 name: defi map data
-# DeFi map page (v87): what MON, dollars, ETH and BTC can do on Monad, as actions, tokens and paths with their risks, from DefiLlama
-# yields (pools, lendBorrow, per-pool history) and protocols (scripts/build_defimap.mjs -> data/defimap.json). Keyless. heartbeat.yml
+# DeFi map page (v87, v88 four chains): what dollars, MON, ETH, BTC, HYPE and SOL can do on Monad, Ethereum, Hyperliquid and Solana, as
+# actions, tokens and paths with their risks, from DefiLlama yields (pools, lendBorrow, per-pool history), protocols and chain gas prices (scripts/build_defimap.mjs -> data/defimap.json). Keyless. heartbeat.yml
 # dispatches it too when GitHub skips the schedule.
 on:
   schedule: [{ cron: '13 2,8,14,20 * * *' }]
@@ -10,17 +10,17 @@ concurrency: { group: defimap, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: Build
         run: node scripts/build_defimap.mjs
-      - name: Check (paths for MON and dollars, histories, fresh)
+      - name: Check (every chain has paths, dollars and MON, histories, gas, fresh)
         run: |
-          node -e "const d=require('./data/defimap.json'),n=(f)=>d.paths.filter(p=>p.fam===f).length,age=(Date.now()-Date.parse(d.updated))/36e5;
-          if(n('MON')<1||n('USD')<10||Object.keys(d.hist).length<10||age>1){console.error('defimap.json rejected',n('MON'),n('USD'),age);process.exit(1)}console.log('ok',d.paths.length,'paths')"
+          node -e "const d=require('./data/defimap.json'),n=(f)=>d.paths.filter(p=>p.fam===f).length,c=(x)=>d.paths.filter(p=>p.chain===x).length,age=(Date.now()-Date.parse(d.updated))/36e5;
+          if(d.schema!==2||d.chains.some(x=>c(x)<10||!(d.costs.tx[x]>=0))||n('MON')<1||n('USD')<50||Object.keys(d.hist).length<100||age>1){console.error('defimap.json rejected',d.chains.map(x=>x+' '+c(x)).join(),n('MON'),n('USD'),age);process.exit(1)}console.log('ok',d.paths.length,'paths')"
       - name: Commit
         run: |
           git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
