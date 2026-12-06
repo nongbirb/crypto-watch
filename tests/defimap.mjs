@@ -9,10 +9,13 @@
 //    no new token; real-world assets bought with dollars (USDY, BUIDL) with their KYC tags; half dollars / half a stock or gold token in
 //    one pool for a dollar holder (high risk, a half swap); a one-day burst of fees uses the 30-day average; the cost of moving in and
 //    out (gas per step, swap fees, Circle's bridge for dollars, swap - bridge - swap for coins) = the page's copy; packed histories;
+//  - v89 histories: one from the last file with yesterday's point is kept (trimmed to 180 days); the rest are fetched, those with
+//    none first, then the oldest; a failed fetch or one past the time budget keeps its last history;
 //  - the data file agrees with itself (4 chains).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { histories } from '../scripts/build_defimap.mjs';
 import { actions, tokens, paths, simulate, ptMaturity, stepRisk, level, cost, packHist, unpackHist, CHAINS, SAFE_LTV, MIN_PT_DAYS, SWAP_FEE } from '../scripts/defimap-lib.mjs';
 let n = 0; const t = (name, f) => { f(); n++; console.log('ok', name); };
 const now = Date.UTC(2026, 11, 1), A_ = (o) => ({ chain: 'Monad', tvlUsd: 5e6, apy: 5, apyBase: 5, apyReward: 0, outlier: false, ilRisk: 'no', exposure: 'single', poolMeta: null, ...o });
@@ -116,4 +119,17 @@ t('data/defimap.json agrees with itself', () => {
   assert.ok(d.actions.every((a) => a.tvl >= 2.5e5), 'no pool under $250k'); assert.ok(Object.keys(d.hist).length >= d.paths.length * 0.5, 'histories for the simulator');
   assert.ok(d.paths.every((p) => p.steps.every((s) => { const a = d.actions.find((x) => x.id === s.id); return !a || !a.mat || a.mat - Date.parse(d.updated) >= MIN_PT_DAYS * 864e5; })), 'no PT within 3 weeks of maturity');
 });
+{ // v89: pool histories reuse the last file and fetch within a time budget
+  const D = 864e5, today = Math.floor(now / D) * D, H = (end, days) => packHist(Array.from({ length: days }, (_, i) => [end - (days - 1 - i) * D, i]));
+  const prev = { schema: 2, hist: { fresh: H(today - D, 200), stale: H(today - 3 * D, 10), older: H(today - 9 * D, 10), bad: H(today - 5 * D, 5) } };
+  const asked = [], one = async (id) => { asked.push(id); if (id === 'bad') throw new Error('HTTP 500'); return { data: [{ timestamp: new Date(today).toISOString(), apy: 7 }, { timestamp: new Date(today - 400 * D).toISOString(), apy: 1 }] }; };
+  const r = await histories(['fresh', 'stale', 'older', 'bad', 'new'], now, prev, 6e4, one);
+  assert.deepEqual(asked.slice(0, 3), ['new', 'older', 'bad'], 'no history first, then the oldest'); assert.ok(!asked.includes('fresh'), 'a history with yesterday kept');
+  assert.equal(unpackHist(r.hist.fresh).length, 180, 'kept history trimmed to 180 days'); assert.deepEqual(unpackHist(r.hist.new), [[today, 7]], 'fetched: last 180 days only');
+  assert.deepEqual(r.hist.bad, prev.hist.bad, 'a failed fetch keeps the last history'); assert.ok(r.errs.bad);
+  assert.deepEqual(r.info, { fetched: 3, kept: 2, missing: 0 });
+  asked.length = 0; const r2 = await histories(['fresh', 'stale', 'new'], now, prev, -1, one);
+  assert.equal(asked.length, 0, 'no time: nothing fetched'); assert.deepEqual(r2.hist.stale, prev.hist.stale); assert.ok(!r2.hist.new); assert.deepEqual(r2.info, { fetched: 0, kept: 2, missing: 1 });
+  n++; console.log('ok v89 histories');
+}
 console.log(`PASS defimap (${n} groups)`);

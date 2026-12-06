@@ -108,6 +108,13 @@ for (const [w, h] of [[390, 844], [360, 780]]) for (const lang of ['en', 'th']) 
   await p.touchscreen.tap(at[0], at[1]); await p.waitForTimeout(500);
   const zm = await p.evaluate(() => ({ k: RO.z.k, dots: document.querySelectorAll('.ro-dot').length, pts: document.querySelectorAll('.ro-pt').length }));
   ok(zm.k > 2 && zm.dots === 0 && zm.pts > 0, `${tag} tapping a crowded spot zooms there (×${zm.k}) and shows every logo in view (${zm.pts})`);
+  // v89: right beside a logo in a crowded spot the phone moves the tap onto that logo; the chart still zooms (a logo under the finger opens its card)
+  await p.tap('[data-rozoom="reset"]'); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('.ro-svg').scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
+  const nx = await p.evaluate(() => { const c = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width / 2]; }, rings = [...document.querySelectorAll('.ro-pt .ro-ring')].map(c), marks = [...rings, ...[...document.querySelectorAll('.ro-dot')].map(c)];
+    for (const [x, y, rr] of rings) for (let a = 0; a < 16; a++) { const px = x + Math.cos(a * Math.PI / 8) * (rr + 4), py = y + Math.sin(a * Math.PI / 8) * (rr + 4), top = document.elementFromPoint(px, py);
+      if (top && top.closest('.ro-svg') && !top.closest('.ro-pt') && marks.filter(([u, v]) => Math.hypot(u - px, v - py) < 26).length >= 4) return [px, py]; } return null; });
+  if (nx) { await p.touchscreen.tap(nx[0], nx[1]); await p.waitForTimeout(500); const z2 = await p.evaluate(() => ({ k: RO.z.k, dock: RO.dock })); ok(z2.k > 2 && !z2.dock, `${tag} a tap beside a logo in a crowded spot zooms (×${z2.k}), no card`); }
+  else ok(true, `${tag} (no logo in a crowded spot today)`);
   await p.tap('[data-rozoom="reset"]'); await p.tap('[data-roall="1"]'); await p.waitForTimeout(300); ok((await p.$$eval('.ro-pt', (e) => e.length)) === V.length, `${tag} "All" shows every logo`); await p.tap('[data-roall="0"]');
   await p.tap('[data-rofs]'); await p.waitForTimeout(300); const fs = await p.evaluate(() => { const r = document.querySelector('.ro-ch').getBoundingClientRect(); return { pos: getComputedStyle(document.querySelector('.ro-ch')).position, h: document.querySelector('.ro-svg').getBoundingClientRect().height, w: r.width }; });
   ok(fs.pos === 'fixed' && fs.w >= w - 1 && fs.h > h * 0.6, `${tag} full screen: chart ${Math.round(fs.h)}px tall`); await p.tap('[data-rofs]');

@@ -262,11 +262,11 @@ document.addEventListener('click', (e) => {
     if ((el = e.target.closest('[data-rolmore]'))) { RO.more[el.dataset.rolmore] = true; const l = $('.ro-list'); if (l) l.innerHTML = roList(roVisible()); return; }
     if (e.target.closest('[data-rodkx]')) return roDockShow(null);
     if ((el = e.target.closest('[data-rodkn]'))) return roDockStep(+el.dataset.rodkn);
-    if ((el = e.target.closest('.ro-pt[data-ros]'))) return roDockShow(el.dataset.ros); // a logo: its card under the chart
-    const svg = e.target.closest('.ro-svg');
-    if (svg) { const dot = e.target.closest('.ro-dot[data-ros]'), n = roCrowd(e.clientX, e.clientY), r = svg.getBoundingClientRect();
-      if (n >= 3 && RO.z.k < 6) { roZoom(2.2, e.clientX - r.left, e.clientY - r.top); return; } // a crowded spot: zoom there
-      return roDockShow(dot ? dot.dataset.ros : null); }
+    // where the finger touched: the phone moves a tap onto the nearest logo, so a tap on a crowded spot would open some logo's card
+    const svg = e.target.closest('.ro-svg'), tp = roTap && performance.now() - roTap.t < 1500 ? roTap : { x: e.clientX, y: e.clientY }, under = svg && document.elementFromPoint(tp.x, tp.y), onPt = under && under.closest('.ro-pt[data-ros]'); roTap = null;
+    if (svg && !onPt && RO.z.k < 6 && roCrowd(tp.x, tp.y) >= 3) { const r = svg.getBoundingClientRect(); roZoom(2.2, tp.x - r.left, tp.y - r.top); return; } // a crowded spot: zoom there
+    if ((el = onPt || e.target.closest('.ro-pt[data-ros]'))) return roDockShow(el.dataset.ros); // a logo: its card under the chart
+    if (svg) { const dot = e.target.closest('.ro-dot[data-ros]'); return roDockShow(dot ? dot.dataset.ros : null); }
   }
   if ((el = e.target.closest('.ro-pt[data-ros]'))) { if (innerWidth < 900 && RO.hov !== el.dataset.ros) { RO.hov = el.dataset.ros; return roTip(RO.hov, false); } return roPick(el.dataset.ros); } // phone: first tap = window, second = details
   if ((el = e.target.closest('[data-ros]'))) return roPick(el.dataset.ros);
@@ -287,8 +287,8 @@ document.addEventListener('pointerover', (e) => { if (S.route !== 'rotation' || 
 document.addEventListener('pointerout', (e) => { if (S.route !== 'rotation' || e.pointerType === 'touch') return; const el = e.target.closest && e.target.closest('.ro-pt[data-ros]'); if (el && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(`.ro-pt[data-ros="${el.dataset.ros}"]`))) roTipHide(); });
 // zoom: wheel / pinch; pan: drag on the chart
 document.addEventListener('wheel', (e) => { if (S.route !== 'rotation') return; const svg = e.target.closest && e.target.closest('.ro-svg'); if (!svg) return; e.preventDefault(); const r = svg.getBoundingClientRect(); roZoom(e.deltaY < 0 ? 1.25 : 1 / 1.25, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-const roPtrs = new Map();
-document.addEventListener('pointerdown', (e) => { if (S.route !== 'rotation') return; const svg = e.target.closest && e.target.closest('.ro-svg'); if (!svg) return; roPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+const roPtrs = new Map(); let roTap = null; // the last touch on the chart, before the phone's tap adjustment
+document.addEventListener('pointerdown', (e) => { if (S.route !== 'rotation') return; const svg = e.target.closest && e.target.closest('.ro-svg'); if (!svg) return; roPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); roTap = { x: e.clientX, y: e.clientY, t: performance.now() };
   if (roPtrs.size === 2) { const [a, b] = [...roPtrs.values()]; RO.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: RO.z.k }; RO.drag = null; } else if (RO.z.k > 1.001) RO.drag = { x: e.clientX, y: e.clientY, cx: RO.z.cx, cy: RO.z.cy, moved: false }; });
 document.addEventListener('pointermove', (e) => { if (S.route !== 'rotation' || !roPtrs.has(e.pointerId)) return; roPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); const g = roGeo; if (!g) return;
   if (RO.pinch && roPtrs.size === 2) { const [a, b] = [...roPtrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), svg = $('.ro-svg'), r = svg.getBoundingClientRect(); roZoom((RO.pinch.k * d / RO.pinch.d) / RO.z.k, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); return; }
