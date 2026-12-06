@@ -2,6 +2,18 @@
  "schema": 1,
  "moves": [
   {
+   "sym": "BTC",
+   "pct": 3.5244,
+   "usual": 0.4901,
+   "p98": 2.349,
+   "thr": 2.349,
+   "rule": "|1h| > max(3x mean, p98) of trailing 720h",
+   "from": "2026-12-06T11:59:00Z",
+   "to": "2026-12-06T12:59:00Z",
+   "src": "Binance BTCUSDT 1m open",
+   "seen_at": "2026-12-06T13:00:36.156Z"
+  },
+  {
    "sym": "ETH",
    "pct": 4.079,
    "usual": 0.513,
@@ -588,19 +600,7 @@
    "to": "2026-11-13T04:43:00Z",
    "src": "Binance ETHUSDT 1m open",
    "seen_at": "2026-11-13T04:44:12.403Z"
-  },
-  {
-   "sym": "ETH",
-   "pct": -1.9453,
-   "usual": 0.3352,
-   "p98": 1.394,
-   "thr": 1.394,
-   "rule": "|1h| > max(3x mean, p98) of trailing 720h",
-   "from": "2026-11-13T02:43:00Z",
-   "to": "2026-11-13T03:43:00Z",
-   "src": "Binance ETHUSDT 1m open",
-   "seen_at": "2026-11-13T03:44:07.153Z"
   }
  ],
- "updated": "2026-12-05T14:33:16.060Z"
+ "updated": "2026-12-06T13:00:36.156Z"
 }
