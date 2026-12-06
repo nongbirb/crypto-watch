@@ -1,0 +1,144 @@
+{
+ "schema": 1,
+ "id": "2026-12-05-brk-2342",
+ "kind": "breaking",
+ "type": "news",
+ "title": "Crypto's post-quantum response",
+ "th_title": "วงการคริปโตเร่งรับมือ post-quantum",
+ "at": "2026-12-05T23:42:00Z",
+ "time_known": true,
+ "impact": "high",
+ "tokens": [
+  "SOL"
+ ],
+ "source": {
+  "name": "Star Xu (OKX)",
+  "url": "https://x.com/star_okx/status/2129360752993858028"
+ },
+ "unclear": false,
+ "candidates": [
+  {
+   "title": "Crypto's post-quantum response",
+   "th_title": "วงการคริปโตเร่งรับมือ post-quantum",
+   "url": "https://x.com/star_okx/status/2129360752993858028",
+   "src": "Star Xu (OKX)",
+   "tier": "T1",
+   "at": "2026-12-05T23:42:19.780Z",
+   "gate": {
+    "pass": true,
+    "by": "SOL",
+    "token": true,
+    "thr": {
+     "btc": 2.349,
+     "eth": 2.5995,
+     "token": 1.1793
+    },
+    "m": {
+     "btc": 0.5563,
+     "eth": 1.0126
+    },
+    "u": {
+     "btc": {
+      "avg": 0.4836,
+      "p98": 2.349,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.5242,
+      "p98": 2.5995,
+      "n": 719
+     }
+    },
+    "tok": {
+     "sym": "SOL",
+     "rel": 1.2738,
+     "usual": {
+      "avg": 0.309,
+      "p98": 1.1793,
+      "n": 719
+     }
+    },
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  }
+ ],
+ "pre_move": {
+  "BTC": {
+   "pct": -1.2411,
+   "from": {
+    "price": 43437.38,
+    "at": "2026-12-05T22:42:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796510520000&limit=1"
+   },
+   "to": {
+    "price": 42898.3,
+    "at": "2026-12-05T23:42:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796514120000&limit=1"
+   },
+   "measured_at": "2026-12-05T23:42:00Z"
+  },
+  "ETH": {
+   "pct": -0.82,
+   "from": {
+    "price": 1334.21,
+    "at": "2026-12-05T22:42:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796510520000&limit=1"
+   },
+   "to": {
+    "price": 1323.27,
+    "at": "2026-12-05T23:42:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796514120000&limit=1"
+   },
+   "measured_at": "2026-12-05T23:42:00Z"
+  }
+ },
+ "created_at": "2026-12-06T12:00:40.054Z",
+ "qualifies": true,
+ "gate_check": {
+  "rule": "|1h| > max(3x mean, p98) of trailing 720h",
+  "checked_at": "2026-12-06T12:00:40.054Z",
+  "pass": true,
+  "results": [
+   {
+    "pass": true,
+    "by": "SOL",
+    "token": true,
+    "thr": {
+     "btc": 2.349,
+     "eth": 2.5995,
+     "token": 1.1793
+    },
+    "m": {
+     "btc": 0.5563,
+     "eth": 1.0126
+    },
+    "u": {
+     "btc": {
+      "avg": 0.4836,
+      "p98": 2.349,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.5242,
+      "p98": 2.5995,
+      "n": 719
+     }
+    },
+    "tok": {
+     "sym": "SOL",
+     "rel": 1.2738,
+     "usual": {
+      "avg": 0.309,
+      "p98": 1.1793,
+      "n": 719
+     }
+    },
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  ]
+ }
+}
