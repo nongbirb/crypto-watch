@@ -1,0 +1,122 @@
+{
+ "schema": 1,
+ "id": "2026-12-05-brk-1659",
+ "kind": "breaking",
+ "type": "news",
+ "title": "Crypto's post-quantum response",
+ "th_title": "คริปโตเร่งรับมือ post-quantum",
+ "at": "2026-12-05T16:59:00Z",
+ "time_known": true,
+ "impact": "high",
+ "tokens": [],
+ "source": {
+  "name": "Sui",
+  "url": "https://x.com/SuiNetwork/status/2129259256042119309"
+ },
+ "unclear": false,
+ "candidates": [
+  {
+   "title": "Crypto's post-quantum response",
+   "th_title": "คริปโตเร่งรับมือ post-quantum",
+   "url": "https://x.com/SuiNetwork/status/2129259256042119309",
+   "src": "Sui",
+   "tier": "T1",
+   "at": "2026-12-05T16:59:01.021Z",
+   "gate": {
+    "pass": true,
+    "by": "BTC",
+    "thr": {
+     "btc": 2.3319,
+     "eth": 2.5635
+    },
+    "m": {
+     "btc": 2.4057,
+     "eth": 3.543
+    },
+    "u": {
+     "btc": {
+      "avg": 0.475,
+      "p98": 2.3319,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.5131,
+      "p98": 2.5635,
+      "n": 719
+     }
+    },
+    "tok": null,
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  }
+ ],
+ "pre_move": {
+  "BTC": {
+   "pct": 2.6085,
+   "from": {
+    "price": 42253.73,
+    "at": "2026-12-05T15:59:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796486340000&limit=1"
+   },
+   "to": {
+    "price": 43355.91,
+    "at": "2026-12-05T16:59:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796489940000&limit=1"
+   },
+   "measured_at": "2026-12-05T16:59:00Z"
+  },
+  "ETH": {
+   "pct": 1.7541,
+   "from": {
+    "price": 1288.44,
+    "at": "2026-12-05T15:59:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796486340000&limit=1"
+   },
+   "to": {
+    "price": 1311.04,
+    "at": "2026-12-05T16:59:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796489940000&limit=1"
+   },
+   "measured_at": "2026-12-05T16:59:00Z"
+  }
+ },
+ "created_at": "2026-12-06T00:17:06.287Z",
+ "qualifies": true,
+ "gate_check": {
+  "rule": "|1h| > max(3x mean, p98) of trailing 720h",
+  "checked_at": "2026-12-06T00:17:06.287Z",
+  "pass": true,
+  "results": [
+   {
+    "pass": true,
+    "by": "BTC",
+    "thr": {
+     "btc": 2.3319,
+     "eth": 2.5635
+    },
+    "m": {
+     "btc": 2.4057,
+     "eth": 3.543
+    },
+    "u": {
+     "btc": {
+      "avg": 0.475,
+      "p98": 2.3319,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.5131,
+      "p98": 2.5635,
+      "n": 719
+     }
+    },
+    "tok": null,
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  ]
+ }
+}
