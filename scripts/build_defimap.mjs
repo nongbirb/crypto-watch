@@ -5,8 +5,8 @@
 // coin prices; each chain's public RPC for its gas price. data/defimap.json. A run that cannot reach DefiLlama keeps the last good
 // file (the Action's check rejects a broken one); a gas price that cannot be read keeps the last one.
 import fs from 'node:fs';
-import { CHAINS, CHAIN_LIST, FAM_BASE, actions, tokens, paths, registry, packHist, SWAP_FEE } from './defimap-lib.mjs';
-const DAY = 864e5, HIST_DAYS = 180, GAS_UNITS = 200000, SOL_FEE = 5e-5; // an approve + deposit on an EVM chain; a Solana transaction with a priority fee
+import { CHAINS, CHAIN_LIST, FAM_BASE, actions, tokens, paths, registry, packHist, unpackHist, SWAP_FEE } from './defimap-lib.mjs';
+const DAY = 864e5, HIST_DAYS = 180, HIST_BUDGET = 8 * 6e4, GAS_UNITS = 200000, SOL_FEE = 5e-5; // an approve + deposit on an EVM chain; a Solana transaction with a priority fee
 const RPC = { Monad: 'https://rpc3.monad.xyz', Ethereum: 'https://ethereum-rpc.publicnode.com', Hyperliquid: 'https://rpc.hyperliquid.xyz/evm' };
 const NATIVE_ADDR = { Monad: 'MON', Ethereum: 'ETH', Hyperliquid: 'HYPE', Solana: 'SOL' }; // the chain's own coin: an account balance, not a token contract
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), iso = (t) => new Date(t).toISOString().replace('.000Z', 'Z');
@@ -20,7 +20,24 @@ async function gas(prev) {
     out.tx[c] = tx == null ? null : +tx.toFixed(4); out.gwei[c] = g == null ? null : +g.toPrecision(3); out.px[c] = p == null ? null : +p.toPrecision(6); }
   return { ...out, gasUnits: GAS_UNITS, solFee: SOL_FEE, swap: SWAP_FEE };
 }
-export async function build(now = Date.now(), prev = null) {
+/* 180 days of daily rates per pool. DefiLlama's chart endpoint returns a pool's whole life and is slow (several seconds each), so a
+   history from the last file that already has yesterday's point is kept (trimmed to 180 days), and the rest are fetched within a time
+   budget: pools with no history first, then the oldest. One that is not reached, or fails, keeps its last history, so with four runs a
+   day every pool stays within about a day. */
+export async function histories(ids, now, prev, budget = HIST_BUDGET, fetchOne = (id) => get(`https://yields.llama.fi/chart/${id}`)) {
+  const old = (prev && prev.schema === 2 && prev.hist) || {}, from = now - HIST_DAYS * DAY, today = Math.floor(now / DAY) * DAY, t0 = Date.now();
+  const last = (h) => (h && h[2] && h[2].length ? h[0] + (h[2].length - 1) * h[1] : -Infinity), trim = (h) => packHist(unpackHist(h).filter(([t]) => t >= from));
+  const hist = {}, errs = {}, info = { fetched: 0, kept: 0, missing: 0 }, todo = ids.filter((id) => last(old[id]) < today - DAY).sort((a, b) => last(old[a]) - last(old[b]));
+  for (const id of ids) if (old[id] && !todo.includes(id)) { hist[id] = trim(old[id]); info.kept++; }
+  for (let i = 0; i < todo.length; i += 3) {
+    const batch = todo.slice(i, i + 3);
+    if (Date.now() - t0 > budget) { for (const id of todo.slice(i)) if (old[id]) { hist[id] = trim(old[id]); info.kept++; } else info.missing++; break; }
+    await Promise.all(batch.map(async (id) => { try { const r = await fetchOne(id); hist[id] = packHist((r.data || []).filter((x) => Date.parse(x.timestamp) >= from && x.apy != null).map((x) => [Math.floor(Date.parse(x.timestamp) / DAY) * DAY, +(+x.apy).toFixed(2)])); info.fetched++; }
+      catch (e) { errs[id] = String(e.message).slice(0, 100); if (old[id]) { hist[id] = trim(old[id]); info.kept++; } else info.missing++; } await sleep(250); }));
+  }
+  return { hist, errs, info };
+}
+export async function build(now = Date.now(), prev = null, budget = HIST_BUDGET) {
   const [pools, lbRows, protos, lite] = await Promise.all([get('https://yields.llama.fi/pools'), get('https://yields.llama.fi/lendBorrow'), get('https://api.llama.fi/protocols'), get('https://api.llama.fi/lite/protocols2').catch(() => ({ parentProtocols: [] }))]);
   const lb = {}, cat = {}, apps = {}; for (const x of lbRows) lb[x.pool] = x;
   for (const p of protos) { cat[p.slug] = p.category; apps[p.slug] = { name: p.name, cat: p.category, url: p.url || null, logo: p.logo || null, tvls: Object.fromEntries(CHAIN_LIST.map((c) => [c, p.chainTvls && p.chainTvls[CHAINS[c].llama] != null ? Math.round(p.chainTvls[CHAINS[c].llama]) : null])), listed: p.listedAt || null, audited: +p.audits > 0 || (p.audit_links || []).length > 0, audit: (p.audit_links || [])[0] || null }; }
@@ -39,11 +56,10 @@ export async function build(now = Date.now(), prev = null) {
     if (t[NATIVE_ADDR[c]]) { t[NATIVE_ADDR[c]].native = true; delete t[NATIVE_ADDR[c]].addr; }
     A.push(...a); T[c] = t; PT.push(...paths(a, t, apps, now, c)); }
   PT.sort((a, b) => b.apy - a.apy);
-  const used = new Set(PT.flatMap((p) => p.steps.map((s) => s.id).filter(Boolean))), hist = {}, errs = {}, ids = [...used];
-  for (let i = 0; i < ids.length; i += 3) await Promise.all(ids.slice(i, i + 3).map(async (id) => { try { const r = await get(`https://yields.llama.fi/chart/${id}`); hist[id] = packHist((r.data || []).filter((x) => Date.parse(x.timestamp) >= now - HIST_DAYS * DAY && x.apy != null).map((x) => [Math.floor(Date.parse(x.timestamp) / DAY) * DAY, +(+x.apy).toFixed(2)])); } catch (e) { errs[id] = String(e.message).slice(0, 100); } await sleep(250); }));
+  const used = new Set(PT.flatMap((p) => p.steps.map((s) => s.id).filter(Boolean))), { hist, errs, info } = await histories([...used], now, prev, budget);
   const usedApps = [...new Set(PT.flatMap((p) => p.steps.map((s) => s.app).filter(Boolean)))].filter((s) => apps[s]);
   return { schema: 2, chains: CHAIN_LIST, updated: iso(now), sources: { yields: 'https://defillama.com/yields', protocols: 'https://defillama.com/', cctp: 'https://developers.circle.com/cctp' },
-    start: Object.fromEntries(CHAIN_LIST.map((c) => [c, CHAINS[c].start])), usd: FAM_BASE.USD, costs: await gas(prev && prev.costs), apps: Object.fromEntries(usedApps.map((s) => [s, apps[s]])), tokens: T, actions: A.filter((a) => used.has(a.id)), paths: PT.map((p, i) => ({ id: 'p' + i, ...p })), hist, errors: errs };
+    start: Object.fromEntries(CHAIN_LIST.map((c) => [c, CHAINS[c].start])), usd: FAM_BASE.USD, costs: await gas(prev && prev.costs), apps: Object.fromEntries(usedApps.map((s) => [s, apps[s]])), tokens: T, actions: A.filter((a) => used.has(a.id)), paths: PT.map((p, i) => ({ id: 'p' + i, ...p })), hist, errors: errs, histInfo: info };
 }
 if (process.argv[1] && process.argv[1].endsWith('build_defimap.mjs')) {
   let prev = null; try { prev = JSON.parse(fs.readFileSync('data/defimap.json', 'utf8')); } catch (e) {}
@@ -51,6 +67,6 @@ if (process.argv[1] && process.argv[1].endsWith('build_defimap.mjs')) {
     const n = (c, f) => o.paths.filter((p) => p.chain === c && (!f || p.fam === f)).length;
     if (n('Monad') < 20 || n('Ethereum') < 50 || n('Solana') < 20 || n('Hyperliquid') < 10 || Object.keys(o.apps).length < 40) throw new Error(`too little: ${CHAIN_LIST.map((c) => c + ' ' + n(c)).join(', ')}, ${Object.keys(o.apps).length} apps`);
     fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/defimap.json.tmp', JSON.stringify(o) + '\n'); fs.renameSync('data/defimap.json.tmp', 'data/defimap.json');
-    console.log(`defimap: ${o.actions.length} actions, ${o.paths.length} paths (${CHAIN_LIST.map((c) => c + ' ' + n(c)).join(', ')}), ${Object.keys(o.hist).length} histories, errors ${Object.keys(o.errors).length}, tx $ ${JSON.stringify(o.costs.tx)}`);
+    console.log(`defimap: ${o.actions.length} actions, ${o.paths.length} paths (${CHAIN_LIST.map((c) => c + ' ' + n(c)).join(', ')}), ${Object.keys(o.hist).length} histories (fetched ${o.histInfo.fetched}, kept ${o.histInfo.kept}, missing ${o.histInfo.missing}), errors ${Object.keys(o.errors).length}, tx $ ${JSON.stringify(o.costs.tx)}`);
   }).catch((e) => { console.error(e.message || e); process.exitCode = 1; });
 }

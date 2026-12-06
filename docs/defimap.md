@@ -104,6 +104,13 @@ The path's level is the highest step plus 0.5 per extra step (each step is one m
 The page lists the reasons in plain language.
 
 **Simulate.** Each step at its pool's own daily rate (DefiLlama history, 180 days kept), compounded daily, in the start token's units: the token's own price is left out.
+
+**Histories (v89).** DefiLlama's per-pool chart returns a pool's whole life and takes seconds each, so fetching all ~480 took about 20 minutes of a 30-minute run. Now:
+- a history in the last file that already has yesterday's point is kept, trimmed to 180 days;
+- the rest are fetched within an 8-minute budget: pools with no history first, then the oldest;
+- a pool not reached in time, or whose fetch fails, keeps its last history (the next run picks it up); one with none is left out and the simulator says so.
+
+With four runs a day every history stays within about a day. A typical run now takes seconds; the file's `histInfo` says how many were fetched, kept and missing.
 - A step swapped into the next one earns nothing.
 - A loop uses today's borrow rate, because DefiLlama's borrow history is paid.
 - Fees and gas are not included; the note under it gives the cost of moving in and out.
