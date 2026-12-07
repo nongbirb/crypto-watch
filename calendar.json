@@ -1,35 +1,7 @@
 {
  "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
- "updated": "2026-12-06T00:32:00Z",
+ "updated": "2026-12-07T00:39:00Z",
  "events": [
-  {
-   "date": "2026-11-06",
-   "type": "unlock",
-   "tokens": [
-    "HYPE"
-   ],
-   "impact": "medium",
-   "title": "HYPE core-contributor unlock (~180K HYPE; modeled calendars higher)",
-   "th_title": "ปลดล็อก HYPE ของทีมงาน (~180K HYPE ปฏิทินโมเดลสูงกว่า)",
-   "note": "Team Discord/reports: ~180K HYPE (~$14–16M) to core contributors on Nov 6. Modeled vesting calendars list ~8.6–9.9M — treat large figures as ceilings, not confirmed prints. Jobs report same day. Event day passed with market risk-off; treat as digested unless new transfer prints appear.",
-   "th_note": "รายงานจากทีม/Discord ชี้ว่าปลดล็อกจริงราว ~180K HYPE (~$14–16M) ให้ทีมงานวันที่ 6 พ.ย. ปฏิทินโมเดลบางใบขึ้นสูงถึง ~8.6–9.9M ให้ดูเป็นเพดาน ไม่ใช่ยอดยืนยัน วันเดียวกันมีตัวเลขจ้างงานสหรัฐฯ วันอีเวนต์ผ่านไปท่ามกลาง risk-off ให้ถือว่าย่อยแล้วจนกว่าจะมีโอนใหม่ที่ชัด",
-   "value_usd": 756800000.0,
-   "supply_pct": 0.86,
-   "url": "https://www.cryptensive.com/dashboards/token-unlocks/",
-   "vs_vol": 0.68
-  },
-  {
-   "date": "2026-11-06",
-   "time": "22:30",
-   "type": "macro",
-   "tokens": [],
-   "impact": "high",
-   "title": "US jobs report (October)",
-   "th_title": "ตัวเลขจ้างงานสหรัฐฯ (ต.ค.)",
-   "note": "Printed: +165,000 payrolls (vs ~59–65K cons), unemployment 4.1% (vs ~4.2% cons), AHE +0.4% m/m / +3.1% y/y. Hot labor print after the AI/tech equity rout; markets treated it as sticky-Fed risk into Nov 10 CPI. Source: BLS/CNBC.",
-   "th_note": "ผลจริง: จ้างงาน +165,000 (คอนเซนซัสราว 59–65K) ว่างงาน 4.1% (คาด ~4.2%) ค่าจ้างรายชม. +0.4% รายเดือน / +3.1% รายปี ตัวเลขแรงหลังหุ้น AI/เทคโดนทุบ ตลาดมองเป็นความเสี่ยงเฟดเหนียวก่อน CPI 10 พ.ย. ที่มา: BLS/CNBC",
-   "url": "https://www.bls.gov/schedule/2026/11_sched_list.htm"
-  },
   {
    "date": "2026-11-08",
    "time": "04:19",
@@ -609,9 +581,9 @@
    "impact": "low",
    "title": "Hyperliquid team distribution: 60,000 HYPE (~$3.8M)",
    "th_title": "Hyperliquid แจกเหรียญให้ทีม: 60,000 HYPE (~$3.8M)",
-   "note": "Hyperliquid Labs unstaked 60,000 HYPE on Nov 28 for this distribution, reportedly the smallest monthly team payout so far. Value at ~$62.7.",
-   "th_note": "Hyperliquid Labs ถอน stake 60,000 HYPE ไว้ตั้งแต่ 28 พ.ย. เพื่อรอบนี้ มีรายงานว่าเป็นรอบแจกทีมที่เล็กสุดเท่าที่มีมา มูลค่าคิดที่ราคา ~$62.7",
-   "url": "https://www.tokenpost.com/news/business/64116",
+   "note": "Done: the HyperLabs wallet sent the 60,000 HYPE (~$3.8M) to two addresses on Dec 6 (50,000 and 10,000), with no sale on the spot book seen so far (WhaleRadar). Unstaking started Nov 28.",
+   "th_note": "แจกแล้ว กระเป๋า HyperLabs ส่ง 60,000 HYPE (~$3.8M) ให้ 2 address เมื่อ 6 ธ.ค. (50,000 กับ 10,000) ยังไม่เห็นขายบนกระดาน spot (WhaleRadar) เริ่มถอน stake ตั้งแต่ 28 พ.ย.",
+   "url": "https://whaleradar.com/unlocks/hype-2026-12",
    "value_usd": 3762780,
    "vs_vol": 0.007,
    "supply_pct": 0.025
@@ -651,8 +623,8 @@
    "impact": "high",
    "title": "FOMC rate decision",
    "th_title": "เฟดประกาศดอกเบี้ย (FOMC)",
-   "note": "Fed decision Dec 9 at 2 PM US Eastern. Press conference 30 minutes later.",
-   "th_note": "เฟดประกาศ 9 ธ.ค. บ่ายสองโมงเวลาสหรัฐฯ (ตีสี่บ้านเรา) แถลงข่าวตามมาอีกครึ่งชั่วโมง",
+   "note": "Fed decision Dec 9 at 2 PM US Eastern, press conference 30 minutes later. A Bloomberg survey expects a quarter-point hike to 4.00–4.25% (Bitcoin Magazine).",
+   "th_note": "เฟดประกาศ 9 ธ.ค. บ่ายสองโมงเวลาฝั่งตะวันออกของสหรัฐฯ แถลงข่าวตามมาอีกครึ่งชั่วโมง โพลของ Bloomberg คาดว่าจะขึ้นดอกเบี้ย 0.25% ไปที่ 4.00–4.25% (Bitcoin Magazine)",
    "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
   },
   {
@@ -680,6 +652,17 @@
    "note": "Core developers set activation at 2:12 PM ET on Dec 15 (epoch 143,616). Testnet only; no mainnet date set yet.",
    "th_note": "dev ตั้งเวลาเปิดใช้ 14:12 ET วันที่ 15 ธ.ค. (epoch 143,616) เป็นแค่ testnet ยังไม่มีวันขึ้น mainnet",
    "url": "https://x.com/DecryptMedia/status/2126345315917918305"
+  },
+  {
+   "date": "2026-12-18",
+   "type": "macro",
+   "tokens": [],
+   "impact": "medium",
+   "title": "Bank of Japan rate decision",
+   "th_title": "BoJ ประกาศดอกเบี้ย",
+   "note": "Policy meeting Dec 17–18; the statement comes out after the meeting ends on Dec 18, with no fixed time. Kyodo and TokenPost report the BoJ plans to raise its rate from 1.25% to 1.5%.",
+   "th_note": "ประชุม 17–18 ธ.ค. ประกาศผลหลังประชุมจบวันที่ 18 ไม่มีเวลาตายตัว Kyodo กับ TokenPost รายงานว่า BoJ เตรียมขึ้นดอกเบี้ยจาก 1.25% เป็น 1.5%",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"
   },
   {
    "date": "2026-12-27",
