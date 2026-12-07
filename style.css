@@ -1818,3 +1818,45 @@ html.ro-fs-on,html.ro-fs-on body{overflow:hidden}
 .dm-addr{flex-wrap:wrap}.dm-addr .input{flex:1 1 260px}.dm-ab{display:flex;gap:8px}
 .dm-hh .dm-tag{align-self:center}.dm-sgs .dm-tag{margin-right:4px}.dm-sv .dm-tag{flex:none}
 @media (max-width:560px){.dm-in .input{width:92px}.dm-setr{gap:10px 14px}}
+/* v90 DeFi map: Suggested | Build your own (Lego blocks: canvas on computers, stacked on phones) */
+.dm-tabs{margin:4px 0 14px;display:inline-flex}.dm-tabs button{padding:7px 16px;font-size:14px;font-weight:600}
+.dm-next{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.dm-next .chip{padding:4px 10px 4px 5px;font-size:12.5px}.dm-next .chip b{font-weight:650}
+.lgo{border:1px solid var(--line);border-radius:14px;background:var(--sf);padding:14px;display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.lgo-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 16px;align-items:flex-start}.lgo-top h2{margin:0 0 2px;font-size:17px}.lgo-top .sub{margin:0;max-width:520px}
+.lgo-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lgo-zoom{display:inline-flex;gap:2px;margin-left:4px}.lgo-msg{font-size:12.5px;color:var(--ac);font-weight:600}
+.lgo-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:10px 12px;border-radius:10px;background:var(--sf2)}
+.lgo-sum>div{display:flex;flex-direction:column;gap:2px;min-width:0}.lgo-sum span{font-size:11.5px;color:var(--tx3)}.lgo-sum b{font-size:16px;font-weight:700}.lgo-sum small{font-size:11.5px;color:var(--tx3)}.lgo-sum .dm-risk{align-self:flex-start}
+.lgo-sum .lgo-net b{font-size:20px}.lgo-sum .lgo-err{grid-column:1/-1;margin:0}
+.lgo-empty h3{margin:0 0 4px;font-size:15px}.lgo-sg{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:start;margin:10px 0}.lgo-sgl{font-size:12.5px;color:var(--tx3);padding-top:7px}.lgo-sgi{display:flex;flex-wrap:wrap;gap:6px}.lgo-sgi .chip{padding:5px 12px}
+/* a block */
+.lgo-n{width:292px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.08);border-top:3px solid var(--line2);position:relative}
+.lgo-n.k-start{border-top-color:var(--ac)}.lgo-n.k-swap{border-top-color:#3b82f6}.lgo-n.k-bridge{border-top-color:#14b8a6}.lgo-n.r-low{border-top-color:#22c55e}.lgo-n.r-mid{border-top-color:#f59e0b}.lgo-n.r-high{border-top-color:#f05252}
+.lgo-n.bad{border-color:#f05252;border-style:dashed}
+.lgo-h{display:flex;align-items:center;gap:7px;padding:9px 10px 7px;border-bottom:1px solid var(--line)}.lgo-h b{font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgo-h .lgo-k{font-size:11.5px;color:var(--tx3);white-space:nowrap}.lgo-h .dm-risk{font-size:10.5px;padding:2px 7px;margin-left:auto}.lgo-h .lgo-x{margin-left:auto;width:26px;height:26px;font-size:12px;color:var(--tx3);flex:none}.lgo-h .dm-risk+.lgo-x{margin-left:0}
+.lgo.desk .lgo-h[data-lgdrag]{cursor:grab}.lgo-no{flex:none;width:20px;height:20px;border-radius:50%;background:var(--sf2);font-size:11px;font-weight:700;display:grid;place-items:center;color:var(--tx2)}.lgo-ic{font-size:15px;width:18px;text-align:center;color:var(--tx2)}
+.lgo-b{padding:8px 10px 10px;display:flex;flex-direction:column;gap:5px}.lgo-b select,.lgo-b input{width:100%;min-width:0;height:34px;border:1px solid var(--line2);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit;font-size:13px;padding:0 8px}
+.lgo-l{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--tx3);margin-top:3px}.lgo-from{margin:0;font-size:12.5px;color:var(--tx2)}
+.lgo-amt{display:flex;align-items:center;gap:4px}.lgo-amt input{flex:1}.lgo-cur{font-size:12.5px;color:var(--tx3);white-space:nowrap}.lgo-pc{display:inline-flex;gap:2px}.lgo-pc button{font-size:11.5px;padding:4px 6px;border-radius:6px;color:var(--tx2);border:1px solid var(--line)}.lgo-pc button[aria-pressed=true]{background:var(--sf2);color:var(--tx)}
+.lgo-est{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;align-items:baseline;background:var(--sf2);border-radius:8px;padding:7px 9px;margin-top:4px}.lgo-est span{font-size:11.5px;color:var(--tx3)}.lgo-est b{font-size:14px;text-align:right}.lgo-est small{grid-column:1/-1;font-size:11.5px;color:var(--tx3);line-height:1.4}
+.lgo-why{margin:2px 0 0;padding-left:16px;font-size:11.5px;color:var(--tx2);line-height:1.4}.lgo-err{margin:2px 0 0;font-size:12px;color:#f05252}
+.lgo-res{display:flex;flex-wrap:wrap;gap:2px 10px;margin:4px 0 0;font-size:12px;color:var(--tx3)}.lgo-res b{font-size:13px}.lgo-open{font-size:12px;align-self:flex-start}
+.lgo-out{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;border-top:1px solid var(--line);font-size:12.5px;background:var(--sf)}.lgo-out>span:first-child{color:var(--tx3)}.lgo-out.end{color:var(--tx3);border-radius:0 0 12px 12px}
+.lgo-f{display:flex;gap:6px;padding:0 10px 10px;background:var(--sf);border-radius:0 0 12px 12px}.lgo-f .btn{flex:1;height:30px;font-size:12.5px;padding:0 8px}
+/* the picker */
+.lgo-pk{border:1px solid var(--line2);border-radius:12px;background:var(--bg);box-shadow:0 8px 28px rgba(0,0,0,.22);margin:0 8px 10px;display:flex;flex-direction:column;max-height:420px}
+.lgo.desk .lgo-pk{position:absolute;left:0;top:calc(100% - 6px);width:340px;margin:0;z-index:20}
+.lgo-pkh{display:flex;flex-direction:column;gap:6px;padding:10px;border-bottom:1px solid var(--line)}.lgo-pkh b{font-size:13px}.lgo-pkh input{height:32px;border:1px solid var(--line2);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit;font-size:13px;padding:0 8px}
+.lgo-pkl{overflow-y:auto;padding:4px 6px 8px;overscroll-behavior:contain}.lgo-pg{margin:8px 4px 3px;font-size:11px;font-weight:650;color:var(--tx3);text-transform:uppercase;letter-spacing:.02em}
+.lgo-o{display:grid;grid-template-columns:1fr auto;gap:1px 8px;width:100%;text-align:left;padding:7px 8px;border-radius:8px;align-items:center}.lgo-o:hover{background:var(--sf2)}.lgo-o b{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;min-width:0}.lgo-o small{font-size:11.5px;color:var(--tx3);grid-column:1}.lgo-o .dm-risk{grid-row:1/3;grid-column:2;font-size:10.5px;padding:2px 7px}
+.lgo-o.best{background:var(--ac-sf)}.lgo-star{grid-column:1/-1;font-size:10.5px;font-weight:700;color:var(--ac)}.lgo-o.off{opacity:.45;cursor:not-allowed}.lgo-o.off:hover{background:none}
+/* computer: the canvas */
+.lgo-cv{position:relative;height:clamp(520px,72vh,860px);overflow:hidden;border:1px solid var(--line);border-radius:12px;background-color:var(--sf);background-image:radial-gradient(var(--line2) 1px,transparent 1px);background-size:18px 18px;touch-action:none;cursor:default}
+.lgo-cv.grab{cursor:grabbing}.lgo-w{position:absolute;left:0;top:0;transform-origin:0 0}.lgo-w>.lgo-n{position:absolute}.lgo-e{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.lgo-ed{fill:none;stroke:var(--ac);stroke-width:2;opacity:.65}.lgo-ed.tmp{stroke-dasharray:5 4;opacity:1}
+.lgo-pi,.lgo-po{position:absolute;top:20px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--ac);z-index:2}.lgo-pi{left:-7px}.lgo-po{right:-7px;cursor:crosshair}.lgo-po:hover{background:var(--ac)}
+.lgo-hint{position:absolute;left:12px;bottom:8px;margin:0;pointer-events:none}
+/* phone: stacked */
+.lgo-st{display:flex;flex-direction:column;align-items:stretch}.lgo-st .lgo-n{width:auto}.lgo-arr{text-align:center;font-size:13px;color:var(--tx3);padding:5px 0}.lgo-arr span{font-size:12px}.lgo-arr.far{text-align:left;padding:10px 2px 5px;font-weight:600;color:var(--tx2)}
+.lgo-saved h3{font-size:13.5px;margin:4px 0 6px}.lgo-sv{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}.lgo-sv .link{flex:1;text-align:left;font-size:13px}
+@media (max-width:899px){.lgo{padding:12px;margin:0 -4px 14px}.lgo-sg{grid-template-columns:1fr;gap:4px}.lgo-sgl{padding-top:0}.lgo-tools .btn{min-height:40px}.lgo-b select,.lgo-b input{height:42px;font-size:16px}.lgo-pc button{min-height:36px;padding:4px 9px}.lgo-f .btn{height:40px}.lgo-o{min-height:44px}.lgo-pk{max-height:none}.lgo-pkl{max-height:60vh}.lgo-pkh input{height:40px;font-size:16px}}

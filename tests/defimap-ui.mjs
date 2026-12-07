@@ -4,8 +4,8 @@
 //    your coins are on: card rates, order, risk and the "move with Circle's bridge" step = the library; changing where your dollars are,
 //    the amount or the days re-ranks the same way;
 //  - filters: one chain; treasuries & RWA; stocks & gold; hide verified-investor only (KYC);
-//  - the map: desktop columns (you hold -> step 1 -> you get -> step 2) with curves; phones the same top to bottom; tapping a token
-//    keeps only the paths through it, tapping again shows all;
+//  - v90: two tabs (Suggested, Build your own); no big map; each card can be opened as blocks; a path whose last coin can go on
+//    shows up to 3 apps that take it (same chain, by rate);
 //  - 8 cards then "Show all", risk filter, risk sort; simulate = the library's simulator on the file's history; compare 2, remembered;
 //  - no sideways scroll; no page errors.
 import assert from 'node:assert/strict';
@@ -45,12 +45,15 @@ for (const [vp, nm] of [[{ width: 1280, height: 950 }, 'desktop'], [{ width: 390
   ok(C.some((x) => x.kyc), `${tag} RWA cards carry the KYC tag where the issuer requires it`); await p.click('[data-dmnokyc]'); await p.waitForTimeout(250); C = await cards(); ok(C.length && C.every((x) => !U.find((u) => u.id === x.id).kyc || U.find((u) => u.id === x.id).kyc === 'dex'), `${tag} hide verified-investor only: none left`); await p.click('[data-dmnokyc]');
   await p.click('[data-dmvia="stock"]'); await p.waitForTimeout(250); C = await cards(); ok(C.length && C.every((x) => /v-(stock|gold)/.test(x.via)), `${tag} stocks & gold: ${C.length} cards`);
   ok(await p.evaluate(() => [...document.querySelectorAll('.dm-card')].some((x) => /half/i.test(x.textContent) || /ครึ่ง/.test(x.textContent))), `${tag} a stock half shows its half swap`); await p.click('[data-dmvia="all"]'); await p.waitForTimeout(200);
-  // the map
-  if (ph) ok(await p.evaluate(() => !!document.querySelector('.dm-vmap') && !document.querySelector('.dm-map')), `${tag} phones: the map runs top to bottom`);
-  else { await p.waitForFunction(() => document.querySelectorAll('.dm-edges path').length > 0); const m = await p.evaluate(() => ({ cols: document.querySelectorAll('.dm-map .dm-col').length, paths: document.querySelectorAll('.dm-edges path').length })); ok(m.cols === 4 && m.paths >= 3, `${tag} map: 4 columns, ${m.paths} curves`); }
+  // v90: tabs, no map, "Open as blocks" and where the last coin can go next
+  ok(await p.evaluate(() => document.querySelectorAll('[data-dmtab]').length === 2 && document.querySelector('[data-dmtab="pick"]').getAttribute('aria-pressed') === 'true' && !document.querySelector('.dm-map,.dm-vmap,#dmBld')), `${tag} Suggested | Build your own tabs, no big map`);
+  ok(await p.evaluate(() => [...document.querySelectorAll('.dm-card')].every((c) => c.querySelector(`[data-lgpath="${c.dataset.dmp}"]`))), `${tag} every card opens as blocks`);
+  { const nx = await p.evaluate(() => [...document.querySelectorAll('.dm-card')].map((c) => ({ id: c.dataset.dmp, next: [...c.querySelectorAll('.dm-next [data-lgpath]')].map((b) => b.dataset.lgpath.split('|')[1]) })));
+    const want = (id) => { const x = D.paths.find((q) => q.id === id), last = [...x.steps].reverse().find((s) => s.id), a = last && D.actions.find((q) => q.id === last.id); if (!a || !a.out || last.act === 'loop') return []; const used = new Set(x.steps.map((s) => s.id)), W = { ETH: 'WETH', WETH: 'ETH', SOL: 'WSOL', WSOL: 'SOL', MON: 'WMON', WMON: 'MON', HYPE: 'WHYPE', WHYPE: 'HYPE' }, same = (u, v) => u === v || W[u] === v;
+      return D.actions.filter((q) => q.chain === x.chain && q.act !== 'collateral' && !used.has(q.id) && q.ins.some((t) => same(t, a.out)) && !q.ins.some((t) => t !== a.out && !same(t, a.out))).sort((u, v) => v.apy - u.apy).slice(0, 3).map((q) => q.apy); };
+    ok(nx.every((c) => { const w = want(c.id); return c.next.length === w.length && c.next.every((id, i) => D.actions.find((q) => q.id === id).apy === w[i]); }), `${tag} "can go on": the apps on that chain that take the last coin, best first (${nx.filter((c) => c.next.length).length} cards)`); }
   // MON: one chain, nothing to move
   await p.click('[data-dmfam="MON"]'); await p.waitForTimeout(300); C = await cards(); const M = ranked(D.paths.filter((x) => x.fam === 'MON'), 'Monad'); ok(C.length === Math.min(8, M.length) && same(C, M, 'Monad') && C.every((x) => !x.move), `${tag} MON cards = the file after costs (${C.map((x) => x.rate).join(' ')})`);
-  const tok = M.find((x) => x.steps.filter((s) => s.id).length > 1 && x.steps.find((s) => s.id).out); if (tok) { const t0 = tok.steps.find((s) => s.id).out; await p.click(`[data-dmnode="tok:Monad:${t0}"]`); await p.waitForTimeout(250); C = await cards(); const want = M.filter((x) => x.steps.some((s) => s.out === t0)); ok(C.length === Math.min(8, want.length) && C.every((x) => want.some((w) => w.id === x.id)), `${tag} tapping ${t0} keeps the ${want.length} paths through it`); await p.click(`[data-dmnode="tok:Monad:${t0}"]`); await p.waitForTimeout(200); ok((await cards()).length === Math.min(8, M.length), `${tag} tapping again shows all`); }
   // ETH: on Ethereum by default; show all; risk filter and sort
   await p.click('[data-dmfam="ETH"]'); await p.waitForTimeout(300); const E = ranked(D.paths.filter((x) => x.fam === 'ETH'), 'Ethereum'); C = await cards(); ok(same(C, E, 'Ethereum'), `${tag} ETH on Ethereum: ranked with Monad and Hyperliquid after the swap-bridge-swap cost`);
   await p.click('[data-dmmore]'); await p.waitForTimeout(250); ok((await cards()).length === E.length, `${tag} "Show all" lists ${E.length}`);

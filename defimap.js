@@ -7,9 +7,9 @@
    dollars, on the amount and time you enter. Simulate = the pools' own daily rates over the last 30 / 90 / 180 days, in the start
    token's units. Nothing here moves money; not a recommendation. */
 const DMH0 = { USD: 'Monad', MON: 'Monad', ETH: 'Ethereum', BTC: 'Ethereum', HYPE: 'Hyperliquid', SOL: 'Solana' };
-const DM = { d: null, err: '', req: null, fam: 'USD', risk: 'all', sort: 'apy', node: null, cmp: [], sim: null, simD: 90, more: false, ch: 'all', via: 'all', nokyc: false, amt: 1000, days: 90, home: { ...DMH0 }, memo: new Map() };
+const DM = { d: null, err: '', req: null, fam: 'USD', risk: 'all', sort: 'apy', node: null, cmp: [], sim: null, simD: 90, more: false, ch: 'all', via: 'all', nokyc: false, amt: 1000, days: 90, home: { ...DMH0 }, memo: new Map(), tab: 'pick' };
 try { const o = JSON.parse(localStorage.getItem('cw-defimap') || '{}'); Object.assign(DM, o, { d: null, req: null, err: '', node: null, sim: null, more: false, memo: new Map(), home: { ...DMH0, ...(o.home || {}) } }); } catch (e) {}
-const dmSave = () => { try { localStorage.setItem('cw-defimap', JSON.stringify({ fam: DM.fam, risk: DM.risk, sort: DM.sort, cmp: DM.cmp, simD: DM.simD, ch: DM.ch, via: DM.via, nokyc: DM.nokyc, amt: DM.amt, days: DM.days, home: DM.home })); } catch (e) {} };
+const dmSave = () => { try { localStorage.setItem('cw-defimap', JSON.stringify({ fam: DM.fam, risk: DM.risk, sort: DM.sort, cmp: DM.cmp, simD: DM.simD, ch: DM.ch, via: DM.via, nokyc: DM.nokyc, amt: DM.amt, days: DM.days, home: DM.home, tab: DM.tab })); } catch (e) {} };
 const dmUnpack = (p) => { const [t0, D, xs] = p, out = []; xs.forEach((a, i) => { if (a != null) out.push([t0 + i * D, a]); }); return out; }; // = defimap-lib unpackHist
 function dmLoad() { if (DM.req) return DM.req; return (DM.req = getJSON('data/defimap.json?t=' + Math.floor(Date.now() / 6e5)).then((d) => {
   if (!d.chains) { d.chains = ['Monad']; d.tokens = { Monad: d.tokens }; d.paths.forEach((p) => { p.chain = 'Monad'; }); d.actions.forEach((a) => { a.chain = 'Monad'; }); d.start = { Monad: { USD: 'USDC', MON: 'MON', ETH: 'WETH', BTC: 'CBBTC' } }; d.costs = { tx: {} }; d.usd = ['USDC', 'AUSD', 'USDT0', 'USDT']; } // a cached v87 file
@@ -32,7 +32,9 @@ const dmLevel = (x) => (x <= 1.75 ? 'low' : x <= 2.75 ? 'mid' : 'high');
 /* ---------- the cost of moving in and out (= scripts/defimap-lib.mjs cost) ---------- */
 const DM_SWAP = { stable: 1e-4, major: 5e-4, mix: 3e-3 };
 function dmCost(p, home, amount, days) { const C = DM.d.costs || {}, tx = (c) => (C.tx && C.tx[c]) || 0, isUsd = (s) => DM.d.usd.includes(String(s).toUpperCase());
-  let fix = 0, pct = 0; for (const s of p.steps) { fix += tx(p.chain); if (s.act === 'swap') pct += s.half ? 0.5 * DM_SWAP.mix : isUsd(s.from) && isUsd(s.to) ? DM_SWAP.stable : DM_SWAP.major; }
+  let fix = 0, pct = 0, half = false; for (const s of p.steps) { fix += tx(p.chain); if (s.act === 'swap') pct += s.half ? 0.5 * DM_SWAP.mix : isUsd(s.from) && isUsd(s.to) ? DM_SWAP.stable : DM_SWAP.major;
+    else if (!half && Array.isArray(s.in) && s.in.length > 1) { fix += tx(p.chain); pct += 0.5 * (s.in.every(isUsd) ? DM_SWAP.stable : DM_SWAP.major); } /* a pair pool: half is swapped into the other coin */
+    half = s.act === 'swap' && !!s.half; }
   if (p.loop) fix += 3 * tx(p.chain);
   const away = !!home && home !== p.chain; if (away) { fix += tx(home) + tx(p.chain); if (p.fam !== 'USD') { pct += 2 * DM_SWAP.major; fix += tx(home) + tx(p.chain); } }
   const usd = 2 * (fix + pct * amount), off = amount > 0 && days > 0 ? (usd / amount) * (365 / days) * 100 : 0;
@@ -63,43 +65,6 @@ function dmBase(fam = DM.fam) { return DM.d.paths.filter((p) => p.fam === fam &&
 function dmPaths() { const nd = DM.node; let P = dmBase().filter((p) => DM.risk === 'all' || dmEff(p).risk === DM.risk);
   if (nd) P = P.filter((p) => p.chain === nd.c && p.steps.some((s) => (nd.k === 'app' ? s.app === nd.v && (s.act === nd.a || !nd.a) : nd.k === 'tok' ? s.out === nd.v : false)));
   const rk = { low: 0, mid: 1, high: 2 }; return P.slice().sort((a, b) => (DM.sort === 'risk' ? rk[dmEff(a).risk] - rk[dmEff(b).risk] || dmEff(b).net - dmEff(a).net : dmEff(b).net - dmEff(a).net)); }
-/* ---------- the map: start -> first step (apps) -> token you get -> second step (apps); curves sized by the pool's money ---------- */
-function dmMapHTML() { const d = DM.d, P = dmBase(), col = [new Map(), new Map(), new Map()], key = (s, c) => `${s.app}|${s.act}|${c}`, edges = new Map(), allCh = DM.ch === 'all';
-  const addN = (c, k, o) => { const x = col[c].get(k); if (!x) col[c].set(k, { ...o, n: 1, tvl: o.tvl || 0, best: o.apy || 0 }); else { x.n++; x.tvl = Math.max(x.tvl, o.tvl || 0); x.best = Math.max(x.best, o.apy || 0); } };
-  for (const p of P) { const st = p.steps.filter((s) => s.id), a0 = st[0]; if (!a0) continue; const A0 = DM.A.get(a0.id) || {}, k0 = key(a0, p.chain);
-    addN(0, k0, { app: a0.app, act: a0.act, apy: a0.apy, tvl: A0.tvl, ch: p.chain }); edges.set('start>' + k0, Math.max(edges.get('start>' + k0) || 0, A0.tvl || 0));
-    if (st[1] && a0.out) { const tk = `${p.chain}:${a0.out}`, A1 = DM.A.get(st[1].id) || {}, k1 = key(st[1], p.chain); addN(1, tk, { tok: a0.out, ch: p.chain }); edges.set(k0 + '>' + tk, Math.max(edges.get(k0 + '>' + tk) || 0, A0.tvl || 0)); addN(2, k1, { app: st[1].app, act: st[1].act, apy: st[1].apy, tvl: A1.tvl, ch: p.chain }); edges.set(tk + '>' + k1, Math.max(edges.get(tk + '>' + k1) || 0, A1.tvl || 0)); } }
-  // order to keep lines short: apps that make a reusable token first, the tokens in that order, their next steps in that order
-  const byTvl = (m) => [...m.entries()].sort((a, b) => b[1].tvl - a[1].tvl), makers = new Map(); for (const [k] of edges) { const [a, b] = k.split('>'); if (a !== 'start' && col[1].has(b)) makers.set(b, makers.get(b) || a); }
-  const c1 = byTvl(col[1]).sort((a, b) => [...col[0].keys()].indexOf(makers.get(a[0])) - [...col[0].keys()].indexOf(makers.get(b[0])));
-  const c0 = byTvl(col[0]), mk = new Set(makers.values()), c0s = c0.filter((e) => mk.has(e[0])).sort((a, b) => c1.findIndex((t) => makers.get(t[0]) === a[0]) - c1.findIndex((t) => makers.get(t[0]) === b[0])).concat(c0.filter((e) => !mk.has(e[0])));
-  const tokIdx = (k) => { let best = 1e9; for (const [e] of edges) { const [a, b] = e.split('>'); if (b === k) { const i = c1.findIndex((t) => t[0] === a); if (i >= 0) best = Math.min(best, i); } } return best; };
-  const c2 = byTvl(col[2]).sort((a, b) => tokIdx(a[0]) - tokIdx(b[0]));
-  const lim = 9, cols = [c0s, c1, c2], sel = DM.node, chT = (c) => (allCh ? ` · ${esc(c)}` : '');
-  const node = (c, [k, x]) => { const on = sel && sel.c === x.ch && ((sel.k === 'app' && x.app === sel.v && x.act === sel.a) || (sel.k === 'tok' && x.tok === sel.v));
-    if (x.tok) return `<button type="button" class="dm-n tok${on ? ' on' : ''}" data-dmnode="tok:${esc(x.ch)}:${esc(x.tok)}" data-k="${esc(k)}"><b>${esc(dmTok(x.tok))}</b><small>${esc(XL('token you get', 'เหรียญที่ได้'))}${chT(x.ch)}</small></button>`;
-    return `<button type="button" class="dm-n${on ? ' on' : ''}" data-dmnode="app:${esc(x.ch)}:${esc(x.app)}:${esc(x.act)}" data-k="${esc(k)}">${dmLogo(x.app)}<span><b>${esc(dmApp(x.app))}</b><small>${esc(dmAct(x.act))} · ${esc(x.act === 'loop' ? XL(`adds up to +${dmPct(x.best)}`, `เพิ่มสูงสุด +${dmPct(x.best)}`) : XL(`up to ${dmPct(x.best)}`, `สูงสุด ${dmPct(x.best)}`))}${chT(x.ch)}</small></span></button>`; };
-  const more = (c) => (cols[c].length > lim ? `<span class="dm-more">${esc(XL(`+${cols[c].length - lim} more in the list below`, `อีก ${cols[c].length - lim} ในรายการด้านล่าง`))}</span>` : '');
-  const colH = (t) => `<div class="dm-ch">${esc(t)}</div>`, starts = [...new Set(d.chains.filter((c) => (DM.ch === 'all' || c === DM.ch) && d.start[c][DM.fam]).map((c) => dmTok(d.start[c][DM.fam])))].join(' · ');
-  const startN = `<div class="dm-n start" data-k="start"><b>${esc(XL(...DMF[DM.fam]))}</b><small>${esc(starts)}</small></div>`;
-  if (!P.length) return `<p class="mut">${esc(XL('Nothing here with these filters.', 'ไม่มีเส้นทางตามตัวกรองนี้'))}</p>`;
-  if (innerWidth < 700) { // phones: the same map top to bottom: each first step, and under an app that makes a token, that token and where it goes next
-    const next = (tok) => cols[2].filter(([k]) => edges.has(tok + '>' + k));
-    return `<div class="dm-vmap">${startN}
-      <ul class="dm-vl">${cols[0].slice(0, lim).map((e) => { const toks = cols[1].filter(([t]) => makers.get(t) === e[0]);
-        return `<li>${node(0, e)}${toks.map((t) => `<div class="dm-vt"><span class="dm-va">↳</span>${node(1, t)}${next(t[0]).length ? `<div class="dm-vn">${next(t[0]).map((x) => node(2, x)).join('')}</div>` : ''}</div>`).join('')}</li>`; }).join('')}</ul>${more(0)}</div>`; }
-  return `<div class="dm-mapw"><div class="dm-map" id="dmMap">
-    <div class="dm-col">${colH(XL('You hold', 'คุณถือ'))}${startN}</div>
-    <div class="dm-col">${colH(XL('Step 1', 'ขั้นแรก'))}${cols[0].slice(0, lim).map((e) => node(0, e)).join('')}${more(0)}</div>
-    <div class="dm-col">${colH(XL('You get', 'ได้กลับมา'))}${cols[1].length ? cols[1].slice(0, lim).map((e) => node(1, e)).join('') : `<p class="mut sm">${esc(XL('Nothing to reuse here', 'ไม่มีเหรียญให้ต่อยอด'))}</p>`}</div>
-    <div class="dm-col">${colH(XL('Step 2', 'ต่อยอด'))}${cols[2].length ? cols[2].slice(0, lim).map((e) => node(2, e)).join('') : ''}</div>
-    <svg class="dm-edges" aria-hidden="true" data-edges='${esc(JSON.stringify([...edges.entries()]))}'></svg></div></div>`; }
-function dmDrawEdges() { const m = $('#dmMap'); if (!m) return; const svg = m.querySelector('.dm-edges'), E = JSON.parse(svg.dataset.edges || '[]'), r0 = m.getBoundingClientRect(), pos = (k, side) => { const el = m.querySelector(`[data-k="${CSS.escape(k)}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return [side === 'r' ? r.right - r0.left : r.left - r0.left, r.top - r0.top + r.height / 2]; };
-  const mx = Math.max(1, ...E.map((e) => e[1])), sel = DM.node, path = []; svg.setAttribute('width', m.scrollWidth); svg.setAttribute('height', m.scrollHeight);
-  const selK = sel ? (sel.k === 'tok' ? `${sel.c}:${sel.v}` : `${sel.v}|${sel.a}|${sel.c}`) : null;
-  for (const [k, tvl] of E) { const [a, b] = k.split('>'), p = pos(a, 'r'), q = pos(b, 'l'); if (!p || !q) continue; const w = 1.2 + 5 * Math.sqrt(tvl / mx), dx = (q[0] - p[0]) / 2, hot = selK && (a === selK || b === selK);
-    path.push(`<path d="M${p[0]},${p[1]} C${p[0] + dx},${p[1]} ${q[0] - dx},${q[1]} ${q[0]},${q[1]}" stroke-width="${w.toFixed(1)}" class="${hot ? 'hot' : ''}"/>`); }
-  svg.innerHTML = path.join(''); }
 /* ---------- path cards ---------- */
 function dmMoveHTML(p, e) { const st = DM.d.start, from = st[e.home] && st[e.home][p.fam], to = st[p.chain] && st[p.chain][p.fam], tx = DM.d.costs.tx || {}, g = (tx[e.home] || 0) + (tx[p.chain] || 0);
   const what = p.fam === 'USD' ? XL(`Move USDC from ${e.home} to ${p.chain} with Circle's bridge (CCTP)`, `ย้าย USDC จาก ${e.home} ไป ${p.chain} ผ่านบริดจ์ของ Circle (CCTP)`)
@@ -119,8 +84,13 @@ function dmCard(p) { const n = p.steps.filter((s) => s.id), share = p.apy > 0 ? 
     <ol class="dm-steps">${e.away ? dmMoveHTML(p, e) : ''}${p.steps.map((s) => dmStepHTML(s, s.act === 'swap' ? '' : ++k, p)).join('')}</ol>
     ${e.why.length ? `<ul class="dm-why">${e.why.map((w) => dmWhy(p, w)).filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     <div class="dm-ca"><span class="mut sm">${esc(XL(`${n.length} app${n.length > 1 ? 's' : ''}`, `${n.length} แอป`))}: ${[...new Set(n.map((s) => s.app))].map((a) => { const A = DM.d.apps[a] || {}; return A.url ? `<a href="${esc(A.url)}" target="_blank" rel="noopener">${esc(dmApp(a))}</a>` : esc(dmApp(a)); }).join(', ')}</span>
-      <span class="dm-btns"><button type="button" class="btn sm" data-dmsim="${p.id}">${esc(XL('Simulate', 'จำลองผล'))}</button><button type="button" class="btn sm${on ? ' on' : ''}" data-dmcmp="${p.id}" aria-pressed="${on}">${esc(on ? XL('✓ Comparing', '✓ กำลังเทียบ') : XL('Compare', 'เทียบ'))}</button></span></div>
+      <span class="dm-btns"><button type="button" class="btn sm pri" data-lgpath="${p.id}">${esc(XL('Open as blocks', 'เปิดเป็นบล็อก'))}</button><button type="button" class="btn sm" data-dmsim="${p.id}">${esc(XL('Simulate', 'จำลองผล'))}</button><button type="button" class="btn sm${on ? ' on' : ''}" data-dmcmp="${p.id}" aria-pressed="${on}">${esc(on ? XL('✓ Comparing', '✓ กำลังเทียบ') : XL('Compare', 'เทียบ'))}</button></span></div>
+    ${dmNextHTML(p)}
     ${DM.sim === p.id ? `<div class="dm-simw" id="dmSim">${dmSimHTML(p)}</div>` : ''}</article>`; }
+/* v90: where a path's last coin can go next (an app on the same chain that takes it), as a block to add */
+function dmNextHTML(p) { if (typeof lgActs !== 'function') return ''; const last = [...p.steps].reverse().find((s) => s.id), a = last && DM.A.get(last.id); if (!a || !a.out || last.act === 'loop') return '';
+  const used = new Set(p.steps.map((s) => s.id)), O = lgActs(a.out, p.chain).filter((x) => !used.has(x.id) && !x.ins.some((t) => t !== a.out && !lgSame(t, a.out))).sort((x, y) => y.apy - x.apy).slice(0, 3); if (!O.length) return '';
+  return `<div class="dm-next"><span class="mut sm">${esc(XL(`${dmTok(a.out)} can go on:`, `${dmTok(a.out)} ต่อได้อีก:`))}</span>${O.map((x) => `<button type="button" class="chip np" data-lgpath="${p.id}|${x.id}">${dmLogo(x.app, 'sm')}${esc(dmApp(x.app))} <b class="up">+${x.apy.toFixed(1)}%</b></button>`).join('')}</div>`; }
 /* ---------- simulate (= scripts/defimap-lib.mjs simulate) ---------- */
 function dmSimulate(p, days, amount = 1000, to = Date.now()) { const D = 864e5, H = DM.d.hist, t0 = Math.floor(to / D) * D - days * D, at = (id, t) => { const h = H[id]; if (!h || !h.length) return null; let v = null; for (const [d, a] of h) { if (d > t) break; v = a; } return v == null ? h[0][1] : v; };
   let v = amount; const pts = [[t0, v]]; let miss = 0;
@@ -162,47 +132,50 @@ function pDefiMap(soft) {
   const m = $('#main'), head = pageHead(XL('DeFi map', 'แผนที่ DeFi'), DM.d ? `<span class="dm-chain">${esc(XL(`${DM.d.chains.length} chains`, `${DM.d.chains.length} เชน`))}</span>` : '');
   if (!DM.d) { m.innerHTML = `<div class="page dmp">${head}${DM.err ? `<p class="err">${esc(XL('DeFi data did not load', 'โหลดข้อมูล DeFi ไม่สำเร็จ'))}: ${esc(DM.err)}</p><button class="btn" data-dmretry>${esc(T('retry'))}</button>` : '<div class="sk" style="height:420px;margin-top:12px"></div>'}</div>`;
     if (!DM.err) dmLoad().then(() => { if (S.route === 'defimap') pDefiMap(); }); return; }
+  if (typeof lgImport === 'function') lgImport();
   const d = DM.d; if (!DMF[DM.fam]) DM.fam = 'USD'; if (DM.ch !== 'all' && !d.paths.some((p) => p.fam === DM.fam && p.chain === DM.ch)) DM.ch = 'all'; if (DM.fam !== 'USD') DM.via = 'all';
   const P = dmPaths(), shown = DM.more ? P : P.slice(0, 8), cnt = (f) => d.paths.filter((p) => p.fam === f).length, names = d.chains.join(', ').replace(/, ([^,]*)$/, XL(' and $1', ' และ $1'));
   const chip = (k, v, l, cur) => `<button type="button" class="chip np" data-dm${k}="${esc(v)}" aria-pressed="${cur === v}">${l}</button>`;
-  m.innerHTML = `<div class="page dmp" id="dmPg">${head}
-    <p class="sub dm-asof">${esc(XL(`What your assets can do on ${names}, from ${Object.keys(d.apps).length} apps · rates from DefiLlama · updated ${lTime(Date.parse(d.updated))}`, `เหรียญของคุณทำอะไรได้บ้างบน ${names} จาก ${Object.keys(d.apps).length} แอป · ดอกจาก DefiLlama · อัปเดต ${lTime(Date.parse(d.updated))}`))} ${fresh(d.updated, 12)}</p>
+  const tabs = `<div class="seg dm-tabs" role="tablist">${[['pick', XL('Suggested', 'แนะนำ')], ['lego', XL('Build your own', 'ต่อเอง')]].map(([v, l]) => `<button type="button" role="tab" data-dmtab="${v}" aria-pressed="${DM.tab === v}" aria-selected="${DM.tab === v}">${esc(l)}</button>`).join('')}</div>`;
+  const src = `<p class="sub sm dm-src">${esc(XL('Rates move every day; incentives most of all. A path is what the data allows, not a recommendation: check each app before depositing. Gas is each chain\'s price at the update. Sources: ', 'ดอกเบี้ยเปลี่ยนทุกวัน โดยเฉพาะส่วนที่แจกเหรียญ · เส้นทางคือสิ่งที่ข้อมูลบอกว่าทำได้ ไม่ใช่คำแนะนำ ควรเช็คแต่ละแอปก่อนฝาก · ค่า gas ใช้ราคาของแต่ละเชนตอนอัปเดต · ที่มา: '))}<a href="${esc(d.sources.yields)}" target="_blank" rel="noopener">DefiLlama yields</a>${d.sources.cctp ? `, <a href="${esc(d.sources.cctp)}" target="_blank" rel="noopener">Circle CCTP</a>` : ''}</p>`;
+  const asof = `<p class="sub dm-asof">${esc(XL(`What your assets can do on ${names}, from ${Object.keys(d.apps).length} apps · rates from DefiLlama · updated ${lTime(Date.parse(d.updated))}`, `เหรียญของคุณทำอะไรได้บ้างบน ${names} จาก ${Object.keys(d.apps).length} แอป · ดอกจาก DefiLlama · อัปเดต ${lTime(Date.parse(d.updated))}`))} ${fresh(d.updated, 12)}</p>`;
+  if (DM.tab === 'lego' && typeof lgHTML === 'function') { m.innerHTML = `<div class="page dmp" id="dmPg">${head}${asof}${tabs}${lgHTML()}${src}</div>`; requestAnimationFrame(() => { lgAfter(); }); return; }
+  m.innerHTML = `<div class="page dmp" id="dmPg">${head}${asof}${tabs}
     ${dmMeHTML()}
     <div class="dm-fams">${Object.keys(DMF).filter((f) => cnt(f)).map((f) => chip('fam', f, `${esc(XL(...DMF[f]))} <span class="mut">${cnt(f)}</span>`, DM.fam)).join('')}</div>
     ${dmSetHTML()}
-    <section class="card dm-mapc"><div class="dm-mh"><h2>${esc(XL('How the apps connect', 'แอปต่อกันยังไง'))}</h2><span class="sub sm">${esc(XL('tap an app or a token to see only the paths through it', 'แตะแอปหรือเหรียญ เพื่อดูเฉพาะเส้นทางที่ผ่านตรงนั้น'))}${DM.node ? ` · <button type="button" class="link" data-dmnode="">${esc(XL('show all', 'ดูทั้งหมด'))}</button>` : ''}</span></div>${dmMapHTML()}</section>
     ${dmCmpHTML()}
-    <div class="dm-lh"><h2>${esc(XL(`${P.length} path${P.length === 1 ? '' : 's'}`, `${P.length} เส้นทาง`))}${DM.node ? ` <span class="mut">${esc(XL('through', 'ผ่าน'))} ${esc(DM.node.k === 'tok' ? dmTok(DM.node.v) : dmApp(DM.node.v))}</span>` : ''}</h2>
+    <div class="dm-lh"><h2>${esc(XL(`${P.length} path${P.length === 1 ? '' : 's'}`, `${P.length} เส้นทาง`))} <span class="mut sm">${esc(XL('best first, after costs · tap "Open as blocks" to see a route and build on it', 'ดีที่สุดก่อน หลังหักค่าใช้จ่าย · กด "เปิดเป็นบล็อก" เพื่อดูเส้นทางและต่อเอง'))}</span></h2>
       <div class="dm-filt">${[['all', XL('All', 'ทั้งหมด')], ['low', XL('Lower risk', 'เสี่ยงต่ำ')], ['mid', XL('Medium', 'กลาง')], ['high', XL('Higher', 'สูง')]].map(([v, l]) => chip('risk', v, esc(l), DM.risk)).join('')}
       <div class="seg sm">${[['apy', XL('Highest rate', 'ดอกสูงสุด')], ['risk', XL('Least risk', 'เสี่ยงน้อยสุด')]].map(([v, l]) => `<button type="button" data-dmsort="${v}" aria-pressed="${DM.sort === v}">${esc(l)}</button>`).join('')}</div></div></div>
     <div class="dm-list">${shown.map(dmCard).join('') || `<p class="mut">${esc(XL('No path matches.', 'ไม่มีเส้นทางที่ตรงเงื่อนไข'))}</p>`}</div>
     ${P.length > shown.length ? `<button type="button" class="btn dm-morebtn" data-dmmore>${esc(XL(`Show all ${P.length}`, `ดูทั้งหมด ${P.length} เส้นทาง`))}</button>` : ''}
-    ${dmBuildHTML()}
-    <p class="sub sm dm-src">${esc(XL('Rates move every day; incentives most of all. A path is what the data allows, not a recommendation: check each app before depositing. Gas is each chain\'s price at the update. Sources: ', 'ดอกเบี้ยเปลี่ยนทุกวัน โดยเฉพาะส่วนที่แจกเหรียญ · เส้นทางคือสิ่งที่ข้อมูลบอกว่าทำได้ ไม่ใช่คำแนะนำ ควรเช็คแต่ละแอปก่อนฝาก · ค่า gas ใช้ราคาของแต่ละเชนตอนอัปเดต · ที่มา: '))}<a href="${esc(d.sources.yields)}" target="_blank" rel="noopener">DefiLlama yields</a>${d.sources.cctp ? `, <a href="${esc(d.sources.cctp)}" target="_blank" rel="noopener">Circle CCTP</a>` : ''}</p></div>`;
-  requestAnimationFrame(() => { dmDrawEdges(); dmDrawSim(); });
+    ${src}</div>`;
+  requestAnimationFrame(() => { dmDrawSim(); });
   if ((DM.addr || DM.sol) && DM.bal == null && !DM.balErr) { DM.bal = 'loading'; dmReadWallet(DM.addr, DM.sol).then((b) => { DM.bal = b; }).catch((er) => { DM.bal = null; DM.balErr = XL('Could not read the wallet: ', 'อ่านกระเป๋าไม่สำเร็จ: ') + er.message; }).then(() => { if (S.route === 'defimap') dmMeDraw(); }); } // a remembered address is read again on each visit
 }
 const dmRe = (keep) => { const y = scrollY; pDefiMap(); if (keep) scrollTo(0, y); };
 document.addEventListener('click', (e) => { if (S.route !== 'defimap' || !DM.d) return; let el; const re = dmRe;
-  if ((el = e.target.closest('[data-dmfam]'))) { DM.fam = el.dataset.dmfam; DM.node = null; DM.more = false; DM.sim = null; if (DM.bld) DM.bld = { fam: DM.fam, s1: null, s2: null }; dmSave(); return re(true); }
+  if ((el = e.target.closest('[data-dmfam]'))) { DM.fam = el.dataset.dmfam; DM.node = null; DM.more = false; DM.sim = null; dmSave(); return re(true); }
   if ((el = e.target.closest('[data-dmhome]'))) { DM.home[DM.fam] = el.dataset.dmhome; dmSave(); return re(true); }
-  if ((el = e.target.closest('[data-dmch]'))) { DM.ch = el.dataset.dmch; DM.node = null; DM.more = false; if (DM.bld) DM.bld = { fam: DM.fam, s1: null, s2: null }; dmSave(); return re(true); }
-  if ((el = e.target.closest('[data-dmvia]'))) { DM.via = el.dataset.dmvia; DM.node = null; DM.more = false; if (DM.bld) DM.bld = { fam: DM.fam, s1: null, s2: null }; dmSave(); return re(true); }
+  if ((el = e.target.closest('[data-dmch]'))) { DM.ch = el.dataset.dmch; DM.node = null; DM.more = false; dmSave(); return re(true); }
+  if ((el = e.target.closest('[data-dmvia]'))) { DM.via = el.dataset.dmvia; DM.node = null; DM.more = false; dmSave(); return re(true); }
   if (e.target.closest('[data-dmnokyc]')) { DM.nokyc = !DM.nokyc; DM.more = false; dmSave(); return re(true); }
   if ((el = e.target.closest('[data-dmrisk]'))) { DM.risk = el.dataset.dmrisk; DM.more = false; dmSave(); return re(true); }
   if ((el = e.target.closest('[data-dmsort]'))) { DM.sort = el.dataset.dmsort; dmSave(); return re(true); }
-  if ((el = e.target.closest('[data-dmnode]'))) { const v = el.dataset.dmnode; if (!v) DM.node = null; else { const [k, c, a, b] = v.split(':'); const nd = k === 'tok' ? { k, c, v: a } : { k, c, v: a, a: b }; DM.node = DM.node && JSON.stringify(DM.node) === JSON.stringify(nd) ? null : nd; } DM.more = false; re(true); const l = $('.dm-lh'); if (l && DM.node && innerWidth < 900) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if ((el = e.target.closest('[data-dmsim]'))) { DM.sim = DM.sim === el.dataset.dmsim ? null : el.dataset.dmsim; return re(true); }
   if ((el = e.target.closest('[data-dmsimd]'))) { DM.simD = +el.dataset.dmsimd; dmSave(); const w = $('#dmSim'), p = DM.d.paths.find((x) => x.id === DM.sim); if (w && p) { w.innerHTML = dmSimHTML(p); dmDrawSim(); } return; }
   if ((el = e.target.closest('[data-dmcmp]'))) { const id = el.dataset.dmcmp; DM.cmp = DM.cmp.includes(id) ? DM.cmp.filter((x) => x !== id) : DM.cmp.concat(id).slice(-3); dmSave(); return re(true); }
   if (e.target.closest('[data-dmcmpclear]')) { DM.cmp = []; dmSave(); return re(true); }
   if (e.target.closest('[data-dmmore]')) { DM.more = true; return re(true); }
+  if ((el = e.target.closest('[data-dmtab]'))) { DM.tab = el.dataset.dmtab; dmSave(); return re(true); }
+  if ((el = e.target.closest('[data-lgpath]'))) { const [id, extra] = el.dataset.lgpath.split('|'), p = DM.d.paths.find((x) => x.id === id); if (!p || typeof lgFromPath !== 'function') return; lgFromPath(p, extra || null); DM.tab = 'lego'; dmSave(); pDefiMap(); const g = $('#lg'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
 });
 document.addEventListener('click', (e) => { if (S.route === 'defimap' && e.target.closest('[data-dmretry]')) { DM.err = ''; pDefiMap(); } });
 // amount and days: applied when the field is left or Enter is pressed (not on every key, which would redraw under the cursor)
 document.addEventListener('change', (e) => { if (S.route !== 'defimap' || !DM.d) return; const el = e.target; if (!el.matches('[data-dmamt],[data-dmdays]')) return;
   const v = +el.value; if (el.matches('[data-dmamt]')) DM.amt = isFinite(v) && v >= 10 ? Math.min(1e9, v) : 1000; else DM.days = isFinite(v) && v >= 1 ? Math.min(3650, Math.round(v)) : 90; DM.memo = new Map(); dmSave(); dmRe(true); });
-let dmRz = 0, dmPh = null; addEventListener('resize', () => { if (S.route !== 'defimap') return; cancelAnimationFrame(dmRz); dmRz = requestAnimationFrame(() => { const ph = innerWidth < 700; if (dmPh !== null && ph !== dmPh) { dmPh = ph; dmRe(true); return; } dmPh = ph; dmDrawEdges(); dmDrawSim(); }); }, { passive: true });
+let dmRz = 0, dmPh = null; addEventListener('resize', () => { if (S.route !== 'defimap') return; cancelAnimationFrame(dmRz); dmRz = requestAnimationFrame(() => { const ph = innerWidth < 700; if (dmPh !== null && ph !== dmPh && DM.tab !== 'lego') { dmPh = ph; dmRe(true); return; } dmPh = ph; dmDrawSim(); }); }, { passive: true });
 
 /* ---------- "Yours": paste an EVM address (read on Monad, Ethereum and HyperEVM) and / or a Solana address (watch-only, read in this
    browser from each chain's public RPC; prices from DefiLlama) ----------
@@ -277,17 +250,6 @@ function dmMeHTML() { const q = DM.q, seg = (k, opts) => `<div class="seg sm">${
       <label><span>${esc(XL('You may need it back', 'อาจต้องใช้เงินคืน'))}</span>${seg('when', [['now', XL('Any time', 'ได้ทุกเมื่อ')], ['month', XL('Within a month', 'ภายใน 1 เดือน')], ['long', XL('Can wait', 'รอได้นาน')]])}</label>
       <label><span>${esc(XL('Coins: earn in', 'เหรียญ: อยากได้ผลเป็น'))}</span>${seg('keep', [['coin', XL('the same coin', 'เหรียญเดิม')], ['usd', XL('dollars', 'ดอลลาร์')]])}</label></div>${body}</section>`; }
 /* ---------- build your own: pick a first step, then what to do with what you get; only real combinations are offered ---------- */
-function dmBuildHTML() { const b = DM.bld, fam = b.fam || DM.fam, P = dmBase(fam), first = new Map(), allCh = DM.ch === 'all';
-  for (const p of P) { const s = p.steps.find((x) => x.id); if (!first.has(s.id)) first.set(s.id, { s, ch: p.chain, n: 0, single: false }); const f = first.get(s.id); f.n++; if (p.steps.filter((x) => x.id).length === 1) f.single = true; }
-  const s1 = b.s1 && first.get(b.s1), seconds = s1 ? P.filter((p) => p.steps.find((x) => x.id).id === b.s1 && p.steps.filter((x) => x.id).length > 1) : [];
-  const res = s1 ? P.find((p) => { const ids = p.steps.filter((x) => x.id).map((x) => x.id); return b.s2 ? ids.length === 2 && ids[0] === b.s1 && ids[1] === b.s2 : ids.length === 1 && ids[0] === b.s1; }) : null;
-  const opt = (k, id, label, sub, on) => `<button type="button" class="dm-o${on ? ' on' : ''}" data-dmb="${k}:${esc(id)}"><b>${label}</b><small>${sub}</small></button>`;
-  return `<section class="card dm-bld" id="dmBld"><div class="dm-mh"><h2>${esc(XL('Build your own', 'ประกอบเอง'))}</h2><span class="sub sm">${esc(XL('only steps that really connect are offered', 'มีให้เลือกเฉพาะขั้นที่ต่อกันได้จริง'))}</span></div>
-    <div class="dm-bs"><span class="dm-bn">1</span><div class="dm-opts">${[...first.values()].sort((a, c) => c.s.apy - a.s.apy).slice(0, 14).map((f) => opt('s1', f.s.id, `${esc(dmAct(f.s.act))} · ${esc(dmApp(f.s.app))}`, `${dmPct(f.s.apy)}${f.s.out ? ' → ' + esc(dmTok(f.s.out)) : ''}${allCh ? ' · ' + esc(f.ch) : ''}`, b.s1 === f.s.id)).join('')}</div></div>
-    ${s1 ? `<div class="dm-bs"><span class="dm-bn">2</span><div class="dm-opts">${s1.single ? opt('s2', '', esc(XL('Stop here', 'จบแค่นี้')), esc(XL('one step', 'ขั้นเดียว')), !b.s2) : ''}${seconds.map((p) => { const s = p.steps.filter((x) => x.id)[1]; return opt('s2', s.id, `${esc(dmAct(s.act))} · ${esc(dmApp(s.app))}`, `${s.act === 'loop' ? '+' : ''}${dmPct(s.apy)} · ${esc(XL('total', 'รวม'))} ${dmPct(p.apy)}`, b.s2 === s.id); }).join('') || `<span class="mut sm">${esc(XL('Nothing builds on this step.', 'ไม่มีอะไรต่อจากขั้นนี้ได้'))}</span>`}</div></div>` : ''}
-    ${res ? `<div class="dm-bres">${dmCard(res)}<button type="button" class="btn sm" data-dmsave="${res.id}">${esc(DM.saved.includes(dmSig(res)) ? XL('✓ Saved', '✓ บันทึกแล้ว') : XL('Save on this device', 'บันทึกไว้ในเครื่องนี้'))}</button></div>` : ''}
-    ${DM.saved.length ? `<div class="dm-saved"><h3>${esc(XL('Saved', 'ที่บันทึกไว้'))}</h3>${DM.saved.map((sig) => { const p = DM.d.paths.find((x) => dmSig(x) === sig); return p ? `<div class="dm-sv"><button type="button" class="link" data-dmfocus="${p.id}">${p.steps.filter((s) => s.id).map((s) => esc(dmApp(s.app))).join(' → ')}</button><span class="dm-tag ch">${esc(p.chain)}</span><span class="num">${dmPct(dmEff(p).net)}</span><span class="dm-risk r-${dmEff(p).risk}">${esc(XL(...DMR[dmEff(p).risk]))}</span><button type="button" class="icon-btn" data-dmunsave="${esc(sig)}" aria-label="${esc(XL('Remove', 'ลบ'))}">✕</button></div>` : `<div class="dm-sv mut">${esc(XL('A saved path is no longer available (a pool closed or got too small).', 'เส้นทางที่บันทึกไว้ไม่มีแล้ว (pool ปิดหรือเล็กเกินไป)'))}<button type="button" class="icon-btn" data-dmunsave="${esc(sig)}" aria-label="${esc(XL('Remove', 'ลบ'))}">✕</button></div>`; }).join('')}</div>` : ''}</section>`; }
-const dmSig = (p) => p.fam + ':' + p.steps.filter((s) => s.id).map((s) => s.id).join('>');
 document.addEventListener('submit', (e) => { if (S.route !== 'defimap' || !e.target.matches('[data-dmaddr]')) return; e.preventDefault(); const a = String(e.target.a.value || '').trim(), s = String(e.target.s.value || '').trim();
   if ((a && !/^0x[0-9a-fA-F]{40}$/.test(a)) || (!a && !s)) { DM.balErr = XL('That is not an address (0x + 40 characters).', 'ไม่ใช่ที่อยู่กระเป๋า (0x ตามด้วย 40 ตัวอักษร)'); DM.bal = null; return dmMeDraw(); }
   if (s && !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s)) { DM.balErr = XL('That is not a Solana address.', 'ไม่ใช่ที่อยู่ Solana'); DM.bal = null; return dmMeDraw(); }
@@ -296,9 +258,6 @@ function dmMeDraw() { const el = $('#dmMe'); if (el) el.outerHTML = dmMeHTML(); 
 document.addEventListener('click', (e) => { if (S.route !== 'defimap' || !DM.d) return; let el;
   if ((el = e.target.closest('[data-dmq]'))) { const [k, v] = el.dataset.dmq.split(':'); DM.q[k] = v; dmMeSave(); return dmMeDraw(); }
   if (e.target.closest('[data-dmforget]')) { DM.addr = ''; DM.sol = ''; DM.bal = null; DM.balErr = ''; DM.balWarn = ''; dmMeSave(); return dmMeDraw(); }
-  if ((el = e.target.closest('[data-dmfocus]'))) { const p = DM.d.paths.find((x) => x.id === el.dataset.dmfocus); if (!p) return; DM.fam = p.fam; if (el.dataset.dmhomeat && dmHomes(p.fam).includes(el.dataset.dmhomeat)) DM.home[p.fam] = el.dataset.dmhomeat; DM.node = null; DM.risk = 'all'; DM.ch = 'all'; DM.via = 'all'; DM.nokyc = DM.nokyc && p.kyc !== 'kyc'; DM.more = true; DM.focus = p.id; dmSave(); dmRe(true);
+  if ((el = e.target.closest('[data-dmfocus]'))) { const p = DM.d.paths.find((x) => x.id === el.dataset.dmfocus); if (!p) return; DM.fam = p.fam; if (el.dataset.dmhomeat && dmHomes(p.fam).includes(el.dataset.dmhomeat)) DM.home[p.fam] = el.dataset.dmhomeat; DM.node = null; DM.risk = 'all'; DM.ch = 'all'; DM.via = 'all'; DM.nokyc = DM.nokyc && p.kyc !== 'kyc'; DM.more = true; DM.focus = p.id; DM.tab = 'pick'; dmSave(); dmRe(true);
     const c = document.querySelector(`.dm-card[data-dmp="${p.id}"]`); if (c) { c.classList.add('focus'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => c.classList.remove('focus'), 2600); } return; }
-  if ((el = e.target.closest('[data-dmb]'))) { const [k, v] = el.dataset.dmb.split(':'); if (!DM.bld.fam || DM.bld.fam !== DM.fam) DM.bld = { fam: DM.fam, s1: null, s2: null }; if (k === 's1') { DM.bld.s1 = DM.bld.s1 === v ? null : v; DM.bld.s2 = null; } else DM.bld.s2 = v || null; const b = $('#dmBld'); if (b) { b.outerHTML = dmBuildHTML(); dmDrawSim(); } return; }
-  if ((el = e.target.closest('[data-dmsave]'))) { const p = DM.d.paths.find((x) => x.id === el.dataset.dmsave); if (p && !DM.saved.includes(dmSig(p))) { DM.saved.push(dmSig(p)); dmMeSave(); } const b = $('#dmBld'); if (b) b.outerHTML = dmBuildHTML(); return; }
-  if ((el = e.target.closest('[data-dmunsave]'))) { DM.saved = DM.saved.filter((s) => s !== el.dataset.dmunsave); dmMeSave(); const b = $('#dmBld'); if (b) b.outerHTML = dmBuildHTML(); return; }
 });

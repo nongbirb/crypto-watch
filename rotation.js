@@ -97,6 +97,9 @@ function roChart(V, W) {
       for (const [q, sg] of [[a, -1], [b, 1]]) { let nx = q.x + sg * ux * k, ny = q.y + sg * uy * k; const ox = nx - q.x0, oy = ny - q.y0, od = Math.hypot(ox, oy); if (od > CAP && !q.o) { nx = q.x0 + (ox / od) * CAP; ny = q.y0 + (oy / od) * CAP; }
         nx = Math.max(pad.l + q.r, Math.min(W - pad.r - q.r, nx)); ny = Math.max(pad.t + q.r, Math.min(H - pad.b - q.r, ny)); if (Math.abs(nx - q.x) + Math.abs(ny - q.y) > 0.05) { q.x = nx; q.y = ny; mv = true; } } }
     if (!mv) break; }
+  /* a dense cluster: the cap can leave a logo right on top of another (hidden); move it half a logo off so both show */
+  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j]; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d >= 4) continue; if (d < 0.01) { dx = 0; dy = 1; d = 1; }
+    b.x = Math.max(pad.l + b.r, Math.min(W - pad.r - b.r, a.x + (dx / d) * R)); b.y = Math.max(pad.t + b.r, Math.min(H - pad.b - b.r, a.y + (dy / d) * R)); if (Math.hypot(b.x - a.x, b.y - a.y) < 4) b.x = a.x + (a.x - R > pad.l + b.r ? -R : R); }
   const order = P.slice().sort((a, b) => (a.c.s === RO.sel) - (b.c.s === RO.sel) || a.c.sc - b.c.sc);
   for (const p of order) { const c = p.c, m = RO.d.coins[c.s] || {}, sel = c.s === RO.sel || c.s === pick;
     if (!p.o && Math.hypot(p.x - p.x0, p.y - p.y0) > 3) s += `<line class="ro-lead" x1="${p.x0.toFixed(1)}" y1="${p.y0.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}"/>`;

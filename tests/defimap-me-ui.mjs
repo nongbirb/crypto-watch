@@ -1,4 +1,4 @@
-// v88 DeFi map "Yours" and "Build your own" in Chromium, desktop + phone, EN + TH. Usage: node tests/defimap-me-ui.mjs [baseUrl]
+// v88 DeFi map "Yours" in Chromium, desktop + phone, EN + TH. Usage: node tests/defimap-me-ui.mjs [baseUrl]
 //  - one 0x address is read on Monad, Ethereum and HyperEVM, a Solana address on Solana (each chain's public RPC, answered by fixed
 //    mocks here) and priced by DefiLlama (mock): holdings = the mocks, by chain, largest first; EVM batches of at most 10 calls; Solana
 //    read as its associated token accounts (the USDC one at its known address) in one call;
@@ -6,7 +6,6 @@
 //    (scripts/defimap-lib.mjs cost); tokens already earning say so; bad addresses are refused; the addresses are remembered and
 //    "Forget" clears them; a chain that does not answer is named and the others still show;
 //  - a suggestion opens its card in the list (with that holding's chain as where the coins are);
-//  - build your own: only real combinations are offered; the result = that path in the file; saving keeps it on this device;
 //  - no sideways scroll, no page errors.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,14 +22,15 @@ const hex = (v, dec) => '0x' + (BigInt(Math.round(v * 1e6)) * 10n ** BigInt(dec 
 const pct = (v) => `${v > 0 ? '' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`, order = { low: 0, mid: 1, high: 2 };
 const symAt = (ch, addr) => Object.keys(T[ch]).find((k) => T[ch][k].addr === addr);
 for (const [vp, nm] of [[{ width: 1280, height: 950 }, 'desktop'], [{ width: 390, height: 844 }, 'phone']]) for (const lang of ['en', 'th']) {
-  const tag = `${nm}-${lang}`, ph = nm === 'phone', c = await b.newContext({ viewport: vp, serviceWorkers: 'block', hasTouch: ph }); let maxBatch = 0, solKeys = null, down = null;
+  const tag = `${nm}-${lang}`, ph = nm === 'phone', c = await b.newContext({ viewport: vp, serviceWorkers: 'block', hasTouch: ph }); let maxBatch = 0, solKeys = null, solMax = 0, down = null;
   for (const [u, ch] of Object.entries(RPC)) await c.route(u, async (r) => { if (down === ch) return r.fulfill({ status: 503, body: 'down', headers: { 'access-control-allow-origin': '*' } }); const q = JSON.parse(r.request().postData()); maxBatch = Math.max(maxBatch, q.length);
     const out = q.map((x) => { if (x.method === 'eth_getBalance') { const v = HOLD[ch][{ Monad: 'MON', Ethereum: 'ETH', Hyperliquid: 'HYPE' }[ch]]; return { jsonrpc: '2.0', id: x.id, result: v ? hex(v, 18) : '0x0' }; }
       const to = x.params[0].to.toLowerCase(), s = symAt(ch, to); if (x.params[0].data === '0x313ce567') return { jsonrpc: '2.0', id: x.id, result: '0x' + decOf(s).toString(16).padStart(64, '0') }; const v = HOLD[ch][s]; return { jsonrpc: '2.0', id: x.id, result: v ? hex(v, decOf(s)) : '0x0' }; });
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(out) }); });
   await c.route('https://solana-rpc.publicnode.com/', async (r) => { const q = JSON.parse(r.request().postData()); let res;
     if (q.method === 'getBalance') res = { context: { slot: 1 }, value: SOLH.SOL * 1e9 };
-    else { solKeys = q.params[0]; const list = Object.entries(T.Solana).filter(([, t]) => t.addr && !t.native); res = { context: { slot: 1 }, value: solKeys.map((k, j) => { const [s, t] = list[Math.floor(j / 2)], v = j % 2 === 0 ? SOLH[s] : 0; return v ? { data: { parsed: { info: { mint: t.addr, owner: SOLW, tokenAmount: { amount: String(v * 1e6), decimals: 6, uiAmount: v, uiAmountString: String(v) } }, type: 'account' }, program: 'spl-token' } } : null; }) }; }
+    else { const ks = q.params[0]; solMax = Math.max(solMax, ks.length); solKeys = solKeys || []; let off = solKeys.indexOf(ks[0]); if (off < 0) { off = solKeys.length; solKeys.push(...ks); } /* more than 100 keys come in several calls */
+      const list = Object.entries(T.Solana).filter(([, t]) => t.addr && !t.native); res = { context: { slot: 1 }, value: ks.map((k, i) => { const j = off + i, [s, t] = list[Math.floor(j / 2)], v = j % 2 === 0 ? SOLH[s] : 0; return v ? { data: { parsed: { info: { mint: t.addr, owner: SOLW, tokenAmount: { amount: String(v * 1e6), decimals: 6, uiAmount: v, uiAmountString: String(v) } }, type: 'account' }, program: 'spl-token' } } : null; }) }; }
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ jsonrpc: '2.0', id: q.id, result: res }) }); });
   await c.route(/^https:\/\/coins\.llama\.fi\/prices\/current\//, (r) => { const ids = decodeURIComponent(r.request().url().split('/current/')[1]).split(','), coins = {};
     for (const id of ids) { const [k, a] = id.split(/:(.*)/), s = k === 'coingecko' ? { monad: 'MON', ethereum: 'ETH', hyperliquid: 'HYPE', solana: 'SOL' }[a] : symAt(LL[k], a); if (s && PX[s] != null) coins[id] = { price: PX[s], decimals: decOf(s), symbol: s }; }
@@ -44,7 +44,7 @@ for (const [vp, nm] of [[{ width: 1280, height: 950 }, 'desktop'], [{ width: 390
   const read = () => p.$$eval('#dmMe .dm-h', (e) => e.map((x) => ({ head: x.querySelector('.dm-hh b').textContent, ch: x.querySelector('.dm-hh .dm-tag').textContent, st: x.querySelector('.dm-st2').className.includes('idle') ? 'idle' : 'busy', sug: [...x.querySelectorAll('.dm-sg')].map((s) => ({ id: s.dataset.dmfocus, rate: s.querySelector('.dm-sgr').textContent, yr: s.querySelector('.dm-sgy').textContent })) })));
   let H = await read(); const want = [['1,200 USDC', 'Ethereum'], ['500 MON', 'Monad'], ['400 USDC', 'Monad'], ['3 SOL', 'Solana'], ...(T.Monad.SHMON && T.Monad.SHMON.addr ? [['25 SHMON', 'Monad']] : []), ['50 USDC', 'Solana']];
   ok(JSON.stringify(H.map((h) => [h.head, h.ch])) === JSON.stringify(want) && maxBatch <= 10, `${tag} holdings on 3 chains, largest first (${H.map((h) => h.head + ' ' + h.ch).join(', ')}), RPC batches of ${maxBatch}`);
-  ok(solKeys && solKeys.length <= 100 && solKeys.includes(SOL_USDC_ATA), `${tag} Solana: ${solKeys && solKeys.length} associated token accounts in one call, USDC's at its known address`);
+  ok(solKeys && solMax <= 100 && solKeys.includes(SOL_USDC_ATA), `${tag} Solana: ${solKeys && solKeys.length} associated token accounts, at most 100 a call, USDC's at its known address`);
   ok(H.filter((h) => h.head !== '25 SHMON').every((h) => h.st === 'idle') && H.filter((h) => h.head === '25 SHMON').every((h) => h.st === 'busy'), `${tag} coins and dollars idle, shMON already earning`);
   // suggestions = the paths that fit (medium risk, within a month), from any chain, after the cost of moving from the holding's chain
   const fits = (fam, home, amt) => { const ev = (x) => { const k = cost(x, home, amt, 90, D.costs); return { ...k, risk: k.away ? level(x.score + 0.5) : x.risk }; };
@@ -63,13 +63,6 @@ for (const [vp, nm] of [[{ width: 1280, height: 950 }, 'desktop'], [{ width: 390
   down = 'Ethereum'; await p.reload(); await p.waitForSelector('#dmMe .dm-h', { timeout: 20000 }); H = await read();
   ok(await p.evaluate(([a, s]) => document.querySelector('[data-dmaddr] input[name=a]').value === a && document.querySelector('[data-dmaddr] input[name=s]').value === s, [ADDR, SOLW]) && !H.some((h) => h.ch === 'Ethereum') && H.some((h) => h.ch === 'Solana') && await p.evaluate(() => /Ethereum/.test(document.querySelector('#dmMe').textContent)), `${tag} remembered and read again; Ethereum not answering is named, the rest still show`);
   down = null; await p.click('[data-dmforget]'); await p.waitForTimeout(150); ok(await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('cw-defimap-me')); return !document.querySelector('#dmMe .dm-h') && !o.addr && !o.sol; }), `${tag} "Forget" clears both`);
-  // build your own (MON)
-  await p.click('[data-dmfam="MON"]'); await p.waitForTimeout(200); const s1 = await p.$$eval('[data-dmb^="s1:"]', (e) => e.map((x) => x.dataset.dmb.slice(3)));
-  const firsts = [...new Set(D.paths.filter((x) => x.fam === 'MON').map((x) => x.steps.find((s) => s.id).id))]; ok(s1.length === Math.min(14, firsts.length) && s1.every((id) => firsts.includes(id)), `${tag} build: the ${s1.length} real first steps for MON`);
-  const two = D.paths.find((x) => x.fam === 'MON' && x.steps.filter((s) => s.id).length === 2 && s1.includes(x.steps.find((s) => s.id).id)); if (two) { const [a1, a2] = two.steps.filter((s) => s.id).map((s) => s.id); await p.click(`[data-dmb="s1:${a1}"]`); await p.waitForTimeout(150); await p.click(`[data-dmb="s2:${a2}"]`); await p.waitForTimeout(200);
-    ok(await p.evaluate((id) => !!document.querySelector(`#dmBld .dm-card[data-dmp="${id}"]`), two.id), `${tag} build: the result is that path (${pct(two.apy)} before costs)`);
-    await p.click(`[data-dmsave="${two.id}"]`); await p.waitForTimeout(150); await p.reload(); await p.waitForSelector('#dmBld');
-    ok(await p.evaluate((r) => [...document.querySelectorAll('.dm-sv .num')].some((x) => x.textContent === r), pct(cost(two, 'Monad', 1000, 90, D.costs).net)), `${tag} build: saved on this device`); await p.click('[data-dmunsave]'); }
   ok((await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, `${tag} no sideways scroll`);
   ok(errs.length === 0, `${tag} no page errors ${errs.join(' | ')}`); await c.close();
 }

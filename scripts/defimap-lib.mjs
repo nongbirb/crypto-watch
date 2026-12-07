@@ -14,12 +14,12 @@
 // Each path carries its rate, how much of it is incentives, a risk level with reasons, and what it goes through (treasuries / RWA,
 // stocks, gold) with a KYC tag where the issuer only sells to verified buyers. Moving between chains is costed on the page (`cost`).
 export const CHAINS = {
-  Monad: { llama: 'Monad', minTvl: 2.5e5, cg: 'monad', native: 'MON', start: { USD: 'USDC', MON: 'MON', ETH: 'WETH', BTC: 'CBBTC' }, seed: {} },
-  Ethereum: { llama: 'Ethereum', minTvl: 5e6, cg: 'ethereum', native: 'ETH', start: { USD: 'USDC', ETH: 'ETH', BTC: 'WBTC' },
+  Monad: { llama: 'Monad', coins: 'monad', minTvl: 2.5e5, cg: 'monad', native: 'MON', start: { USD: 'USDC', MON: 'MON', ETH: 'WETH', BTC: 'CBBTC' }, seed: {} },
+  Ethereum: { llama: 'Ethereum', coins: 'ethereum', minTvl: 5e6, cg: 'ethereum', native: 'ETH', start: { USD: 'USDC', ETH: 'ETH', BTC: 'WBTC' },
     seed: { '0x0000000000000000000000000000000000000000': 'ETH', '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2': 'WETH', '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48': 'USDC', '0xdac17f958d2ee523a2206206994597c13d831ec7': 'USDT', '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599': 'WBTC', '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf': 'CBBTC', '0x6b175474e89094c44da98b954eedeac495271d0f': 'DAI', '0xdc035d45d973e3ec169d2276ddab16f1e407384f': 'USDS', '0x4c9edd5852cd905f086c759e8383e09bff1e68b3': 'USDE', '0x6c3ea9036406852006290770bedfcaba0e23a0e8': 'PYUSD', '0x8292bb45bf1ee4d140127049757c2e0ff06317ed': 'RLUSD', '0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f': 'GHO', '0x18084fba666a33d37592fa2633fd49a74dd93a88': 'TBTC', '0x8236a87084f8b84306f72007f36f2618a5634494': 'LBTC' } },
-  Hyperliquid: { llama: 'Hyperliquid L1', minTvl: 2.5e5, cg: 'hyperliquid', native: 'HYPE', start: { USD: 'USDC', HYPE: 'HYPE', ETH: 'UETH', BTC: 'UBTC' },
+  Hyperliquid: { llama: 'Hyperliquid L1', coins: 'hyperliquid', minTvl: 2.5e5, cg: 'hyperliquid', native: 'HYPE', start: { USD: 'USDC', HYPE: 'HYPE', ETH: 'UETH', BTC: 'UBTC' },
     seed: { '0x0000000000000000000000000000000000000000': 'HYPE', '0x5555555555555555555555555555555555555555': 'WHYPE', '0xb88339cb7199b77e23db6e890353e22632ba630f': 'USDC', '0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb': 'USDT0', '0x9fdbda0a5e284c32744d2f17ee5c74b284993463': 'UBTC', '0xbe6727b535545c67d5caa73dea54865b92cf7907': 'UETH', '0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34': 'USDE', '0xfd739d4e423301ce9385c1fb8850539d657c296d': 'KHYPE' } },
-  Solana: { llama: 'Solana', minTvl: 1e6, cg: 'solana', native: 'SOL', start: { USD: 'USDC', SOL: 'SOL', BTC: 'CBBTC' },
+  Solana: { llama: 'Solana', coins: 'solana', minTvl: 1e6, cg: 'solana', native: 'SOL', start: { USD: 'USDC', SOL: 'SOL', BTC: 'CBBTC' },
     seed: { So11111111111111111111111111111111111111112: 'SOL', EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: 'USDC', Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB: 'USDT', cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij: 'CBBTC', '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo': 'PYUSD', '2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH': 'USDG', USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA: 'USDS', J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn: 'JITOSOL' } },
 };
 export const CHAIN_LIST = Object.keys(CHAINS);
@@ -175,7 +175,7 @@ export const packHist = (h) => { if (!h.length) return [0, 864e5, []]; const t0 
 export const unpackHist = (p) => { const [t0, D, xs] = p, out = []; xs.forEach((a, i) => { if (a != null) out.push([t0 + i * D, a]); }); return out; };
 /* What moving in and out costs, as a yearly rate on `amount` dollars held `days` days, for a holder whose coins are on chain `home`.
    Each way (in, then out again): one transaction per step on the path's chain (a loop takes 3 more), the swap fee of each swap (dollar
-   to dollar 0.01 %, else 0.05 %, a half swap into a stock or gold token 0.3 % on that half), and, when the path is on another chain,
+   to dollar 0.01 %, else 0.05 %, a half swap into a stock or gold token 0.3 % on that half; a pool of two coins: half swapped, one more transaction), and, when the path is on another chain,
    Circle's bridge for dollars (CCTP: burn on one chain, mint on the other; no fee on a standard transfer, a transaction on each side).
    Other coins take the plain route that always exists: swap to USDC, Circle's bridge, swap back (2 more swaps and 2 more transactions
    each way; a dedicated bridge can be cheaper). Gas = each chain's gas price at the update. Returns dollars, the rate it takes off, the
@@ -183,7 +183,9 @@ export const unpackHist = (p) => { const [t0, D, xs] = p, out = []; xs.forEach((
 export const SWAP_FEE = { stable: 1e-4, major: 5e-4, mix: 3e-3 };
 export function cost(p, home, amount, days, C) {
   const tx = (c) => (C && C.tx && C.tx[c]) || 0, isUsd = (s) => FAM_BASE.USD.includes(up(s));
-  let fix = 0, pct = 0; for (const s of p.steps) { fix += tx(p.chain); if (s.act === 'swap') pct += s.half ? 0.5 * SWAP_FEE.mix : isUsd(s.from) && isUsd(s.to) ? SWAP_FEE.stable : SWAP_FEE.major; }
+  let fix = 0, pct = 0, half = false; for (const s of p.steps) { fix += tx(p.chain); if (s.act === 'swap') pct += s.half ? 0.5 * SWAP_FEE.mix : isUsd(s.from) && isUsd(s.to) ? SWAP_FEE.stable : SWAP_FEE.major;
+    else if (!half && Array.isArray(s.in) && s.in.length > 1) { fix += tx(p.chain); pct += 0.5 * (s.in.every(isUsd) ? SWAP_FEE.stable : SWAP_FEE.major); } /* a pair pool: half is swapped into the other coin */
+    half = s.act === 'swap' && !!s.half; }
   if (p.loop) fix += 3 * tx(p.chain);
   const away = !!home && home !== p.chain; if (away) { fix += tx(home) + tx(p.chain); if (p.fam !== 'USD') { pct += 2 * SWAP_FEE.major; fix += tx(home) + tx(p.chain); } }
   const usd = 2 * (fix + pct * amount), off = amount > 0 && days > 0 ? (usd / amount) * (365 / days) * 100 : 0;

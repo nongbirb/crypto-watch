@@ -1,10 +1,11 @@
-# DeFi map (v87 Monad; v88 four chains, "Yours" and "Build your own")
+# DeFi map (v87 Monad; v88 four chains and "Yours"; v90 Suggested | Build your own)
 
 What dollars, MON, ETH, BTC, HYPE and SOL can actually do on **Monad, Ethereum, Hyperliquid (HyperEVM) and Solana**, every chain ranked together after the cost of moving in and out, in one place:
-- a map of how the apps connect;
-- paths you can compare and simulate;
+- **Suggested:** paths you can compare and simulate, each with what its last coin can go on to;
 - what a pasted wallet could do with its idle coins;
-- a guided builder.
+- **Build your own (v90):** Lego-like blocks, from a coin to the apps that take it.
+
+The big map of how the apps connect (v87–v89) is gone: a card shows its own steps, and "Open as blocks" draws them.
 
 No community features or leaderboard: this site has few users.
 
@@ -28,6 +29,7 @@ Each chain has its well-known token addresses (native ETH / HYPE as the zero add
 **Moving in and out** (`cost` in the library, repeated on the page). The page asks where your coins are, how much, and for how many days (default $1,000 for 90 days). Each way, in and then out again:
 - one transaction per step on the path's chain (a loop takes 3 more);
 - each swap's fee: dollar to dollar 0.01%, otherwise 0.05%, and a half swap into a stock or gold token 0.3% on that half;
+- a pool of two coins (v90): half is swapped into the other coin (0.01% if both are dollars, else 0.05%) in one more transaction;
 - a path on another chain:
   - dollars use Circle's own bridge (CCTP): burn on one chain, mint on the other, with no fee on a standard transfer, plus one transaction on each side. All four chains support it; a transfer from Ethereum takes about 15 to 19 minutes;
   - other coins are costed by the plain route that always exists: swap to USDC, Circle's bridge, swap back. That adds 2 swaps and 2 transactions each way; a dedicated bridge can be cheaper;
@@ -136,7 +138,49 @@ Each suggestion shows what it would pay over a year after costs. Opening one set
 
 **Token addresses:** see Chains above.
 
-## Build your own (v88)
+## Suggested | Build your own (v90)
+
+The page has two tabs; the last one used is remembered.
+
+**Suggested.** The filters, then the cards (no map). Each card has:
+- **Open as blocks:** draws the path in the builder;
+- **can go on:** when the path ends with a coin (a vault share, a staked token), up to three apps on the same chain that take that coin alone, best rate first. Each opens the path as blocks with that app added. Only a few paths have one: most receipts are taken nowhere else.
+
+**Build your own.** No wallet needed.
+1. **Start** from a list of well-known assets: dollars, coins, earning tokens, real-world assets, gold and the 8 tokenised stocks most used. Each is placed on the chain with the most apps for it; the block lets you change the chain and the amount (in units, priced by DefiLlama).
+2. **Add a block** after any block. The picker shows:
+   - every app on that chain that takes the coin flowing in, highest rate first, with ★ on the best one that is not higher risk;
+   - borrow against it (lending markets that take it as collateral), and a loop when it earns on its own;
+   - swap to another coin on that chain;
+   - move chain, for USDC only (Circle's bridge);
+   - greyed, with why: apps on that chain that do not take it, the same coin's apps on other chains, moving chain for other coins.
+3. Each block takes all of what flows in, or a part (25 / 50 / 100% or a dollar amount); the rest stays where it is. A second block from the same parent gets what is left.
+4. **Fill** adds the best next block up to three times; **undo**, **clear**, **save** (on this device), **copy link** (`#/defimap?lego=…`, the plan packed into the link).
+
+The numbers, per block and for the plan, for 30 / 90 / 180 / 365 days:
+- a deposit earns its rate on its amount; a pair pool also pays the half swap and one more transaction;
+- a swap gives amount × (1 − fee) at DefiLlama prices; it costs its fee and gas, in and out;
+- moving chain costs gas on both chains, in and out;
+- borrowing gives the debt coin at the market's safe LTV (half the allowed) and costs its borrow rate;
+- a loop earns (rate − borrow) × (leverage − 1);
+- only the part not swapped or moved on earns at a block;
+- **net** = what it earns a year − (gas, fees) spread over the days; **simulated** uses each pool's daily history over those days;
+- risk: the riskiest block plus 0.5 per extra app.
+
+A suggested path opened as blocks earns the path's rate and costs what the library says. When a path goes from USDC straight into a pool of other dollar coins, the builder puts the swap in front, so it costs a little more.
+
+**Computer (≥ 900 px):** a canvas. Drag a block by its header, pan the background, zoom with the wheel or the buttons, fit. Drag a block's right dot onto another block to join two flows of the same coin; a different coin, a loop or a join that already exists is refused.
+
+**Phone:** blocks stacked in order. A block that follows an earlier one (a second branch) says "after block N". No sideways scroll.
+
+**Data (v90).** `data/defimap.json` now carries:
+- every action (≈1,000), not only those on paths, each with `rk` = [risk score, reasons];
+- every token an action takes or gives, with its family, kind and DefiLlama price `px` (confidence ≥ 0.8);
+- histories for every action (path steps first).
+
+The workflow's check needs at least 300 actions, an `rk` on each, and a USDC price on each chain.
+
+## Build your own (v88, replaced in v90)
 
 1. Pick a first step from the real first steps for the family.
 2. Then "stop here" or a second step that the data shows connects.

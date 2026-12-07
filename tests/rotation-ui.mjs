@@ -104,7 +104,7 @@ for (const [w, h] of [[390, 844], [360, 780]]) for (const lang of ['en', 'th']) 
   await p.tap('[data-rodkx]'); await p.waitForTimeout(200);
   // a crowded spot: zoom there, every logo in view
   await p.evaluate(() => document.querySelector('.ro-svg').scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
-  const at = await p.evaluate(() => { const ds = [...document.querySelectorAll('.ro-dot')].map((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); let best = null, bn = 0; for (const [x, y] of ds) { const k = ds.filter(([a, q]) => Math.hypot(a - x, q - y) < 20).length; if (k > bn) { bn = k; best = [x, y]; } } return best; });
+  const at = await p.evaluate(() => { const ds = [...document.querySelectorAll('.ro-dot')].map((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); let best = null, bn = 0; for (const [x, y] of ds) { const u = document.elementFromPoint(x, y); if (u && u.closest('.ro-pt')) continue; /* not under a logo: a logo opens its card */ const k = ds.filter(([a, q]) => Math.hypot(a - x, q - y) < 20).length; if (k > bn) { bn = k; best = [x, y]; } } return best; });
   await p.touchscreen.tap(at[0], at[1]); await p.waitForTimeout(500);
   const zm = await p.evaluate(() => ({ k: RO.z.k, dots: document.querySelectorAll('.ro-dot').length, pts: document.querySelectorAll('.ro-pt').length }));
   ok(zm.k > 2 && zm.dots === 0 && zm.pts > 0, `${tag} tapping a crowded spot zooms there (×${zm.k}) and shows every logo in view (${zm.pts})`);
