@@ -1108,14 +1108,14 @@
    }
   },
   "2026-12-10-fomc": {
-   "at": "2026-12-07T08:27:00Z",
+   "at": "2026-12-07T08:50:00Z",
    "assets": {
     "BTC": {
      "implied": {
-      "pct": 7.223,
+      "pct": 7.168,
       "method": "straddle",
       "expiry": "2026-12-10T08:00:00Z",
-      "forward": 48134.23,
+      "forward": 48405.7,
       "strikes": [
        48000,
        48500
@@ -1126,51 +1126,51 @@
        "BTC-10DEC26-48500-C",
        "BTC-10DEC26-48500-P"
       ],
-      "iv_atm": 99.78,
-      "at": "2026-12-07T08:28:00.287Z",
+      "iv_atm": 99.87,
+      "at": "2026-12-07T08:51:18.152Z",
       "src": "Deribit BTC ATM straddle (mark), 2026-12-10 expiry",
       "url": "https://www.deribit.com/options/BTC"
      },
      "window": {
-      "before_h": 58.53,
+      "before_h": 58.14,
       "after_h": 13
      },
      "base": null,
      "run": {
       "h24": {
-       "pct": 9.5852,
+       "pct": 9.8556,
        "from": {
-        "price": 43968.22,
-        "at": "2026-12-06T08:27:00Z",
+        "price": 44024.29,
+        "at": "2026-12-06T08:50:00Z",
         "src": "Binance BTCUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796545620000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796547000000&limit=1"
        },
        "to": {
-        "price": 48182.67,
-        "at": "2026-12-07T08:27:00Z",
+        "price": 48363.15,
+        "at": "2026-12-07T08:50:00Z",
         "src": "Binance BTCUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796632020000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796633400000&limit=1"
        },
-       "measured_at": "2026-12-07T08:27:00Z"
+       "measured_at": "2026-12-07T08:50:00Z"
       },
       "d7": {
-       "pct": -18.9721,
+       "pct": -18.8261,
        "from": {
-        "price": 59464.27,
-        "at": "2026-11-30T08:27:00Z",
+        "price": 59579.65,
+        "at": "2026-11-30T08:50:00Z",
         "src": "Binance BTCUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796027220000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796028600000&limit=1"
        },
        "to": {
-        "price": 48182.67,
-        "at": "2026-12-07T08:27:00Z",
+        "price": 48363.15,
+        "at": "2026-12-07T08:50:00Z",
         "src": "Binance BTCUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796632020000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796633400000&limit=1"
        },
-       "measured_at": "2026-12-07T08:27:00Z"
+       "measured_at": "2026-12-07T08:50:00Z"
       },
       "week": {
-       "pct": 3.7783,
+       "pct": 4.167,
        "from": {
         "price": 46428.48,
         "at": "2026-12-07T00:00:00Z",
@@ -1178,12 +1178,12 @@
         "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796601600000&limit=1"
        },
        "to": {
-        "price": 48182.67,
-        "at": "2026-12-07T08:27:00Z",
+        "price": 48363.15,
+        "at": "2026-12-07T08:50:00Z",
         "src": "Binance BTCUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796632020000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796633400000&limit=1"
        },
-       "measured_at": "2026-12-07T08:27:00Z"
+       "measured_at": "2026-12-07T08:50:00Z"
       }
      },
      "funding": {
@@ -1196,8 +1196,8 @@
       "request": {
        "type": "fundingHistory",
        "coin": "BTC",
-       "startTime": 1796621220000,
-       "endTime": 1796632020000
+       "startTime": 1796622600000,
+       "endTime": 1796633400000
       }
      },
      "cot": {
@@ -1214,65 +1214,65 @@
     },
     "ETH": {
      "implied": {
-      "pct": 6.397,
+      "pct": 6.431,
       "method": "straddle",
       "expiry": "2026-12-10T08:00:00Z",
-      "forward": 1495.5,
+      "forward": 1501.92,
       "strikes": [
-       1480,
-       1500
+       1500,
+       1520
       ],
       "instruments": [
-       "ETH-10DEC26-1480-C",
-       "ETH-10DEC26-1480-P",
        "ETH-10DEC26-1500-C",
-       "ETH-10DEC26-1500-P"
+       "ETH-10DEC26-1500-P",
+       "ETH-10DEC26-1520-C",
+       "ETH-10DEC26-1520-P"
       ],
-      "iv_atm": 88.96,
-      "at": "2026-12-07T08:28:00.287Z",
+      "iv_atm": 88.88,
+      "at": "2026-12-07T08:51:18.152Z",
       "src": "Deribit ETH ATM straddle (mark), 2026-12-10 expiry",
       "url": "https://www.deribit.com/options/ETH"
      },
      "window": {
-      "before_h": 58.53,
+      "before_h": 58.14,
       "after_h": 13
      },
      "base": null,
      "run": {
       "h24": {
-       "pct": 7.031,
+       "pct": 7.1893,
        "from": {
-        "price": 1399.23,
-        "at": "2026-12-06T08:27:00Z",
+        "price": 1399.85,
+        "at": "2026-12-06T08:50:00Z",
         "src": "Binance ETHUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796545620000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796547000000&limit=1"
        },
        "to": {
-        "price": 1497.61,
-        "at": "2026-12-07T08:27:00Z",
+        "price": 1500.49,
+        "at": "2026-12-07T08:50:00Z",
         "src": "Binance ETHUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796632020000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796633400000&limit=1"
        },
-       "measured_at": "2026-12-07T08:27:00Z"
+       "measured_at": "2026-12-07T08:50:00Z"
       },
       "d7": {
-       "pct": -9.726,
+       "pct": -9.6499,
        "from": {
-        "price": 1658.96,
-        "at": "2026-11-30T08:27:00Z",
+        "price": 1660.75,
+        "at": "2026-11-30T08:50:00Z",
         "src": "Binance ETHUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796027220000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796028600000&limit=1"
        },
        "to": {
-        "price": 1497.61,
-        "at": "2026-12-07T08:27:00Z",
+        "price": 1500.49,
+        "at": "2026-12-07T08:50:00Z",
         "src": "Binance ETHUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796632020000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796633400000&limit=1"
        },
-       "measured_at": "2026-12-07T08:27:00Z"
+       "measured_at": "2026-12-07T08:50:00Z"
       },
       "week": {
-       "pct": 4.5839,
+       "pct": 4.785,
        "from": {
         "price": 1431.97,
         "at": "2026-12-07T00:00:00Z",
@@ -1280,12 +1280,12 @@
         "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796601600000&limit=1"
        },
        "to": {
-        "price": 1497.61,
-        "at": "2026-12-07T08:27:00Z",
+        "price": 1500.49,
+        "at": "2026-12-07T08:50:00Z",
         "src": "Binance ETHUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796632020000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796633400000&limit=1"
        },
-       "measured_at": "2026-12-07T08:27:00Z"
+       "measured_at": "2026-12-07T08:50:00Z"
       }
      },
      "funding": {
@@ -1298,8 +1298,8 @@
       "request": {
        "type": "fundingHistory",
        "coin": "ETH",
-       "startTime": 1796621220000,
-       "endTime": 1796632020000
+       "startTime": 1796622600000,
+       "endTime": 1796633400000
       }
      },
      "cot": {
@@ -1317,79 +1317,79 @@
    }
   },
   "2026-12-10-cpi": {
-   "at": "2026-12-07T08:27:00Z",
+   "at": "2026-12-07T08:50:00Z",
    "assets": {
     "BTC": {
      "implied": {
-      "pct": 8.097,
+      "pct": 8.135,
       "method": "straddle",
       "expiry": "2026-12-11T08:00:00Z",
-      "forward": 48097.36,
+      "forward": 48364.73,
       "strikes": [
        48000,
-       49000
+       48500
       ],
       "instruments": [
        "BTC-11DEC26-48000-C",
        "BTC-11DEC26-48000-P",
-       "BTC-11DEC26-49000-C",
-       "BTC-11DEC26-49000-P"
+       "BTC-11DEC26-48500-C",
+       "BTC-11DEC26-48500-P"
       ],
-      "iv_atm": 96.21,
-      "at": "2026-12-07T08:28:00.287Z",
+      "iv_atm": 97.95,
+      "at": "2026-12-07T08:51:18.152Z",
       "src": "Deribit BTC ATM straddle (mark), 2026-12-11 expiry",
       "url": "https://www.deribit.com/options/BTC"
      },
      "window": {
-      "before_h": 77.03,
+      "before_h": 76.64,
       "after_h": 18.5
      },
      "base": {
-      "avg": 2.5997,
+      "avg": 2.596,
       "n": 21,
       "of": "21 past cpi releases (data/events/history.json dates)",
       "src": "Binance BTCUSDT 1m open"
      },
      "vs_usual": {
-      "ratio": 3.115,
+      "ratio": 3.134,
       "key": "bigger",
       "rule": "ratio > 1.25 bigger, < 0.8 smaller, else normal; needs n >= 6"
      },
      "run": {
       "h24": {
-       "pct": 9.5852,
+       "pct": 9.8556,
        "from": {
-        "price": 43968.22,
-        "at": "2026-12-06T08:27:00Z",
+        "price": 44024.29,
+        "at": "2026-12-06T08:50:00Z",
         "src": "Binance BTCUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796545620000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796547000000&limit=1"
        },
        "to": {
-        "price": 48182.67,
-        "at": "2026-12-07T08:27:00Z",
+        "price": 48363.15,
+        "at": "2026-12-07T08:50:00Z",
         "src": "Binance BTCUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796632020000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796633400000&limit=1"
        },
-       "measured_at": "2026-12-07T08:27:00Z"
+       "measured_at": "2026-12-07T08:50:00Z"
       },
       "d7": {
-       "pct": -18.9721,
+       "pct": -18.8261,
        "from": {
-        "price": 59464.27,
-        "at": "2026-11-30T08:27:00Z",
+        "price": 59579.65,
+        "at": "2026-11-30T08:50:00Z",
         "src": "Binance BTCUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796027220000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796028600000&limit=1"
        },
        "to": {
-        "price": 48182.67,
-        "at": "2026-12-07T08:27:00Z",
+        "price": 48363.15,
+        "at": "2026-12-07T08:50:00Z",
         "src": "Binance BTCUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796632020000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796633400000&limit=1"
        },
-       "measured_at": "2026-12-07T08:27:00Z"
+       "measured_at": "2026-12-07T08:50:00Z"
       },
       "week": {
-       "pct": 3.7783,
+       "pct": 4.167,
        "from": {
         "price": 46428.48,
         "at": "2026-12-07T00:00:00Z",
@@ -1397,12 +1397,12 @@
         "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796601600000&limit=1"
        },
        "to": {
-        "price": 48182.67,
-        "at": "2026-12-07T08:27:00Z",
+        "price": 48363.15,
+        "at": "2026-12-07T08:50:00Z",
         "src": "Binance BTCUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796632020000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796633400000&limit=1"
        },
-       "measured_at": "2026-12-07T08:27:00Z"
+       "measured_at": "2026-12-07T08:50:00Z"
       }
      },
      "funding": {
@@ -1415,8 +1415,8 @@
       "request": {
        "type": "fundingHistory",
        "coin": "BTC",
-       "startTime": 1796621220000,
-       "endTime": 1796632020000
+       "startTime": 1796622600000,
+       "endTime": 1796633400000
       }
      },
      "cot": {
@@ -1433,75 +1433,75 @@
     },
     "ETH": {
      "implied": {
-      "pct": 7.192,
+      "pct": 7.223,
       "method": "straddle",
       "expiry": "2026-12-11T08:00:00Z",
-      "forward": 1494.78,
+      "forward": 1500.67,
       "strikes": [
-       1480,
-       1500
+       1500,
+       1520
       ],
       "instruments": [
-       "ETH-11DEC26-1480-C",
-       "ETH-11DEC26-1480-P",
        "ETH-11DEC26-1500-C",
-       "ETH-11DEC26-1500-P"
+       "ETH-11DEC26-1500-P",
+       "ETH-11DEC26-1520-C",
+       "ETH-11DEC26-1520-P"
       ],
-      "iv_atm": 86.53,
-      "at": "2026-12-07T08:28:00.287Z",
+      "iv_atm": 86.48,
+      "at": "2026-12-07T08:51:18.152Z",
       "src": "Deribit ETH ATM straddle (mark), 2026-12-11 expiry",
       "url": "https://www.deribit.com/options/ETH"
      },
      "window": {
-      "before_h": 77.03,
+      "before_h": 76.64,
       "after_h": 18.5
      },
      "base": {
-      "avg": 5.4631,
+      "avg": 5.536,
       "n": 21,
       "of": "21 past cpi releases (data/events/history.json dates)",
       "src": "Binance ETHUSDT 1m open"
      },
      "vs_usual": {
-      "ratio": 1.316,
+      "ratio": 1.305,
       "key": "bigger",
       "rule": "ratio > 1.25 bigger, < 0.8 smaller, else normal; needs n >= 6"
      },
      "run": {
       "h24": {
-       "pct": 7.031,
+       "pct": 7.1893,
        "from": {
-        "price": 1399.23,
-        "at": "2026-12-06T08:27:00Z",
+        "price": 1399.85,
+        "at": "2026-12-06T08:50:00Z",
         "src": "Binance ETHUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796545620000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796547000000&limit=1"
        },
        "to": {
-        "price": 1497.61,
-        "at": "2026-12-07T08:27:00Z",
+        "price": 1500.49,
+        "at": "2026-12-07T08:50:00Z",
         "src": "Binance ETHUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796632020000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796633400000&limit=1"
        },
-       "measured_at": "2026-12-07T08:27:00Z"
+       "measured_at": "2026-12-07T08:50:00Z"
       },
       "d7": {
-       "pct": -9.726,
+       "pct": -9.6499,
        "from": {
-        "price": 1658.96,
-        "at": "2026-11-30T08:27:00Z",
+        "price": 1660.75,
+        "at": "2026-11-30T08:50:00Z",
         "src": "Binance ETHUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796027220000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796028600000&limit=1"
        },
        "to": {
-        "price": 1497.61,
-        "at": "2026-12-07T08:27:00Z",
+        "price": 1500.49,
+        "at": "2026-12-07T08:50:00Z",
         "src": "Binance ETHUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796632020000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796633400000&limit=1"
        },
-       "measured_at": "2026-12-07T08:27:00Z"
+       "measured_at": "2026-12-07T08:50:00Z"
       },
       "week": {
-       "pct": 4.5839,
+       "pct": 4.785,
        "from": {
         "price": 1431.97,
         "at": "2026-12-07T00:00:00Z",
@@ -1509,12 +1509,12 @@
         "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796601600000&limit=1"
        },
        "to": {
-        "price": 1497.61,
-        "at": "2026-12-07T08:27:00Z",
+        "price": 1500.49,
+        "at": "2026-12-07T08:50:00Z",
         "src": "Binance ETHUSDT 1m open",
-        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796632020000&limit=1"
+        "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796633400000&limit=1"
        },
-       "measured_at": "2026-12-07T08:27:00Z"
+       "measured_at": "2026-12-07T08:50:00Z"
       }
      },
      "funding": {
@@ -1527,8 +1527,8 @@
       "request": {
        "type": "fundingHistory",
        "coin": "ETH",
-       "startTime": 1796621220000,
-       "endTime": 1796632020000
+       "startTime": 1796622600000,
+       "endTime": 1796633400000
       }
      },
      "cot": {
@@ -1546,5 +1546,5 @@
    }
   }
  },
- "updated": "2026-12-07T08:28:00.287Z"
+ "updated": "2026-12-07T08:51:18.152Z"
 }
