@@ -20,7 +20,7 @@ jobs:
       - name: Check (every chain has paths, dollars and MON, histories, gas, fresh)
         run: |
           node -e "const d=require('./data/defimap.json'),n=(f)=>d.paths.filter(p=>p.fam===f).length,c=(x)=>d.paths.filter(p=>p.chain===x).length,age=(Date.now()-Date.parse(d.updated))/36e5;
-          if(d.schema!==2||d.chains.some(x=>c(x)<10||!(d.costs.tx[x]>=0))||n('MON')<1||n('USD')<50||Object.keys(d.hist).length<100||age>1){console.error('defimap.json rejected',d.chains.map(x=>x+' '+c(x)).join(),n('MON'),n('USD'),age);process.exit(1)}console.log('ok',d.paths.length,'paths')"
+          if(d.schema!==2||d.chains.some(x=>c(x)<10||!(d.costs.tx[x]>=0))||n('MON')<1||n('USD')<50||Object.keys(d.hist).length<100||d.actions.length<300||d.actions.some(a=>!Array.isArray(a.rk))||d.chains.some(x=>!(d.tokens[x].USDC||{}).px)||age>1){console.error('defimap.json rejected',d.chains.map(x=>x+' '+c(x)).join(),n('MON'),n('USD'),age);process.exit(1)}console.log('ok',d.paths.length,'paths')"
       - name: Commit
         run: |
           git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
