@@ -394,7 +394,7 @@ if k == 'sm':  # Smart Money v2 (docs/architect-proof-layer.md §3): data/sm/ sc
 if k == 'hlliq':  # v65 Hyperliquid on-chain liquidation map (scripts/build_hl_liq.py): fresh, enough accounts, bins inside the range, real numbers only
     import os
     P_ = 'data/hlliq.json'
-    if os.path.getsize(P_) > 400 * 1024: die('hlliq: over 400 KB')
+    if os.path.getsize(P_) > 600 * 1024: die('hlliq: over 600 KB')
     d = json.load(open(P_)); fresh(d, float(sys.argv[2]) if len(sys.argv) > 2 else 3)
     num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and x == x
     a = d.get('accounts') or {}
@@ -413,6 +413,10 @@ if k == 'hlliq':  # v65 Hyperliquid on-chain liquidation map (scripts/build_hl_l
                 if not (isinstance(b, list) and len(b) == 2 and isinstance(b[0], int) and lo <= b[0] < hi and num(b[1]) and b[1] > 0): die(f'hlliq {c} {sd}: bad bin {b}')
                 if prev is not None and b[0] <= prev: die(f'hlliq {c} {sd}: bins out of order')
                 prev = b[0]
+        if x.get('hot') is not None:  # v93 live layer: hot positions point at real addresses and real bins, and are part of the totals
+            AD = d.get('addrs') or []
+            if not all(isinstance(h, list) and len(h) == 4 and isinstance(h[0], int) and 0 <= h[0] < len(AD) and h[1] in (0, 1) and num(h[2]) and h[2] > 0 and (h[3] is None or (isinstance(h[3], int) and lo <= h[3] < hi)) for h in x['hot']): die(f'hlliq {c}: bad hot row')
+            if sum(h[2] for h in x['hot']) > x['long'] + x['short'] + len(x['hot']): die(f'hlliq {c}: hot positions exceed the totals')
         binned = sum(v for _, v in (x.get('L') or []) + (x.get('S') or [])) + sum(x['noLiq'][s] + x['outside'][s] for s in ('long', 'short'))
         if abs(binned - x['long'] - x['short']) > 2 + 1e-6 * (x['long'] + x['short']) + len(x.get('L') or []) + len(x.get('S') or []): die(f'hlliq {c}: bins + noLiq + outside != long + short')
     print('OK hlliq', d['updated'], 'accounts', a['read'], 'of', a['asked'], 'coins', len(C), f"BTC cov {C['BTC'].get('cov')}%", f'{os.path.getsize(P_) / 1024:.0f} KB'); sys.exit(0)

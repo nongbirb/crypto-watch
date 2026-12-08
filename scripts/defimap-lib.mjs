@@ -151,7 +151,7 @@ export function paths(A0, T, apps, now = Date.now(), chain = 'Monad') {
     // 3. loop: a token that earns on its own, as collateral, borrowing its family's base token, at half the allowed LTV
     for (const c of A) { if (c.act !== 'collateral' || !c.coll) continue; const R = T[c.coll.tok], D = c.coll.debt; if (!R || R.fam !== fam || R.rate == null || R.kind === 'base' || famOf(D, T) !== fam || (T[D] && T[D].kind !== 'base')) continue;
       const maker = A.find((a) => a.id === R.from); if (!maker || maker.ins.length !== 1) continue;
-      const ltv = c.coll.ltv * SAFE_LTV, lev = 1 / (1 - ltv), apy = R.rate + (R.rate - c.coll.borrow) * (lev - 1); if (apy <= R.rate) continue; // a loop that pays less than holding the token is not shown
+      const ltv = c.coll.ltv * SAFE_LTV, lev = 1 / (1 - ltv), apy = R.rate + (R.rate - c.coll.borrow) * (lev - 1); if (apy - R.rate < 0.05) continue; // a loop that pays less than holding the token, or under 0.05 % more (v93: 3.80 vs 3.80 after rounding), is not shown
       add(fam, [...swapTo(fam, maker.ins[0]), { id: maker.id, app: maker.app, act: maker.act, in: maker.ins, out: maker.out, apy: maker.apy }, { id: c.id, app: c.app, act: 'loop', in: [c.coll.tok], out: null, apy: +(apy - R.rate).toFixed(2), borrow: c.coll.borrow, debt: D, ltv: c.coll.ltv }],
         apy, (maker.base || 0) + (R.rate - c.coll.borrow) * (lev - 1), maker.rew || 0, { loop: { lev: +lev.toFixed(2), ltv: +ltv.toFixed(3), maxLtv: c.coll.ltv, borrow: c.coll.borrow, breakEven: +R.rate.toFixed(2) } }); }
     // 4. dollars: a pool of one dollar token and one tokenised stock or gold token (swap half into it, provide both)
