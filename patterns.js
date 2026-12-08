@@ -205,13 +205,19 @@ const PE = (() => {
     const sup = z.filter((x) => x.hi < last).sort((x, y) => y.hi - x.hi)[0] || null, res = z.filter((x) => x.lo > last).sort((x, y) => x.lo - y.lo)[0] || null;
     return { sup, res };
   }
+  /* v93: a pattern is dropped when a level it shows is zero or negative: a falling channel extended for years, or a measured move larger
+     than the price itself. Applied before scoring, so the backtest (analyze with all) skips the same cases the page does. */
+  function sane(k, x, o) {
+    const n = k.length, lv = x.bi && o.st === 'forming' ? [x.U(n - 1), x.D(n - 1), x.tgtU, x.tgtD] : [x.tgt, x.inv, x.bi ? (o.b >= 0 ? (x.dir > 0 ? x.U(o.b) : x.D(o.b)) : null) : x.brk(o.b >= 0 ? o.b : n - 1)];
+    return lv.every((v) => v == null || (Number.isFinite(v) && v > 0));
+  }
   /* score weights; only changed when an out-of-sample backtest (scripts/build_patterns_backtest.mjs) shows better calibration */
   const W = { fit: 0.4, vol: 0.2, comp: 0.2, hist: 0.2 };
   function analyze(k, opt) {
     if (!k || k.length < 60) return { cands: [], zones: { sup: null, res: null }, short: true };
     const n = k.length, ctxs = [scan(k, 1.5), scan(k, 2.5)], cands = [];
     ctxs.forEach((ctx) => { const pv = ctx.piv; for (let j = pv.length - 1; j >= Math.max(1, pv.length - 6); j--) DET.forEach((d) => { const x = d(ctx, j); if (!x) return; const o = resolve(k, x); if (o.st === 'hit' || o.st === 'stale') return;
-      if (o.st === 'inv' && n - 1 - o.at > 3) return; if (o.st === 'confirmed' && n - 1 - o.b > Math.max(20, x.end - x.from)) return; if (x.fit < 0.4) return; x.o = o; x.m = ctx.m; cands.push(x); }); });
+      if (o.st === 'inv' && n - 1 - o.at > 3) return; if (o.st === 'confirmed' && n - 1 - o.b > Math.max(20, x.end - x.from)) return; if (x.fit < 0.4 || !sane(k, x, o)) return; x.o = o; x.m = ctx.m; cands.push(x); }); });
     // triple beats double on the same final pivot
     const fin = cands.filter((x) => !((x.type === 'dtop' || x.type === 'dbot') && cands.some((y) => (y.type === (x.type === 'dtop' ? 'ttop' : 'tbot')) && y.end === x.end)));
     const live = new Set(fin.map((x) => x.type + ':' + x.end)); const H = backtest(ctxs, live);
@@ -225,7 +231,7 @@ const PE = (() => {
     const out = Object.values(best).filter((x) => x.conf >= 35).sort((a, b) => b.conf - a.conf).slice(0, 3);
     return { cands: out, zones: zones(k, ctxs[0].piv, ctxs[0].atr), atr: ctxs[0].atr[n - 1] };
   }
-  return { atrS, zigzag, analyze, scan, DET, resolve, W };
+  return { atrS, zigzag, analyze, scan, DET, resolve, W, sane };
 })();
 if (typeof module !== 'undefined') module.exports = PE;
 
@@ -299,9 +305,11 @@ function pText(x, k, sym) {
 function pLevels(x, k) {
   const n = k.length, last = k[n - 1].c, o = x.o, th = LANG === 'th', rel = (v) => `<span class="${cls(v - last)}">${pct((v - last) / last * 100, 1)}</span>`;
   if (x.bi && o.st === 'forming') return [[PTX('Key levels', 'ระดับสำคัญ'), `${px(x.U(n - 1))} / ${px(x.D(n - 1))}`], [PTX('Target if up', 'เป้าถ้าขึ้น'), `${px(x.tgtU)} ${rel(x.tgtU)}`], [PTX('Target if down', 'เป้าถ้าลง'), `${px(x.tgtD)} ${rel(x.tgtD)}`]];
-  const kl = x.bi ? (x.dir > 0 ? x.U(n - 1) : x.D(n - 1)) : keyAt(x, n);
+  const bAt = o.b >= 0 ? o.b : n - 1, kl = x.bi ? (x.dir > 0 ? x.U(bAt) : x.D(bAt)) : keyAt(x, n);
+  // 3. a failed pattern says when it failed (a two-line pattern that broke the wrong way never had an invalidation level)
+  const inv = o.st === 'inv' ? [PTX('Failed', 'ล้มเหลว'), esc(pDate(k[o.at].t))] : [PTX('Invalidation', 'จุดที่ภาพนี้เสีย'), `${PTX(x.dir > 0 ? 'close below' : 'close above', x.dir > 0 ? 'ปิดต่ำกว่า' : 'ปิดเหนือ')} ${px(x.inv)}`];
   return [[PTX(x.bi ? 'Breakout line' : x.pole ? 'Flag edge' : x.type === 'cup' ? 'Rim' : 'Neckline', x.bi ? 'เส้นทะลุ' : x.pole ? 'ขอบธง' : x.type === 'cup' ? 'ขอบถ้วย' : 'เส้นคอ'), px(kl)],
-    [PTX('Target', 'เป้าหมาย'), o.st === 'inv' ? '–' : `${px(x.tgt)} ${rel(x.tgt)}`], [PTX('Invalidation', 'จุดที่ภาพนี้เสีย'), `${PTX(x.dir > 0 ? 'close below' : 'close above', x.dir > 0 ? 'ปิดต่ำกว่า' : 'ปิดเหนือ')} ${px(x.inv)}`]];
+    [PTX('Target', 'เป้าหมาย'), o.st === 'inv' ? '–' : `${px(x.tgt)} ${rel(x.tgt)}`], inv];
 }
 /* walk-forward backtest (patterns_backtest.json, built daily by a GitHub Action) */
 const PBT_MIN = 10;

@@ -13,6 +13,11 @@ x mark). Shown in the app so a thin sample is never read as the whole market.
 Bins: STEP % wide from -RANGE % to +RANGE % of the mark at snapshot time, as sparse [index, usd] pairs where index i covers
 [i * STEP, (i + 1) * STEP) % from the mark. Beyond the range -> outside. Nothing is estimated or filled in.
 
+Live layer (v93): per coin, the largest accounts by that coin's notional ("hot", until they hold HOT_SHARE of the coin's tracked
+notional, at most HOT_MAX, each at least HOT_MIN) are listed with their positions and the bin each one went into, plus a shared
+address list. The app re-reads just those accounts every 30 s (clearinghouseState from the browser) and swaps their part of the
+bins for what they hold now; the rest stays from this snapshot.
+
 Rate limits: Hyperliquid's aggregated REST weight limit is 1200 per IP per minute; clearinghouseState and metaAndAssetCtxs
 weigh 2 and 20. This job spends WEIGHT_PER_MIN (default 1000) so ~5,000 accounts take ~10 minutes.
 Exit 1 (file left unchanged) when fewer than MIN_OK of the accounts could be read."""
@@ -21,6 +26,7 @@ import concurrent.futures as cf, datetime as dt, json, os, sys, threading, time,
 LB = 'https://stats-data.hyperliquid.xyz/Mainnet/leaderboard'; INFO = 'https://api.hyperliquid.xyz/info'
 N = int(os.environ.get('HL_N', 5000)); WEIGHT_PER_MIN = int(os.environ.get('HL_WPM', 1000)); THREADS = 6
 STEP = 0.5; RANGE = 30; MIN_OK = 0.9; MIN_NTL = 250_000; MAX_COINS = 150
+HOT_SHARE = float(os.environ.get('HL_HOT_SHARE', 0.8)); HOT_MAX = int(os.environ.get('HL_HOT_MAX', 40)); HOT_MIN = 100_000
 OUT = os.environ.get('HL_OUT', 'data/hlliq.json')
 UA = {'content-type': 'application/json', 'user-agent': 'crypto-watch-data/1.0'}
 
@@ -62,6 +68,28 @@ def positions(st):
         out.append((p.get('coin'), 'L' if szi > 0 else 'S', abs(f(p.get('positionValue')) or 0), f(p.get('liquidationPx'))))
     return out
 
+def binof(liq, m):
+    """bin index of a liquidation price against the mark, None when it has none or falls outside the range (same rule as aggregate)"""
+    if not liq or liq <= 0: return None
+    d = round((liq / m - 1) * 100, 9)
+    return None if d < -RANGE or d >= RANGE else int(d // STEP)
+
+def hot_lists(rows, own, addrs, mark, coins):
+    """per coin in coins: the largest accounts' positions [address index, 1 short / 0 long, usd, bin or None]; returns the address list"""
+    per = {}
+    for (coin, side, usd, liq), a in zip(rows, own):
+        if coin in coins and usd > 0: per.setdefault(coin, {}).setdefault(a, []).append((side, usd, liq))
+    used = {}
+    for coin, acc in per.items():
+        x = coins[coin]; tot = x['long'] + x['short']; h, cum, na = [], 0.0, 0
+        for a, ps in sorted(acc.items(), key=lambda kv: -sum(u for _, u, _ in kv[1])):
+            s_ = sum(u for _, u, _ in ps)
+            if na >= HOT_MAX or cum >= HOT_SHARE * tot or s_ < HOT_MIN: break
+            ai = used.setdefault(a, len(used)); na += 1; cum += s_
+            for side, usd, liq in ps: h.append([ai, 1 if side == 'S' else 0, round(usd), binof(liq, mark[coin])])
+        if h: x['hot'] = h; x['hotN'] = na; x['hotShare'] = round(100 * cum / tot, 1) if tot else 0
+    return [addrs[a] for a, _ in sorted(used.items(), key=lambda kv: kv[1])]
+
 def aggregate(rows, mark, oi):
     """rows: [(coin, side, usd, liq)] of every tracked position; mark/oi: {coin: price}, {coin: one-side OI in USD}"""
     C = {}
@@ -71,9 +99,9 @@ def aggregate(rows, mark, oi):
         c = C.setdefault(coin, {'L': {}, 'S': {}, 'n': 0, 'long': 0.0, 'short': 0.0, 'noLiq': {'n': 0, 'long': 0.0, 'short': 0.0}, 'outside': {'long': 0.0, 'short': 0.0}})
         k = 'long' if side == 'L' else 'short'; c['n'] += 1; c[k] += usd
         if not liq or liq <= 0: c['noLiq']['n'] += 1; c['noLiq'][k] += usd; continue
-        d = round((liq / m - 1) * 100, 9)  # rounded first so 95 / 100 - 1 lands in bin -10, not -11
-        if d < -RANGE or d >= RANGE: c['outside'][k] += usd; continue
-        i = int(d // STEP); c[side][i] = c[side].get(i, 0.0) + usd
+        i = binof(liq, m)  # rounded first so 95 / 100 - 1 lands in bin -10, not -11
+        if i is None: c['outside'][k] += usd; continue
+        c[side][i] = c[side].get(i, 0.0) + usd
     out = {}
     for coin, c in sorted(C.items(), key=lambda kv: -(kv[1]['long'] + kv[1]['short'])):
         tot = c['long'] + c['short']
@@ -95,10 +123,10 @@ def main():
     def state(a):
         try: return get(INFO, {'type': 'clearinghouseState', 'user': a}, weight=2)
         except Exception: return None
-    pos, ok = [], 0
+    pos, own, ok = [], [], 0; addrs = [r['ethAddress'] for r in top]
     with cf.ThreadPoolExecutor(THREADS) as ex:
-        for i, st in enumerate(ex.map(state, [r['ethAddress'] for r in top])):
-            if st is not None: ok += 1; pos += positions(st)
+        for i, st in enumerate(ex.map(state, addrs)):
+            if st is not None: ok += 1; ps = positions(st); pos += ps; own += [i] * len(ps)
             if (i + 1) % 500 == 0: print(f'  {i + 1}/{len(top)} read, {int(time.monotonic() - t0)} s, 429s {N429[0]}', flush=True)
     meta, ctx = get(INFO, {'type': 'metaAndAssetCtxs'}, weight=20)  # mark + OI read right after the positions, so the bins match the price
     snap = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
@@ -111,6 +139,7 @@ def main():
     out = {'updated': iso(snap), 'started': iso(started), 'source': 'Hyperliquid public API (stats-data leaderboard + clearinghouseState + metaAndAssetCtxs)',
            'accounts': {'ranked': len(rows), 'read': ok, 'asked': len(top), 'minAv': round(f(top[-1]['accountValue']) or 0), 'avShare': round(100 * av_top / av_all, 1)},
            'step': STEP, 'range': RANGE, 'positions': len(pos), 'coins': aggregate(pos, mark, oi)}
+    out['addrs'] = hot_lists(pos, own, addrs, mark, out['coins'])
     os.makedirs(os.path.dirname(OUT) or '.', exist_ok=True)
     with open(OUT, 'w') as fh: json.dump(out, fh, separators=(',', ':'))
     print('wrote', OUT, os.path.getsize(OUT), 'bytes,', len(out['coins']), 'coins')
