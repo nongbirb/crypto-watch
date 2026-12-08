@@ -38,18 +38,23 @@ Keep the newest **14 editions**, newest first, and drop the oldest when you add 
   "highlights": [{"en": "...", "th": "...", "link": "#/narrative"}],   // optional (v59): 1-3 short, factual lines for the bell panel; link is optional (#/route or https URL). Omit it and the bell shows the first 1-3 "top" lines instead.
   // NOTE: the site shows the LIVE Fear & Greed (alternative.me) on the latest edition. Do NOT put F&G numbers in sentiment.note; describe X mood only. score/prev are kept as fallback/archive.
   "sentiment": {"score": 0-100, "prev": 0-100, "label": {en,th}, "note": {en,th}, "src": [Src]},
-  "narratives": [{"title": {en,th}, "body": {en,th}, "dir": "rising|fading", "momentum": -100..100, "src": [Src]}],
-  "macro":     [{"title": {en,th}, "body": {en,th}, "src": [Src]}],
+  "narratives": [{"title": {en,th}, "body": {en,th}, "dir": "rising|fading", "momentum": -100..100, "src": [Src],
+                  "story": "btc-capitulation", "syms": ["BTC", "ETH"]}],   // story, syms: optional (v92), see "Tracking" below
+  "macro":     [{"title": {en,th}, "body": {en,th}, "src": [Src], "story": "...", "syms": [...]}],
   "mentions":  {"note": {en,th}, "items": [{"sym": "BTC", "n": 51744, "prev": 64313}]},
   "catalysts": [{"date": "YYYY-MM-DD", "title": {en,th}, "src": [Src]}],
   "winners":   [{"sym": "HYPE", "chg": "+16% 7d", "why": {en,th}, "src": [Src]}],
   "losers":    [ ...same shape as winners ],
-  "concerns":  [{"title": {en,th}, "body": {en,th}, "src": [Src], "confirmed": true|false}],
+  "concerns":  [{"title": {en,th}, "body": {en,th}, "src": [Src], "confirmed": true|false, "story": "...", "syms": [...]}],
   "posts":     [{"h": "handle", "tier": "T1|T2", "u": "url", "at": "ISO", "likes": 0, "t": "short quote"}]
 } ] }
 // Src = {"n": "display name", "u": "url", "tier": "T1|T2|T3"}
 ```
 - **Diff:** the UI compares narrative titles (EN) and momentum with the next-older edition, so keep a narrative's `title.en` the same across editions while the story continues.
+- **Tracking (v92, optional fields; older editions without them still work):**
+  - `story`: a short, stable kebab-case id for the story, e.g. `"btc-capitulation"`, `"wlfi-usd1-depeg"`. **Reuse the same id in every edition while the story continues, even if you rename the title.** Read the previous edition's ids first. Use a new id only for a new story. The News page links items with the same id into one thread ("followed in 12 editions · since Nov 15"). Without an id it falls back to the same title, then a near-identical one.
+  - `syms`: the coins the story is actually about, as Hyperliquid tickers, e.g. `["BTC"]`, `["ETH", "STRK"]`; at most 3, most important first. Leave it out (or `[]`) for a story about no particular coin, e.g. a Fed or stocks item. Do not list a coin that is only mentioned in passing. Without `syms` the page guesses from tickers and names in the text.
+  - The page shows, per coin, the move from the story's **first X source post** to now (an X status link carries its time), so link the exact post that first reported it.
 - **Mentions:** by default the delta uses the previous edition's `n` for the same `sym`, and falls back to `prev`. For an explicit pair of equal windows, set `mentions.comparison: "explicit"`, provide `window` and `previous_window`, and use `prev` from the matched comparison window. Never compare unequal windows. Raw keyword counts can include bots and unrelated word matches; disclose that.
 - **Thai (every `th` field): first read `docs/thai_style.md`.** Write the EN, then write the TH natively from the same facts, as a Thai trader would post it (Siam Blockchain / Thai crypto X tone). Do not mirror English sentence order; no `;` or `—`; short sentences; keep long/short/funding/OI/ATH/TVL/perp/spot/tickers in English. Then run `python3 scripts/validate.py thai`, rewrite any WARN item, and read the 3 spot-check lines it prints before committing.
 
@@ -63,6 +68,8 @@ curl -s https://nongbirb.github.io/crypto-watch/narrative.json | python3 -c "imp
 ```
 `narrative.json` is network-first in the service worker, so installed PWAs pick up new editions on next open.
 
+After the push, the **news archive** Action (`.github/workflows/narrative-archive.yml`) copies the new edition, in compact form, into `data/narrative-archive.json`, which keeps 180 days. Nothing to do by hand. The News page uses it to follow a story further back than the 14 editions here (`docs/news-tracking.md`).
+
 ## Recovery and freshness (v46)
 - Keep the existing 08:00/20:00 JST routine; never add a duplicate schedule to cover a failed run.
 - If a slot was missed, publish one `special` catch-up edition with its real `generated_at` and coverage window, not a backdated AM/PM edition. State that it is delayed.
@@ -70,4 +77,4 @@ curl -s https://nongbirb.github.io/crypto-watch/narrative.json | python3 -c "imp
 - `momentum` may be `null` when no defensible measured score exists. The UI omits that numeric score and its delta; never invent a number. Rising/fading can remain explicitly editorial, with evidence and a note.
 - `catalysts[].at` optionally carries an ISO timestamp and is displayed in the viewer's device timezone; `date` remains the fallback for date-only events.
 - Empty winners are allowed when no positive relative-price claim was verified. Dated returns are not labeled current prices.
-- Test `node tests/narrative-freshness.mjs` and `node tests/p1-ui.mjs`, in addition to the existing four language/theme/viewport checks.
+- Test `node tests/narrative-freshness.mjs`, `node tests/p1-ui.mjs` and `node tests/news-track.mjs`, in addition to the existing four language/theme/viewport checks.
