@@ -15,7 +15,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { histories } from '../scripts/build_defimap.mjs';
+import { histories, prices } from '../scripts/build_defimap.mjs';
 import { actions, tokens, paths, simulate, ptMaturity, stepRisk, level, cost, packHist, unpackHist, CHAINS, SAFE_LTV, MIN_PT_DAYS, SWAP_FEE } from '../scripts/defimap-lib.mjs';
 let n = 0; const t = (name, f) => { f(); n++; console.log('ok', name); };
 const now = Date.UTC(2026, 11, 1), A_ = (o) => ({ chain: 'Monad', tvlUsd: 5e6, apy: 5, apyBase: 5, apyReward: 0, outlier: false, ilRisk: 'no', exposure: 'single', poolMeta: null, ...o });
@@ -110,7 +110,12 @@ t('v88 cost of moving in and out = the page\'s copy', () => {
   const H = [[now - 3 * 864e5, 4], [now - 864e5, 5.5]], k = packHist(H); assert.deepEqual(unpackHist(k), H); assert.deepEqual(JSON.parse(JSON.stringify(pg.dmUnpack(k))), H, 'histories packed by day, unpacked the same by the page');
 });
 t('data/defimap.json agrees with itself', () => {
-  const d = JSON.parse(fs.readFileSync('data/defimap.json', 'utf8')), ids = new Set(d.actions.map((a) => a.id)); for (const k of Object.keys(d.hist)) d.hist[k] = unpackHist(d.hist[k]);
+  const d = JSON.parse(fs.readFileSync('data/defimap.json', 'utf8')), ids = new Set(d.actions.map((a) => a.id)), hf = JSON.parse(fs.readFileSync('data/defimap-hist.json', 'utf8'));
+  assert.ok(!d.hist && hf.updated === d.updated, 'v91: histories in their own file, from the same run'); d.hist = {}; for (const k of Object.keys(hf.hist)) d.hist[k] = unpackHist(hf.hist[k]);
+  /* v91: coins the apps take have a price (from the contracts their pools list) */ const ins = d.actions.flatMap((a) => a.ins.map((s) => d.tokens[a.chain][s])).filter((x) => x && ['base', 'lst', 'gold', 'stock'].includes(x.kind)), priced = ins.filter((x) => x.px > 0 || x.native).length;
+  assert.ok(priced >= 0.85 * ins.length, `coins going into apps priced: ${priced} of ${ins.length}`); assert.ok(['STETH', 'PAXG'].every((s) => !d.tokens.Ethereum[s] || d.tokens.Ethereum[s].px > 0), 'stETH and PAXG priced');
+  const W = { ETH: 'WETH', WETH: 'ETH', SOL: 'WSOL', WSOL: 'SOL', MON: 'WMON', WMON: 'MON', HYPE: 'WHYPE', WHYPE: 'HYPE' }, same = (a, b) => a === b || W[a] === b;
+  for (const p of d.paths) { let cur = p.fam === 'USD' ? 'USDC' : d.start[p.chain][p.fam]; for (const s of p.steps) { if (s.act === 'swap') { if (!s.half) cur = s.to; continue; } if (!s.id || s.act === 'loop') continue; const a = d.actions.find((x) => x.id === s.id); assert.ok(a.ins.some((x) => same(x, cur)), `${p.id}: ${a.app} takes ${cur} (a swap in front when it does not)`); if (a.out) cur = a.out; } }
   assert.equal(d.schema, 2); assert.deepEqual(d.chains, Object.keys(CHAINS)); for (const c of d.chains) { assert.ok(d.paths.filter((p) => p.chain === c).length >= 10, c + ' has paths'); assert.ok(d.costs.tx[c] > 0 && d.costs.tx[c] < 50, c + ' gas cost'); assert.ok(d.tokens[c].USDC && d.tokens[c].USDC.addr, c + ' USDC address for wallets'); assert.deepEqual(d.start[c], CHAINS[c].start); }
   assert.ok(/[A-Z]/.test(d.tokens.Solana.USDC.addr) && /^0x[0-9a-f]{40}$/.test(d.tokens.Ethereum.USDC.addr), 'Solana addresses keep their case, EVM ones are lower case');
   assert.ok(d.paths.filter((p) => p.fam === 'USD').length >= 50 && ['MON', 'ETH', 'BTC', 'HYPE', 'SOL'].every((f) => d.paths.some((p) => p.fam === f)), 'every family');
@@ -133,5 +138,23 @@ t('data/defimap.json agrees with itself', () => {
   asked.length = 0; const r2 = await histories(['fresh', 'stale', 'new'], now, prev, -1, one);
   assert.equal(asked.length, 0, 'no time: nothing fetched'); assert.deepEqual(r2.hist.stale, prev.hist.stale); assert.ok(!r2.hist.new); assert.deepEqual(r2.info, { fetched: 0, kept: 2, missing: 1 });
   n++; console.log('ok v89 histories');
+}
+{ // v91: prices and addresses for coins seen only in pool names: matched by symbol to the contracts the pools list
+  const T = { Monad: { USDC: { addr: '0xusdc', fam: 'USD', kind: 'base' }, MON: { native: true }, USDM: { fam: 'USD', kind: 'base' }, STX: { kind: 'other' } }, Ethereum: { STETH: { fam: 'ETH', kind: 'lst' }, LOW: { kind: 'other' } }, Hyperliquid: {}, Solana: {} };
+  const cand = { Monad: { '0xusdc': 9, '0xm1': 1, '0xm2': 4, '0xzz': 2 }, Ethereum: { '0xst': 3, '0xlow': 1 } }, urls = [];
+  const coins = { 'monad:0xusdc': { price: 1, symbol: 'USDC', confidence: 0.99 }, 'coingecko:monad': { price: 2, symbol: 'MON' }, 'monad:0xm1': { price: 0.5, symbol: 'USDM', confidence: 0.9 }, 'monad:0xm2': { price: 1.001, symbol: 'usdm', confidence: 0.99 },
+    'monad:0xzz': { price: 7, symbol: 'ZZ', confidence: 0.99 }, 'ethereum:0xst': { price: 3000, symbol: 'stETH', confidence: 0.99 }, 'ethereum:0xlow': { price: 5, symbol: 'LOW', confidence: 0.5 } };
+  const f = async (u) => { urls.push(u); const ks = decodeURIComponent(u.split('/current/')[1]).split(','); return { coins: Object.fromEntries(ks.filter((k) => coins[k]).map((k) => [k, coins[k]])) }; };
+  await prices(T, cand, f);
+  assert.equal(T.Monad.USDM.addr, '0xm2', 'the contract most pools list wins (symbol case ignored)'); assert.equal(T.Monad.USDM.px, 1.001); assert.equal(T.Ethereum.STETH.px, 3000); assert.equal(T.Ethereum.STETH.addr, '0xst');
+  assert.ok(T.Monad.USDC.px === 1 && T.Monad.MON.px === 2 && !T.Monad.MON.addr, 'known contracts and natives as before'); assert.ok(!T.Ethereum.LOW.px && !T.Ethereum.LOW.addr, 'a low-confidence price is not used'); assert.ok(!T.Monad.ZZ, 'a contract no app takes adds no token');
+  assert.ok(urls.every((u) => u.split('/current/')[1].split(',').length <= 60), 'at most 60 coins a call');
+  n++; console.log('ok v91 prices from pool contracts');
+}
+{ // v91: a pool that does not take the start token gets the swap in front
+  const P = [A_({ pool: 'a2', project: 'mento-v3', symbol: 'AUSD-USDM', underlyingTokens: [AUSD, '0xusdm'], apy: 9 }), A_({ pool: 'a3', project: 'mento-v3', symbol: 'USDC-USDM', underlyingTokens: [USDC, '0xusdm'], apy: 8 })], cat = { 'mento-v3': 'Dexs', 'aave-v3': 'Lending' };
+  const A = actions([...pools.slice(0, 2), ...P], cat, {}, 'Monad'), T = tokens(A), PP = paths(A, T, {}, now, 'Monad'), a2 = PP.find((p) => p.steps.some((s) => s.id === 'a2')), a3 = PP.find((p) => p.steps.some((s) => s.id === 'a3'));
+  assert.deepEqual(a2.steps.map((s) => s.act === 'swap' ? `swap ${s.from}>${s.to}` : s.id), ['swap USDC>AUSD', 'a2'], 'USDC to AUSD first'); assert.deepEqual(a3.steps.map((s) => s.id || s.act), ['a3'], 'a pool with USDC: no swap');
+  n++; console.log('ok v91 swap into a pool that does not take the start token');
 }
 console.log(`PASS defimap (${n} groups)`);

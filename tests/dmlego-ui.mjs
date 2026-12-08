@@ -66,6 +66,23 @@ for (const [vp, nm] of [[{ width: 1440, height: 950 }, 'desktop'], [{ width: 390
   ok(await p.evaluate(() => !document.querySelector('[data-lgopt="bridge|"]') && [...document.querySelectorAll('.lgo-pk .lgo-o.off')].some((x) => /USDC/.test(x.textContent))), `${tag} ETH: moving chain greyed (only USDC moves on Circle's bridge)`);
   ok(await p.evaluate(() => [...document.querySelectorAll('.lgo-pk [data-lgopt^="act|"]')].length > 0), `${tag} ETH on ${ethCh}: apps that take it are offered`);
   await p.keyboard.press('Escape');
+  // v91: liquidation lines (borrow at half the max LTV: 50% away; a loop: one coin against the other), a big swap warned, app names in full
+  { const usdF = (sym) => D.usd.includes(sym), fam = (c, sym) => (D.tokens[c][sym] || {}).fam, pxOf = (c, sym) => (D.tokens[c][sym] || {}).px;
+    const mk = D.actions.find((a) => a.coll && a.coll.ltv > 0 && pxOf(a.chain, a.coll.tok) && !usdF(a.coll.tok) && fam(a.chain, a.coll.tok) && fam(a.chain, a.coll.tok) !== 'USD' && usdF(a.coll.debt));
+    if (mk) { const L = await p.evaluate((m) => { const a = DM.d.actions.find((x) => x.id === m); LG.nodes = [{ id: 'v91s', k: 'start', sym: a.coll.tok, ch: a.chain, amt: 1, from: [], x: 0, y: 0 }]; const id = lgAdd('v91s', 'borrow', a.id).id; lgDraw();
+        const r = lgCalc().R.get(id); return { liq: r.liq, lt: r.lt, max: r.max, txt: document.querySelector(`.lgo-n[data-lgn="${id}"] .lgo-liq`).textContent }; }, mk.id);
+      const px = pxOf(mk.chain, mk.coll.tok), at = px * 0.5;
+      ok(L.liq && L.liq.mode === 'drop' && near(L.liq.drop, 1 - L.lt / L.max, 1e-9) && near(L.liq.drop, 0.5, 1e-9) && near(L.liq.at, at, 1e-6 * at) && L.txt.includes('50%'), `${tag} borrow ${mk.coll.debt} against ${mk.coll.tok}: liquidated if it falls 50% (to about $${at.toFixed(2)}): "${L.txt.slice(0, 90)}"`); }
+    const lp = D.paths.find((x) => x.loop); if (lp) { const ls = lp.steps.find((x) => x.act === 'loop'), L = await p.evaluate((id) => { lgFromPath(DM.d.paths.find((q) => q.id === id)); lgDraw(); const r = [...lgCalc().R.values()].find((q) => q.n.k === 'loop'); return { liq: r.liq, txt: (document.querySelector(`.lgo-n[data-lgn="${r.n.id}"] .lgo-liq`) || {}).textContent || '' }; }, lp.id);
+      ok(L.liq && L.liq.mode === 'rel' && near(L.liq.drop, 1 - lp.loop.ltv / lp.loop.maxLtv, 0.01) && L.txt.length > 10, `${tag} a loop: liquidated if ${ls.in[0]} falls ${(L.liq.drop * 100).toFixed(0)}% against ${ls.debt}`); }
+    const W = await p.evaluate(() => { LG.nodes = [{ id: 'v91w', k: 'start', sym: 'USDC', ch: 'Ethereum', amt: 5e7, from: [], x: 0, y: 0 }]; const id = lgAdd('v91w', 'swap', 'USDT').id; lgDraw(); const r = lgCalc().R.get(id), big = { impact: r.impact, depth: r.depth, usd: r.usd, warn: !!document.querySelector(`.lgo-n[data-lgn="${id}"] .lgo-liq`) };
+      LG.nodes[0].amt = 1000; lgDraw(); const r2 = lgCalc().R.get(id); return { big, small: { impact: r2.impact, warn: !!document.querySelector(`.lgo-n[data-lgn="${id}"] .lgo-liq`) } }; });
+    const lps = D.actions.filter((a) => a.chain === 'Ethereum' && a.act === 'lp' && a.ins.includes('USDT')), pair = lps.filter((a) => a.ins.includes('USDC')), dep = Math.max(0, ...(pair.length ? pair : lps).map((a) => a.tvl));
+    ok(W.big.depth === dep && near(W.big.impact, (2 * W.big.usd) / dep, 1e-9) && W.big.warn && !W.small.warn, `${tag} swapping $50M USDC to USDT warns (biggest pool $${(dep / 1e6).toFixed(0)}M, up to ~${(W.big.impact * 100).toFixed(1)}%); $1,000 does not`);
+    const cut = await p.evaluate(() => { const a = DM.d.actions.filter((x) => x.ins.includes('USDC') && x.chain === 'Ethereum').sort((x, y) => dmApp(y.app).length - dmApp(x.app).length)[0]; LG.nodes = [{ id: 'v91c', k: 'start', sym: 'USDC', ch: 'Ethereum', amt: 1000, from: [], x: 0, y: 0 }]; const id = lgAdd('v91c', 'act', a.id).id; lgDraw();
+      const b = document.querySelector(`.lgo-n[data-lgn="${id}"] .lgo-h b`); return { name: dmApp(a.app), full: b.scrollWidth <= b.clientWidth + 1 && b.textContent === dmApp(a.app) }; });
+    ok(cut.full, `${tag} the longest app name shows in full in its block ("${cut.name}")`);
+    await p.click('[data-lgclear]'); await p.waitForTimeout(150); }
   // suggested paths as blocks = the path's rate and the library's cost
   const home = { USD: 'Monad', MON: 'Monad', ETH: 'Ethereum', BTC: 'Ethereum', HYPE: 'Hyperliquid', SOL: 'Solana' };
   /* paths where each app takes the coin in hand (some dollar paths go from USDC straight into a pool of other dollar coins: the

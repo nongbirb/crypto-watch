@@ -1,4 +1,4 @@
-# DeFi map (v87 Monad; v88 four chains and "Yours"; v90 Suggested | Build your own)
+# DeFi map (v87 Monad; v88 four chains and "Yours"; v90 Suggested | Build your own; v91 accuracy)
 
 What dollars, MON, ETH, BTC, HYPE and SOL can actually do on **Monad, Ethereum, Hyperliquid (HyperEVM) and Solana**, every chain ranked together after the cost of moving in and out, in one place:
 - **Suggested:** paths you can compare and simulate, each with what its last coin can go on to;
@@ -9,7 +9,7 @@ The big map of how the apps connect (v87–v89) is gone: a card shows its own st
 
 No community features or leaderboard: this site has few users.
 
-- **Data:** `data/defimap.json`, built by `scripts/build_defimap.mjs`. The Action `defimap.yml` runs every 6 hours, and the heartbeat dispatches it too.
+- **Data:** `data/defimap.json` and, since v91, the rate histories in `data/defimap-hist.json`, both built by `scripts/build_defimap.mjs`. The Action `defimap.yml` runs every 6 hours, and the heartbeat dispatches it too.
 - **Maths:** `scripts/defimap-lib.mjs`.
 - **Sources** (keyless): DefiLlama yields (pools, lendBorrow, per-pool history), protocols and parent protocols (category, link, logo, audits, listing date) and coin prices; each EVM chain's public RPC for its gas price.
 
@@ -179,6 +179,30 @@ A suggested path opened as blocks earns the path's rate and costs what the libra
 - histories for every action (path steps first).
 
 The workflow's check needs at least 300 actions, an `rk` on each, and a USDC price on each chain.
+
+## Accuracy (v91)
+
+**Coin prices.** Most coins are only seen in a pool's name ("AUSD-USDM"), so v90 had no contract for them, and so no price: 532 of 689 tokens. The builder could not swap into stETH, PAXG, USDM, FRXUSD or DOLA, so the apps that take them could not be reached. Now each coin is matched by symbol to the contracts its apps' own pools list (DefiLlama's `underlyingTokens`):
+- DefiLlama's coin API gives each contract's symbol and price (confidence ≥ 0.8);
+- the contract most of those pools list wins;
+- the coin gets that address too, so a pasted wallet can read it.
+
+Vault shares are still unpriced: no pool lists them, and the builder carries their value in dollars from the block before.
+
+**A pool that does not take the start coin.** A dollar path from USDC into an AUSD/USDM pool now starts with the swap into one of its coins (a dollar one first). Its card costs that swap.
+
+**Rate histories in their own file.** They were ~70% of the file. The list now opens with `data/defimap.json` alone (about 0.5 MB, 120 KB compressed, instead of 1.2 MB and 300 KB), and `data/defimap-hist.json` loads only for Simulate, Compare (2 or more) or Build your own; until then those show "Loading past rates…". If the file fails, the simulator says it has no history. Both files come from the same run (`updated` matches; the workflow checks it).
+
+**Liquidation, in borrow and loop blocks.** Debt ÷ collateral = the share used. Liquidation is taken at the market's max LTV: DefiLlama gives no liquidation line, and the real one is a little further, so this is on the safe side.
+- **Coins of the same family** (wstETH and ETH, sUSDe and USDC): "liquidated if wstETH falls X% against ETH", where X = 1 − used ÷ max.
+- **Dollar debt:** "liquidated if ETH falls X% (to about $P) with USDC steady".
+- **Dollar collateral, coin debt:** "liquidated if ETH rises Y% against USDC", where Y = max ÷ used − 1.
+
+At the builder's default (half the max LTV), X is 50%. Under 25% the line turns red.
+
+**Large swaps.** A swap block compares its amount with the biggest pool on that chain that holds both coins (else the biggest pool with the coin bought). The price impact on a plain pool of that size is about 2 × amount ÷ pool. The block warns over 0.5%, and in red over 2%. Concentrated pools and aggregators usually do better, so this is an upper bound. When no pool for the coin is in the data, the block says to check the quote.
+
+**Block header.** The app's name shows in full on its own line, with the kind and risk below it.
 
 ## Build your own (v88, replaced in v90)
 

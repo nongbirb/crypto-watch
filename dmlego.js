@@ -60,6 +60,17 @@ const lgTx = (c) => ((DM.d.costs && DM.d.costs.tx) || {})[c] || 0;
 /* each daily rate of a pool over the last `days` days (DefiLlama history), averaged; today's rate when there is none */
 function lgHistAvg(id, days, fb) { const h = DM.d.hist[id]; if (!h || !h.length) return { r: fb, hist: false }; const D = 864e5, t1 = Math.floor(Date.now() / D) * D, t0 = t1 - days * D; let s = 0, n = 0, v = null, i = 0;
   for (let t = t0; t < t1; t += D) { while (i < h.length && h[i][0] <= t) { v = h[i][1]; i++; } const x = v == null ? h[0][1] : v; s += x; n++; } return { r: n ? s / n : fb, hist: true }; }
+/* v91: how far prices can move before a loan is liquidated. Debt / collateral = used; liquidation at the market's max LTV (DefiLlama gives
+   no liquidation line; the real one is a little higher, so this is on the safe side). Same family (wstETH / ETH, sUSDe / USDC): what
+   matters is one against the other. Dollar debt: the collateral's price can fall `drop`, to `at`. Dollar collateral: the debt can rise. */
+function lgLiq(used, max, coll, debt, ch) { if (!(max > 0) || !(used > 0)) return null; const fc = (lgTok(coll, ch) || {}).fam, fd = (lgTok(debt, ch) || {}).fam, pc = lgPx(coll, ch);
+  const drop = Math.max(0, 1 - used / max), rise = max / used - 1, mode = fc && fc === fd ? 'rel' : lgUsdTok(coll) || fc === 'USD' ? 'rise' : 'drop';
+  return { drop, rise, mode, at: mode === 'drop' && (lgUsdTok(debt) || fd === 'USD') && pc ? pc * (1 - drop) : null, coll, debt }; }
+/* v91: a swap's size against the biggest pool listed on that chain with both coins (else with the coin bought). Impact on a plain
+   pool of that size is about 2 x amount / pool; concentrated pools and aggregators do better, so it is a rough upper bound. */
+function lgDepth(from, to, ch, usd) { let pair = 0, any = 0; for (const x of DM.d.actions) { if (x.chain !== ch || x.act !== 'lp' || !x.ins.some((s) => lgSame(s, to))) continue; any = Math.max(any, x.tvl || 0); if (x.ins.some((s) => lgSame(s, from))) pair = Math.max(pair, x.tvl || 0); }
+  const depth = pair || any; return { depth, pair: !!pair, impact: depth ? (2 * usd) / depth : null }; }
+const LG_IMPACT = 0.005;
 function lgCalc() { const R = new Map(), remain = new Map(), away = new Map(), days = LG.days;
   for (const n of lgOrder()) { const r = { n, err: '', in: null, out: null, usd: 0, rate: 0, cost: 0, rk: 0, why: [], simR: null, hist: true, idle: 0, a: null };
     if (n.k === 'start') { const px = lgPx(n.sym, n.ch), u = Math.max(0, +n.amt || 0); r.in = { tok: n.sym, ch: n.ch, units: u, usd: px != null ? u * px : 0 }; r.usd = r.in.usd; if (px == null) r.err = 'nopx';
@@ -73,7 +84,7 @@ function lgCalc() { const R = new Map(), remain = new Map(), away = new Map(), d
       const px = lgPx(tok, ch); r.in = { tok, ch, usd: want, avail, units: px ? want / px : null }; r.usd = want;
       if (same.length < ps.length) r.err = 'mixed';
       if (n.k === 'swap') { const to = n.to; if (!to || !lgOn(ch).has(to) || lgPx(to, ch) == null) r.err = r.err || 'noto'; const fee = lgUsdTok(tok) && lgUsdTok(to) ? DM_SWAP.stable : DM_SWAP.major;
-        r.fee = fee; r.out = { tok: to, ch, usd: want * (1 - fee) }; r.cost = 2 * (lgTx(ch) + fee * want); }
+        r.fee = fee; r.out = { tok: to, ch, usd: want * (1 - fee) }; r.cost = 2 * (lgTx(ch) + fee * want); Object.assign(r, lgDepth(tok, to, ch, want)); }
       else if (n.k === 'bridge') { if (!lgSame(tok, 'USDC') || !n.to || n.to === ch || !lgOn(n.to).has('USDC')) r.err = r.err || 'nobridge'; r.out = { tok: 'USDC', ch: n.to, usd: want }; r.cost = 2 * (lgTx(ch) + lgTx(n.to)); r.rk = 1; r.why = ['cctp']; }
       else { const a = DM.A.get(n.aid); r.a = a;
         if (!a) r.err = 'gone';
@@ -82,9 +93,9 @@ function lgCalc() { const R = new Map(), remain = new Map(), away = new Map(), d
           const kinds = a.ins.map((x) => (lgTok(x, ch) || {}).kind), hf = a.ins.every(lgUsdTok) ? DM_SWAP.stable : kinds.some((k) => k === 'stock' || k === 'gold') ? DM_SWAP.mix : DM_SWAP.major;
           r.cost = 2 * (lgTx(ch) * (half ? 2 : 1) + (half ? 0.5 * hf * want : 0)); /* a pair pool: half is swapped, one more transaction */ r.out = a.out ? { tok: a.out, ch, usd: want } : null; const k = a.rk || [2, []]; r.rk = k[0]; r.why = k[1].slice(); }
         else if (n.k === 'borrow') { if (!a.coll || !lgSame(a.coll.tok, tok)) r.err = r.err || 'takes'; const max = a.coll ? a.coll.ltv : 0, lt = Math.max(0.01, Math.min(max * 0.95, n.lt == null ? max * LG_SAFE : +n.lt)); r.lt = lt; r.max = max;
-          const debt = want * lt; r.debt = debt; r.rate = -(a.coll ? a.coll.borrow : 0) * lt; r.simR = r.rate; r.cost = 2 * lgTx(ch); r.out = a.coll ? { tok: a.coll.debt, ch, usd: debt } : null; const k = a.rk || [1, []]; r.rk = k[0] + 1; r.why = ['liq'].concat(k[1]); }
+          const debt = want * lt; r.debt = debt; r.rate = -(a.coll ? a.coll.borrow : 0) * lt; r.simR = r.rate; r.cost = 2 * lgTx(ch); r.out = a.coll ? { tok: a.coll.debt, ch, usd: debt } : null; const k = a.rk || [1, []]; r.rk = k[0] + 1; r.why = ['liq'].concat(k[1]); if (a.coll) r.liq = lgLiq(lt, max, tok, a.coll.debt, ch); }
         else if (n.k === 'loop') { if (!a.coll || !lgSame(a.coll.tok, tok) || !lgLoopOk(a, tok, ch)) r.err = r.err || 'noloop'; const t = lgTok(tok, ch) || {}, lev = a.coll ? lgLev(a) : 1, R0 = t.rate || 0; r.lev = lev;
-          r.rate = (R0 - (a.coll ? a.coll.borrow : 0)) * (lev - 1); const h = t.from ? lgHistAvg(t.from, days, R0) : { r: R0, hist: false }; r.simR = (h.r - (a.coll ? a.coll.borrow : 0)) * (lev - 1); r.hist = h.hist; r.cost = 2 * 4 * lgTx(ch); r.out = null; const k = a.rk || [1, []]; r.rk = Math.max(3, k[0]); r.why = ['liq'].concat(k[1]); }
+          r.rate = (R0 - (a.coll ? a.coll.borrow : 0)) * (lev - 1); const h = t.from ? lgHistAvg(t.from, days, R0) : { r: R0, hist: false }; r.simR = (h.r - (a.coll ? a.coll.borrow : 0)) * (lev - 1); r.hist = h.hist; r.cost = 2 * 4 * lgTx(ch); r.out = null; const k = a.rk || [1, []]; r.rk = Math.max(3, k[0]); r.why = ['liq'].concat(k[1]); if (a.coll) r.liq = lgLiq(a.coll.ltv * LG_SAFE, a.coll.ltv, tok, a.coll.debt, ch); }
       } }
     if (r.out) remain.set(n.id, r.out.usd);
     R.set(n.id, r); }
@@ -160,7 +171,7 @@ function lgBodyHTML(n, r) { const d = DM.d;
   const from = `<p class="lgo-from">${esc(XL('In', 'เข้า'))}: <b>${esc(dmTok(r.in.tok))}</b> ${esc(XL('on', 'บน'))} ${esc(r.in.ch)}</p>`;
   if (n.k === 'swap') { const to = lgSwapTo(r.in.tok, r.in.ch), pt = n.to && lgPx(n.to, r.in.ch), pf = lgPx(r.in.tok, r.in.ch);
     return `${from}${lgAmtHTML(n, r)}<label class="lgo-l">${esc(XL('To', 'เป็น'))}</label>${lgSel('to', to.map((s) => [s, dmTok(s)]), n.to)}
-      ${pt ? `<div class="lgo-est"><span>${esc(XL('You get about', 'จะได้ประมาณ'))}</span><b>${lgU(r.out.usd / pt)} ${esc(dmTok(n.to))}</b><small>${esc(XL(`swap fee ${(r.fee * 100).toFixed(2)}%`, `ค่าสลับ ${(r.fee * 100).toFixed(2)}%`))}${pf ? ` · 1 ${esc(dmTok(r.in.tok))} ≈ ${lgU(pf / pt)} ${esc(dmTok(n.to))}` : ''}</small></div>` : ''}`; }
+      ${pt ? `<div class="lgo-est"><span>${esc(XL('You get about', 'จะได้ประมาณ'))}</span><b>${lgU(r.out.usd / pt)} ${esc(dmTok(n.to))}</b><small>${esc(XL(`swap fee ${(r.fee * 100).toFixed(2)}%`, `ค่าสลับ ${(r.fee * 100).toFixed(2)}%`))}${pf ? ` · 1 ${esc(dmTok(r.in.tok))} ≈ ${lgU(pf / pt)} ${esc(dmTok(n.to))}` : ''}</small></div>` : ''}${pt ? lgDepthHTML(r, n.to) : ''}`; }
   if (n.k === 'bridge') { const to = d.chains.filter((c) => c !== r.in.ch && lgOn(c).has('USDC'));
     return `${from}${lgAmtHTML(n, r)}<label class="lgo-l">${esc(XL('To chain', 'ไปเชน'))}</label>${lgSel('to', to.map((c) => [c, c]), n.to)}
       <div class="lgo-est"><span>${esc(XL('Arrives', 'ถึงปลายทาง'))}</span><b>${lgU(r.usd)} USDC</b><small>${esc(XL(`no bridge fee · gas ≈ ${lgUsd(lgTx(r.in.ch) + lgTx(n.to))}${r.in.ch === 'Ethereum' ? ' · about 15–20 minutes from Ethereum' : ' · minutes'}`, `ไม่มีค่าบริดจ์ · ค่า gas ≈ ${lgUsd(lgTx(r.in.ch) + lgTx(n.to))}${r.in.ch === 'Ethereum' ? ' · จาก Ethereum ใช้ราว 15–20 นาที' : ' · ไม่กี่นาที'}`))}</small></div>`; }
@@ -173,18 +184,28 @@ function lgBodyHTML(n, r) { const d = DM.d;
     return `${from}<label class="lgo-l">${esc(XL('Market', 'ตลาดกู้'))}</label>${lgSel('aid', O.map((x) => [x.id, `${dmApp(x.app)} · ${XL('borrow', 'กู้')} ${dmTok(x.coll.debt)} · ${x.coll.borrow.toFixed(1)}% · ${XL('max', 'สูงสุด')} ${(x.coll.ltv * 100).toFixed(0)}%`]), n.aid)}
       ${lgAmtHTML(n, r)}<label class="lgo-l">${esc(XL('Borrow, % of the collateral', 'กู้ กี่ % ของหลักประกัน'))}<span class="mut">${esc(XL(`max ${(r.max * 100).toFixed(0)}%`, `สูงสุด ${(r.max * 100).toFixed(0)}%`))}</span></label>
       <div class="lgo-amt"><input data-lgf="lt" inputmode="decimal" value="${(r.lt * 100).toFixed(0)}"><span class="lgo-cur">%</span></div>
-      <div class="lgo-est"><span>${esc(XL('You borrow', 'ได้เงินกู้'))}</span><b>${lgUsd(r.debt)} ${esc(dmTok(a.coll.debt))}</b><small>${esc(XL(`at ${a.coll.borrow.toFixed(1)}% a year`, `ดอกกู้ ${a.coll.borrow.toFixed(1)}% ต่อปี`))}</small></div>`; }
+      <div class="lgo-est"><span>${esc(XL('You borrow', 'ได้เงินกู้'))}</span><b>${lgUsd(r.debt)} ${esc(dmTok(a.coll.debt))}</b><small>${esc(XL(`at ${a.coll.borrow.toFixed(1)}% a year`, `ดอกกู้ ${a.coll.borrow.toFixed(1)}% ต่อปี`))}</small></div>${lgLiqHTML(r.liq)}`; }
   if (n.k === 'loop') { const O = lgColl(r.in.tok, r.in.ch).filter((x) => lgLoopOk(x, r.in.tok, r.in.ch));
     return `${from}<label class="lgo-l">${esc(XL('Market', 'ตลาดกู้'))}</label>${lgSel('aid', O.map((x) => [x.id, `${dmApp(x.app)} · ${XL('borrow', 'กู้')} ${dmTok(x.coll.debt)} · ${x.coll.borrow.toFixed(1)}%`]), n.aid)}
-      ${lgAmtHTML(n, r)}<div class="lgo-est"><span>${esc(XL('Extra from the loop', 'ได้เพิ่มจากการวน'))}</span><b class="${r.rate >= 0 ? 'up' : 'dn'}">${lgSign(r.rate)}</b><small>${esc(XL(`×${r.lev.toFixed(2)} at half the ${(a.coll.ltv * 100).toFixed(0)}% allowed · borrow ${a.coll.borrow.toFixed(1)}%`, `×${r.lev.toFixed(2)} ที่ครึ่งหนึ่งของ ${(a.coll.ltv * 100).toFixed(0)}% ที่กู้ได้ · ดอกกู้ ${a.coll.borrow.toFixed(1)}%`))}</small></div>`; }
+      ${lgAmtHTML(n, r)}<div class="lgo-est"><span>${esc(XL('Extra from the loop', 'ได้เพิ่มจากการวน'))}</span><b class="${r.rate >= 0 ? 'up' : 'dn'}">${lgSign(r.rate)}</b><small>${esc(XL(`×${r.lev.toFixed(2)} at half the ${(a.coll.ltv * 100).toFixed(0)}% allowed · borrow ${a.coll.borrow.toFixed(1)}%`, `×${r.lev.toFixed(2)} ที่ครึ่งหนึ่งของ ${(a.coll.ltv * 100).toFixed(0)}% ที่กู้ได้ · ดอกกู้ ${a.coll.borrow.toFixed(1)}%`))}</small></div>${lgLiqHTML(r.liq)}`; }
   return from; }
+function lgLiqHTML(L) { if (!L) return ''; const p = (x) => (x * 100).toFixed(0) + '%', c = dmTok(L.coll), d = dmTok(L.debt);
+  const t = L.mode === 'rel' ? XL(`Liquidated if ${c} falls ${p(L.drop)} against ${d}`, `โดนชำระบัญชีถ้า ${c} ลดลง ${p(L.drop)} เทียบกับ ${d}`)
+    : L.mode === 'rise' ? XL(`Liquidated if ${d} rises ${p(L.rise)} against ${c}`, `โดนชำระบัญชีถ้า ${d} ขึ้น ${p(L.rise)} เทียบกับ ${c}`)
+    : XL(`Liquidated if ${c} falls ${p(L.drop)}${L.at ? ` (to about ${lgUsd(L.at)})` : ''} with ${d} steady`, `โดนชำระบัญชีถ้า ${c} ลดลง ${p(L.drop)}${L.at ? ` (เหลือราว ${lgUsd(L.at)})` : ''} โดย ${d} ราคาเท่าเดิม`);
+  return `<p class="lgo-liq${L.drop < 0.25 ? ' near' : ''}">⚠ ${esc(t)}<small>${esc(XL("at the market's max LTV; the real line is a little further", 'คิดที่ LTV สูงสุดของตลาด เส้นจริงไกลกว่านี้เล็กน้อย'))}</small></p>`; }
+function lgDepthHTML(r, to) { if (r.impact != null && r.impact < LG_IMPACT) return ''; const t = dmTok(to);
+  const msg = r.impact == null ? XL(`No pool for ${t} on ${r.in.ch} in the data: check the quote before swapping`, `ไม่เห็นพูลของ ${t} บน ${r.in.ch} ในข้อมูล ดูราคาที่ได้จริงก่อนสลับ`)
+    : XL(`${lgUsd(r.usd)} against the biggest ${r.pair ? 'pool for this pair' : `pool with ${t}`} seen (${dmUsd(r.depth)}): the price may move up to about ${(r.impact * 100).toFixed(1)}%. Use an aggregator and check the quote`,
+      `${lgUsd(r.usd)} เทียบกับ${r.pair ? 'พูลคู่นี้' : `พูลที่มี ${t}`}ที่ใหญ่สุดที่เห็น (${dmUsd(r.depth)}) ราคาอาจขยับได้ถึงราว ${(r.impact * 100).toFixed(1)}% ใช้ aggregator และดูราคาที่ได้จริงก่อน`);
+  return `<p class="lgo-liq${r.impact != null && r.impact >= 0.02 ? ' near' : ''}">⚠ ${esc(msg)}</p>`; }
 function lgNodeHTML(n, r, i, C) { const desk = lgDesk(), lv = ['act', 'borrow', 'loop'].includes(n.k) && r.a ? lgLvl(r.rk) : null, a = r.a, url = a && DM.d.apps[a.app] && DM.d.apps[a.app].url;
-  const why = !r.err && r.why && r.why.length ? r.why.slice(0, 3).map((w) => lgWhy(a || {}, w, r)).filter((t) => t && t !== 'cctp') : [];
+  const why = !r.err && r.why && r.why.length ? r.why.filter((w) => !(w === 'liq' && r.liq)).slice(0, 3).map((w) => lgWhy(a || {}, w, r)).filter((t) => t && t !== 'cctp') : [];
   const days = LG.days, gain = r.sim, out = r.out && !r.err ? r.out : null;
   return `<div class="lgo-n k-${n.k}${r.err ? ' bad' : ''}${lv ? ' r-' + lv : ''}" data-lgn="${n.id}"${desk ? ` style="left:${n.x || 0}px;top:${n.y || 0}px"` : ''}>
     ${desk && n.k !== 'start' ? '<i class="lgo-pi"></i>' : ''}${desk && out ? `<i class="lgo-po" data-lgport="${n.id}" title="${esc(XL('Drag onto another block to join', 'ลากไปวางบนบล็อกอื่นเพื่อต่อ'))}"></i>` : ''}
-    <div class="lgo-h"${desk ? ` data-lgdrag="${n.id}"` : ''}><span class="lgo-no">${i}</span>${a ? dmLogo(a.app, 'sm') : `<span class="lgo-ic">${lgIcon(n.k)}</span>`}<b>${esc(lgTitle(n, r))}</b>${a ? `<span class="lgo-k">${esc(n.k === 'borrow' ? XL('Borrow', 'กู้') : n.k === 'loop' ? dmAct('loop') : dmAct(a.act))}</span>` : ''}
-      ${lv ? `<span class="dm-risk r-${lv}">${esc(XL(...DMR[lv]))}</span>` : ''}<button type="button" class="icon-btn lgo-x" data-lgdel="${n.id}" aria-label="${esc(XL('Remove block', 'ลบบล็อก'))}">✕</button></div>
+    <div class="lgo-h"${desk ? ` data-lgdrag="${n.id}"` : ''}><span class="lgo-no">${i}</span>${a ? dmLogo(a.app, 'sm') : `<span class="lgo-ic">${lgIcon(n.k)}</span>`}<span class="lgo-tt"><b>${esc(lgTitle(n, r))}</b>${a || lv ? `<span class="lgo-sub">${a ? `<span class="lgo-k">${esc(n.k === 'borrow' ? XL('Borrow', 'กู้') : n.k === 'loop' ? dmAct('loop') : dmAct(a.act))}</span>` : ''}${lv ? `<span class="dm-risk r-${lv}">${esc(XL(...DMR[lv]))}</span>` : ''}</span>` : ''}</span>
+      <button type="button" class="icon-btn lgo-x" data-lgdel="${n.id}" aria-label="${esc(XL('Remove block', 'ลบบล็อก'))}">✕</button></div>
     <div class="lgo-b">${lgBodyHTML(n, r)}
       ${r.err && r.err !== 'nopx' ? `<p class="lgo-err">${esc(XL(...LG_ERR[r.err]))}</p>` : ''}
       ${why.length ? `<ul class="lgo-why">${why.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}

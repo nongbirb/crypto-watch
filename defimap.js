@@ -13,8 +13,15 @@ const dmSave = () => { try { localStorage.setItem('cw-defimap', JSON.stringify({
 const dmUnpack = (p) => { const [t0, D, xs] = p, out = []; xs.forEach((a, i) => { if (a != null) out.push([t0 + i * D, a]); }); return out; }; // = defimap-lib unpackHist
 function dmLoad() { if (DM.req) return DM.req; return (DM.req = getJSON('data/defimap.json?t=' + Math.floor(Date.now() / 6e5)).then((d) => {
   if (!d.chains) { d.chains = ['Monad']; d.tokens = { Monad: d.tokens }; d.paths.forEach((p) => { p.chain = 'Monad'; }); d.actions.forEach((a) => { a.chain = 'Monad'; }); d.start = { Monad: { USD: 'USDC', MON: 'MON', ETH: 'WETH', BTC: 'CBBTC' } }; d.costs = { tx: {} }; d.usd = ['USDC', 'AUSD', 'USDT0', 'USDT']; } // a cached v87 file
-  else for (const k of Object.keys(d.hist)) d.hist[k] = dmUnpack(d.hist[k]);
+  else if (d.hist) for (const k of Object.keys(d.hist)) d.hist[k] = dmUnpack(d.hist[k]); /* a cached v90 file still carries them */
+  DM.hok = !!d.hist; DM.hreq = null; if (!d.hist) d.hist = {};
   DM.A = new Map(d.actions.map((a) => [a.id, a])); DM.d = d; DM.err = ''; DM.memo = new Map(); DM.cmp = DM.cmp.filter((id) => d.paths.some((p) => p.id === id)); }).catch((e) => { DM.err = e.message; DM.req = null; })); }
+/* v91: the daily rate histories (most of the data) are a file of their own, loaded only for Simulate, Compare and Build your own */
+function dmHist() { if (DM.hok) return Promise.resolve(); if (DM.hreq) return DM.hreq; const d = DM.d;
+  return (DM.hreq = getJSON('data/defimap-hist.json?t=' + Math.floor(Date.now() / 6e5)).then((h) => { if (DM.d !== d) return; for (const [k, v] of Object.entries(h.hist || {})) d.hist[k] = dmUnpack(v); DM.hok = true; })
+    .catch((e) => { DM.herr = e.message; DM.hok = true; })); } /* failed: shown without history (the simulator says so) */
+const dmNeedHist = () => DM.tab === 'lego' || !!DM.sim || DM.cmp.length > 1;
+const dmWaitHTML = () => `<p class="mut sm dm-hwait">${esc(XL('Loading past rates…', 'กำลังโหลดดอกย้อนหลัง…'))}</p>`;
 const DMF = { USD: ['Dollars', 'ดอลลาร์'], MON: ['MON', 'MON'], ETH: ['ETH', 'ETH'], BTC: ['BTC', 'BTC'], HYPE: ['HYPE', 'HYPE'], SOL: ['SOL', 'SOL'] };
 const DMACT = { stake: ['Stake', 'Stake'], lend: ['Lend', 'ปล่อยกู้'], vault: ['Vault', 'ฝาก vault'], fixed: ['Fixed rate (PT)', 'ดอกคงที่ (PT)'], lp: ['Provide liquidity', 'ใส่สภาพคล่อง'], rwa: ['Real-world assets', 'สินทรัพย์โลกจริง'], credit: ['Credit (no collateral)', 'ปล่อยกู้ไม่มีหลักประกัน'], mint: ['Mint', 'Mint'], loop: ['Loop', 'วนกู้'], swap: ['Swap', 'สลับ'], collateral: ['Collateral', 'ค้ำประกัน'] };
 const DMR = { low: ['Lower risk', 'เสี่ยงต่ำ'], mid: ['Medium risk', 'เสี่ยงกลาง'], high: ['Higher risk', 'เสี่ยงสูง'] };
@@ -98,7 +105,7 @@ function dmSimulate(p, days, amount = 1000, to = Date.now()) { const D = 864e5, 
     v *= 1 + r / 100 / 365; pts.push([t + D, v]); }
   return { pts, end: v, gain: v - amount, pct: (v / amount - 1) * 100, miss }; }
 const DM_SIMAMT = { USD: 1000, MON: 1000, ETH: 10, BTC: 1, HYPE: 100, SOL: 100 };
-function dmSimHTML(p) { const usd = p.fam === 'USD', unit = usd ? '$' : '', u2 = usd ? '' : ' ' + p.fam, amt = DM_SIMAMT[p.fam] || 1000, R = dmSimulate(p, DM.simD, amt), dp = p.fam === 'BTC' ? 5 : p.fam === 'ETH' ? 4 : 2, e = dmEff(p, dmHome(p.fam), DM.amt, DM.simD);
+function dmSimHTML(p) { if (!DM.hok) return dmWaitHTML(); const usd = p.fam === 'USD', unit = usd ? '$' : '', u2 = usd ? '' : ' ' + p.fam, amt = DM_SIMAMT[p.fam] || 1000, R = dmSimulate(p, DM.simD, amt), dp = p.fam === 'BTC' ? 5 : p.fam === 'ETH' ? 4 : 2, e = dmEff(p, dmHome(p.fam), DM.amt, DM.simD);
   const f = (v) => `${unit}${v.toLocaleString('en-US', { maximumFractionDigits: dp, minimumFractionDigits: 2 })}${u2}`;
   return `<div class="dm-simh"><b>${esc(XL(`If you had started ${DM.simD} days ago with ${f(amt)}`, `ถ้าเริ่มเมื่อ ${DM.simD} วันก่อนด้วย ${f(amt)}`))}</b><div class="seg sm">${[30, 90, 180].map((x) => `<button type="button" data-dmsimd="${x}" aria-pressed="${DM.simD === x}">${esc(XL(`${x}d`, `${x} วัน`))}</button>`).join('')}</div></div>
     <p class="dm-simr"><b class="num">${f(R.end)}</b> <span class="num up">+${f(R.gain)}</span> <span class="mut">(${R.pct.toFixed(2)}%)</span></p><div class="dm-simc" data-dmsimc='${esc(JSON.stringify(R.pts.map((x) => [x[0], +x[1].toFixed(6)])))}'></div>
@@ -108,12 +115,12 @@ function dmDrawSim() { const el = $('.dm-simc'); if (!el) return; const pts = JS
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><polyline points="${X(t0)},${H - pad} ${l} ${X(t1)},${H - pad}" fill="var(--up)" opacity=".08"/><polyline points="${l}" fill="none" stroke="var(--up)" stroke-width="1.8"/></svg>`; }
 /* ---------- compare ---------- */
 function dmCmpHTML() { const P = DM.cmp.map((id) => DM.d.paths.find((p) => p.id === id)).filter(Boolean); if (!P.length) return '';
-  const row = (l, f) => `<tr><th>${esc(l)}</th>${P.map((p) => `<td>${f(p)}</td>`).join('')}</tr>`, sim = (p) => dmSimulate(p, 90, 1000).pct;
+  const row = (l, f) => `<tr><th>${esc(l)}</th>${P.map((p) => `<td>${f(p)}</td>`).join('')}</tr>`, sim = (p) => (DM.hok ? dmSimulate(p, 90, 1000).pct : NaN);
   return `<section class="card dm-cmp" id="dmCmp"><div class="dm-cmph"><h2>${esc(XL(`Comparing ${P.length}`, `เทียบ ${P.length} เส้นทาง`))}</h2><button type="button" class="btn sm" data-dmcmpclear>${esc(XL('Clear', 'ล้าง'))}</button></div>
     <div class="tbl-wrap"><table class="ov dm-ct2"><thead><tr><th></th>${P.map((p, i) => `<th>${esc(XL(`Path ${i + 1}`, `เส้นทาง ${i + 1}`))}</th>`).join('')}</tr></thead><tbody>
     ${row(XL('Steps', 'ขั้นตอน'), (p) => `<span class="mut">${esc(p.chain)}</span><br>` + p.steps.filter((s) => s.id).map((s) => `${dmAct(s.act)} · ${esc(dmApp(s.app))}`).join('<br>'))}
     ${row(XL('After costs', 'หลังหักค่าใช้จ่าย'), (p) => `<b class="num">${dmPct(dmEff(p).net)}</b>`)}${row(XL('Rate now', 'ดอกตอนนี้'), (p) => `<span class="num">${dmPct(p.apy)}</span>`)}${row(XL('of which incentives', 'ในนั้นเป็นแจกเหรียญ'), (p) => `<span class="num">${dmPct(p.rew)}</span>`)}
-    ${row(XL('Last 90 days, simulated', 'จำลอง 90 วันที่ผ่านมา'), (p) => `<span class="num up">+${sim(p).toFixed(2)}%</span>`)}${row(XL('Risk', 'ความเสี่ยง'), (p) => `<span class="dm-risk r-${dmEff(p).risk}">${esc(XL(...DMR[dmEff(p).risk]))}</span>`)}
+    ${row(XL('Last 90 days, simulated', 'จำลอง 90 วันที่ผ่านมา'), (p) => (DM.hok ? `<span class="num up">+${sim(p).toFixed(2)}%</span>` : '…'))}${row(XL('Risk', 'ความเสี่ยง'), (p) => `<span class="dm-risk r-${dmEff(p).risk}">${esc(XL(...DMR[dmEff(p).risk]))}</span>`)}
     ${row(XL('Things that can go wrong', 'สิ่งที่ผิดพลาดได้'), (p) => `${dmEff(p).why.length}`)}</tbody></table></div></section>`; }
 /* ---------- settings: where your coins are, how much, how long; which chains; what it goes through ---------- */
 function dmSetHTML() { const d = DM.d, hs = dmHomes(DM.fam), home = dmHome(DM.fam), chip = (k, v, l, cur) => `<button type="button" class="chip np" data-dm${k}="${esc(v)}" aria-pressed="${cur === v}">${l}</button>`;
@@ -139,6 +146,8 @@ function pDefiMap(soft) {
   const tabs = `<div class="seg dm-tabs" role="tablist">${[['pick', XL('Suggested', 'แนะนำ')], ['lego', XL('Build your own', 'ต่อเอง')]].map(([v, l]) => `<button type="button" role="tab" data-dmtab="${v}" aria-pressed="${DM.tab === v}" aria-selected="${DM.tab === v}">${esc(l)}</button>`).join('')}</div>`;
   const src = `<p class="sub sm dm-src">${esc(XL('Rates move every day; incentives most of all. A path is what the data allows, not a recommendation: check each app before depositing. Gas is each chain\'s price at the update. Sources: ', 'ดอกเบี้ยเปลี่ยนทุกวัน โดยเฉพาะส่วนที่แจกเหรียญ · เส้นทางคือสิ่งที่ข้อมูลบอกว่าทำได้ ไม่ใช่คำแนะนำ ควรเช็คแต่ละแอปก่อนฝาก · ค่า gas ใช้ราคาของแต่ละเชนตอนอัปเดต · ที่มา: '))}<a href="${esc(d.sources.yields)}" target="_blank" rel="noopener">DefiLlama yields</a>${d.sources.cctp ? `, <a href="${esc(d.sources.cctp)}" target="_blank" rel="noopener">Circle CCTP</a>` : ''}</p>`;
   const asof = `<p class="sub dm-asof">${esc(XL(`What your assets can do on ${names}, from ${Object.keys(d.apps).length} apps · rates from DefiLlama · updated ${lTime(Date.parse(d.updated))}`, `เหรียญของคุณทำอะไรได้บ้างบน ${names} จาก ${Object.keys(d.apps).length} แอป · ดอกจาก DefiLlama · อัปเดต ${lTime(Date.parse(d.updated))}`))} ${fresh(d.updated, 12)}</p>`;
+  if (dmNeedHist() && !DM.hok) dmHist().then(() => { if (S.route === 'defimap' && dmNeedHist()) pDefiMap(); });
+  if (DM.tab === 'lego' && typeof lgHTML === 'function' && !DM.hok) { m.innerHTML = `<div class="page dmp" id="dmPg">${head}${asof}${tabs}<section class="card">${dmWaitHTML()}<div class="sk" style="height:240px"></div></section>${src}</div>`; return; }
   if (DM.tab === 'lego' && typeof lgHTML === 'function') { m.innerHTML = `<div class="page dmp" id="dmPg">${head}${asof}${tabs}${lgHTML()}${src}</div>`; requestAnimationFrame(() => { lgAfter(); }); return; }
   m.innerHTML = `<div class="page dmp" id="dmPg">${head}${asof}${tabs}
     ${dmMeHTML()}

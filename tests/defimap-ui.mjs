@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import { chromium } from '../node_modules/playwright-core/index.mjs';
 import { simulate, cost, level, unpackHist } from '../scripts/defimap-lib.mjs';
 const B = process.argv[2] || process.env.U || 'http://localhost:8787/';
-const D = JSON.parse(fs.readFileSync('data/defimap.json', 'utf8')); for (const k of Object.keys(D.hist)) D.hist[k] = unpackHist(D.hist[k]);
+const D = JSON.parse(fs.readFileSync('data/defimap.json', 'utf8')), HF = JSON.parse(fs.readFileSync('data/defimap-hist.json', 'utf8')); D.hist = {}; for (const k of Object.keys(HF.hist)) D.hist[k] = unpackHist(HF.hist[k]);
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok', m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const pct = (v) => `${v > 0 ? '' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`, rk = { low: 0, mid: 1, high: 2 }, FAMS = ['USD', 'MON', 'ETH', 'BTC', 'HYPE', 'SOL'];
@@ -22,7 +22,7 @@ const ranked = (P, home, amt, days) => P.slice().sort((a, x) => eff(x, home, amt
 for (const [vp, nm] of [[{ width: 1280, height: 950 }, 'desktop'], [{ width: 390, height: 844 }, 'phone']]) for (const lang of ['en', 'th']) {
   const tag = `${nm}-${lang}`, ph = nm === 'phone', c = await b.newContext({ viewport: vp, serviceWorkers: 'block', hasTouch: ph });
   await c.addInitScript((l) => { if (sessionStorage.getItem('i')) return; sessionStorage.setItem('i', 1); localStorage.setItem('cw-lang', l); localStorage.removeItem('cw-defimap'); localStorage.removeItem('cw-defimap-me'); }, lang);
-  const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(String(e)));
+  const p = await c.newPage(), errs = [], hreq = []; p.on('pageerror', (e) => errs.push(String(e))); p.on('request', (r) => { if (/defimap-hist\.json/.test(r.url())) hreq.push(r.url()); });
   await p.goto(B + 'index.html#/markets'); await p.waitForTimeout(300);
   if (ph) { await p.click('#tabBar .tb-more'); const after = await p.evaluate(() => { const s = [...document.querySelectorAll('#gearMenu .gm-sep')].find((x) => x.textContent === 'DeFi'); const a = s && s.nextElementSibling; return a && [a.getAttribute('href'), a.nextElementSibling && a.nextElementSibling.getAttribute('href')]; }); ok(after && after[0] === '#/defimap' && after[1] === '#/delta', `${tag} DeFi group: DeFi map, then Delta-neutral`); await p.keyboard.press('Escape'); }
   else { const nav = await p.$$eval('.nav a[href^="#/"]', (a) => a.map((x) => x.getAttribute('href'))); ok(nav.indexOf('#/defimap') >= 0 && nav.indexOf('#/defimap') + 1 === nav.indexOf('#/delta'), `${tag} sidebar: DeFi map, then Delta-neutral`); }
@@ -32,6 +32,7 @@ for (const [vp, nm] of [[{ width: 1280, height: 950 }, 'desktop'], [{ width: 390
   const same = (C, want, home, amt = 1000, days = 90) => C.every((x, i) => { const w = want[i], e = eff(w, home, amt, days); return x.id === w.id && x.rate === pct(e.net) && x.risk === e.risk && x.chain === w.chain && x.move === e.away && x.steps === w.steps.filter((s) => s.id).length; });
   // dollars on Monad (the default), every chain together after costs
   const U = D.paths.filter((x) => x.fam === 'USD'); let C = await cards(), W = ranked(U, 'Monad', 1000, 90);
+  ok(hreq.length === 0, `${tag} v91: the list opens without the rate histories (a file of their own)`);
   ok(C.length === 8 && same(C, W, 'Monad'), `${tag} dollars on Monad: the 8 best after costs across chains (${C.map((x) => `${x.rate} ${x.chain.slice(0, 3)}`).join(' ')})`);
   ok(C.some((x) => x.chain !== 'Monad') ? C.filter((x) => x.chain !== 'Monad').every((x) => x.move) : true, `${tag} a path on another chain starts with the move through Circle's bridge`);
   // your dollars are on Ethereum; $200 for 30 days
@@ -63,6 +64,7 @@ for (const [vp, nm] of [[{ width: 1280, height: 950 }, 'desktop'], [{ width: 390
   await p.click('[data-dmfam="USD"]'); await p.waitForTimeout(300); C = await cards(); const P0 = D.paths.find((x) => x.id === C[0].id); await p.click(`[data-dmsim="${P0.id}"]`); await p.waitForSelector('#dmSim .dm-simr');
   for (const days of [90, 30]) { if (days !== 90) { await p.click(`[data-dmsimd="${days}"]`); await p.waitForTimeout(200); } const got = await p.$eval('#dmSim .dm-simr', (e) => e.innerText), R = simulate(P0, D.hist, days, 1000, Date.now()); ok(got.includes(`(${R.pct.toFixed(2)}%)`), `${tag} simulate ${days} days = the library (${R.pct.toFixed(2)}%)`); }
   ok(await p.evaluate(() => document.querySelectorAll('#dmSim svg polyline').length === 2), `${tag} simulate draws its line`);
+  ok(hreq.length === 1, `${tag} v91: Simulate loads the rate histories once (${hreq.length})`);
   // compare 2, remembered
   await p.click(`[data-dmcmp="${C[0].id}"]`); await p.waitForTimeout(150); await p.click(`[data-dmcmp="${C[1].id}"]`); await p.waitForTimeout(250);
   const cm = await p.evaluate(() => ({ cols: document.querySelectorAll('#dmCmp thead th').length - 1, rate: [...document.querySelectorAll('#dmCmp tbody tr:nth-child(2) td')].map((x) => x.textContent) }));

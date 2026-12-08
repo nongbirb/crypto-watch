@@ -139,7 +139,9 @@ export function paths(A0, T, apps, now = Date.now(), chain = 'Monad') {
       if (a.act === 'lp' && a.ins.some((s) => T[s] && T[s].kind !== 'base' && T[s].kind !== 'lst')) continue;
       const tok = a.ins.length === 1 ? a.ins[0] : START[fam];
       if (a.ins.length === 1 && T[tok] && T[tok].kind !== 'base') continue; // depositing a token that already earns: a second step below
-      add(fam, [...(a.ins.length === 1 ? swapTo(fam, tok) : []), { id: a.id, app: a.app, act: a.act, in: a.ins, out: a.out, apy: a.apy }], a.apy, a.base, a.rew); }
+      /* v91: a pool that does not take the start token (AUSD/USDM from USDC) needs a swap into one of its coins first */
+      const into = a.ins.length === 1 ? swapTo(fam, tok) : a.ins.some((s) => sameTok(s, START[fam])) ? [] : swapTo(fam, a.ins.find((s) => T[s] && T[s].kind === 'base') || a.ins[0]);
+      add(fam, [...into, { id: a.id, app: a.app, act: a.act, in: a.ins, out: a.out, apy: a.apy }], a.apy, a.base, a.rew); }
     // 2. make a token, then put it to work
     for (const m of A) { if (!m.out || m.apy <= 0 || !m.ins.every((s) => famOf(s, T) === fam) || m.ins.length !== 1 || (T[m.ins[0]] && T[m.ins[0]].kind !== 'base')) continue;
       for (const u of byIn.get(m.out) || []) { if (!EARN.has(u.act) || u.apy <= 0 || u.id === m.id || u.ins.length !== 1) continue;
