@@ -1,0 +1,140 @@
+{
+ "schema": 1,
+ "id": "2026-12-08-brk-1716",
+ "kind": "breaking",
+ "type": "news",
+ "title": "SEC opens a broker custody path",
+ "th_title": "SEC เปิดทางโบรกเกอร์รับฝากคริปโต",
+ "at": "2026-12-08T17:16:00Z",
+ "time_known": true,
+ "impact": "high",
+ "tokens": [
+  "AAVE"
+ ],
+ "source": {
+  "name": "SEC",
+  "url": "https://x.com/SECGov/status/2130350818281029813"
+ },
+ "unclear": false,
+ "candidates": [
+  {
+   "title": "SEC opens a broker custody path",
+   "th_title": "SEC เปิดทางโบรกเกอร์รับฝากคริปโต",
+   "url": "https://x.com/SECGov/status/2130350818281029813",
+   "src": "SEC",
+   "tier": "T1",
+   "at": "2026-12-08T17:16:29.739Z",
+   "gate": {
+    "pass": true,
+    "by": "BTC",
+    "thr": {
+     "btc": 2.4214,
+     "eth": 2.5995
+    },
+    "m": {
+     "btc": 2.4798,
+     "eth": 2.1194
+    },
+    "u": {
+     "btc": {
+      "avg": 0.5333,
+      "p98": 2.4214,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.5656,
+      "p98": 2.5995,
+      "n": 719
+     }
+    },
+    "tok": {
+     "sym": "AAVE",
+     "rel": -1.1233,
+     "usual": {
+      "avg": 0.4989,
+      "p98": 1.7191,
+      "n": 719
+     }
+    },
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  }
+ ],
+ "pre_move": {
+  "BTC": {
+   "pct": -0.1378,
+   "from": {
+    "price": 46440.73,
+    "at": "2026-12-08T16:16:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796746560000&limit=1"
+   },
+   "to": {
+    "price": 46376.73,
+    "at": "2026-12-08T17:16:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796750160000&limit=1"
+   },
+   "measured_at": "2026-12-08T17:16:00Z"
+  },
+  "ETH": {
+   "pct": -0.3478,
+   "from": {
+    "price": 1414.73,
+    "at": "2026-12-08T16:16:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796746560000&limit=1"
+   },
+   "to": {
+    "price": 1409.81,
+    "at": "2026-12-08T17:16:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796750160000&limit=1"
+   },
+   "measured_at": "2026-12-08T17:16:00Z"
+  }
+ },
+ "created_at": "2026-12-08T23:23:17.264Z",
+ "qualifies": true,
+ "gate_check": {
+  "rule": "|1h| > max(3x mean, p98) of trailing 720h",
+  "checked_at": "2026-12-08T23:23:17.264Z",
+  "pass": true,
+  "results": [
+   {
+    "pass": true,
+    "by": "BTC",
+    "thr": {
+     "btc": 2.4214,
+     "eth": 2.5995
+    },
+    "m": {
+     "btc": 2.4798,
+     "eth": 2.1194
+    },
+    "u": {
+     "btc": {
+      "avg": 0.5333,
+      "p98": 2.4214,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.5656,
+      "p98": 2.5995,
+      "n": 719
+     }
+    },
+    "tok": {
+     "sym": "AAVE",
+     "rel": -1.1233,
+     "usual": {
+      "avg": 0.4989,
+      "p98": 1.7191,
+      "n": 719
+     }
+    },
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  ]
+ }
+}
