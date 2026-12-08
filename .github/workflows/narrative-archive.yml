@@ -1,0 +1,33 @@
+name: news archive
+# News page (v92): keeps a compact copy of every News edition (narrative.json holds only the latest 14) in data/narrative-archive.json,
+# so a story can be followed further back than 7 days (scripts/build_narr_archive.mjs, narr-core.js). Runs when a new edition is pushed,
+# and twice a day in case a push was missed.
+on:
+  push:
+    branches: [main]
+    paths: [narrative.json]
+  schedule: [{ cron: '41 0,12 * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: narrative-archive, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build
+        run: node scripts/build_narr_archive.mjs
+      - name: Check (every current edition is archived, newest first)
+        run: |
+          node -e "const a=require('./data/narrative-archive.json'),n=require('./narrative.json'),ids=new Set(a.editions.map(e=>e.id)),t=a.editions.map(e=>Date.parse(e.generated_at));
+          if(a.schema!==1||n.editions.some(e=>!ids.has(e.id))||t.some((x,i)=>!(x>=0)||(i&&x>t[i-1]))||a.editions.some(e=>!Array.isArray(e.narratives))){console.error('narrative-archive.json rejected');process.exit(1)}console.log('ok',a.editions.length,'editions')"
+      - name: Commit
+        run: |
+          git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/narrative-archive.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: news archive (Actions)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1

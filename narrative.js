@@ -119,31 +119,135 @@ function nSentBody(e) {
 function nDiff(e, pe) {
   if (!pe) return `<p class="mut">${esc(T('nFirst'))}</p>`;
   const k = (x) => x.title.en, a = new Set(e.narratives.map(k)), b = new Set(pe.narratives.map(k));
-  const nw = e.narratives.filter((x) => !b.has(k(x))), gone = pe.narratives.filter((x) => !a.has(k(x)));
+  // v92: a story whose title changed a little (same thread) is neither new nor dropped
+  const Th = nThr(), ei = Th.idx.get(e.id), pi = Th.idx.get(pe.id), th = (ix, i) => (ix == null ? null : Th.T.of(ix, 'n', i));
+  const inEd = (t, ix) => !!t && t.hits.some((h) => h.e === ix);
+  const nw = e.narratives.filter((x, i) => !b.has(k(x)) && !inEd(th(ei, i), pi)), gone = pe.narratives.filter((x, i) => !a.has(k(x)) && !inEd(th(pi, i), ei));
   const mv = e.narratives.filter((x) => b.has(k(x)) && Number.isFinite(x.momentum) && Number.isFinite(pe.narratives.find((y) => k(y) === k(x)).momentum)).map((x) => { const o = pe.narratives.find((y) => k(y) === k(x)); return [x, x.momentum - o.momentum]; }).filter((z) => Math.abs(z[1]) >= 10);
   if (!nw.length && !gone.length && !mv.length) return `<p class="mut">${esc(T('nSame'))}</p>`;
   return `<ul class="ndiff">${nw.map((x) => `<li><span class="wtag up">${esc(T('nNew'))}</span>${esc(nL(x.title))}</li>`).join('')}${gone.map((x) => `<li><span class="wtag dn">${esc(T('nGone'))}</span>${esc(nL(x.title))}</li>`).join('')}${mv.map(([x, d]) => `<li><span class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span> ${esc(nL(x.title))}</li>`).join('')}</ul>`;
 }
 
-function nStory(x, kind) {
+function nStory(x, kind, e, sec, i) {
   const mom = x.momentum ?? 0;
   const score = kind === 'narr' && Number.isFinite(x.momentum) ? `<span class="nscore ${mom >= 0 ? 'up' : 'dn'}">${mom > 0 ? '+' : ''}${mom}</span>` : '';
   const bar = kind === 'narr' && Number.isFinite(x.momentum) ? `<div class="nbar"><i style="width:${Math.min(100, Math.abs(mom))}%" class="${mom >= 0 ? 'bu' : 'bd'}"></i></div>` : '';
   const t1 = nHasT1(x.src) ? `<span class="t1mark">T1</span>` : '';
   const unconf = x.confirmed === false ? ` <span class="wtag warn">${esc(T('nUnconf'))}</span>` : '';
-  return `<div class="nit" data-nstory>
-    <div class="nmo"><b>${esc(nL(x.title))}${unconf}</b>${score}</div>${bar}
-    <p class="nprev">${esc(nL(x.body))}</p>
+  const tr = e ? nTrack(x, e, sec, i) : { chips: '', thr: '', note: '' };
+  return `<div class="nit" data-nstory data-nkey="${sec}:${i}">
+    <div class="nmo"><b>${esc(nL(x.title))}${unconf}</b>${score}</div>${bar}${tr.chips}
+    <p class="nprev">${esc(nL(x.body))}</p>${tr.note}${tr.thr}
     <div class="nfoot">${t1}<button type="button" class="nexp" data-nexp>${esc(T('nRead'))}</button>${nSrc(x.src)}</div>
   </div>`;
 }
 
-function nNarrBlock(items, dir) {
-  const sorted = items.filter((x) => x.dir === dir).slice().sort((a, b) => Math.abs(b.momentum) - Math.abs(a.momentum));
-  const top = sorted.slice(0, 3), rest = sorted.slice(3);
-  let h = top.map((x) => nStory(x, 'narr')).join('');
+/* v92: how far each story's coins moved since the news, and the story followed across editions (narr-core.js, docs/news-tracking.md).
+   Prices: Hyperliquid perps — the mark now, and the hourly candle the news came out in (4-hourly when older than 10 days). */
+const NXP = { U: null, mark: {}, at: 0, c: {}, need: {}, fail: {}, arc: null, arcAt: 0, thr: null, thrKey: '' };
+const NX_H1 = 10 * 864e5;
+const nHL = (body) => getJSON('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+async function nMarket() {
+  if (NXP.busyM || Date.now() - NXP.at < 60e3) return; NXP.busyM = true;
+  try {
+    const [m, ctx] = await nHL({ type: 'metaAndAssetCtxs' }), names = [], mark = {};
+    m.universe.forEach((u, i) => { if (u.isDelisted) return; names.push(u.name); const p = +(ctx[i] && (ctx[i].markPx ?? ctx[i].midPx)); if (p > 0) mark[u.name] = p; });
+    const first = !NXP.U; NXP.U = NXC.universe(names); NXP.mark = mark; NXP.at = Date.now();
+    if (S.route === 'narrative') { if (first) pNarrative(true); else nPaint(); }
+  } catch (e) { NXP.at = Date.now() - 30e3; NXP.mfail = true; if (S.route === 'narrative') nPaint(); }
+  finally { NXP.busyM = false; }
+}
+async function nArc() {
+  if (NXP.arcBusy || (NXP.arcAt && Date.now() - NXP.arcAt < 30 * 6e4)) return; NXP.arcBusy = true;
+  try { const a = await getJSON('data/narrative-archive.json?t=' + Math.floor(Date.now() / 6e5)); if (!Array.isArray(a.editions)) throw new Error('bad'); NXP.arc = a.editions; NXP.arcAt = Date.now(); if (S.route === 'narrative') pNarrative(true); }
+  catch (e) { NXP.arcAt = Date.now(); }
+  finally { NXP.arcBusy = false; }
+}
+function nThr() {
+  if (typeof NXC === 'undefined') return { eds: [], T: { of: () => null }, idx: new Map() };
+  const key = (NX.d.updated || '') + NX.d.editions.length + '|' + NXP.arcAt;
+  if (NXP.thrKey !== key) { const eds = NXC.merge(NX.d.editions, NXP.arc || []); NXP.thr = { eds, T: NXC.threads(eds), idx: new Map(eds.map((x, i) => [x.id, i])) }; NXP.thrKey = key; }
+  return NXP.thr;
+}
+const nNeed = (coin, t) => { if (coin && Number.isFinite(t)) (NXP.need[coin] = NXP.need[coin] || new Set()).add(t); };
+function nPxAt(coin, t) {
+  for (const k of ['h1', 'h4']) {
+    const c = NXP.c[coin] && NXP.c[coin][k]; if (!c || t < c.from) continue;
+    const r = c.rows; let lo = 0, hi = r.length - 1, j = -1;
+    while (lo <= hi) { const m = (lo + hi) >> 1; if (r[m][0] <= t) { j = m; lo = m + 1; } else hi = m - 1; }
+    if (j >= 0 && t - r[j][0] < c.iv) return r[j][1];
+  }
+  return null;
+}
+async function nFetchPx() {
+  const now = Date.now(), jobs = [];
+  for (const [coin, set] of Object.entries(NXP.need)) {
+    if (NXP.fail[coin] > now) continue;
+    const ts = [...set], recent = ts.filter((t) => t >= now - NX_H1), old = ts.filter((t) => t < now - NX_H1), c = NXP.c[coin] || (NXP.c[coin] = {});
+    if (recent.length && !(c.h1 && c.h1.from <= Math.min(...recent))) jobs.push([coin, 'h1', '1h', Math.min(...recent), 36e5]);
+    if (old.length && !(c.h4 && c.h4.from <= Math.min(...old))) jobs.push([coin, 'h4', '4h', Math.min(...old), 4 * 36e5]);
+  }
+  const run = async ([coin, k, iv, from, ms]) => {
+    const key = coin + k; if (NXP['b' + key]) return; NXP['b' + key] = 1;
+    try { const r = await nHL({ type: 'candleSnapshot', req: { coin, interval: iv, startTime: from - ms, endTime: Date.now() } }); if (!Array.isArray(r)) throw new Error('bad');
+      NXP.c[coin][k] = { from, iv: ms, rows: r.map((x) => [+x.t, +x.o]).filter((x) => x[1] > 0).sort((a, b) => a[0] - b[0]) }; if (!NXP.c[coin][k].rows.length) NXP.c[coin][k].from = Infinity; }
+    catch (e) { NXP.fail[coin] = Date.now() + 60e3; }
+    finally { NXP['b' + key] = 0; }
+  };
+  for (let i = 0; i < jobs.length; i += 3) { await Promise.all(jobs.slice(i, i + 3).map(run)); if (S.route === 'narrative') nPaint(); }
+}
+const nUsd = (v) => '$' + (v >= 1000 ? Math.round(v).toLocaleString('en-US') : v >= 1 ? v.toFixed(2) : v.toPrecision(3));
+const nPct = (c) => (c >= 0 ? '+' : '−') + Math.abs(c).toFixed(Math.abs(c) < 10 ? 1 : 0) + '%';
+const nEdDay = (ed) => { const d = ed && ed.date ? new Date(ed.date + 'T12:00:00Z') : null; const day = d && Number.isFinite(d.getTime()) ? d.toLocaleDateString(loc(), { day: 'numeric', month: 'short', timeZone: 'UTC' }) : (ed && ed.id) || ''; const sl = { am: XL('AM', 'เช้า'), pm: XL('PM', 'ค่ำ'), special: XL('special', 'พิเศษ') }[ed && ed.slot] || ''; return day + (sl ? ' ' + sl : ''); };
+/** Fill every price chip from what has loaded. */
+function nPaint() {
+  $$('[data-npx]').forEach((el) => {
+    const coin = el.dataset.npx, t = +el.dataset.t, a = nPxAt(coin, t), b = NXP.mark[coin], k = coin.startsWith('k') && coin !== coin.toUpperCase() ? 1000 : 1, i = el.querySelector('i');
+    if (a && b) {
+      const c = (b / a - 1) * 100; el.classList.remove('wait'); i.className = c >= 0 ? 'up' : 'dn'; i.textContent = nPct(c);
+      el.title = (el.dataset.since === 'start' ? XL('Since this story began', 'ตั้งแต่เรื่องนี้เริ่ม') : el.dataset.ex === '1' ? XL('Since the first X post of this story', 'ตั้งแต่โพสต์แรกของข่าวนี้บน X') : XL('Since this edition came out', 'ตั้งแต่ฉบับนี้ออก')) + ` (${jstFull(t)}): ${nUsd(a / k)} → ${nUsd(b / k)}`;
+    } else if (NXP.fail[coin] > Date.now() || NXP.mfail) { el.classList.add('wait'); i.textContent = '–'; el.title = XL('Price not available', 'ยังดึงราคาไม่ได้'); }
+  });
+  $$('[data-npa]').forEach((el) => { const coin = el.dataset.npa, a = nPxAt(coin, +el.dataset.t), k = coin.startsWith('k') && coin !== coin.toUpperCase() ? 1000 : 1; if (a) el.textContent = el.dataset.sym + ' ' + nUsd(a / k); });
+}
+function nChip(c, t, exact, since) {
+  const coin = NXP.U.coin(c.sym); nNeed(coin, t);
+  return `<span class="npx wait" data-npx="${esc(coin)}" data-t="${t}" data-ex="${exact ? 1 : 0}"${since ? ` data-since="${since}"` : ''}><b>${esc(c.sym)}</b>${c.by === 'proxy' ? `<small>${esc(XL('market', 'ตลาด'))}</small>` : ''}<i>…</i></span>`;
+}
+/** Coin chips, the thread row and its timeline for one story card. */
+function nTrack(x, e, sec, i) {
+  const out = { chips: '', thr: '', note: '' };
+  if (typeof NXC === 'undefined' || !NXC.KINDS[sec]) return out;
+  const tm = NXC.itemTime(x, e);
+  let coins = NXP.U ? NXC.syms(x, NXP.U) : [];
+  if (!coins.length && sec === 'macro' && NXP.U && NXP.U.has('BTC')) coins = [{ sym: 'BTC', by: 'proxy' }];
+  if (coins.length && Number.isFinite(tm.t)) {
+    out.chips = `<div class="npxs">${coins.map((c) => nChip(c, tm.t, tm.exact)).join('')}</div>`;
+    out.note = `<p class="npx-note">${esc(tm.exact ? XL('Price move since the first X post of this story', 'ราคาขยับตั้งแต่โพสต์แรกของข่าวนี้บน X') : XL('Price move since this edition came out', 'ราคาขยับตั้งแต่ฉบับนี้ออก'))} (${esc(jstFull(tm.t))})${coins.some((c) => c.by === 'proxy') ? esc(XL(' · no coin named: BTC stands for the market', ' · ไม่ได้ระบุเหรียญ ใช้ BTC แทนตลาด')) : coins.some((c) => c.by === 'text') ? esc(XL(' · coins picked from the text', ' · เหรียญเลือกจากเนื้อข่าว')) : ''}</p>`;
+  }
+  const Th = nThr(), ei = Th.idx.get(e.id), th = ei == null ? null : Th.T.of(ei, NXC.KINDS[sec], i);
+  if (!th || th.hits.length < 2) return out;
+  const hits = th.hits, h0 = hits[0], e0 = Th.eds[h0.e], t0 = NXC.timeOf(h0.x, e0).t, pos = hits.findIndex((h) => h.e === ei) + 1;
+  const lbl = XL(`Followed in ${hits.length} editions · since ${nEdDay(e0)}`, `ติดตามมา ${hits.length} ฉบับ · ตั้งแต่ ${nEdDay(e0)}`) + (pos < hits.length ? XL(` · this is #${pos}`, ` · นี่คือฉบับที่ ${pos}`) : '');
+  const c0 = coins.find((c) => c.by !== 'proxy');
+  const since = c0 && Number.isFinite(t0) && h0.e !== ei ? `<span class="nthr-px">${esc(XL('since it began', 'ตั้งแต่เริ่มเรื่อง'))} ${nChip(c0, t0, true, 'start')}</span>` : '';
+  const cur = new Set(NX.d.editions.map((d) => d.id)), dirT = { rising: ['▲', 'up'], fading: ['▼', 'dn'] };
+  const rows = hits.slice().reverse().map((h, j) => {
+    const ed = Th.eds[h.e], tt = NXC.timeOf(h.x, ed).t, d = dirT[h.x.dir], me = h.e === ei;
+    const day = cur.has(ed.id) && !me ? `<button type="button" class="d" data-nted="${esc(ed.id)}">${esc(nEdDay(ed))}</button>` : `<span class="d">${esc(nEdDay(ed))}</span>`;
+    if (c0 && Number.isFinite(tt)) nNeed(NXP.U.coin(c0.sym), tt);
+    return `<li class="${me ? 'cur' : ''}${j >= 6 ? ' x' : ''}">${day}<span class="tt">${d ? `<span class="${d[1]}">${d[0]}</span> ` : ''}${esc(nL(h.x.title))}</span>${c0 && Number.isFinite(tt) ? `<span class="pa mut" data-npa="${esc(NXP.U.coin(c0.sym))}" data-t="${tt}" data-sym="${esc(c0.sym)}"></span>` : ''}</li>`;
+  }).join('');
+  out.thr = `<div class="nthr"><button type="button" data-nthr aria-expanded="false">${esc(lbl)}</button>${since}</div><ol class="nthr-list" hidden>${rows}${hits.length > 6 ? `<li class="more"><button type="button" data-nthrall>${esc(T('nShowAll'))} (${hits.length})</button></li>` : ''}</ol>`;
+  return out;
+}
+
+function nNarrBlock(items, dir, e) {
+  const sorted = items.map((x, i) => [x, i]).filter(([x]) => x.dir === dir).sort((a, b) => Math.abs(b[0].momentum) - Math.abs(a[0].momentum));
+  const top = sorted.slice(0, 3), rest = sorted.slice(3), card = ([x, i]) => nStory(x, 'narr', e, 'narratives', i);
+  let h = top.map(card).join('');
   if (rest.length) {
-    h += `<div class="nrest" hidden>${rest.map((x) => nStory(x, 'narr')).join('')}</div>`;
+    h += `<div class="nrest" hidden>${rest.map(card).join('')}</div>`;
     h += `<button type="button" class="nmore" data-nmore>${esc(T('nShowAll'))} (${rest.length})</button>`;
   }
   return h || `<p class="mut">—</p>`;
@@ -154,16 +258,21 @@ async function nLoad() {
   try { const d = await getJSON('narrative.json?t=' + Date.now()); if (!Array.isArray(d.editions) || !d.editions.length) throw new Error('No editions'); NX.d = d; NX.loaded = Date.now(); NX.err = false; }
   catch (e) { NX.err = !NX.d; }
   finally { NX.loading = false; }
+  if (NX.d) { nArc(); nMarket(); }
   if (S.route === 'narrative') pNarrative(true);
 }
 
 function pNarrative(soft) {
   const m = $('#main');
   if (!soft && NX.d && Date.now() - NX.loaded > 5 * 6e4) nLoad();
+  if (NX.d) { nArc(); nMarket(); }
   if (!NX.d && !NX.err) { m.innerHTML = pageHead(T('narrative')) + `<p class="mut">${esc(T('wLoading'))}</p>`; nLoad(); return; }
   if (NX.err) { m.innerHTML = pageHead(T('narrative')) + `<div class="empty empty-cat"><img class="cat-quiet" src="icons/favicon.png" alt="" width="40" height="40" decoding="async"><p class="err">${esc(T('nLoadErr'))}</p></div>`; return; }
   const eds = NX.d.editions || [], e = eds[NX.sel] || eds[0], pe = eds[NX.sel + 1];
   const F = NX.filter || 'all';
+  // v92: keep open cards and timelines open when the page re-renders (new archive, prices, a reload)
+  const keep = NX._shown === e.id ? { open: $$('.nit.open[data-nkey]').map((x) => x.dataset.nkey), thr: $$('.nthr-list:not([hidden])').map((x) => x.closest('[data-nkey]').dataset.nkey), more: $$('.nrest:not([hidden])').map((x) => x.closest('[data-nsec]').dataset.nsec) } : null;
+  NX._shown = e.id; NXP.need = {};
   const show = (k) => (F === 'all' || F === k) ? '' : ' hidden';
   const showMainCat = () => (F === 'catalysts' ? '' : ' hidden');
 
@@ -197,7 +306,7 @@ function pNarrative(soft) {
       ${sw}
       ${jump}
     </div>
-    <p class="mut nmeta">${esc(jstFull(e.generated_at))}</p><div id="nFresh">${!NX.sel ? nFreshness(e) : ''}</div>
+    <p class="mut nmeta">${esc(jstFull(e.generated_at))}</p><p class="mut npx-legend">${esc(XL('% next to a coin: how far it moved from the story\'s first X post to now (Hyperliquid perp price).', '% ข้างชื่อเหรียญ = ราคาขยับไปเท่าไหร่ตั้งแต่โพสต์แรกของข่าวบน X จนถึงตอนนี้ (ราคา perp บน Hyperliquid)'))}</p><div id="nFresh">${!NX.sel ? nFreshness(e) : ''}</div>
 
     <div class="nhero">
       <section class="nhero-top card">
@@ -218,10 +327,10 @@ function pNarrative(soft) {
 
     <div class="nbody">
       <div class="nmain">
-        <section class="card ncard nsec" data-nsec="rising"${show('rising')}><h3>${esc(T('nRising'))}</h3>${nNarrBlock(e.narratives, 'rising')}</section>
-        <section class="card ncard nsec" data-nsec="fading"${show('fading')}><h3>${esc(T('nFading'))}</h3>${nNarrBlock(e.narratives, 'fading')}</section>
-        <section class="card ncard nsec" data-nsec="macro"${show('macro')}><h3>${esc(T('nMacro'))}</h3>${e.macro.map((x) => nStory(x, 'item')).join('')}</section>
-        <section class="card ncard nsec" data-nsec="concerns"${show('concerns')}><h3>${esc(T('nConc'))}</h3>${e.concerns.map((x) => nStory(x, 'item')).join('')}</section>
+        <section class="card ncard nsec" data-nsec="rising"${show('rising')}><h3>${esc(T('nRising'))}</h3>${nNarrBlock(e.narratives, 'rising', e)}</section>
+        <section class="card ncard nsec" data-nsec="fading"${show('fading')}><h3>${esc(T('nFading'))}</h3>${nNarrBlock(e.narratives, 'fading', e)}</section>
+        <section class="card ncard nsec" data-nsec="macro"${show('macro')}><h3>${esc(T('nMacro'))}</h3>${e.macro.map((x, i) => nStory(x, 'item', e, 'macro', i)).join('')}</section>
+        <section class="card ncard nsec" data-nsec="concerns"${show('concerns')}><h3>${esc(T('nConc'))}</h3>${e.concerns.map((x, i) => nStory(x, 'item', e, 'concerns', i)).join('')}</section>
         <section class="card ncard nsec" data-nsec="catalysts"${showMainCat()}><h3>${esc(T('nCat'))}</h3>${cats}</section>
         <section class="card ncard nsec" data-nsec="posts"${show('posts')}><h3>${esc(T('nPosts'))}</h3>${posts}</section>
       </div>
@@ -252,6 +361,15 @@ function pNarrative(soft) {
     };
   });
   $$('[data-nsrc]').forEach((b) => { b.onclick = () => b.closest('.nsrc').classList.add('show'); });
+  $$('[data-nthr]').forEach((b) => { b.onclick = () => { const l = b.closest('[data-nstory]').querySelector('.nthr-list'), open = l.hidden; l.hidden = !open; b.setAttribute('aria-expanded', open); }; });
+  $$('[data-nthrall]').forEach((b) => { b.onclick = () => { b.closest('.nthr-list').classList.add('all'); b.closest('li').remove(); }; });
+  $$('[data-nted]').forEach((b) => { b.onclick = () => { const i = NX.d.editions.findIndex((d) => d.id === b.dataset.nted); if (i >= 0) { NX.sel = i; pNarrative(); scrollTo({ top: 0 }); } }; });
+  if (keep) {
+    keep.open.forEach((k) => { const n = document.querySelector(`.nit[data-nkey="${k}"]`); if (n) { n.classList.add('open'); const b = n.querySelector('[data-nexp]'); if (b) b.textContent = T('nHide'); } });
+    keep.thr.forEach((k) => { const n = document.querySelector(`.nit[data-nkey="${k}"] .nthr-list`); if (n) { n.hidden = false; n.previousElementSibling.querySelector('[data-nthr]').setAttribute('aria-expanded', 'true'); } });
+    keep.more.forEach((k) => { const b = document.querySelector(`.nmain [data-nsec="${k}"] [data-nmore]`); if (b) b.click(); });
+  }
+  nPaint(); nFetchPx();
   const filterChanged = NX._prevFilter !== F;
   NX._prevFilter = F;
   if (filterChanged && F !== 'all') {
