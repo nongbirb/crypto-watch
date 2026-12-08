@@ -1,6 +1,6 @@
 {
  "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
- "updated": "2026-12-07T00:39:00Z",
+ "updated": "2026-12-08T00:36:00Z",
  "events": [
   {
    "date": "2026-11-08",
@@ -638,6 +638,20 @@
    "note": "Lands the same day as the Fed decision, so expect a busy session.",
    "th_note": "ออกวันเดียวกับเฟด วันนั้นตลาดน่าจะผันผวนหนัก",
    "url": "https://www.bls.gov/schedule/news_release/cpi.htm"
+  },
+  {
+   "date": "2026-12-14",
+   "time": "09:00",
+   "type": "upgrade",
+   "tokens": [
+    "NEAR"
+   ],
+   "impact": "low",
+   "title": "NEAR protocol v89 voting starts (nearcore 2.15.0)",
+   "th_title": "NEAR เริ่มโหวตอัปเกรดโปรโตคอล v89 (nearcore 2.15.0)",
+   "note": "Validators must run nearcore 2.15.0 before voting starts at 00:00 UTC. If the vote passes in one epoch, the upgrade to protocol 89 follows 7–14 hours after that epoch ends. Adds external contract calls (NEP-667).",
+   "th_note": "validator ต้องอัปเป็น nearcore 2.15.0 ก่อนเริ่มโหวต 00:00 UTC ถ้าโหวตผ่านใน epoch เดียว อัปเกรดเป็นโปรโตคอล 89 จะเกิดหลังจบ epoch นั้นราว 7–14 ชม. เพิ่มฟีเจอร์ external contract call (NEP-667)",
+   "url": "https://github.com/near/nearcore/releases/tag/2.15.0"
   },
   {
    "date": "2026-12-16",
