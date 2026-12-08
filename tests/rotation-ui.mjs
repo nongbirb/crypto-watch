@@ -50,6 +50,7 @@ for (const [vp, nm] of [[{ width: 1280, height: 1000 }, 'desktop'], [{ width: 76
   ok(tip.txt.includes(who.s) && tip.chg === pct(who.chg) && tip.usd === pct(who.usd) && /\$[\d,.]+/.test(tip.px), `${tag} ${who.s} window: ${tip.chg} / ${tip.usd} = the file, price ${tip.px.replace(/\s+/g, ' ')}`);
   ok(!tip.cover, `${tag} the window does not cover the logo`);
   ok(tip.op.length >= 3 && tip.op.every((v, i) => i === 0 || v > tip.op[i - 1]) && Math.max(...tip.op) < 0.9 && Math.max(...tip.op) >= 0.6, `${tag} its tail: stronger towards today, never full (${tip.op.map((v) => v.toFixed(2)).join(' → ')})`);
+  await p.evaluate(() => render(true)); await p.waitForTimeout(200); ok(await p.evaluate((x) => !document.querySelector('#roTip').hidden && document.querySelector('#roTip').textContent.includes(x), who.s), `${tag} v91: the app's price refresh keeps the window open`);
   if (ph) { ok(tip.more, `${tag} the window has "More"`); await p.click('#roTip [data-romore]'); await p.waitForSelector('#roSheet:not([hidden]) .ro-det', { timeout: 5000 });
     const det = await p.$eval('#roSheet .ro-det', (d) => [...d.querySelectorAll('.ro-kv b.num')].map((x) => x.textContent)); ok(det.includes(pct(who.chg)), `${tag} "More" opens the sheet with the same numbers`); await p.click('#roSheet [data-rox]'); await p.waitForTimeout(300); }
   else { await p.mouse.move(2, 2); await p.waitForTimeout(200); ok(await p.evaluate(() => document.querySelector('#roTip').hidden), `${tag} the window goes away when the pointer leaves`);

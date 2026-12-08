@@ -5,7 +5,7 @@
 // coin prices; each chain's public RPC for its gas price. data/defimap.json. A run that cannot reach DefiLlama keeps the last good
 // file (the Action's check rejects a broken one); a gas price that cannot be read keeps the last one.
 import fs from 'node:fs';
-import { CHAINS, CHAIN_LIST, FAM_BASE, actions, tokens, paths, registry, packHist, unpackHist, SWAP_FEE, stepRisk, assetKind, famOf } from './defimap-lib.mjs';
+import { CHAINS, CHAIN_LIST, FAM_BASE, actions, tokens, paths, registry, packHist, unpackHist, SWAP_FEE, stepRisk, assetKind, famOf, addrKey } from './defimap-lib.mjs';
 const DAY = 864e5, HIST_DAYS = 180, HIST_BUDGET = 8 * 6e4, GAS_UNITS = 200000, SOL_FEE = 5e-5; // an approve + deposit on an EVM chain; a Solana transaction with a priority fee
 const RPC = { Monad: 'https://rpc3.monad.xyz', Ethereum: 'https://ethereum-rpc.publicnode.com', Hyperliquid: 'https://rpc.hyperliquid.xyz/evm' };
 const NATIVE_ADDR = { Monad: 'MON', Ethereum: 'ETH', Hyperliquid: 'HYPE', Solana: 'SOL' }; // the chain's own coin: an account balance, not a token contract
@@ -39,11 +39,19 @@ export async function histories(ids, now, prev, budget = HIST_BUDGET, fetchOne =
 }
 /* Each token's dollar price (DefiLlama coins: the contract on its chain, the chain's own coin by its CoinGecko id), for the builder's
    swap estimate. A token with no price stays without one (a dollar coin counts as $1 on the page). */
-async function prices(T) {
+/* each token's DefiLlama price. v91: a token with no known contract (most coins only seen in a pool's name) is matched by symbol to the
+   contracts the apps' own pools list (cand: chain -> address -> how many pools list it): DefiLlama's coin API returns each contract's
+   symbol, and the contract most pools use wins. That gives the token its address too (so a pasted wallet can read it). */
+export async function prices(T, cand = {}, fetchJSON = get) {
+  const up = (x) => String(x || '').toUpperCase().replace('₮', 'T'), ok = (v) => v && v.price > 0 && (v.confidence == null || v.confidence >= 0.8);
   const key = (c, t) => (t.native ? 'coingecko:' + CHAINS[c].cg : t.addr ? CHAINS[c].coins + ':' + t.addr : null), keys = [];
-  for (const c of CHAIN_LIST) for (const t of Object.values(T[c])) { const k = key(c, t); if (k && !keys.includes(k)) keys.push(k); }
-  const px = {}; for (let i = 0; i < keys.length; i += 60) { try { const r = await get('https://coins.llama.fi/prices/current/' + keys.slice(i, i + 60).join(',')); for (const [k, v] of Object.entries(r.coins || {})) if (v && v.price > 0 && (v.confidence == null || v.confidence >= 0.8)) px[k] = v.price; } catch (e) {} }
-  for (const c of CHAIN_LIST) for (const t of Object.values(T[c])) { const p = px[key(c, t)]; if (p != null) t.px = +p.toPrecision(6); }
+  for (const c of CHAIN_LIST) for (const t of Object.values(T[c] || {})) { const k = key(c, t); if (k && !keys.includes(k)) keys.push(k); }
+  const known = new Set(keys); for (const c of CHAIN_LIST) for (const a of Object.keys(cand[c] || {})) { const k = CHAINS[c].coins + ':' + a; if (!known.has(k) && !/^0x0{40}$/.test(a)) { keys.push(k); known.add(k); } }
+  const got = {}; for (let i = 0; i < keys.length; i += 60) { try { const r = await fetchJSON('https://coins.llama.fi/prices/current/' + keys.slice(i, i + 60).join(',')); for (const [k, v] of Object.entries(r.coins || {})) if (ok(v)) got[k] = v; } catch (e) {} }
+  for (const c of CHAIN_LIST) { const t = T[c] || {}, best = {};
+    for (const [a, n] of Object.entries(cand[c] || {})) { const v = got[CHAINS[c].coins + ':' + a], s = v && up(v.symbol); if (!s || !t[s] || t[s].addr || t[s].native) continue; if (!best[s] || n > best[s][1]) best[s] = [a, n]; }
+    for (const [s, [a]] of Object.entries(best)) t[s].addr = a;
+    for (const x of Object.values(t)) { const v = got[key(c, x)]; if (v) x.px = +v.price.toPrecision(6); } }
 }
 export async function build(now = Date.now(), prev = null, budget = HIST_BUDGET) {
   const [pools, lbRows, protos, lite] = await Promise.all([get('https://yields.llama.fi/pools'), get('https://yields.llama.fi/lendBorrow'), get('https://api.llama.fi/protocols'), get('https://api.llama.fi/lite/protocols2').catch(() => ({ parentProtocols: [] }))]);
@@ -53,7 +61,7 @@ export async function build(now = Date.now(), prev = null, budget = HIST_BUDGET)
   for (const pp of lite.parentProtocols || []) { const slug = String(pp.id).replace('parent#', ''), kids = protos.filter((p) => p.parentProtocol === pp.id); if (apps[slug] || !kids.length) continue; const best = kids.slice().sort((a, b) => (b.tvl || 0) - (a.tvl || 0))[0];
     cat[slug] = best.category; apps[slug] = { name: pp.name, cat: best.category, url: pp.url || null, logo: pp.logo || null, tvls: Object.fromEntries(CHAIN_LIST.map((c) => { const v = kids.reduce((s, k) => s + ((k.chainTvls || {})[CHAINS[c].llama] || 0), 0); return [c, v ? Math.round(v) : null]; })),
       listed: Math.min(...kids.map((k) => k.listedAt || Infinity)) || null, audited: kids.some((k) => +k.audits > 0 || (k.audit_links || []).length > 0), audit: kids.flatMap((k) => k.audit_links || [])[0] || null }; if (!isFinite(apps[slug].listed)) apps[slug].listed = null; }
-  const A = [], T = {}, PT = [];
+  const A = [], T = {}, PT = [], cand = {};
   for (const c of CHAIN_LIST) { const P = pools.data.filter((p) => p.chain === CHAINS[c].llama), a = actions(P, cat, lb, c), t = tokens(a);
     // an app holds at least what its own pools hold on this chain (DefiLlama's per-chain split can miss a parent's main product)
     const inPools = {}; for (const p of P) inPools[p.project] = (inPools[p.project] || 0) + (p.tvlUsd || 0);
@@ -65,9 +73,10 @@ export async function build(now = Date.now(), prev = null, budget = HIST_BUDGET)
     // v90 builder: every coin an app takes in or gives out is a token here (a stock, gold or other coin too), so a block can offer it
     for (const x of a) for (const sym of [...x.ins, x.out].filter(Boolean)) if (!t[sym]) t[sym] = { fam: famOf(sym, t), kind: assetKind(sym) || 'other' };
     for (const [addr, sym] of Object.entries(reg)) if (t[sym] && !t[sym].addr && !t[sym].native && !/^0x0{40}$/.test(addr)) t[sym].addr = addr;
+    const ids = new Set(a.map((x) => x.id)); cand[c] = {}; for (const p of P) if (ids.has(p.pool)) for (const u of p.underlyingTokens || []) { const k = addrKey(u); cand[c][k] = (cand[c][k] || 0) + 1; }
     A.push(...a); T[c] = t; PT.push(...paths(a, t, apps, now, c)); }
   for (const a of A) { const k = stepRisk(a, apps[a.app], now); a.rk = [+k.r.toFixed(2), k.why]; } // each app action's own risk, for the builder's blocks
-  await prices(T);
+  await prices(T, cand);
   PT.sort((a, b) => b.apy - a.apy);
   // every action is kept (v90: the builder offers each app that takes a coin); histories: the paths' steps first, then the rest
   const used = new Set(PT.flatMap((p) => p.steps.map((s) => s.id).filter(Boolean))), ids = [...used, ...A.map((a) => a.id).filter((id) => !used.has(id))], { hist, errs, info } = await histories(ids, now, prev, budget);
@@ -77,10 +86,12 @@ export async function build(now = Date.now(), prev = null, budget = HIST_BUDGET)
 }
 if (process.argv[1] && process.argv[1].endsWith('build_defimap.mjs')) {
   let prev = null; try { prev = JSON.parse(fs.readFileSync('data/defimap.json', 'utf8')); } catch (e) {}
+  if (prev && !prev.hist) try { prev.hist = JSON.parse(fs.readFileSync('data/defimap-hist.json', 'utf8')).hist; } catch (e) {} /* v91: histories are a file of their own */
   build(Date.now(), prev).then((o) => {
     const n = (c, f) => o.paths.filter((p) => p.chain === c && (!f || p.fam === f)).length;
     if (n('Monad') < 20 || n('Ethereum') < 50 || n('Solana') < 20 || n('Hyperliquid') < 10 || Object.keys(o.apps).length < 40) throw new Error(`too little: ${CHAIN_LIST.map((c) => c + ' ' + n(c)).join(', ')}, ${Object.keys(o.apps).length} apps`);
-    fs.mkdirSync('data', { recursive: true }); fs.writeFileSync('data/defimap.json.tmp', JSON.stringify(o) + '\n'); fs.renameSync('data/defimap.json.tmp', 'data/defimap.json');
+    fs.mkdirSync('data', { recursive: true }); const { hist, ...main } = o; /* the page loads the histories only to simulate (most of the bytes) */
+    for (const [f, v] of [['data/defimap-hist.json', { schema: 1, updated: o.updated, hist }], ['data/defimap.json', main]]) { fs.writeFileSync(f + '.tmp', JSON.stringify(v) + '\n'); fs.renameSync(f + '.tmp', f); }
     console.log(`defimap: ${o.actions.length} actions, ${o.paths.length} paths (${CHAIN_LIST.map((c) => c + ' ' + n(c)).join(', ')}), ${Object.keys(o.hist).length} histories (fetched ${o.histInfo.fetched}, kept ${o.histInfo.kept}, missing ${o.histInfo.missing}), errors ${Object.keys(o.errors).length}, tx $ ${JSON.stringify(o.costs.tx)}`);
   }).catch((e) => { console.error(e.message || e); process.exitCode = 1; });
 }

@@ -1,6 +1,6 @@
 name: defi map data
 # DeFi map page (v87, v88 four chains): what dollars, MON, ETH, BTC, HYPE and SOL can do on Monad, Ethereum, Hyperliquid and Solana, as
-# actions, tokens and paths with their risks, from DefiLlama yields (pools, lendBorrow, per-pool history), protocols and chain gas prices (scripts/build_defimap.mjs -> data/defimap.json). Keyless. heartbeat.yml
+# actions, tokens and paths with their risks, from DefiLlama yields (pools, lendBorrow, per-pool history), protocols and chain gas prices (scripts/build_defimap.mjs -> data/defimap.json, histories in data/defimap-hist.json). Keyless. heartbeat.yml
 # dispatches it too when GitHub skips the schedule.
 on:
   schedule: [{ cron: '13 2,8,14,20 * * *' }]
@@ -19,12 +19,12 @@ jobs:
         run: node scripts/build_defimap.mjs
       - name: Check (every chain has paths, dollars and MON, histories, gas, fresh)
         run: |
-          node -e "const d=require('./data/defimap.json'),n=(f)=>d.paths.filter(p=>p.fam===f).length,c=(x)=>d.paths.filter(p=>p.chain===x).length,age=(Date.now()-Date.parse(d.updated))/36e5;
-          if(d.schema!==2||d.chains.some(x=>c(x)<10||!(d.costs.tx[x]>=0))||n('MON')<1||n('USD')<50||Object.keys(d.hist).length<100||d.actions.length<300||d.actions.some(a=>!Array.isArray(a.rk))||d.chains.some(x=>!(d.tokens[x].USDC||{}).px)||age>1){console.error('defimap.json rejected',d.chains.map(x=>x+' '+c(x)).join(),n('MON'),n('USD'),age);process.exit(1)}console.log('ok',d.paths.length,'paths')"
+          node -e "const d=require('./data/defimap.json'),h=require('./data/defimap-hist.json'),n=(f)=>d.paths.filter(p=>p.fam===f).length,c=(x)=>d.paths.filter(p=>p.chain===x).length,age=(Date.now()-Date.parse(d.updated))/36e5;
+          if(d.schema!==2||d.chains.some(x=>c(x)<10||!(d.costs.tx[x]>=0))||n('MON')<1||n('USD')<50||d.hist||Object.keys(h.hist).length<100||h.updated!==d.updated||d.actions.length<300||d.actions.some(a=>!Array.isArray(a.rk))||d.chains.some(x=>!(d.tokens[x].USDC||{}).px)||age>1){console.error('defimap.json rejected',d.chains.map(x=>x+' '+c(x)).join(),n('MON'),n('USD'),age);process.exit(1)}console.log('ok',d.paths.length,'paths')"
       - name: Commit
         run: |
           git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/defimap.json
+          git add data/defimap.json data/defimap-hist.json
           git diff --cached --quiet && exit 0
           git commit -m "data: defi map (Actions)"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1
