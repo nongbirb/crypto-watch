@@ -46,7 +46,29 @@ const LXC = (() => {
   }
   /* candles from hourly OI rows when no venue's candles load: close only, so wicks are not known */
   const fromRows = (rows) => rows.slice(1).map((x, i) => { const o = rows[i].px; return { t: hourOf(x.t), o, h: Math.max(o, x.px), l: Math.min(o, x.px), c: x.px }; });
-  return { H1, hourOf, levels, grid, fromRows, spread, SPREAD };
+  /* v97 real positions: Hyperliquid snapshots (data/hlh/<COIN>.json) -> cells. snaps = [{ t, L: [[px, usd]], S: [[px, usd]] }] ascending.
+     A column shows the latest snapshot taken in or before its hour, up to CARRY hours old, less the levels a candle after the snapshot's
+     hour has reached (those positions were liquidated); `live` (the newest snapshot with the live re-read, already without reached
+     levels) replaces the last column. src[c] = the snapshot time a column shows (0: none). */
+  const CARRY = 16;
+  function gridSnaps(snaps, K, c0, c1, lo, hi, R, live) {
+    const W = c1 - c0, gL = new Float64Array(W * R), gS = new Float64Array(W * R), src = new Array(W).fill(0), sh = snaps.map((s) => Math.floor(s.t / H1) * H1);
+    const put = (a, g, c, keep) => a.forEach(([p, v]) => { if (p < lo || p >= hi || !keep(p)) return; g[c * R + Math.min(R - 1, Math.floor((hi - p) / (hi - lo) * R))] += v; });
+    let j = -1, mn = Infinity, mx = -Infinity;
+    for (let c = 0; c < c1; c++) {
+      while (j + 1 < snaps.length && sh[j + 1] <= K[c].t) { j++; mn = Infinity; mx = -Infinity; }
+      if (j >= 0 && K[c].t > sh[j]) { mn = Math.min(mn, K[c].l); mx = Math.max(mx, K[c].h); }
+      if (c < c0) continue;
+      if (live && c === c1 - 1) { put(live.L, gL, c - c0, () => true); put(live.S, gS, c - c0, () => true); src[c - c0] = live.t; continue; }
+      if (j < 0 || K[c].t - sh[j] > CARRY * H1) continue;
+      put(snaps[j].L, gL, c - c0, (p) => p < mn); put(snaps[j].S, gS, c - c0, (p) => p > mx); src[c - c0] = snaps[j].t;
+    }
+    return { gL, gS, W, R, c0, c1, lo, hi, src };
+  }
+  /* a data/hlh file -> snapshots at real prices (bin middle) */
+  const snapsOf = (h) => h.t.map((t, k) => { const m = h.m[k], at = (i) => m * (1 + (i + 0.5) * h.step / 100); return { t, L: h.L[k].map(([i, v]) => [at(i), v]), S: h.S[k].map(([i, v]) => [at(i), v]) }; });
+  const fname = (coin) => coin.replace(/[^A-Za-z0-9_-]/g, '_'); // as scripts/build_hl_hist.py
+  return { H1, hourOf, levels, grid, fromRows, spread, SPREAD, CARRY, gridSnaps, snapsOf, fname };
 })();
 if (typeof module !== 'undefined') module.exports = LXC;
 
@@ -58,7 +80,19 @@ const LXV = { // hourly candles, oldest first; the first venue of the coin that 
   hyperliquid: async (p, from) => (await getJSON('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'candleSnapshot', req: { coin: p, interval: '1h', startTime: from, endTime: Date.now() } }) }))
     .map((x) => ({ t: +x.t, o: +x.o, h: +x.h, l: +x.l, c: +x.c })) };
 const LXN = { binance: 'Binance', bybit: 'Bybit', okx: 'OKX', hyperliquid: 'Hyperliquid' };
-const LX = { sym: null, M: null, K: null, src: null, L: null, span: 72, ctr: 1, G: null, busy: false };
+const LX = { sym: null, M: null, K: null, src: null, L: null, span: 72, ctr: 1, G: null, busy: false, mode: 'est', R: null };
+/* v97 real mode: the coin's on-chain history, read once per coin; null when the file has none */
+async function lxReal() {
+  if (LX.R && LX.R.sym === LX.sym) return LX.R.snaps; const sym = LX.sym, coin = (LX.M.vs.find((v) => v.venue === 'hyperliquid') || {}).pair || sym;
+  let snaps = null; try { const h = await getJSON(`data/hlh/${LXC.fname(coin)}.json?t=${Math.floor(Date.now() / 6e5)}`); if (h && h.t && h.t.length) snaps = LXC.snapsOf(h); } catch (e) { /* none for this coin */ }
+  if (LX.sym === sym) LX.R = { sym, snaps }; return snaps;
+}
+/* the newest snapshot with the live re-read of the largest accounts and the live price (the On-chain map's own model) */
+function lxLive() {
+  const C = typeof HLQ !== 'undefined' && HLQ.cur; if (!C || C.sym !== LX.sym || typeof hlqModel !== 'function') return null;
+  const H = hlqModel(C.x, C.d, C.lastP || ((tokBySym(LX.sym) || {}).price), C.ext, C.live), md = (b) => (b.lo + b.hi) / 2, a = H.bands.filter((b) => !b.hit);
+  return { t: C.live ? C.live.at : Date.parse(C.d.updated), L: a.filter((b) => !b.s).map((b) => [md(b), b.v]), S: a.filter((b) => b.s).map((b) => [md(b), b.v]), live: !!C.live };
+}
 const LXSPAN = [[24, '1D'], [72, '3D'], [168, '7D']];
 /* viridis-like scale, dark (nothing) to bright (largest) */
 const LXLUT = (() => { const st = [[24, 12, 38], [68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]], out = [];
@@ -78,7 +112,7 @@ async function lxStart(t, M) {
   // the Estimated map uses the same wicks: each OI row learns its hour's high and low, so both maps drop the same swept levels
   if (src) { const byT = new Map(K.map((k) => [k.t, k])); rows.forEach((x) => { const k = byT.get(LXC.hourOf(x.t)); if (k) { x.lo = k.l; x.hi = k.h; } });
     if (M.reheat && $('#lvH')) { const H = M.reheat(); if (H) { M.heat = H; liqHeat($('#lvH'), H, M.agg); } } }
-  lxBuild(); lxShell(box); lxDraw();
+  lxBuild(); LX.mode = 'est'; if (S.lxMode === 'real' && await lxReal()) LX.mode = 'real'; if (S.lvM !== M || S.sel !== t.symbol) return; lxShell(box); lxDraw();
 }
 function lxBuild() { const M = LX.M; LX.L = LXC.levels(M.agg || [], LX.K, LXC.spread(levMix(M.vs || [])), lxLsAt(M.lsV)); }
 /* live price: the current hour's candle moves with it, and levels it reaches close */
@@ -86,15 +120,21 @@ function lxTick(price) {
   if (!LX.K || !LX.K.length || !(price > 0) || S.sel !== LX.sym) return;
   const h = LXC.hourOf(Date.now() + 1), K = LX.K, last = K[K.length - 1];
   if (h > last.t) K.push({ t: h, o: last.c, h: price, l: price, c: price }); else { last.h = Math.max(last.h, price); last.l = Math.min(last.l, price); last.c = price; }
-  lxBuild(); if (S.lvTab === 'heat' || !S.lvTab) lxDraw();
+  lxBuild(); if (S.lvTab === 'heat' || !S.lvTab) lxDraw(); // real mode: the last column re-reads the live On-chain model too
 }
 function lxShell(box) {
   const btn = LXSPAN.map(([h, l]) => `<button type="button" class="lx-sp${LX.span === h ? ' on' : ''}" data-lxspan="${h}" aria-pressed="${LX.span === h}">${l}</button>`).join('');
-  box.innerHTML = `<div class="lx-bar"><div class="lx-spans" role="group" aria-label="${esc(X('Time range', 'ช่วงเวลา'))}">${btn}</div>
+  const mb = [['est', X('Model · 4 venues', 'ประมาณการ 4 กระดาน')], ['real', X('Real · Hyperliquid', 'พอร์ตจริง Hyperliquid')]].map(([k, l]) => `<button type="button" class="lx-sp${LX.mode === k ? ' on' : ''}" data-lxmode="${k}" aria-pressed="${LX.mode === k}">${esc(l)}</button>`).join('');
+  box.innerHTML = `<div class="lx-bar"><div class="lx-spans lx-modes" role="group" aria-label="${esc(X('Source', 'ที่มา'))}">${mb}</div><div class="lx-spans" role="group" aria-label="${esc(X('Time range', 'ช่วงเวลา'))}">${btn}</div>
       <label class="lx-ctr"><span>${esc(X('Contrast', 'ความเข้ม'))}</span><input type="range" min="0.2" max="3" step="0.1" value="${LX.ctr}" data-lxctr aria-label="${esc(X('Contrast', 'ความเข้ม'))}"></label></div>
     <div class="lx-wrap" data-lxwrap><canvas class="lx-cv" data-lxcv role="img" aria-label="${esc(X('Liquidation heatmap: price over time, brighter where more would be liquidated', 'Liquidation heatmap: ราคาตามเวลา สีสว่างคือจุดที่จะโดนล้างมาก'))}"></canvas><div class="lx-tip" data-lxtip hidden></div></div>
     <div class="lx-leg"><span class="mut">${esc(X('Less', 'น้อย'))}</span><i class="lx-grad"></i><span class="mut" data-lxmax></span><span class="mut" data-lxsrc></span></div>`;
-  box.querySelector('.lx-spans').addEventListener('click', (e) => { const x = e.target.closest('[data-lxspan]'); if (!x) return; LX.span = +x.dataset.lxspan;
+  box.querySelector('.lx-modes').addEventListener('click', async (e) => { const x = e.target.closest('[data-lxmode]'); if (!x || LX.busy) return; const k = x.dataset.lxmode;
+    const set = (m) => { LX.mode = S.lxMode = m; box.querySelectorAll('[data-lxmode]').forEach((b) => { const on = b.dataset.lxmode === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); };
+    if (k === 'real') { LX.busy = true; x.classList.add('wait'); const s = await lxReal(); LX.busy = false; x.classList.remove('wait');
+      if (!s) { const n = box.querySelector('[data-lxsrc]'); if (n) n.textContent = X('· no real Hyperliquid data for this coin', '· เหรียญนี้ไม่มีข้อมูลพอร์ตจริงบน Hyperliquid'); x.disabled = true; return; } }
+    set(k); box.querySelector('[data-lxtip]').hidden = true; lxDraw(); });
+  box.querySelector('.lx-spans:not(.lx-modes)').addEventListener('click', (e) => { const x = e.target.closest('[data-lxspan]'); if (!x) return; LX.span = +x.dataset.lxspan;
     box.querySelectorAll('[data-lxspan]').forEach((b) => { const on = +b.dataset.lxspan === LX.span; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); lxDraw(); });
   box.querySelector('[data-lxctr]').addEventListener('input', (e) => { LX.ctr = +e.target.value; lxDraw(); });
   const cv = box.querySelector('[data-lxcv]'), tip = box.querySelector('[data-lxtip]');
@@ -104,7 +144,9 @@ function lxShell(box) {
     const pLo = G.hi - (row + 1) * (G.hi - G.lo) / G.R, pHi = G.hi - row * (G.hi - G.lo) / G.R, vl = G.gL[i], vs = G.gS[i];
     tip.innerHTML = `<b>${esc(new Date(k.t).toLocaleString(loc(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</b><br>${esc(X('Price', 'ราคา'))} ${px(pLo)}–${px(pHi)}<br>`
       + (vl > 0 ? `<span class="l">${esc(X('Longs liquidated here', 'Long โดนล้างตรงนี้'))} ≈ ${big(vl)}</span><br>` : '') + (vs > 0 ? `<span class="s">${esc(X('Shorts liquidated here', 'Short โดนล้างตรงนี้'))} ≈ ${big(vs)}</span><br>` : '')
-      + (vl > 0 || vs > 0 ? '' : `<span class="mut">${esc(X('No estimated level', 'ไม่มีระดับที่ประมาณได้'))}</span><br>`) + `<span class="mut">O ${px(k.o)} H ${px(k.h)} L ${px(k.l)} C ${px(k.c)}</span>`;
+      + (vl > 0 || vs > 0 ? '' : `<span class="mut">${esc(G.src ? (G.src[c] ? X('No open position here', 'ไม่มีสถานะที่ราคานี้') : X('No snapshot for this hour', 'ไม่มีรอบเก็บข้อมูลช่วงนี้')) : X('No estimated level', 'ไม่มีระดับที่ประมาณได้'))}</span><br>`)
+      + (G.src && G.src[c] ? `<span class="mut">${esc(c === G.W - 1 && G.live ? X('Live: latest snapshot + largest accounts re-read', 'สด: รอบล่าสุด + บัญชีใหญ่อ่านใหม่') : X(`Snapshot ${new Date(G.src[c]).toLocaleString(loc(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`, `ข้อมูลรอบ ${new Date(G.src[c]).toLocaleString(loc(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`))}</span><br>` : '')
+      + `<span class="mut">O ${px(k.o)} H ${px(k.h)} L ${px(k.l)} C ${px(k.c)}</span>`;
     tip.hidden = false; tip.dataset.lxc = G.c0 + c; tip.dataset.lxr = row;
     const tw = tip.offsetWidth, th = tip.offsetHeight; tip.style.left = Math.max(0, Math.min(r.width - tw, x + 12 > r.width - tw ? x - tw - 12 : x + 12)) + 'px'; tip.style.top = Math.max(0, Math.min(r.height - th, y - th - 10 < 0 ? y + 14 : y - th - 10)) + 'px'; };
   cv.addEventListener('pointermove', hover); cv.addEventListener('pointerdown', hover);
@@ -117,7 +159,8 @@ function lxDraw() {
   cv.width = Math.round(Wpx * dpr); cv.height = Math.round(ph0 * dpr); cv.style.height = ph0 + 'px'; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Wpx, ph0);
   const K = LX.K, n = K.length, c1 = n, c0 = Math.max(0, n - LX.span), V = K.slice(c0, c1), live = (tokBySym(LX.sym) || {}).price || V[V.length - 1].c;
   let lo = Math.min(...V.map((k) => k.l), live), hi = Math.max(...V.map((k) => k.h), live); const pad = Math.max((hi - lo) * 0.2, live * 0.025); lo -= pad; hi += pad;
-  const R = Math.max(60, Math.round(ph / 3)), G = LXC.grid(LX.L, c0, c1, lo, hi, R); Object.assign(G, { pw, ph, top });
+  const real = LX.mode === 'real' && LX.R && LX.R.sym === LX.sym && LX.R.snaps, lv = real ? lxLive() : null;
+  const R = Math.max(60, Math.round(ph / 3)), G = real ? LXC.gridSnaps(real, K, c0, c1, lo, hi, R, lv) : LXC.grid(LX.L, c0, c1, lo, hi, R); Object.assign(G, { pw, ph, top, live: !!(lv && lv.live) });
   const sums = []; for (let i = 0; i < G.gL.length; i++) { const v = G.gL[i] + G.gS[i]; if (v > 0) sums.push(v); } sums.sort((a, b) => a - b);
   const q = sums.length ? sums[Math.min(sums.length - 1, Math.floor(sums.length * 0.9))] : 1, ref = q * LX.ctr; // brightest from the top 10 % of cells up; the slider moves it
   // cells: one pixel per cell, scaled up without smoothing
@@ -143,6 +186,7 @@ function lxDraw() {
     g.fillRect(x, top + ph, 1, 4); g.fillText(s, x + 3, ph0 - 5); });
   LX.G = G;
   const mx = box.querySelector('[data-lxmax]'); if (mx) mx.textContent = X(`More (${big(ref)}+ in a cell)`, `มาก (ช่องละ ${big(ref)} ขึ้นไป)`);
-  const sr = box.querySelector('[data-lxsrc]'); if (sr) sr.textContent = LX.src ? X(`· candles: ${LXN[LX.src]} 1h`, `· แท่งเทียน: ${LXN[LX.src]} 1 ชม.`) : X('· hourly closes (no candles loaded)', '· ราคาปิดรายชั่วโมง (ดึงแท่งเทียนไม่ได้)');
+  const sr = box.querySelector('[data-lxsrc]'); if (sr) sr.textContent = (real ? X(`· real positions of the largest 5,000 Hyperliquid accounts, ${real.length} hourly snapshots`, `· พอร์ตจริง 5,000 บัญชีใหญ่สุดบน Hyperliquid ${real.length} รอบ`) : '')
+    + (LX.src ? X(` · candles: ${LXN[LX.src]} 1h`, ` · แท่งเทียน: ${LXN[LX.src]} 1 ชม.`) : X(' · hourly closes (no candles loaded)', ' · ราคาปิดรายชั่วโมง (ดึงแท่งเทียนไม่ได้)'));
 }
 let lxRz; if (typeof window !== 'undefined') window.addEventListener('resize', () => { clearTimeout(lxRz); lxRz = setTimeout(lxDraw, 150); });
