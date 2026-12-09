@@ -41,6 +41,16 @@ async function open(w, lang) {
   const lt = await p.evaluate(() => { const K = LX.K, last = K[K.length - 1], v = Math.min(...K.slice(-2).map((k) => k.l)) * 0.98; lvTick.at = 0; tokBySym('BTC').price = v; S.live.onTick(v);
     const L = LX.L.lv.filter((l) => !l.s && l.e === Infinity), n2 = LX.K.length; return { v, low: LX.K[n2 - 1].l, c: LX.K[n2 - 1].c, aliveAbove: L.filter((l) => l.px >= v).length, closedNow: LX.L.lv.filter((l) => !l.s && l.e === n2 - 1).length }; });
   ok(lt.low === lt.v && lt.c === lt.v && lt.aliveAbove === 0, `live tick: the current candle low is the live price; no long level above it stays open (${lt.closedNow} closed this hour)`);
+  // v97 real positions (data/hlh): the source toggle, filled hours, the snapshot in the tooltip, kept for the next coin
+  await p.click('[data-lxspan="72"]'); await p.click('[data-lxmode="real"]'); await p.waitForFunction(() => LX.mode === 'real' && LX.G && LX.G.src, null, { timeout: 30000 });
+  const rm = await p.evaluate(() => ({ n: LX.R.snaps.length, filled: LX.G.src.filter(Boolean).length, W: LX.G.W, txt: document.querySelector('[data-lxsrc]').textContent, pressed: document.querySelector('[data-lxmode="real"]').getAttribute('aria-pressed'),
+    cells: (() => { let k = 0; for (let i = 0; i < LX.G.gL.length; i++) if (LX.G.gL[i] + LX.G.gS[i] > 0) k++; return k; })() }));
+  ok(rm.n > 0 && rm.filled > 0 && rm.cells > 0 && rm.pressed === 'true' && /real positions of the largest 5,000 Hyperliquid accounts, \d+ hourly snapshots/.test(rm.txt), `real mode: ${rm.n} snapshots, ${rm.filled} of ${rm.W} hours filled, ${rm.cells} cells (${rm.txt})`);
+  const tg2 = await p.evaluate(() => { const G = LX.G; for (let c = G.W - 2; c >= 0; c--) for (let r = 0; r < G.R; r++) if (G.gL[c * G.R + r] + G.gS[c * G.R + r] > 0) { const cv = document.querySelector('[data-lxcv]'); cv.scrollIntoView({ block: 'center' }); const R = cv.getBoundingClientRect(); return { x: R.left + (c + 0.5) * G.pw / G.W, y: R.top + G.top + (r + 0.5) * G.ph / G.R }; } return null; });
+  await p.mouse.move(tg2.x, tg2.y); await p.waitForTimeout(150); const t2 = await p.evaluate(() => document.querySelector('[data-lxtip]').innerText);
+  ok(/Snapshot [A-Z][a-z]{2} \d+/.test(t2) && /liquidated here ≈ \$/.test(t2), `real tooltip names its snapshot: ${t2.replace(/\n/g, ' · ')}`);
+  await p.click('.chips [data-sel="ETH"]').catch(() => p.evaluate(() => { location.hash = '#/markets/ETH'; })); await p.waitForFunction(() => LX.sym === 'ETH' && LX.G && document.querySelector('[data-lxmode="real"]'), null, { timeout: 90000 });
+  ok(await p.evaluate(() => LX.mode === 'real' && LX.R.sym === 'ETH' && document.querySelector('[data-lxmode="real"]').getAttribute('aria-pressed') === 'true'), 'the source choice is kept for the next coin');
   ok(!errs.length, `no page errors ${errs[0] || ''}`); await c.close(); }
 // 2) phone TH
 { const { c, p, errs } = await open(390, 'th');
@@ -51,4 +61,4 @@ async function open(w, lang) {
   ok(await p.evaluate(() => !document.querySelector('[data-lxtip]').hidden && /ราคา \$/.test(document.querySelector('[data-lxtip]').innerText)), 'tap shows the tooltip in Thai');
   ok(!errs.length, `no page errors ${errs[0] || ''}`); await c.close(); }
 await b.close();
-console.log(`PASS liqheat-ui: ${n} checks (first tab, candles, spans, contrast, tooltip, live tick, Estimated wicks, phone TH)`);
+console.log(`PASS liqheat-ui: ${n} checks (first tab, candles, spans, contrast, tooltip, live tick, Estimated wicks, real positions, phone TH)`);

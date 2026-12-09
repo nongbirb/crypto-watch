@@ -37,3 +37,28 @@ The candles are hourly, from the first of the coin's venues that answers: Binanc
 It is a model, not real positions. Numbers will not match other sites: each uses its own leverage assumptions and venues.
 
 Tests: `tests/liqheat-core.mjs` (levels, sweeping, OI decrease, account split, range, spread, fallback candles), `tests/liqheat-ui.mjs` (first tab, spans, contrast, tooltip, live tick, Estimated wicks, phone TH), and the tab checks in `tests/leverage-ui.mjs`.
+
+## v97: real positions (Hyperliquid)
+
+The Heatmap has a source switch: "Model · 4 venues" (above) or "Real · Hyperliquid". The choice is kept when you change coin.
+
+**Data.** "Real · Hyperliquid" draws the actual liquidation prices of the largest 5,000 Hyperliquid accounts, hour by hour.
+
+- `scripts/build_hl_hist.py` runs after each hourly `hl_liq.yml` build. It appends that snapshot of `data/hlliq.json` to `data/hlh/<COIN>.json`.
+- Each file is one coin, the last 7 days, one snapshot per hour. A later run in the same hour replaces it.
+- Each snapshot stores the mark and the long / short bins as [i, usd], with i in 0.5 % steps from that mark. USD is rounded to 3 significant figures, and bins under $1,000 are dropped.
+- About 600 KB for all coins.
+- `--backfill` rebuilds the files from every version of `data/hlliq.json` in git over the last 7 days. This seeded the history at release: 40 BTC snapshots, sparse before Dec 7, when the build ran only a few times a day.
+
+**Drawing.**
+
+- A column shows the latest snapshot taken in or before its hour, for up to 16 hours.
+- In carried hours, the levels a later candle reached are removed, because those positions were liquidated.
+- Hours with no snapshot in reach are left dark, and the tooltip says so.
+- The last column is the On-chain map's own live model: the latest snapshot, the live re-read of the largest accounts, and the live price.
+- Bins are drawn at the middle of their 0.5 % band. They step with each snapshot's mark, so lines look slightly jagged; this is the data's resolution.
+
+Tests:
+
+- `tests/hlh-core.mjs`: the script on fixtures (append, same-hour replace, skip older, rounding, drop small bins, remove stale coins), plus the grid (carry, sweep, live column, carry limit, band middle, file names).
+- `tests/liqheat-ui.mjs`: real mode.
