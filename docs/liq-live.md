@@ -42,3 +42,19 @@ Measured on 2026-12-08:
   - the "both" reading;
   - an old snapshot;
   - a far cluster inside the chart range.
+
+## v95: total liquidated if price reaches a level
+
+Under both maps (On-chain and Estimated), a line reads the total that would be liquidated on the way to a price:
+
+- By default, the totals to each side's largest cluster.
+- Pointing at the map (or tapping on a phone) reads any price: a guide line marks it, and it is kept across the 2 s redraws.
+- With a mouse, leaving the map restores the default. A tap keeps its reading.
+
+How it is computed:
+
+- Going up counts shorts above the price; going down counts longs below it.
+- A band crossed in part counts in proportion.
+- On the On-chain map, levels already reached (faded) are left out, the same as the chips. The total to ±5% equals the "within 5%" chips.
+
+Tests: `tests/hlliq-ui.mjs`, the L1 checks in section 1.

@@ -26,6 +26,7 @@ async function open(w, lang) {
   await c.route('https://api.bybit.com/v5/market/recent-trade*', (r) => J(r, { result: { list: [{ execId: 'b1', time: String(Date.now() - 90e3), price: '100', size: '500', side: 'Buy' }] } }));
   await c.route('https://www.okx.com/api/v5/public/instruments*', (r) => J(r, { data: [{ ctVal: '0.01', lever: '100' }] }));
   await c.route('https://www.okx.com/api/v5/market/books-full*', (r) => J(r, { data: [{ bids: [['99.8', '1000', '0', '3']], asks: [['100.2', '1000', '0', '2']] }] }));
+  await c.route('https://www.okx.com/api/v5/public/liquidation-orders*', (r) => J(r, { data: [{ instId: 'BTC-USDT-SWAP', details: [{ bkPx: '100', sz: '5000', posSide: 'long', side: 'sell', ts: String(Date.now() - 20 * 60e3) }] }] }));
   await c.route('https://www.okx.com/api/v5/market/trades*', (r) => J(r, { data: [{ tradeId: '5', ts: String(Date.now() - 60e3), px: '100', sz: '10000', side: 'sell' }] }));
   await c.route('https://api.hyperliquid.xyz/info', (r) => { const q = JSON.parse(r.request().postData() || '{}');
     if (q.type === 'l2Book') return J(r, { coin: q.coin, levels: [[{ px: '99.7', sz: '10', n: 1 }], [{ px: '100.3', sz: '10', n: 1 }]] });
@@ -40,7 +41,13 @@ const push = (p) => p.evaluate(() => { const now = Date.now();
   window.__push('fstream', { stream: 'btcusdt@aggTrade', data: { e: 'aggTrade', a: 2, p: '100', q: '200', m: true, T: now - 1e3 } });  // sell $20,000, combined-stream frame
   window.__push('okx', { arg: { channel: 'trades', instId: 'BTC-USDT-SWAP' }, data: [{ tradeId: '5', ts: String(now - 60e3), px: '100', sz: '10000', side: 'sell' }, { tradeId: '6', ts: String(now - 1e3), px: '100', sz: '3000', side: 'buy' }] }); // buy $3,000
   window.__push('hyperliquid', { channel: 'trades', data: [{ coin: 'BTC', tid: 9, time: now - 1e3, px: '100', sz: '40', side: 'A' }] }); // sell $4,000
-  window.__push('/v5/public/linear', { topic: 'publicTrade.BTCUSDT', data: [{ i: 'b2', T: now - 1e3, p: '100', v: '100', S: 'Sell' }] }); }); // sell $10,000
+  window.__push('/v5/public/linear', { topic: 'publicTrade.BTCUSDT', data: [{ i: 'b2', T: now - 1e3, p: '100', v: '100', S: 'Sell' }] }); // sell $10,000
+  // v95 liquidations: Binance long $30,000 (another coin ignored), Bybit short $12,000 (S Sell), OKX one-way buy = short $800 (ETH ignored)
+  window.__push('fstream', { stream: '!forceOrder@arr', data: { e: 'forceOrder', o: { s: 'BTCUSDT', S: 'SELL', q: '300', p: '99', ap: '100', z: '300', T: now - 200 } } });
+  window.__push('fstream', { stream: '!forceOrder@arr', data: { e: 'forceOrder', o: { s: 'ETHUSDT', S: 'SELL', q: '300', p: '99', ap: '100', z: '300', T: now - 200 } } });
+  window.__push('/v5/public/linear', { topic: 'allLiquidation.BTCUSDT', data: [{ T: now - 200, s: 'BTCUSDT', S: 'Sell', v: '120', p: '100' }] });
+  window.__push('okx', { arg: { channel: 'liquidation-orders', instType: 'SWAP' }, data: [{ instId: 'ETH-USDT-SWAP', details: [{ bkPx: '100', sz: '9', posSide: 'net', side: 'sell', ts: String(now - 200) }] },
+    { instId: 'BTC-USDT-SWAP', details: [{ bkPx: '100', sz: '800', posSide: 'net', side: 'buy', ts: String(now - 200) }] }] }); });
 
 // 1) desktop TH: lazy load, subscriptions, merged trades, windows, book pressure, walls, venues, teardown
 { const { c, p, errs } = await open(1280, 'th');
@@ -48,9 +55,9 @@ const push = (p) => p.evaluate(() => { const now = Date.now();
   await p.click('[data-tab="flow"]'); await p.waitForSelector('#ofBox [data-ofread]', { timeout: 30000 });
   await p.waitForFunction(() => OF.tr.length >= 3 && Object.values(OF.V).every((v) => v.state === 'ok'), null, { timeout: 30000 });
   const sub = await p.evaluate(() => window.__flow().map((s) => [s.url, s.sent[0] || '']));
-  ok(sub.some(([u]) => u === 'wss://fstream.binance.com/market/stream?streams=btcusdt@aggTrade'), 'Binance: USDⓈ-M aggTrade on the /market endpoint');
-  ok(sub.some(([u, s]) => u.includes('/v5/public/linear') && s === '{"op":"subscribe","args":["publicTrade.BTCUSDT"]}'), 'Bybit: linear publicTrade');
-  ok(sub.some(([u, s]) => u.includes('okx') && JSON.parse(s).args[0].channel === 'trades' && JSON.parse(s).args[0].instId === 'BTC-USDT-SWAP'), 'OKX: swap trades');
+  ok(sub.some(([u]) => u === 'wss://fstream.binance.com/market/stream?streams=btcusdt@aggTrade/!forceOrder@arr'), 'Binance: USDⓈ-M aggTrade and liquidations on the /market endpoint');
+  ok(sub.some(([u, s]) => u.includes('/v5/public/linear') && s === '{"op":"subscribe","args":["publicTrade.BTCUSDT","allLiquidation.BTCUSDT"]}'), 'Bybit: linear publicTrade and allLiquidation');
+  ok(sub.some(([u, s]) => u.includes('okx') && JSON.parse(s).args[0].channel === 'trades' && JSON.parse(s).args[0].instId === 'BTC-USDT-SWAP' && JSON.parse(s).args[1].channel === 'liquidation-orders'), 'OKX: swap trades and liquidation orders');
   ok(sub.some(([u, s]) => u.includes('hyperliquid') && JSON.parse(s).subscription.type === 'trades' && JSON.parse(s).subscription.coin === 'BTC'), 'Hyperliquid: trades');
   await push(p); await p.waitForTimeout(1500);
   const r = await p.evaluate(() => { const q = (s) => document.querySelector(s), t = (s) => (q(s) || {}).textContent || '';
@@ -65,6 +72,16 @@ const push = (p) => p.evaluate(() => { const now = Date.now();
   ok(r.big === 5, `large trades: $10k floor with few trades -> 5 rows (${r.big})`);
   ok(/ดึงไม่ได้/.test(r.bybit) && r.okx.includes('$998'), `venues: Bybit book failed is named; OKX bids ±1% $998 (${r.okx.replace(/\s+/g, ' ')})`);
   ok(Object.values(r.chip).every((s) => s === 'ok'), `every feed has sent trades (${JSON.stringify(r.chip)})`);
+  // v95 liquidations and cost to trade
+  const l = await p.evaluate(() => { const t = (s) => (document.querySelector(s) || {}).textContent || '', c = (k, v) => document.querySelector(`[data-ofcost="${k}"] [data-ofc="${v}"]`);
+    return { w1: t('[data-oflq="60"]'), rows: [...document.querySelectorAll('[data-oflqr]')].map((x) => x.textContent.replace(/\s+/g, ' ')), read: t('[data-ofread]'),
+      cols: [...document.querySelectorAll('.of-cost thead th')].map((x) => x.textContent), b10: [c('10k-buy', 'binance').textContent, c('10k-buy', 'binance').classList.contains('best')], s10: c('10k-sell', 'binance').textContent, o10: c('10k-buy', 'okx').textContent }; });
+  ok(l.w1.includes('$42,800') && l.w1.includes('Long $30,000') && l.w1.includes('Short $12,800'), `1 min: Binance long $30,000 + Bybit short $12,000 + OKX short $800; other coins ignored (${l.w1.replace(/\s+/g, ' ')})`);
+  ok(l.rows.length === 4 && /Long โดนล้าง/.test(l.rows[3]) && l.rows[3].includes('$5,000'), `list: 3 live + OKX's read-back one 20 min ago, not in the windows (${l.rows.length})`);
+  ok(/โดนล้าง 15 นาทีล่าสุด เก็บได้ \d+ วินาที: ฝั่ง Long มากกว่า \(\$30,000 เทียบ Short \$12,800\)/.test(l.read), `reading: ${l.read}`);
+  ok(l.cols.join('|') === 'กดทันที|Binance|OKX|Hyperliquid', `cost table: venues with a book (Bybit's failed) ${l.cols.join('|')}`);
+  ok(l.b10[0] === '0.600%' && l.b10[1], `buy $10k on Binance: the $30k ask at 100.6 -> 0.600 %, cheapest (${l.b10})`);
+  ok(l.s10 === 'ไม่พอ' && l.o10 === 'ไม่พอ', `sell $10k on Binance ($9,990 of bids) and buy on OKX ($1,002): too thin (${l.s10}, ${l.o10})`);
   // another coin: its feeds replace BTC's; leaving the coin page stops every feed
   await p.click('.chips [data-sel="ETH"]'); await p.waitForTimeout(1600);
   const z = await p.evaluate(() => { const f = window.__flow(), btc = (s) => /btc/i.test(s.url + s.sent.join(' ')); return { btc: f.filter(btc).length, eth: f.filter((s) => !btc(s)).length, sym: OF.sym }; });
@@ -79,7 +96,7 @@ const push = (p) => p.evaluate(() => { const now = Date.now();
   await p.waitForFunction(() => OF.tr.length >= 3, null, { timeout: 30000 }); await p.waitForTimeout(1300);
   const r = await p.evaluate(() => ({ hl: document.querySelector('[data-ofv="hyperliquid"]').dataset.ofst, since: ofSince(), now: Date.now(), ow: document.documentElement.scrollWidth - innerWidth,
     tab: document.querySelector('[data-tab="flow"]').textContent.trim(), h: [...document.querySelectorAll('.of-h')].map((x) => x.textContent) }));
-  ok(r.tab === 'Order flow' && /Taker flow/.test(r.h[0]) && /Order book pressure/.test(r.h[1]), `EN labels (${r.tab})`);
+  ok(r.tab === 'Order flow' && /Taker flow/.test(r.h[0]) && /Liquidations/.test(r.h[1]) && /Order book pressure/.test(r.h[2]) && /Cost to trade now/.test(r.h[3]), `EN labels (${r.h.map((x) => x.split(' ')[0]).join(', ')})`);
   ok(r.hl === 'idle' && r.now - r.since >= 50e3, `Hyperliquid connected but silent: shown idle, windows start from the others' read-back trades (${Math.round((r.now - r.since) / 1e3)} s seen)`);
   ok(r.ow <= 0, `phone: no sideways scroll (${r.ow})`);
   ok(!errs.length, `no page errors ${errs[0] || ''}`); await c.close(); }

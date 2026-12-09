@@ -46,4 +46,19 @@ const near = (a, b) => Math.abs(a - b) < 1e-6;
   const P = O.cvd(tr, now, 900e3, 10e3, now - 30e3);
   ok(P.length === 3 && P.map((p) => p.c).join() === '10,0,3', `three steps: +10, then -10, then +3 (${P.map((p) => p.c)})`);
   ok(near(P[1].px, (102 * 4 + 101 * 6) / 10), `volume-weighted price per step (${P[1].px})`); }
+// 7) v95 cost to trade now: walk the levels best-first, average fill vs mid; out of levels -> null; a grouped snapshot is approx
+{ const asks = [[101, 1010], [102, 10200]], bids = [[99, 990], [98, 9800]];
+  const b = O.cost(asks, 100, 1010 + 5100, true), want = ((1010 + 5100) / (10 + 50) / 100 - 1) * 100;
+  ok(near(b, want), `buy $6,110: 10 @ 101 + 50 @ 102 -> avg ${(6110 / 60).toFixed(3)}, ${b.toFixed(4)} % above mid`);
+  ok(near(O.cost(bids, 100, 990, false), 1), 'sell $990 at 99 -> 1 % below mid');
+  ok(O.cost(asks, 100, 2e4, true) === null, 'larger than the levels -> null (shown as "too thin")');
+  const V = { mid: 100, books: [{ lim: 20, bids, asks: [[100.5, 100]] }, { lim: 20, bids, asks: [[101, 1e6]] }] };
+  const a = O.vcost(V, 1e4, true); ok(a.approx && near(a.slip, 1), `the fine book is too thin, the grouped one is used and marked approx (${JSON.stringify(a)})`);
+  ok(O.vcost(V, 500, false).approx === false && O.vcost({ mid: 100, books: [{ lim: 20, bids: [], asks: [] }] }, 10, true).slip === null, 'fine book used when deep enough; empty -> slip null'); }
+
+// 8) v95 live liquidations: counted from since (when every liquidation feed was open), longs and shorts apart
+{ const now = 1e6, lq = [{ t: now - 5e3, usd: 30, long: true }, { t: now - 2e3, usd: 12, long: false }, { t: now - 100e3, usd: 7, long: true }, { t: now - 400e3, usd: 99, long: false }];
+  const a = O.liq(lq, now, 60e3, now - 300e3), c = O.liq(lq, now, 900e3, now - 300e3);
+  ok(a.long === 30 && a.short === 12 && a.n === 2 && a.full, `1 min: longs ${a.long}, shorts ${a.short}`);
+  ok(c.long === 37 && c.short === 12 && !c.full && c.seen === 300e3, `15 min seen 5 min: the one before since is left out (${c.long}/${c.short}, seen ${c.seen / 1e3} s)`); }
 console.log(`PASS flow-core: ${n} checks`);

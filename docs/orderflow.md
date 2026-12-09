@@ -57,3 +57,32 @@ Binance and Bybit refuse the build container (HTTP 451 / 403). They are covered 
   - windows, book pressure, walls and venues;
   - teardown when the coin changes or the page is left;
   - phone EN.
+
+## v95 additions
+
+### Cost to trade now
+
+For $10k, $100k and $1M, buy and sell, on each venue whose book was read: the average fill of a market order of that size, walking the venue's book from the best price, as a % away from that venue's own mid (half the spread plus the depth it eats).
+
+- Each venue uses its finest snapshot that is deep enough. When only a Hyperliquid grouped snapshot (4 or 3 significant figures) is deep enough, the number is marked ≈, because grouped levels round prices.
+- An order larger than the book that was read shows "too thin" (ไม่พอ). Nothing is extrapolated.
+- The cheapest exact number in each row is highlighted; ≈ numbers are not ranked.
+- Fees are not included, because they depend on the reader's account tier. The books are 10–30 s old (the age is shown), and hidden orders (iceberg, Bybit RPI) are not in them.
+
+### Live liquidations
+
+Forced closes on the same connections as the trades:
+
+| Venue | Feed | Long liquidated when |
+| --- | --- | --- |
+| Binance USDⓈ-M | `!forceOrder@arr` on `/market`, filtered to the coin | order side `SELL` |
+| Bybit linear | `allLiquidation.<SYM>` | `S` is `Buy` (Bybit v5 docs: a long position was liquidated) |
+| OKX swap | `liquidation-orders` (all swaps, filtered by `instId`); size in contracts × `ctVal` | `posSide` long, or one-way mode with order side `sell` |
+
+- Hyperliquid has no public liquidation feed, so it is not included.
+- Binance pushes at most the latest liquidation per symbol each second, so its total can be lower than the real one.
+- The 1, 5 and 15 minute cards count only liquidations after every liquidation feed was open, with "seen X" until the window is full.
+- OKX also lists its last 100 liquidations (about an hour on BTC). They appear in the list but not in the windows, because the other venues have no such history.
+- The OKX socket opens only after its contract size is known, so no trade or liquidation is ever counted in contracts.
+
+Tests: `tests/flow-core.mjs` (cost, approx, too thin, liquidation windows) and `tests/flow-ui.mjs` (subscriptions, other coins ignored, OKX read-back kept out of the windows, the reading, the cost table).

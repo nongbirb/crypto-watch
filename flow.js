@@ -1,4 +1,4 @@
-/* KMS Capital – Order flow tab (v94). Live, in the browser, from the venues' public feeds; nothing is stored.
+/* KMS Capital – Order flow tab (v94, v95: cost to trade now, live liquidations). Live, in the browser, from the venues' public feeds; nothing is stored.
    Taker flow: every trade on Binance USDⓈ-M, Bybit linear, OKX swap and Hyperliquid perps (WebSocket), with the buyer or seller as the
    aggressor; recent trades are read once (REST) so the first numbers are not empty, and each window says how much of it was seen.
    Book pressure: the resting bids and asks within ±0.5 / 1 / 2 % of each venue's own mid, from each venue's deepest public snapshot
@@ -50,7 +50,29 @@ const OFC = (() => {
     tr.forEach((x) => { if (x.t < t0 || x.t > now) return; const i = Math.min(n - 1, Math.floor((x.t - t0) / step)); net[i] += x.b ? x.usd : -x.usd; pv[i] += x.px * x.usd; vv[i] += x.usd; });
     let c = 0, lp = null; return net.map((v, i) => { c += v; if (vv[i] > 0) lp = pv[i] / vv[i]; return { t: t0 + (i + 1) * step, c, px: lp }; }).filter((p) => p.px != null);
   }
-  return { BW, NB, WINS, KEEP, vbins, book, flow, bigCut, cvd, reach };
+  /* v95 cost to trade now: the average fill of a market order of usd notional, walking best-first [px, usd] levels; slippage in % from mid,
+     null when the levels run out before the order is filled */
+  const SIZES = [1e4, 1e5, 1e6];
+  function cost(lv, mid, usd, buy) {
+    let rem = usd, qty = 0;
+    for (const [p, u] of lv) { const take = Math.min(rem, u); qty += take / p; rem -= take; if (rem <= 1e-9) break; }
+    if (rem > 1e-6 || !qty) return null;
+    const avg = usd / qty; return Math.max(0, (buy ? avg / mid - 1 : 1 - avg / mid) * 100);
+  }
+  /* a venue's slippage from its finest snapshot deep enough for the order; approx when only a grouped (coarser) snapshot was */
+  function vcost(V, usd, buy) {
+    if (!V || !V.mid || !V.books) return null;
+    for (let i = 0; i < V.books.length; i++) { const r = cost(buy ? V.books[i].asks : V.books[i].bids, V.mid, usd, buy); if (r != null) return { slip: r, approx: i > 0 }; }
+    return { slip: null };
+  }
+  /* v95 live liquidations [{ t, usd, long }] in a window; only those after since, when every liquidation feed was open, are counted */
+  function liq(lq, now, w, since) {
+    const from = Math.max(now - w, since); let long = 0, short = 0, n = 0;
+    lq.forEach((x) => { if (x.t < from || x.t > now) return; n++; if (x.long) long += x.usd; else short += x.usd; });
+    const seen = Math.max(0, Math.min(w, now - from));
+    return { w, long, short, n, seen, full: seen >= w - 1e3 };
+  }
+  return { BW, NB, WINS, KEEP, SIZES, vbins, book, flow, bigCut, cvd, reach, cost, vcost, liq };
 })();
 if (typeof module !== 'undefined') module.exports = OFC;
 
@@ -62,20 +84,31 @@ const OFV = {
     book: async (p) => { const d = await getJSON(`https://fapi.binance.com/fapi/v1/depth?symbol=${p}&limit=1000`); const m = (a) => a.map(([x, y]) => [+x, +x * +y]); return [{ lim: 1000, bids: m(d.bids), asks: m(d.asks) }]; },
     back: async (p) => (await getJSON(`https://fapi.binance.com/fapi/v1/aggTrades?symbol=${p}&limit=1000`)).map((x) => ({ id: x.a, t: +x.T, px: +x.p, usd: +x.p * +x.q, b: x.m ? 0 : 1 })),
     // USDⓈ-M serves aggTrade from /market (combined-stream frames { stream, data }); the old /ws path is not relied on (monte's Binance notes, 2026-10)
-    ws: (p) => ({ url: `wss://fstream.binance.com/market/stream?streams=${p.toLowerCase()}@aggTrade`, parse: (f) => { const m = f && f.data ? f.data : f;
+    // liquidations: !forceOrder@arr on the same connection, filtered to the coin; Binance pushes at most the latest one per symbol each second
+    ws: (p) => ({ url: `wss://fstream.binance.com/market/stream?streams=${p.toLowerCase()}@aggTrade/!forceOrder@arr`, parse: (f) => { const m = f && f.data ? f.data : f;
+      if (m && m.e === 'forceOrder') { const o = m.o || {}, q = +o.z || +o.q, pr = +o.ap || +o.p; return o.s === p && q > 0 && pr > 0 ? [{ k: 'lq', id: `${o.T}:${o.S}:${q}`, t: +o.T, px: pr, usd: pr * q, long: o.S === 'SELL' }] : []; }
       return m && m.e === 'aggTrade' && +m.q > 0 ? [{ id: m.a, t: +m.T, px: +m.p, usd: +m.p * +m.q, b: m.m ? 0 : 1 }] : []; } }) },
   bybit: {
     book: async (p) => { const d = (await getJSON(`https://api.bybit.com/v5/market/orderbook?category=linear&symbol=${p}&limit=500`)).result; const m = (a) => a.map(([x, y]) => [+x, +x * +y]); return [{ lim: 500, bids: m(d.b), asks: m(d.a) }]; },
     back: async (p) => (await getJSON(`https://api.bybit.com/v5/market/recent-trade?category=linear&symbol=${p}&limit=1000`)).result.list.map((x) => ({ id: x.execId, t: +x.time, px: +x.price, usd: +x.price * +x.size, b: x.side === 'Buy' ? 1 : 0 })),
-    ws: (p) => ({ url: 'wss://stream.bybit.com/v5/public/linear', sub: { op: 'subscribe', args: [`publicTrade.${p}`] }, ping: { op: 'ping' }, every: 20e3,
-      parse: (m) => (m.topic && Array.isArray(m.data) ? m.data.map((x) => ({ id: x.i, t: +x.T, px: +x.p, usd: +x.p * +x.v, b: x.S === 'Buy' ? 1 : 0 })) : []) }) },
+    // allLiquidation: S 'Buy' means a long position was liquidated (Bybit v5 docs)
+    ws: (p) => ({ url: 'wss://stream.bybit.com/v5/public/linear', sub: { op: 'subscribe', args: [`publicTrade.${p}`, `allLiquidation.${p}`] }, ping: { op: 'ping' }, every: 20e3,
+      parse: (m) => (!m.topic || !Array.isArray(m.data) ? []
+        : m.topic.startsWith('allLiquidation') ? m.data.map((x) => ({ k: 'lq', id: `${x.T}:${x.S}:${x.v}:${x.p}`, t: +x.T, px: +x.p, usd: +x.p * +x.v, long: x.S === 'Buy' }))
+          : m.data.map((x) => ({ id: x.i, t: +x.T, px: +x.p, usd: +x.p * +x.v, b: x.S === 'Buy' ? 1 : 0 }))) }) },
   okx: {
     ct: {}, // contract size: OKX books and trades count contracts
     ctv: async (p) => OFV.okx.ct[p] || (OFV.okx.ct[p] = +((await getJSON(`https://www.okx.com/api/v5/public/instruments?instType=SWAP&instId=${p}`)).data[0] || {}).ctVal || 1),
     book: async (p) => { const ct = await OFV.okx.ctv(p), d = (await getJSON(`https://www.okx.com/api/v5/market/books-full?instId=${p}&sz=5000`)).data[0]; const m = (a) => a.map((x) => [+x[0], +x[0] * +x[1] * ct]); return [{ lim: 5000, bids: m(d.bids), asks: m(d.asks) }]; },
     back: async (p) => { const ct = await OFV.okx.ctv(p); return (await getJSON(`https://www.okx.com/api/v5/market/trades?instId=${p}&limit=500`)).data.map((x) => ({ id: x.tradeId, t: +x.ts, px: +x.px, usd: +x.px * +x.sz * ct, b: x.side === 'buy' ? 1 : 0 })); },
-    ws: (p) => ({ url: 'wss://ws.okx.com/ws/v5/public', sub: { op: 'subscribe', args: [{ channel: 'trades', instId: p }] }, ping: 'ping', every: 25e3,
-      parse: (m) => (m.arg && m.arg.channel === 'trades' && Array.isArray(m.data) ? m.data.map((x) => ({ id: x.tradeId, t: +x.ts, px: +x.px, usd: +x.px * +x.sz * (OFV.okx.ct[p] || 1), b: x.side === 'buy' ? 1 : 0 })) : []) }) },
+    /* liquidation orders: sizes are contracts; a long was liquidated when posSide is long, or (one-way mode) the order sold */
+    lq: (data, p, ct) => (data || []).filter((r) => r.instId === p).flatMap((r) => (r.details || []).map((d) => ({ k: 'lq', id: `${d.ts}:${d.side}:${d.sz}:${d.bkPx}`, t: +d.ts, px: +d.bkPx, usd: +d.bkPx * +d.sz * ct, long: d.posSide === 'long' || (d.posSide !== 'short' && d.side === 'sell') }))),
+    lqBack: async (p) => { const ct = await OFV.okx.ctv(p); return OFV.okx.lq((await getJSON(`https://www.okx.com/api/v5/public/liquidation-orders?instType=SWAP&uly=${p.replace(/-SWAP$/, '')}&state=filled&limit=100`)).data, p, ct); },
+    // the socket opens only once the contract size is known (ofStart), so no trade is counted in contracts
+    ws: (p) => ({ url: 'wss://ws.okx.com/ws/v5/public', sub: { op: 'subscribe', args: [{ channel: 'trades', instId: p }, { channel: 'liquidation-orders', instType: 'SWAP' }] }, ping: 'ping', every: 25e3,
+      parse: (m) => { const ct = OFV.okx.ct[p]; if (!ct || !m.arg || !Array.isArray(m.data)) return [];
+        if (m.arg.channel === 'liquidation-orders') return OFV.okx.lq(m.data, p, ct);
+        return m.arg.channel === 'trades' ? m.data.map((x) => ({ id: x.tradeId, t: +x.ts, px: +x.px, usd: +x.px * +x.sz * ct, b: x.side === 'buy' ? 1 : 0 })) : []; } }) },
   hyperliquid: {
     book: async (p) => { const m = (a) => a.map((x) => [+x.px, +x.px * +x.sz]);
       const r = await Promise.all([null, 4, 3].map((n) => hlPost({ type: 'l2Book', coin: p, ...(n ? { nSigFigs: n } : {}) }).catch(() => null)));
@@ -85,34 +118,39 @@ const OFV = {
       parse: (m) => (m.channel === 'trades' && Array.isArray(m.data) ? m.data.map((x) => ({ id: x.tid, t: +x.time, px: +x.px, usd: +x.px * +x.sz, b: x.side === 'B' ? 1 : 0 })) : []) }) } };
 
 /* ---------- live state: one coin at a time, kept while that coin's page is open ---------- */
-const OF = { sym: null, V: {}, tr: [], ids: new Set(), at: 0, opened: 0, bookAt: 0, hidAt: 0, drawAt: 0, loop: null };
+const OF = { sym: null, V: {}, tr: [], lq: [], ids: new Set(), at: 0, opened: 0, bookAt: 0, hidAt: 0, drawAt: 0, loop: null };
+const LQV = { binance: 1, bybit: 1, okx: 1 }; // venues with a public liquidation feed (Hyperliquid has none)
+const ofKey = (n, x) => n + ':' + (x.k === 'lq' ? 'lq:' : '') + x.id;
 function ofStop() {
   Object.values(OF.V).forEach((v) => { v.dead = true; clearInterval(v.pinger); clearTimeout(v.retry); try { v.sock && v.sock.close(); } catch (e) { /* closed */ } });
-  Object.assign(OF, { sym: null, V: {}, tr: [], ids: new Set(), at: 0, opened: 0, bookAt: 0, hidAt: 0 }); clearInterval(OF.loop); OF.loop = null;
+  Object.assign(OF, { sym: null, V: {}, tr: [], lq: [], ids: new Set(), at: 0, opened: 0, bookAt: 0, hidAt: 0 }); clearInterval(OF.loop); OF.loop = null;
 }
 function ofAdd(v, rows) {
   let add = 0;
-  rows.forEach((x) => { if (!(x.usd > 0) || !(x.t > 0)) return; const k = v.name + ':' + x.id; if (OF.ids.has(k)) return; OF.ids.add(k); x.v = v.name; OF.tr.push(x); add++; });
+  rows.forEach((x) => { if (!(x.usd > 0) || !(x.t > 0)) return; const k = ofKey(v.name, x); if (OF.ids.has(k)) return; OF.ids.add(k); x.v = v.name; if (x.k === 'lq') OF.lq.push(x); else { OF.tr.push(x); add++; } });
   if (add) v.last = Date.now();
   return add;
 }
 function ofTrim() {
+  if (OF.lq.length > 400) { OF.lq.sort((a, b) => a.t - b.t); OF.lq = OF.lq.slice(-300); }
   const cut = Date.now() - OFC.KEEP - 60e3; if (!OF.tr.length || OF.tr[0].t >= cut && OF.tr.length < 2e5) return;
   OF.tr.sort((a, b) => a.t - b.t); let i = 0; while (i < OF.tr.length && OF.tr[i].t < cut) i++; OF.tr = OF.tr.slice(i);
-  if (OF.ids.size > 3e5) { OF.ids = new Set(OF.tr.map((x) => x.v + ':' + x.id)); }
+  if (OF.ids.size > 3e5) { OF.ids = new Set([...OF.tr, ...OF.lq].map((x) => ofKey(x.v, x))); }
 }
 function ofConnect(v) {
   if (v.dead) return; const cfg = OFV[v.name].ws(v.pair); let s;
   try { s = new WebSocket(cfg.url); } catch (e) { v.state = 'bad'; v.err = e.message; return; }
   v.sock = s;
   s.onopen = () => { if (cfg.sub) s.send(JSON.stringify(cfg.sub)); if (cfg.ping) v.pinger = setInterval(() => { try { s.send(typeof cfg.ping === 'string' ? cfg.ping : JSON.stringify(cfg.ping)); } catch (e) { /* closing */ } }, cfg.every);
-    if (!v.since) v.since = Date.now(); v.state = 'ok'; v.tries = 0; };
+    if (!v.since) v.since = Date.now(); if (!v.lqSince) v.lqSince = Date.now(); v.state = 'ok'; v.tries = 0; };
   s.onmessage = (e) => { if (typeof e.data !== 'string' || e.data === 'pong') return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } const r = cfg.parse(m); if (r.length) ofAdd(v, r); };
   s.onclose = () => { clearInterval(v.pinger); if (v.dead || OF.V[v.name] !== v) return; v.state = v.state === 'ok' ? 'wait' : 'bad';
-    if ((v.tries = (v.tries || 0) + 1) > 5) { v.state = 'bad'; return; } v.retry = setTimeout(() => { v.since = 0; v.back = false; ofConnect(v); }, 3e3 * v.tries); }; // after a gap, the window restarts at the reconnect
+    if ((v.tries = (v.tries || 0) + 1) > 5) { v.state = 'bad'; return; } v.retry = setTimeout(() => { v.since = 0; v.lqSince = 0; v.back = false; ofConnect(v); }, 3e3 * v.tries); }; // after a gap, the window restarts at the reconnect
 }
 async function ofBackfill(v) { // recent trades, read once after the socket is open: they cover the minutes before the tab was opened
   try { const r = await OFV[v.name].back(v.pair); if (v.dead || !r.length) return; ofAdd(v, r); const t0 = Math.min(...r.map((x) => x.t)); if (v.since) v.since = Math.min(v.since, t0); v.back = true; } catch (e) { /* the live feed still counts */ }
+  // OKX also lists its last 100 liquidations: they are contiguous, so its liquidation feed is complete from the oldest one
+  try { if (!OFV[v.name].lqBack) return; const r = await OFV[v.name].lqBack(v.pair); if (v.dead || !r.length) return; ofAdd(v, r); if (v.lqSince) v.lqSince = Math.min(v.lqSince, ...r.map((x) => x.t)); } catch (e) { /* live only */ }
 }
 async function ofBooks() {
   OF.bookAt = Date.now();
@@ -123,7 +161,8 @@ async function ofBooks() {
 }
 function ofStart(t) {
   if (OF.sym === t.symbol) return; ofStop(); OF.sym = t.symbol; OF.at = Date.now();
-  (typeof perpVenues === 'function' ? perpVenues(t) : []).forEach(([name, pair]) => { if (!OFV[name]) return; const v = OF.V[name] = { name, pair, state: 'wait', since: 0 }; ofConnect(v);
+  (typeof perpVenues === 'function' ? perpVenues(t) : []).forEach(([name, pair]) => { if (!OFV[name]) return; const v = OF.V[name] = { name, pair, state: 'wait', since: 0 };
+    if (name === 'okx') OFV.okx.ctv(pair).then(() => ofConnect(v), () => { v.state = 'bad'; v.err = 'contract size'; }); else ofConnect(v);
     const w = setInterval(() => { if (v.dead || v.state === 'bad') return clearInterval(w); if (v.since) { clearInterval(w); ofBackfill(v); } }, 300); });
   ofBooks();
   OF.loop = setInterval(ofTick, 1e3);
@@ -147,7 +186,13 @@ function ofModel(now = Date.now()) {
   const tr = OF.tr.filter((x) => live.includes(x.v));
   const W = OFC.WINS.map((w) => OFC.flow(tr, now, w, since)), cut = OFC.bigCut(tr, now);
   const bk = {}; Object.values(OF.V).forEach((v) => { if (v.book) bk[v.name] = v.book; }); const B = OFC.book(bk);
-  return { now, since, live, W, cut, big: tr.filter((x) => x.usd >= cut && x.t >= now - OFC.KEEP).slice(-10).reverse(), cvd: OFC.cvd(tr, now, OFC.KEEP, 10e3, since), B };
+  const lv = ofLive().filter((v) => LQV[v.name]), lqv = lv.map((v) => v.name), lqSince = lv.length ? Math.max(...lv.map((v) => v.lqSince || now)) : now;
+  const lq = OF.lq.filter((x) => lqv.includes(x.v)).sort((a, b) => a.t - b.t);
+  const L = lv.length ? OFC.WINS.map((w) => OFC.liq(lq, now, w, lqSince)) : [];
+  const C = OFC.SIZES.map((usd) => ({ usd, buy: Object.fromEntries(Object.entries(bk).map(([n, V]) => [n, OFC.vcost(V, usd, true)])), sell: Object.fromEntries(Object.entries(bk).map(([n, V]) => [n, OFC.vcost(V, usd, false)])) }));
+  const bookAge = Object.keys(bk).length ? now - Math.min(...Object.values(bk).map((V) => V.at || now)) : null;
+  return { now, since, live, W, cut, big: tr.filter((x) => x.usd >= cut && x.t >= now - OFC.KEEP).slice(-10).reverse(), cvd: OFC.cvd(tr, now, OFC.KEEP, 10e3, since), B,
+    lqv, L, lqList: lq.slice(-10).reverse(), C, bookAge };
 }
 const ofRange = (s, i) => { const lo = i * OFC.BW, hi = (i + 1) * OFC.BW, sg = s === 'ask' ? '+' : '−'; return `${lo ? sg + lo.toFixed(2) : '0'}–${sg}${hi.toFixed(2)}%`; };
 function ofRead(M) {
@@ -160,6 +205,10 @@ function ofRead(M) {
     out.push(r >= 1.25 ? X(`Resting bids within ±1% are ${r.toFixed(1)}× the asks.`, `ในระยะ ±1% คำสั่งซื้อที่รออยู่หนากว่าฝั่งขาย ${r.toFixed(1)} เท่า`)
       : r <= 0.8 ? X(`Resting asks within ±1% are ${(1 / r).toFixed(1)}× the bids.`, `ในระยะ ±1% คำสั่งขายที่รออยู่หนากว่าฝั่งซื้อ ${(1 / r).toFixed(1)} เท่า`)
         : X('Resting bids and asks within ±1% are about even.', 'ในระยะ ±1% คำสั่งซื้อกับขายที่รออยู่ใกล้เคียงกัน')); }
+  const l = M.L.find((x) => x.w === 900e3); if (l && l.long + l.short > 0) { const pt = l.full ? '' : X(`, seen ${ofWin(l.seen)}`, ` เก็บได้ ${ofWin(l.seen)}`), r = l.long / Math.max(1, l.short);
+    out.push(r >= 2 ? X(`Liquidations, last 15 min${pt}: mostly longs (${big(l.long)} vs ${big(l.short)} shorts).`, `โดนล้าง 15 นาทีล่าสุด${pt}: ฝั่ง Long มากกว่า (${big(l.long)} เทียบ Short ${big(l.short)})`)
+      : r <= 0.5 ? X(`Liquidations, last 15 min${pt}: mostly shorts (${big(l.short)} vs ${big(l.long)} longs).`, `โดนล้าง 15 นาทีล่าสุด${pt}: ฝั่ง Short มากกว่า (${big(l.short)} เทียบ Long ${big(l.long)})`)
+        : X(`Liquidations, last 15 min${pt}: longs ${big(l.long)}, shorts ${big(l.short)}.`, `โดนล้าง 15 นาทีล่าสุด${pt}: Long ${big(l.long)} · Short ${big(l.short)}`)); }
   const wl = M.B.walls[0]; if (wl) { const rg = ofRange(wl.s, wl.i); out.push(X(`Nearest wall: ${wl.s === 'ask' ? 'asks' : 'bids'} ${big(wl.usd)} at ${rg}.`, `กำแพงใกล้สุด: ${wl.s === 'ask' ? 'คำสั่งขาย' : 'คำสั่งซื้อ'} ${big(wl.usd)} ที่ ${rg}`)); }
   return out.join(' · ');
 }
@@ -195,6 +244,29 @@ function ofDraw(box) {
   const vrow = Object.values(OF.V).map((v) => { const b = M.B.per[v.name], d = (a) => a ? a.slice(0, 4).reduce((x, y) => x + y, 0) : 0, rr = b ? Math.min(b.rBid, b.rAsk) : null;
     return `<tr data-ofvr="${v.name}"><td>${esc(OFN[v.name])} <span class="mut">${esc(v.pair)}</span></td><td class="num">${b ? big(d(b.bid)) : '–'}</td><td class="num">${b ? big(d(b.ask)) : '–'}</td><td class="num">${rr == null ? esc(v.bookErr ? X('unavailable', 'ดึงไม่ได้') : '…') : rr === Infinity ? esc(X('whole book', 'ทั้งเล่ม')) : '±' + rr.toFixed(2) + '%'}</td></tr>`; }).join('');
   const bigs = M.big.length ? M.big.map((x) => `<tr data-ofbig><td class="num mut">${new Date(x.t).toLocaleTimeString(LANG === 'th' ? 'th-TH' : 'en-GB', { hour12: false })}</td><td>${esc(OFN[x.v])}</td><td class="${x.b ? 'up' : 'dn'}">${esc(x.b ? X('Buy', 'ซื้อ') : X('Sell', 'ขาย'))}</td><td class="num">${big(x.usd)}</td><td class="num">${px(x.px)}</td></tr>`).join('') : `<tr><td colspan="5" class="mut">${esc(X('No large trades yet', 'ยังไม่มีไม้ใหญ่'))}</td></tr>`;
+  const tm = (t) => new Date(t).toLocaleTimeString(LANG === 'th' ? 'th-TH' : 'en-GB', { hour12: false });
+  const lcard = (l) => { const tot = l.long + l.short, s = tot > 0 ? l.short / tot * 100 : null;
+    return `<div class="of-card" data-oflq="${l.w / 1e3}"><div class="eyebrow">${esc(ofWin(l.w))}${l.full ? '' : ` <span class="mut">· ${esc(X(`seen ${ofWin(l.seen)}`, `เก็บได้ ${ofWin(l.seen)}`))}</span>`}</div>
+      <div class="v num ${tot > 0 ? (l.long >= l.short ? 'dn' : 'up') : ''}">${tot > 0 ? big(tot) : '$0'}</div>
+      <div class="of-bar${s == null ? ' z' : ''}">${s == null ? '' : `<i class="b" style="width:${s.toFixed(1)}%"></i>`}</div>
+      <div class="d num">Long ${big(l.long)} · Short ${big(l.short)}</div></div>`; };
+  const lqrows = M.lqList.length ? M.lqList.map((x) => `<tr data-oflqr><td class="num mut">${tm(x.t)}</td><td>${esc(OFN[x.v])}</td><td class="${x.long ? 'dn' : 'up'}">${esc(x.long ? X('Long liquidated', 'Long โดนล้าง') : X('Short liquidated', 'Short โดนล้าง'))}</td><td class="num">${big(x.usd)}</td><td class="num">${px(x.px)}</td></tr>`).join('')
+    : `<tr><td colspan="5" class="mut">${esc(X('No liquidations since the tab opened', 'ยังไม่มีการโดนล้างตั้งแต่เปิดแท็บ'))}</td></tr>`;
+  const lqsec = M.lqv.length ? `<div class="of-cards">${M.L.map(lcard).join('')}</div>
+    <h4 class="of-h4">${esc(X('Latest liquidations (OKX also lists its last 100, about the past hour on BTC)', 'รายการล่าสุด (OKX ย้อนหลังได้ 100 รายการ)'))}</h4>
+    <div class="tbl-wrap"><table class="of-big"><tbody>${lqrows}</tbody></table></div>`
+    : `<div class="of-cvd-e">${esc(X('Connecting to the liquidation feeds…', 'กำลังเชื่อมฟีดการโดนล้าง…'))}</div>`;
+  const cv = Object.values(OF.V).filter((v) => M.B.per[v.name]).map((v) => v.name);
+  const pct = (s) => (s < 0.0005 ? '<0.001%' : s >= 1 ? s.toFixed(2) + '%' : s.toFixed(3) + '%');
+  const crow = (c, side) => { const r = c[side], ok = cv.filter((n) => r[n] && r[n].slip != null && !r[n].approx), best = ok.length ? Math.min(...ok.map((n) => r[n].slip)) : null;
+    return `<tr data-ofcost="${c.usd / 1e3}k-${side}"><td>${esc(side === 'buy' ? X('Buy', 'ซื้อ') : X('Sell', 'ขาย'))} ${big(c.usd)}</td>${cv.map((n) => { const x = r[n];
+      const isBest = x && x.slip != null && !x.approx && x.slip === best;
+      return `<td class="num${isBest ? ' best' : ''}" data-ofc="${n}">${!x ? '–' : x.slip == null ? esc(X('too thin', 'ไม่พอ')) : (x.approx ? '≈' : '') + pct(x.slip)}</td>`; }).join('')}</tr>`; };
+  const costsec = cv.length ? `<div class="tbl-wrap"><table class="of-ven of-cost"><thead><tr><th>${esc(X('Market order', 'กดทันที'))}</th>${cv.map((n) => `<th>${esc(OFN[n])}</th>`).join('')}</tr></thead>
+    <tbody>${M.C.map((c) => crow(c, 'buy') + crow(c, 'sell')).join('')}</tbody></table></div>
+    <p class="of-note mut">${esc(X(`Price slip of the average fill from each venue's mid, before fees. Books read ${Math.round((M.bookAge || 0) / 1e3)} s ago. ≈: Hyperliquid's grouped levels. Highlighted: cheapest.`,
+      `ราคาเฉลี่ยที่ได้ห่างจากราคากลางของกระดานนั้นกี่ % ยังไม่รวมค่าธรรมเนียม · อ่าน order book เมื่อ ${Math.round((M.bookAge || 0) / 1e3)} วินาทีก่อน · ≈ คือคำนวณจากระดับราคาแบบรวมกลุ่มของ Hyperliquid · ตัวเน้นคือถูกสุด`))}</p>`
+    : `<div class="of-cvd-e">${esc(X('Reading order books…', 'กำลังอ่าน order book…'))}</div>`;
   const y = window.scrollY;
   box.innerHTML = `<div class="of-st"><span class="mut of-live"><i class="dot"></i>${esc(X('Live', 'สด'))}</span>${vchip}</div>
     <p class="of-read" data-ofread>${esc(ofRead(M))}</p>
@@ -203,10 +275,15 @@ function ofDraw(box) {
     <div class="of-cvd">${ofCvdSVG(M.cvd)}</div>
     <h4 class="of-h4">${esc(X(`Large trades (≥ ${big(M.cut)}, the largest 1% of the last 15 min)`, `ไม้ใหญ่ล่าสุด (≥ ${big(M.cut)} คือ 1% ที่ใหญ่สุดใน 15 นาที)`))}</h4>
     <div class="tbl-wrap"><table class="of-big"><tbody>${bigs}</tbody></table></div>
+    <h3 class="of-h">${esc(X('Liquidations', 'การโดนล้างสด'))} <span class="mut">${esc(X('forced closes, as they happen', 'สถานะที่โดนบังคับปิด ตามเวลาจริง'))}</span></h3>
+    <div data-oflqsec>${lqsec}</div>
+    <p class="of-note mut">${esc(X('Binance, Bybit and OKX. Hyperliquid has no public liquidation feed. Binance sends at most one per second, so its total can be lower than the real one.', 'จาก Binance, Bybit, OKX · Hyperliquid ไม่มีฟีดสาธารณะ · Binance ส่งแค่รายการล่าสุดต่อวินาที ยอดจึงอาจต่ำกว่าจริง'))}</p>
     <h3 class="of-h">${esc(X('Order book pressure', 'แรงกดใน order book'))} <span class="mut">${esc(X('orders waiting, by distance from price', 'คำสั่งที่รออยู่ ตามระยะห่างจากราคา'))}</span></h3>
     <div class="of-cards">${[0.5, 1, 2].map(dcard).join('')}</div>
     <div class="of-lad" data-oflad>${lad}</div>
-    <div class="tbl-wrap"><table class="of-ven"><thead><tr><th>${esc(X('Venue', 'กระดาน'))}</th><th>${esc(X('Bids ±1%', 'ซื้อ ±1%'))}</th><th>${esc(X('Asks ±1%', 'ขาย ±1%'))}</th><th>${esc(X('Book reaches', 'book ถึง'))}</th></tr></thead><tbody>${vrow}</tbody></table></div>`;
+    <div class="tbl-wrap"><table class="of-ven"><thead><tr><th>${esc(X('Venue', 'กระดาน'))}</th><th>${esc(X('Bids ±1%', 'ซื้อ ±1%'))}</th><th>${esc(X('Asks ±1%', 'ขาย ±1%'))}</th><th>${esc(X('Book reaches', 'book ถึง'))}</th></tr></thead><tbody>${vrow}</tbody></table></div>
+    <h3 class="of-h">${esc(X('Cost to trade now', 'ต้นทุนการซื้อขายทันที'))} <span class="mut">${esc(X('price slip of a market order, by venue', 'ราคาลื่นถ้ากดซื้อหรือขายทันที แยกตามกระดาน'))}</span></h3>
+    <div data-ofcostsec>${costsec}</div>`;
   if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
 }
 function renderFlow(t, b) {

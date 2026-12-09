@@ -1449,6 +1449,8 @@ button.chg-i{cursor:pointer}button.chg-i:hover{border-color:var(--line2)}
 .lhm-heat i.x{background:repeating-linear-gradient(135deg,rgba(127,127,127,.55) 0 3px,transparent 3px 6px)!important;opacity:.35!important}
 .legend .lg-x{background:repeating-linear-gradient(135deg,rgba(127,127,127,.7) 0 2px,transparent 2px 4px)}
 .lhm-now.live{transition:top .6s ease}
+.lvcum-g{position:absolute;left:0;right:0;border-top:1px solid var(--tx2);pointer-events:none;z-index:3}
+.lvcum{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--tx2);min-height:1.5em}
 @media(max-width:600px){.hlq-ks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* v66 Learn: lesson cards with a real-chart example, quick check, search, level filter, progress */
 .ln-prog{display:flex;align-items:center;gap:10px;margin:6px 0 14px;font-size:13px;color:var(--tx2,var(--mut,#888))}.ln-bar{flex:1;max-width:260px;height:6px;border-radius:3px;background:var(--line,rgba(127,127,127,.2));overflow:hidden}.ln-bar i{display:block;height:100%;background:var(--accent,#3b82f6);transition:width .4s}
@@ -1909,5 +1911,7 @@ html.ro-fs-on,html.ro-fs-on body{overflow:hidden}
 .of-lb{height:12px;background:var(--sf2);border-radius:3px;overflow:hidden}.of-lb i{display:block;height:100%}
 .of-lr.ask .of-lb i{background:color-mix(in srgb,var(--dn) 70%,transparent)}.of-lr.bid .of-lb i{background:color-mix(in srgb,var(--up) 70%,transparent)}
 .of-lr.wall .of-lb i{background:var(--dn)}.of-lr.bid.wall .of-lb i{background:var(--up)}.of-wt{font-size:11px;font-weight:600;color:var(--warn)}
+.of-bar.z{background:var(--line)}.of-note{font-size:12px;margin:6px 0 0;line-height:1.5}
+.of-cost td.best{color:var(--up);font-weight:700}.of-cost th{text-align:right}.of-cost th:first-child{text-align:left}.of-cost td{text-align:right}.of-cost td:first-child{text-align:left}
 .of-lr.mid{grid-template-columns:118px 1fr;border-top:1px dashed var(--line2);border-bottom:1px dashed var(--line2);margin:3px 0;padding:4px 0;font-weight:600}
 @media (max-width:600px){.of-cards{gap:6px}.of-card{padding:8px}.of-card .v{font-size:15px}.of-card .d{font-size:11px}.of-lr{grid-template-columns:92px 1fr 70px}}
