@@ -229,8 +229,8 @@ function levInsights(M) {
 /* v60 Liquidation map tabs: Estimated (model, heatmap() below) and Hyperliquid On-chain (real liquidationPx of the
    Smart Money fixed panel, levReal()). Two methods, two tabs, never summed. WAI-ARIA tabs: roving tabindex,
    Left/Right/Home/End move and select, the choice is kept for the session. */
-const LVTABS = [['est', 'Estimated', 'Estimated'], ['real', 'Hyperliquid On-chain', 'Hyperliquid On-chain']];
-const lvTabSel = () => (S.lvTab === 'real' ? 'real' : 'est');
+const LVTABS = [['heat', 'Heatmap', 'Heatmap'], ['est', 'Estimated', 'Estimated'], ['real', 'Hyperliquid On-chain', 'Hyperliquid On-chain']]; // v96: Heatmap (liqheat.js) first
+const lvTabSel = () => (S.lvTab === 'real' || S.lvTab === 'est' ? S.lvTab : 'heat');
 // v60: the window actually used (hours between the first and last hourly OI row), shown instead of a fixed "7 days"
 // v60: how each venue's OI change is put in coins (so a price move alone opens or closes nothing), named per venue in the limits text
 function lvCoinNote(M, l) {
@@ -247,7 +247,7 @@ function lvTabsWire(root) {
   const list = root.querySelector('.lvtabs'); if (!list) return;
   const tabs = [...list.querySelectorAll('[role=tab]')];
   const pick = (k, focus) => { S.lvTab = k; if (k === 'real' && HLQ.cur && !(HLQ.cur.live && Date.now() - HLQ.cur.live.at < 25e3)) hlqLive(); tabs.forEach((x) => { const on = x.dataset.lvtab === k; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; if (on && focus) x.focus(); });
-    root.querySelectorAll('[data-lvpan]').forEach((p) => { p.hidden = p.dataset.lvpan !== k; }); };
+    root.querySelectorAll('[data-lvpan]').forEach((p) => { p.hidden = p.dataset.lvpan !== k; }); if (k === 'heat' && typeof lxDraw === 'function') lxDraw(); };
   list.addEventListener('click', (e) => { const x = e.target.closest('[role=tab]'); if (x) pick(x.dataset.lvtab, true); });
   list.addEventListener('keydown', (e) => { const i = tabs.indexOf(document.activeElement); if (i < 0) return;
     const j = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
@@ -291,6 +291,14 @@ async function renderLev(t, b) {
       <div class="lvmap-grid">
         <div class="lvmap-main">
           <div class="lvtabs" role="tablist" aria-label="${esc(X('Liquidation map source', 'แหล่งข้อมูล Liquidation map'))}">${LVTABS.map(([k, en, th]) => `<button type="button" role="tab" class="lvtab" id="lvTab-${k}" data-lvtab="${k}" aria-controls="lvPan-${k}" aria-selected="${lvTabSel() === k}" tabindex="${lvTabSel() === k ? 0 : -1}">${esc(X(en, th))}</button>`).join('')}</div>
+          <div class="lvpan" role="tabpanel" id="lvPan-heat" aria-labelledby="lvTab-heat" tabindex="0" data-lvpan="heat" ${lvTabSel() === 'heat' ? '' : 'hidden'}>
+            <div class="lhx" id="lvX"></div>
+            <details class="lvhow"><summary>${esc(X('How it\'s calculated and limits', 'วิธีคำนวณและข้อจำกัด'))}</summary>
+              <p class="expl">${esc(X(`The same estimate as the Estimated map, over time. Each hour's open-interest increase (Binance, Bybit, OKX, Hyperliquid, last ${lvHrs(M.hrs)}) is opened at that hour's price, split long / short by the venue's account ratio, across leverage tiers capped at each venue's max leverage. A decrease removes the same share from every open level. A level is drawn from the hour it formed until an hourly candle's high or low reaches it. Brighter = more USD would be liquidated at that price. The last column follows the live price.`,
+                `ค่าประมาณแบบเดียวกับแผนที่ Estimated แต่แสดงตามเวลา OI ที่เพิ่มขึ้นแต่ละชั่วโมง (Binance, Bybit, OKX, Hyperliquid ย้อนหลัง ${lvHrs(M.hrs)}) ถือว่าเปิดที่ราคาชั่วโมงนั้น แบ่ง Long/Short ตามอัตราส่วนบัญชีของกระดาน และกระจายตามระดับเลเวอเรจที่จำกัดไม่เกินเลเวอเรจสูงสุดของแต่ละกระดาน ถ้า OI ลด จะลดทุกระดับในสัดส่วนเท่ากัน แต่ละระดับแสดงตั้งแต่ชั่วโมงที่เกิดจนกว่าไส้เทียนรายชั่วโมงจะแตะ สีสว่าง = ยอดที่จะโดนล้างที่ราคานั้นมาก คอลัมน์ขวาสุดขยับตามราคาสด`))}</p>
+              <p class="sub lvcap"><span class="tagest">${esc(X('Model estimate, not real positions. Numbers will not match other sites: each uses its own leverage assumptions and venues.', 'ค่าประมาณจากแบบจำลอง ไม่ใช่พอร์ตจริง ตัวเลขจะไม่ตรงกับเว็บอื่น เพราะแต่ละเว็บสมมติเลเวอเรจและใช้กระดานต่างกัน'))}</span></p>
+            </details>
+          </div>
           <div class="lvpan" role="tabpanel" id="lvPan-est" aria-labelledby="lvTab-est" tabindex="0" data-lvpan="est" ${lvTabSel() === 'est' ? '' : 'hidden'}>
             
             <div class="lhm" id="lvH"></div>
@@ -323,6 +331,7 @@ async function renderLev(t, b) {
   lvTabsWire(b);
   levReal(t, M);
   S.lvM = M; S.live = { onTick: (price) => lvTick(t, price) }; // v65: both maps follow the live price
+  loadJS('liqheat').then(() => { if (S.lvM === M && S.sel === t.symbol) lxStart(t, M); }).catch(() => { const x = $('#lvX'); if (x) x.innerHTML = `<p class="err">${esc(X('Heatmap could not load.', 'โหลด Heatmap ไม่ได้'))}</p>`; }); // v96
   countUps(b);
 }
 
@@ -425,6 +434,7 @@ function lvTick(t, price) {
   const now = Date.now(); if (now - (lvTick.at || 0) < 2000) return; lvTick.at = now;
   const M = S.lvM; if (M && M.reheat && $('#lvH')) { const H = M.reheat(); if (H) { M.heat = H; liqHeat($('#lvH'), H, M.agg); } }
   if (C && C.sym === t.symbol) hlqDraw(price);
+  if (typeof lxTick === 'function') lxTick(price); // v96 heatmap: the current hour's candle and the levels it reaches
 }
 /* v55 fallback: the Smart Money panel ladder (real liquidationPx of the tracked panel) when data/hlliq.json has no row for the coin */
 async function levRealPanel(t) {

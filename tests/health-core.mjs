@@ -83,8 +83,8 @@ t('validate.py health: passes the fixture, rejects edits to past history rows, t
 });
 t('wiring: route under More, workflow builds + validates, heartbeat backup, assets 61, lazy modules cached', () => {
   const app = fs.readFileSync('app.js', 'utf8'), sw = fs.readFileSync('sw.js', 'utf8'), idx = fs.readFileSync('index.html', 'utf8'), wf = fs.readFileSync('.github/workflows/health.yml', 'utf8');
-  assert.match(app, /const MORE = \['bigpicture', 'breadth',/); assert.match(app, /const ASSETV = 95,/); assert.match(sw, /cw-shell-v95'/); assert.ok(!/\?v=(?!95)\d+/.test(idx), 'index.html ?v=90 everywhere');
-  assert.match(sw, /'min\/health-core\.js', 'min\/health\.js'/); assert.match(fs.readFileSync('scripts/build_min.sh', 'utf8'), / health-core health( rotation)?( bigpicture)?( delta)?( defimap)?( dmlego)?( learn)?( flow)?; do/);
+  assert.match(app, /const MORE = \['bigpicture', 'breadth',/); assert.match(app, /const ASSETV = 96,/); assert.match(sw, /cw-shell-v96'/); assert.ok(!/\?v=(?!96)\d+/.test(idx), 'index.html ?v=90 everywhere');
+  assert.match(sw, /'min\/health-core\.js', 'min\/health\.js'/); assert.match(fs.readFileSync('scripts/build_min.sh', 'utf8'), / health-core health( rotation)?( bigpicture)?( delta)?( defimap)?( dmlego)?( learn)?( flow)?( liqheat)?; do/);
   assert.match(wf, /node scripts\/build_health\.mjs/); assert.match(wf, /validate\.py health/); assert.match(fs.readFileSync('.github/workflows/heartbeat.yml', 'utf8'), /ledger\.yml health\.yml positioning\.yml onchain\.yml hl_liq\.yml; do/);
   assert.match(fs.readFileSync('i18n.js', 'utf8'), /breadth: 'สุขภาพตลาด'/);
 });
