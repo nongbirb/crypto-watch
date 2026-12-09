@@ -60,6 +60,20 @@ const read = (p) => p.evaluate(() => { const q = (s) => document.querySelector(s
   ok(/Largest real short cluster/.test(r.keys) && /Largest real long cluster/.test(r.keys), 'key levels: largest live long and short clusters');
   ok(/snapshot 20 min ago/.test(r.age), `snapshot age in the legend: ${r.age}`);
   ok(await p.evaluate(() => document.querySelector('#lvR .lhm-pc polyline').getAttribute('points').split(' ').length) === 72, 'left column: the last 72 hours of Hyperliquid price');
+  // v95 L1: the total liquidated if price reaches a level. Same totals as the chips (to -5 % / +5 %); pointing at the map reads any price,
+  // keeps it across redraws, and leaving restores the default (to each side's largest cluster)
+  const cum = await p.evaluate(() => { const C = HLQ.cur, H = hlqModel(C.x, C.d, C.lastP, C.ext, C.live), cl = H.bands.filter((b) => !b.hit);
+    return { d5: lvCumAt(cl, C.lastP, C.lastP * 0.95), u5: lvCumAt(cl, C.lastP, C.lastP * 1.05), n5L: H.n5L, n5S: H.n5S, half: lvCumAt([{ lo: 90, hi: 100, v: 10, s: 0 }], 110, 95), up0: lvCumAt([{ lo: 90, hi: 100, v: 10, s: 0 }], 110, 120) }; });
+  ok(Math.abs(cum.d5 - cum.n5L) < 1 && Math.abs(cum.u5 - cum.n5S) < 1, `to -5 % / +5 %: ${cum.d5} / ${cum.u5} = the chips ${cum.n5L} / ${cum.n5S}`);
+  ok(cum.half === 5 && cum.up0 === 0, `a band crossed halfway counts half (${cum.half}); longs never count on the way up (${cum.up0})`);
+  const lvc = () => p.evaluate(() => { const o = document.querySelector('#lvR [data-lvcum]'); return { t: o.textContent, q: o.dataset.lvq, g: !document.querySelector('#lvR .lvcum-g').hidden }; });
+  const c0 = await lvc(); ok(/^Up to .*shorts liquidated ≈ \$.* · Down to .*longs liquidated ≈ \$.*to the largest cluster/.test(c0.t) && !c0.g, `default: to each side's largest cluster (${c0.t})`);
+  await p.evaluate(() => document.querySelector('#lvR .lhm-box').scrollIntoView({ block: 'center' })); const bx = await (await p.$('#lvR .lhm-box')).boundingBox(); await p.mouse.move(bx.x + bx.width * 0.7, bx.y + bx.height * 0.85); await p.waitForTimeout(200);
+  const c1 = await lvc(); ok(/^Down to .* \(−[\d.]+%\): longs liquidated ≈ \$/.test(c1.t) && c1.g, `pointing low on the map: ${c1.t}`);
+  const want = await p.evaluate((q) => { const C = HLQ.cur, H = hlqModel(C.x, C.d, C.lastP, C.ext, C.live); return lvCumLine(H.bands.filter((b) => !b.hit), C.lastP, q); }, +c1.q);
+  ok(c1.t === want, 'the line is the total of the live (not reached) long bands down to that price');
+  await p.evaluate(() => { lvTick.at = 0; hlqDraw(HLQ.cur.lastP); }); const c2 = await lvc(); ok(c2.q === c1.q && c2.g, 'kept across a redraw');
+  await p.mouse.move(5, 5); await p.waitForTimeout(150); const c3 = await lvc(); ok(/to the largest cluster/.test(c3.t) && !c3.q && !c3.g, `leaving the map restores the default (the live price can move it: ${c3.t})`);
   // 2) live tick 3 % lower: the price line moves on both maps, the -2.5 % long bin (mid -2.75 %) is now reached
   const before = { now: r.nowTop, est: r.estTop };
   await p.evaluate((v) => { lvTick.at = 0; tokBySym("BTC").price = v; S.live.onTick(v); }, mark * 0.97); await p.waitForTimeout(300); const r2 = await read(p);

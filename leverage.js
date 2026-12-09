@@ -412,9 +412,10 @@ function hlqDraw(p) {
       ${chip(X('Long liq within 5%', 'Long liq ในระยะ 5%'), big(H.n5L), 'l')}
       ${chip(X('Short liq within 5%', 'Short liq ในระยะ 5%'), big(H.n5S), 's')}
     </div>
-    ${C.live ? `<p class="hlq-live" data-hlqlive><i class="dot"></i>${esc(X(`Live: the ${C.live.n} largest accounts on this coin (${x.hotShare}% of the tracked amount) re-read ${lvSec(Date.now() - C.live.at)} ago${C.live.ok < C.live.n ? ` (${C.live.n - C.live.ok} did not answer, kept from the snapshot)` : ''} · the rest from the snapshot`, `สด: บัญชีใหญ่สุด ${C.live.n} บัญชีของเหรียญนี้ (${x.hotShare}% ของยอดที่ติดตาม) อ่านใหม่เมื่อ ${lvSec(Date.now() - C.live.at)}ก่อน${C.live.ok < C.live.n ? ` (${C.live.n - C.live.ok} บัญชีไม่ตอบ ใช้ค่าจากรอบเก็บข้อมูล)` : ''} · ที่เหลือจากรอบเก็บข้อมูล`))}</p>` : ''}${call}<div class="lhm-box hlq-box"><div class="lhm-ax">${ticks}</div><div class="lhm-pc">${line}<div class="lhm-now" style="top:${y(p).toFixed(2)}%"></div></div><div class="lhm-heat">${bands || `<p class="lhm-empty">${esc(X('No real liquidation levels within ±30% right now', 'ตอนนี้ไม่มีจุด liq จริงในช่วง ±30%'))}</p>`}<div class="lhm-now live" data-hlqnow style="top:${y(p).toFixed(2)}%"><span class="num">${px(p)}</span></div></div></div>
+    ${C.live ? `<p class="hlq-live" data-hlqlive><i class="dot"></i>${esc(X(`Live: the ${C.live.n} largest accounts on this coin (${x.hotShare}% of the tracked amount) re-read ${lvSec(Date.now() - C.live.at)} ago${C.live.ok < C.live.n ? ` (${C.live.n - C.live.ok} did not answer, kept from the snapshot)` : ''} · the rest from the snapshot`, `สด: บัญชีใหญ่สุด ${C.live.n} บัญชีของเหรียญนี้ (${x.hotShare}% ของยอดที่ติดตาม) อ่านใหม่เมื่อ ${lvSec(Date.now() - C.live.at)}ก่อน${C.live.ok < C.live.n ? ` (${C.live.n - C.live.ok} บัญชีไม่ตอบ ใช้ค่าจากรอบเก็บข้อมูล)` : ''} · ที่เหลือจากรอบเก็บข้อมูล`))}</p>` : ''}${call}<div class="lhm-box hlq-box"><div class="lhm-ax">${ticks}</div><div class="lhm-pc">${line}<div class="lhm-now" style="top:${y(p).toFixed(2)}%"></div></div><div class="lhm-heat">${bands || `<p class="lhm-empty">${esc(X('No real liquidation levels within ±30% right now', 'ตอนนี้ไม่มีจุด liq จริงในช่วง ±30%'))}</p>`}<div class="lhm-now live" data-hlqnow style="top:${y(p).toFixed(2)}%"><span class="num">${px(p)}</span></div></div></div><p class="lvcum" data-lvcum="real"></p>
     <div class="legend"><span><i class="lg-s"></i>${esc(X('Short liquidations above', 'Short โดนล้างด้านบน'))}</span><span><i class="lg-l"></i>${esc(X('Long liquidations below', 'Long โดนล้างด้านล่าง'))}</span><span><i class="lg-x"></i>${esc(X('Faded = price already reached it since the snapshot', 'จาง = ราคาเคยแตะแล้วหลังรอบเก็บข้อมูล'))}</span><span class="${old ? 'warn' : 'mut'}" data-hlqage${old ? ' data-hlqold' : ''}>${esc(X(`Dashed line = live price · snapshot ${lvAgo(age)} ago`, `เส้นประ = ราคาสด · ข้อมูลเมื่อ ${lvAgo(age)}ก่อน`))}${old ? esc(X(' · older than 3 h: clusters may have moved', ' · เก่ากว่า 3 ชม. กองอาจเปลี่ยนไปแล้ว')) : ''}</span></div>
     <dl class="lvkeys" data-hlqkeys>${H.topS ? row(X('Largest real short cluster', 'ก้อน Short จริงใหญ่สุด'), mid(H.topS), (mid(H.topS) / p - 1) * 100, 's') : ''}${H.topL ? row(X('Largest real long cluster', 'ก้อน Long จริงใหญ่สุด'), mid(H.topL), (mid(H.topL) / p - 1) * 100, 'l') : ''}</dl>`;
+  lvCumWire(el, 'real', { lo, hi, p, cl: H.bands.filter((b) => !b.hit), topS: H.topS, topL: H.topL });
   const src = $('#lvSrcR'); if (src) src.textContent = X(`largest ${(A.asked || 0).toLocaleString('en')} accounts, snapshot ${at}`, `${(A.asked || 0).toLocaleString('en')} บัญชีใหญ่สุด รอบ ${at}`);
 }
 /* v65 live price on both maps: each tick widens the reached range, redraws at most every 2 s, and moves the price line in between */
@@ -459,6 +460,36 @@ function lvReadText(N) {
   if (N.first === 'dn') return X(`Longs are stacked about ${d}% below. A drop there could trigger forced selling and a fast flush.`, `Long กองอยู่ต่ำกว่าราคาราว ${d}% ถ้าราคาหลุดลงไป อาจเกิดแรงขายบังคับและร่วงเร็ว`);
   return '';
 }
+/* v95 L1: if price reaches q, how much is liquidated on the way. cl = [{ lo, hi, v, s: 1 short / 0 long }] not yet reached; shorts above
+   the price and longs below it count, a band crossed in part counts in proportion. */
+function lvCumAt(cl, p, q) {
+  const a = Math.min(p, q), b = Math.max(p, q), up = q > p;
+  return cl.reduce((t, c) => { if (!c.v || (up ? !c.s : c.s)) return t; const o = Math.min(b, c.hi) - Math.max(a, c.lo); return o > 0 ? t + c.v * Math.min(1, o / Math.max(1e-12, c.hi - c.lo)) : t; }, 0);
+}
+function lvCumLine(cl, p, q) {
+  const v = lvCumAt(cl, p, q), d = pct((q / p - 1) * 100, 1);
+  return q > p ? X(`Up to ${px(q)} (${d}): shorts liquidated ≈ ${big(v)}`, `ขึ้นถึง ${px(q)} (${d}): Short โดนล้างรวม ≈ ${big(v)}`)
+    : X(`Down to ${px(q)} (${d}): longs liquidated ≈ ${big(v)}`, `ลงถึง ${px(q)} (${d}): Long โดนล้างรวม ≈ ${big(v)}`);
+}
+const LVQ = {}, LVQS = {}; // the price a reader pointed at, per map, kept across the 2 s redraws; LVQS: each map's latest readout
+/* a mouse that leaves the map restores the default. Watched on the document, because a redraw replaces the map under a still pointer
+   and the new one never gets the pointer's leave event */
+document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const inMap = e.target && e.target.closest && e.target.closest('.lhm-box');
+  Object.keys(LVQ).forEach((k) => { if (LVQ[k].q != null && (!inMap || !inMap.parentElement.querySelector(`[data-lvcum="${k}"]`))) { LVQ[k] = {}; if (LVQS[k]) LVQS[k](null); } }); }, { passive: true });
+function lvCumWire(root, key, o) {
+  const box = root.querySelector('.lhm-box'), out = root.querySelector('[data-lvcum]'); if (!box || !out) return;
+  const mid = (b) => (b.lo + b.hi) / 2, dflt = [o.topS && mid(o.topS) > o.p ? mid(o.topS) : null, o.topL && mid(o.topL) < o.p ? mid(o.topL) : null].filter(Boolean);
+  const g = document.createElement('div'); g.className = 'lvcum-g'; g.hidden = true; box.appendChild(g);
+  const show = (q) => {
+    if (q == null || LVQ[key].sym !== S.sel) { g.hidden = true; out.dataset.lvq = ''; out.textContent = dflt.length ? dflt.map((m) => lvCumLine(o.cl, o.p, m)).join(' · ') + X(' (to the largest cluster; point at the map for any price)', ' (ถึงก้อนใหญ่สุด · แตะหรือชี้บนแผนที่เพื่อดูราคาอื่น)') : ''; return; }
+    g.hidden = false; g.style.top = ((o.hi - q) / (o.hi - o.lo) * 100).toFixed(2) + '%'; out.dataset.lvq = q; out.textContent = lvCumLine(o.cl, o.p, q);
+  };
+  const at = (e) => { const r = box.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)); LVQ[key] = { q: o.hi - f * (o.hi - o.lo), sym: S.sel }; show(LVQ[key].q); };
+  LVQ[key] = LVQ[key] || {};
+  box.addEventListener('pointermove', at); box.addEventListener('pointerdown', at);
+  LVQS[key] = show; // a tap on a phone keeps its reading
+  show(LVQ[key].q);
+}
 const lvSec = (ms) => { const s = Math.max(0, Math.round(ms / 1e3)); return s < 90 ? X(`${s} s`, `${s} วินาที`) : lvAgo(ms); };
 const lvAgo = (ms) => { const m = Math.max(0, Math.round(ms / 6e4)); return m < 90 ? X(`${m} min`, `${m} นาที`) : X(`${(m / 60).toFixed(m < 600 ? 1 : 0)} h`, `${(m / 60).toFixed(m < 600 ? 1 : 0)} ชม.`); };
 function liqHeat(el, H, hist) {
@@ -474,9 +505,10 @@ function liqHeat(el, H, hist) {
   const ticks = Array.from({ length: 5 }, (_, i) => lo + (hi - lo) * (i + 0.5) / 5).map((v) => `<span style="top:${y(v).toFixed(2)}%">${px(v)}</span>`).join('');
   const NB = lvNear(bins.flatMap((b) => [{ m: (b.lo + b.hi) / 2, v: b.short, s: 1 }, { m: (b.lo + b.hi) / 2, v: b.long, s: 0 }]), p, mx);
   const call = lvCallHTML(NB, false), read = lvReadText(NB);
-  el.innerHTML = `${call}<div class="lhm-box"><div class="lhm-ax">${ticks}</div><div class="lhm-pc">${line}<div class="lhm-now" style="top:${y(p).toFixed(2)}%"></div></div><div class="lhm-heat">${H.empty ? `<p class="lhm-empty" data-lvempty>${esc(X('No estimated liquidation clusters right now', 'ตอนนี้ยังไม่มีกลุ่ม liquidation ที่ประมาณได้'))}</p>` : bands}<div class="lhm-now" style="top:${y(p).toFixed(2)}%"><span class="num">${px(p)}</span></div></div></div>
+  el.innerHTML = `${call}<div class="lhm-box"><div class="lhm-ax">${ticks}</div><div class="lhm-pc">${line}<div class="lhm-now" style="top:${y(p).toFixed(2)}%"></div></div><div class="lhm-heat">${H.empty ? `<p class="lhm-empty" data-lvempty>${esc(X('No estimated liquidation clusters right now', 'ตอนนี้ยังไม่มีกลุ่ม liquidation ที่ประมาณได้'))}</p>` : bands}<div class="lhm-now" style="top:${y(p).toFixed(2)}%"><span class="num">${px(p)}</span></div></div></div><p class="lvcum" data-lvcum="est"></p>
     <div class="legend"><span><i class="lg-s"></i>${esc(X('Short liquidations above (forced buys)', 'Short โดนล้างด้านบน (บังคับซื้อ)'))}</span><span><i class="lg-l"></i>${esc(X('Long liquidations below (forced sells)', 'Long โดนล้างด้านล่าง (บังคับขาย)'))}</span><span class="mut">${esc(X(`Brighter = larger · price over the last ${lvHrs(H.hrs)} on the left`, `สีเข้ม = ก้อนใหญ่ · ซ้ายคือราคา ${lvHrs(H.hrs)} ล่าสุด`))}</span></div>
     ${lvKeyLevels(H)}`;
+  lvCumWire(el, 'est', { lo, hi, p, cl: bins.flatMap((b) => [{ lo: b.lo, hi: b.hi, v: b.short, s: 1 }, { lo: b.lo, hi: b.hi, v: b.long, s: 0 }]), topS: H.topS, topL: H.topL });
   const rd = $('#lvHRead'); if (rd) { rd.hidden = !read; rd.querySelector('p').textContent = read; } // market reading sits in the side column (v60)
 }
 // v60 key levels under the estimated chart: the same largest clusters heatmap() already finds (topL / topS), plus the price used.
