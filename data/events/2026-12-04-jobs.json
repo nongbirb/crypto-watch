@@ -766,11 +766,17 @@
    "weekly": false
   },
   "oil": {
-   "status": "unavailable",
-   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: HTTP 404",
+   "status": "waiting",
+   "before": {
+    "d": "2026-12-01",
+    "v": 86.72
+   },
+   "latest": "2026-12-01",
    "src": "US EIA via FRED",
    "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
-   "fetched_at": "2026-12-09T14:50:03.650Z"
+   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO&cosd=2026-11-13",
+   "fetched_at": "2026-12-09T15:50:39.992Z",
+   "weekly": false
   },
   "gold": {
    "status": "unavailable",
@@ -807,5 +813,5 @@
    "weekly": false
   }
  },
- "scored_at": "2026-12-09T14:50:03.650Z"
+ "scored_at": "2026-12-09T15:50:39.992Z"
 }
