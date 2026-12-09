@@ -1,0 +1,198 @@
+{
+ "schema": 1,
+ "id": "2026-12-09-brk-1402",
+ "kind": "breaking",
+ "type": "news",
+ "title": "Market move: cause unclear",
+ "th_title": "ตลาดขยับแรง ยังไม่ชัดว่าเพราะข่าวไหน",
+ "at": "2026-12-09T14:02:00Z",
+ "time_known": true,
+ "impact": "high",
+ "tokens": [],
+ "source": {
+  "name": "Binance",
+  "url": "https://x.com/binance/status/2130664287886594539"
+ },
+ "unclear": true,
+ "candidates": [
+  {
+   "title": "Tokenized stocks go mainstream",
+   "th_title": "หุ้นโทเคนเริ่มเข้าตลาดใหญ่",
+   "url": "https://x.com/binance/status/2130664287886594539",
+   "src": "Binance",
+   "tier": "T1",
+   "at": "2026-12-09T14:02:06.717Z",
+   "gate": {
+    "pass": true,
+    "by": "ETH",
+    "thr": {
+     "btc": 2.4214,
+     "eth": 2.5995
+    },
+    "m": {
+     "btc": 1.6979,
+     "eth": 3.3275
+    },
+    "u": {
+     "btc": {
+      "avg": 0.539,
+      "p98": 2.4214,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.5675,
+      "p98": 2.5995,
+      "n": 719
+     }
+    },
+    "tok": null,
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  },
+  {
+   "title": "Crypto's post-quantum response",
+   "th_title": "วงการคริปโตรับมือ quantum",
+   "url": "https://x.com/solana/status/2130665286491672655",
+   "src": "Solana",
+   "tier": "T1",
+   "at": "2026-12-09T14:06:04.803Z",
+   "gate": {
+    "pass": true,
+    "by": "ETH",
+    "thr": {
+     "btc": 2.4214,
+     "eth": 2.5995
+    },
+    "m": {
+     "btc": 1.8118,
+     "eth": 3.3192
+    },
+    "u": {
+     "btc": {
+      "avg": 0.539,
+      "p98": 2.4214,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.5675,
+      "p98": 2.5995,
+      "n": 719
+     }
+    },
+    "tok": {
+     "sym": "SOL",
+     "rel": -0.4922,
+     "usual": {
+      "avg": 0.3319,
+      "p98": 1.2973,
+      "n": 719
+     }
+    },
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  }
+ ],
+ "pre_move": {
+  "BTC": {
+   "pct": -0.1258,
+   "from": {
+    "price": 49719.9,
+    "at": "2026-12-09T13:02:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796821320000&limit=1"
+   },
+   "to": {
+    "price": 49657.36,
+    "at": "2026-12-09T14:02:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796824920000&limit=1"
+   },
+   "measured_at": "2026-12-09T14:02:00Z"
+  },
+  "ETH": {
+   "pct": 0.1369,
+   "from": {
+    "price": 1475.06,
+    "at": "2026-12-09T13:02:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796821320000&limit=1"
+   },
+   "to": {
+    "price": 1477.08,
+    "at": "2026-12-09T14:02:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796824920000&limit=1"
+   },
+   "measured_at": "2026-12-09T14:02:00Z"
+  }
+ },
+ "created_at": "2026-12-09T23:44:47.066Z",
+ "qualifies": true,
+ "gate_check": {
+  "rule": "|1h| > max(3x mean, p98) of trailing 720h",
+  "checked_at": "2026-12-09T23:44:47.066Z",
+  "pass": true,
+  "results": [
+   {
+    "pass": true,
+    "by": "ETH",
+    "thr": {
+     "btc": 2.4214,
+     "eth": 2.5995
+    },
+    "m": {
+     "btc": 1.6979,
+     "eth": 3.3275
+    },
+    "u": {
+     "btc": {
+      "avg": 0.539,
+      "p98": 2.4214,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.5675,
+      "p98": 2.5995,
+      "n": 719
+     }
+    },
+    "tok": null,
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   },
+   {
+    "pass": true,
+    "by": "ETH",
+    "thr": {
+     "btc": 2.4214,
+     "eth": 2.5995
+    },
+    "m": {
+     "btc": 1.8118,
+     "eth": 3.3192
+    },
+    "u": {
+     "btc": {
+      "avg": 0.539,
+      "p98": 2.4214,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.5675,
+      "p98": 2.5995,
+      "n": 719
+     }
+    },
+    "tok": {
+     "sym": "SOL",
+     "rel": -0.4922,
+     "usual": {
+      "avg": 0.3319,
+      "p98": 1.2973,
+      "n": 719
+     }
+    },
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  ]
+ }
+}
