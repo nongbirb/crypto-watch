@@ -107,12 +107,16 @@ const lvState = (p) => p.evaluate(() => { const q = (s) => document.querySelecto
       return o; })() }; });
 for (const w of [1920, 1440, 1280, 1024, 768, 390, 360]) for (const lang of ['en', 'th']) {
   const { c, p, errs } = await lev('BTC', w, lang); const tag = `lv-tabs ${w} ${lang}`;
-  await p.waitForSelector('.lvmap .lhm-box', { timeout: 60000 }); let r = await lvState(p);
-  ok(r.tablist === 'tablist' && r.label && r.tabs.length === 2 && r.tabs[0].k === 'est' && r.tabs[0].sel === 'true' && r.tabs[0].ti === 0 && r.tabs[1].sel === 'false' && r.tabs[1].ti === -1, `${tag}: tablist, Estimated selected, roving tabindex`);
+  await p.waitForSelector('.lvmap .lhm-box', { timeout: 60000, state: 'attached' }); let r = await lvState(p);
+  ok(r.tablist === 'tablist' && r.label && r.tabs.length === 3 && r.tabs[0].k === 'heat' && r.tabs[0].sel === 'true' && r.tabs[0].ti === 0 && r.tabs.slice(1).every((t) => t.sel === 'false' && t.ti === -1), `${tag}: tablist, v96 Heatmap selected first, roving tabindex`);
   ok(r.tabs.every((t) => r.pans.some((x) => x.id === t.ctl && x.by === 'lvTab-' + t.k)), `${tag}: aria-controls -> tabpanel, aria-labelledby back`);
-  ok(r.tabs[0].txt === 'Estimated' && r.tabs[1].txt === 'Hyperliquid On-chain' && r.est == null && r.realBadge == null, `${tag}: tab names (no repeated badges)`);
+  ok(r.tabs[0].txt === 'Heatmap' && r.tabs[1].txt === 'Estimated' && r.tabs[2].txt === 'Hyperliquid On-chain' && r.est == null && r.realBadge == null, `${tag}: tab names (no repeated badges)`);
   ok(r.meth.length === 0, `${tag}: v68 no method lines under the tabs`);
-  ok(r.pans[0].shown && r.pans[1].hidden && !r.pans[1].shown, `${tag}: only the selected panel shows`);
+  ok(r.pans[0].shown && r.pans.slice(1).every((x) => x.hidden && !x.shown), `${tag}: only the selected panel shows`);
+  await p.waitForFunction(() => typeof LX !== 'undefined' && LX.G, null, { timeout: 60000 });
+  const hx = await p.evaluate(() => { const c = document.querySelector('#lvX [data-lxcv]').getBoundingClientRect(), m = document.querySelector('.lvmap-main').getBoundingClientRect(); return { h: c.height, w: c.width, mw: m.width, ow: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+  ok(Math.abs(hx.w - hx.mw) < 1 && hx.h === (w < 600 ? 340 : 440) && hx.ow <= 0, `${tag}: v96 heatmap drawn full width (${hx.w.toFixed(0)} x ${hx.h})`);
+  await p.click('#lvTab-est'); r = await lvState(p); // the layout checks below measure the Estimated map
   ok(r.bul === 0 && !r.howOpen && r.how === (lang === 'th' ? 'วิธีคำนวณและข้อจำกัด' : "How it's calculated and limits"), `${tag}: ${r.bul} bullets, collapsed "${r.how}"`);
   ok(r.chart.h >= 420 && r.chart.h <= 480 && Math.abs(r.chart.w - r.lvH.w) < 1 && Math.abs(r.lvH.w - r.main.w) < 1, `${tag}: chart ${r.chart.h}px tall, full width of its column`);
   ok(r.maxW === '1400px' && r.keys, `${tag}: max-width 1400px, key levels shown`);
@@ -128,13 +132,13 @@ for (const w of [1920, 1440, 1280, 1024, 768, 390, 360]) for (const lang of ['en
   ok(!r.clipped.length, `${tag}: no clipped prices / dollar values ${JSON.stringify(r.clipped.slice(0, 4))}`);
   const o = await overflow(p); ok(!o.doc && !o.out.length, `${tag}: no sideways scroll ${JSON.stringify(o)}`);
   await p.focus('#lvTab-est'); await p.keyboard.press('ArrowRight'); r = await lvState(p);
-  ok(r.tabs[1].sel === 'true' && r.tabs[1].focus && r.tabs[1].ti === 0 && r.tabs[0].ti === -1 && r.pans[1].shown && r.pans[0].hidden, `${tag}: ArrowRight selects Hyperliquid On-chain`);
-  await p.keyboard.press('ArrowRight'); r = await lvState(p); ok(r.tabs[0].sel === 'true' && r.tabs[0].focus, `${tag}: ArrowRight wraps to Estimated`);
-  await p.keyboard.press('End'); r = await lvState(p); ok(r.tabs[1].sel === 'true' && r.tabs[1].focus, `${tag}: End`);
+  ok(r.tabs[2].sel === 'true' && r.tabs[2].focus && r.tabs[2].ti === 0 && r.tabs[1].ti === -1 && r.pans[2].shown && r.pans[1].hidden, `${tag}: ArrowRight selects Hyperliquid On-chain`);
+  await p.keyboard.press('ArrowRight'); r = await lvState(p); ok(r.tabs[0].sel === 'true' && r.tabs[0].focus && r.pans[0].shown, `${tag}: ArrowRight wraps to Heatmap`);
+  await p.keyboard.press('End'); r = await lvState(p); ok(r.tabs[2].sel === 'true' && r.tabs[2].focus, `${tag}: End`);
   await p.keyboard.press('Home'); r = await lvState(p); ok(r.tabs[0].sel === 'true' && r.tabs[0].focus, `${tag}: Home`);
-  await p.keyboard.press('ArrowLeft'); r = await lvState(p); ok(r.tabs[1].sel === 'true' && r.pans[1].shown, `${tag}: ArrowLeft wraps to Hyperliquid On-chain`);
+  await p.keyboard.press('ArrowLeft'); r = await lvState(p); ok(r.tabs[2].sel === 'true' && r.pans[2].shown, `${tag}: ArrowLeft wraps to Hyperliquid On-chain`);
   ok(await p.evaluate(() => S.lvTab === 'real'), `${tag}: choice kept for the session`);
-  await p.click('#lvTab-est'); r = await lvState(p); ok(r.tabs[0].sel === 'true' && r.pans[0].shown, `${tag}: click selects`);
+  await p.click('#lvTab-est'); r = await lvState(p); ok(r.tabs[1].sel === 'true' && r.pans[1].shown, `${tag}: click selects`);
   ok(!errs.length, 'no page errors ' + errs.join(';')); if (SHOT) { await p.locator('.lvmap').screenshot({ path: `${SHOT}/v60-lvmap-${w}-${lang}.png` }); await p.locator('.dgrid').screenshot({ path: `${SHOT}/v60-token-${w}-${lang}.png` }); } await c.close(); }
 await b.close();
 console.log(`PASS leverage-ui: ${n} checks (two readings, own-history ranks, not enough history, excluded venues named, heatmap OI decline, phones EN/TH, L1 ladder lead, M4 coverage label, v60 liquidation-map tabs: ARIA, keyboard, layout)`);
