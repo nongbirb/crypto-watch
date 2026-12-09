@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { chromium } from '../node_modules/playwright-core/index.mjs';
 const VC = createRequire(import.meta.url)('../verdict-core.js');
-const B = process.argv[2] || process.env.U || 'http://localhost:8787/', EXP = Number(process.env.EXPECT_ASSETV || 93);
+const B = process.argv[2] || process.env.U || 'http://localhost:8787/', EXP = Number(process.env.EXPECT_ASSETV || 94);
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok', m); };
 
 // ---- Stochastic maths ----
@@ -49,7 +49,7 @@ for (const [w, h, lang, sch] of [[1280, 900, 'en', 'dark'], [390, 844, 'th', 'da
   const { p, errs } = await open(ctx, 'BTC', lang);
   let g = await state(p);
   ok(g.assetv === EXP, `${tag} ASSETV ${g.assetv}`);
-  ok(JSON.stringify(g.tabs) === JSON.stringify(['chart', 'pat', 'plan', 'lev', 'pos']), `${tag} one Price & indicators tab (old indicator tabs folded in)`);
+  ok(JSON.stringify(g.tabs) === JSON.stringify(['chart', 'pat', 'plan', 'lev', 'flow', 'pos']), `${tag} one Price & indicators tab (old indicator tabs folded in)`);
   ok(g.ind.ma === 'true' && g.ind.vol === 'true' && g.ind.rsi === 'true' && g.ind.stoch === 'true' && g.ind.bb === 'false' && g.ind.macd === 'false' && g.ind.fib === 'false', `${tag} new-visitor defaults: Volume, RSI, Stochastic on; Bollinger, MACD, Fibonacci off`);
   ok(g.panes === 3 && g.lbls.join() === 'rsi,stoch', `${tag} one chart: price pane + RSI and Stochastic panes (${g.panes}), a label on each oscillator pane`);
   ok(g.lblTxt.every((x) => /\d/.test(x)) && /O .*H .*L .*C /s.test(g.read), `${tag} value bar shows O/H/L/C and each pane label its value`);
