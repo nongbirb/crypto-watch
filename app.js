@@ -274,7 +274,7 @@ function deepLink(m) {
   if (S.route === 'screener' && m[2] && typeof PRESETS !== 'undefined' && PRESETS[m[2]] && S.sc) { S.sc.preset = m[2]; scSave(); }
 }
 /* Lazy-loaded modules (Flows map, Wallets): fetched on first use only. */
-const ASSETV = 93, LAZY = {};
+const ASSETV = 94, LAZY = {};
 const loadJS = (name) => LAZY[name] || (LAZY[name] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = `min/${name}.js?v=${ASSETV}`; s.onload = ok; s.onerror = () => { delete LAZY[name]; no(new Error(name + '.js failed to load')); }; document.body.appendChild(s); }));
 const pBreadthL = () => loadJS('health-core').then(() => loadJS('health')).then(() => { if (S.route === 'breadth') pBreadth(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 const pBigPictureL = (soft) => loadJS('bigpicture').then(() => { if (S.route === 'bigpicture') pBigPicture(soft); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v83 Big Picture page
@@ -431,7 +431,7 @@ function renderOverview() {
   $('#ovSec').innerHTML = `<div class="tbl-wrap"><table class="ov"><thead><tr><th>${esc(T('token'))}</th><th>${esc(T('price'))}</th><th>${esc(T('d24'))}</th><th class="l">${esc(T('setup'))}</th><th>${esc(XL('30d chart', 'กราฟ 30 วัน'))}</th><th>${esc(T('d7'))}</th><th>${esc(XL('30d %', '30 วัน %'))}</th><th>${esc(T('rsi'))}</th><th class="l">${esc(T('trend'))}</th><th>${esc(T('entryZone'))}</th><th>${esc(T('mcap'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   const w = $('#ovSec .tbl-wrap'); w.scrollLeft = sx; const f = () => w.classList.toggle('scrolled', w.scrollLeft > 2); w.addEventListener('scroll', f, { passive: true }); f();
 }
-const TABS = ['chart', 'pat', 'plan', 'lev', 'pos'];
+const TABS = ['chart', 'pat', 'plan', 'lev', 'flow', 'pos'];
 /* v62/v63: RSI, MACD, Volume, Bollinger, Stochastic and Fibonacci live on the Price tab (price.js). The old tab ids open it. */
 const OLD_TABS = { mom: 'chart', vol: 'chart', bb: 'chart' };
 function renderDetail(soft) {
@@ -538,6 +538,7 @@ function renderTab(t) {
   const bar = (right = '') => `<div class="chartbar"><span class="sub">${esc(T('dailyCandles'))} · ${esc(src)}</span>${right}</div>`;
   if (S.tab === 'lev') return renderLev(t, b);
   if (S.tab === 'pos') return renderPos(t, b);
+  if (S.tab === 'flow') return loadJS('flow').then(() => { if (S.tab === 'flow' && S.sel === t.symbol && b.isConnected) renderFlow(t, b); }).catch((e) => { b.innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v94 Order flow
   if (S.tab === 'pat') return renderPat(t, b);
   if (S.tab === 'chart') return renderPriceTab(t, b);
   if (S.tab === 'plan') {

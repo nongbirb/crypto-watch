@@ -62,6 +62,7 @@ th: {
 Object.assign(I18N.en, { defimap: 'DeFi map', delta: 'Delta-neutral', bigpicture: 'Big Picture', rotation: 'Rotation', breadth: 'Market health', onchain: 'On-chain', chains: 'Chains', flows: 'Flows', health: 'Health', menu: 'Menu' });
 Object.assign(I18N.th, { defimap: 'แผนที่ DeFi', delta: 'Delta-neutral', bigpicture: 'ภาพใหญ่', rotation: 'Rotation', breadth: 'สุขภาพตลาด', onchain: 'ออนเชน', chains: 'เชน', flows: 'กระแสเงิน', health: 'สุขภาพเชน', menu: 'เมนู' });
 I18N.en.tabs.lev = 'Leverage'; I18N.th.tabs.lev = 'เลเวอเรจ';
+I18N.en.tabs.flow = 'Order flow'; I18N.th.tabs.flow = 'แรงซื้อขาย'; // v94 flow.js, loaded when the tab opens
 
 Object.assign(I18N.en, {Insufficient:'Insufficient data'});
 Object.assign(I18N.th, {Insufficient:'ข้อมูลไม่พอ'});

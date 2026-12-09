@@ -1885,3 +1885,29 @@ html.ro-fs-on,html.ro-fs-on body{overflow:hidden}
 .lgo-h{align-items:flex-start}.lgo-h .lgo-no,.lgo-h .lgo-ic,.lgo-h>img,.lgo-h>.dm-lg{margin-top:1px}.lgo-tt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.lgo-h .lgo-tt b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 .lgo-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lgo-h .lgo-sub .dm-risk{margin-left:0}.lgo-h .lgo-x{margin-left:0}
 .lgo-liq{margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--tx2);background:var(--sf2);border-left:3px solid var(--warn,#d99a00);border-radius:6px;padding:6px 8px}.lgo-liq.near{border-left-color:var(--dn,#d64545);color:var(--tx)}.lgo-liq small{display:block;color:var(--tx3);font-size:11px}
+
+/* v94 Order flow tab */
+.of-st{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.ofv{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 8px;border-radius:999px;background:var(--sf2);color:var(--tx2)}
+.ofv i{width:7px;height:7px;border-radius:50%;background:var(--tx3)}.ofv.ok i{background:var(--up)}.ofv.bad i{background:var(--dn)}.ofv.bad{text-decoration:line-through}.ofv.idle i{background:var(--warn)}
+.of-live{display:inline-flex;align-items:center;gap:5px;font-size:12px;margin-right:4px}.of-live .dot{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px color-mix(in srgb,var(--up) 25%,transparent)}
+.of-read{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:var(--sf2);font-size:14px;line-height:1.55}
+.of-h{font-size:15px;margin:18px 0 8px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.of-h .mut{font-size:12px;font-weight:400}
+.of-h4{font-size:13px;margin:14px 0 6px;color:var(--tx2);font-weight:500}
+.of-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.of-card{background:var(--sf2);border-radius:10px;padding:10px 12px;min-width:0}.of-card .v{font-size:18px;font-weight:600;margin:2px 0 6px}.of-card .d{font-size:12px;color:var(--tx2);line-height:1.5}
+.of-card .v.up,.of-big .up{color:var(--up)}.of-card .v.dn,.of-big .dn{color:var(--dn)}
+.of-bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--dn) 55%,transparent);overflow:hidden;margin-bottom:6px}.of-bar .b{display:block;height:100%;background:var(--up)}
+.of-cvd{margin-top:10px;background:var(--sf2);border-radius:10px;padding:8px 10px}.of-svg{width:100%;height:130px;display:block}
+.of-svg polyline{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}.of-svg .of-px{stroke:var(--tx3);stroke-width:1.5}.of-svg .of-c.up{stroke:var(--up)}.of-svg .of-c.dn{stroke:var(--dn)}
+.of-svg .of-zero{stroke:var(--line2);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.of-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--tx2);margin-top:4px}.of-leg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}.of-leg i.up{background:var(--up)}.of-leg i.dn{background:var(--dn)}.of-leg i.p{background:var(--tx3)}
+.of-cvd-e{padding:24px 0;text-align:center;color:var(--tx3);font-size:13px}
+.of-big,.of-ven{width:100%;font-size:13px;border-collapse:collapse}.of-big td,.of-ven td,.of-ven th{padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.of-ven th{font-size:12px;color:var(--tx3);font-weight:500;text-align:left}
+.of-lad{margin:10px 0;font-size:12px}
+.of-lr{display:grid;grid-template-columns:118px 1fr 92px;gap:8px;align-items:center;padding:2px 0}.of-lr .k{color:var(--tx2)}.of-lr .k small{display:block;color:var(--tx3);font-size:11px}
+.of-lb{height:12px;background:var(--sf2);border-radius:3px;overflow:hidden}.of-lb i{display:block;height:100%}
+.of-lr.ask .of-lb i{background:color-mix(in srgb,var(--dn) 70%,transparent)}.of-lr.bid .of-lb i{background:color-mix(in srgb,var(--up) 70%,transparent)}
+.of-lr.wall .of-lb i{background:var(--dn)}.of-lr.bid.wall .of-lb i{background:var(--up)}.of-wt{font-size:11px;font-weight:600;color:var(--warn)}
+.of-lr.mid{grid-template-columns:118px 1fr;border-top:1px dashed var(--line2);border-bottom:1px dashed var(--line2);margin:3px 0;padding:4px 0;font-weight:600}
+@media (max-width:600px){.of-cards{gap:6px}.of-card{padding:8px}.of-card .v{font-size:15px}.of-card .d{font-size:11px}.of-lr{grid-template-columns:92px 1fr 70px}}
