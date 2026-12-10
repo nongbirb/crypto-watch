@@ -1,7 +1,7 @@
 name: heartbeat (hourly backup trigger)
 # GitHub skips many scheduled runs (Nov 10-11: events.yml ran 6 times in 24h instead of 120). This keeps events.yml,
 # smart_money.yml, ledger.yml, positioning.yml (hourly open-interest recording, Phase 4), health.yml (Market Health) and rotation.yml (v85) running about hourly, bigpicture.yml about every 6 hours, and onchain.yml (Business Pulse
-# history, Phase 5) about every 3 hours, without a secret, a box cron or an AI run:
+# history, Phase 5) about every 3 hours (v98: also screener.yml and news.yml about every 3 hours, flows.yml and interop.yml about every 2 hours), without a secret, a box cron or an AI run:
 #  - one job stays alive up to ~5h50m; every hour it dispatches events.yml / smart_money.yml / ledger.yml / positioning.yml unless that workflow already
 #    started a run in the last 50 min (so a normal scheduled run is never doubled);
 #  - before it ends it dispatches the next heartbeat (GITHUB_TOKEN may create workflow_dispatch runs; actions: write);
@@ -57,6 +57,13 @@ jobs:
             since6=$(date -u -d '-340 min' +%FT%TZ); n7=$(gh run list -w defimap.yml -L 20 --json createdAt -q "[.[] | select(.createdAt > \"$since6\")] | length") || n7=0
             if [ "${n7:-0}" -gt 0 ]; then echo "$(date -u +%FT%TZ) defimap.yml ran in the last 340 min, skip"; else gh workflow run defimap.yml && echo "$(date -u +%FT%TZ) dispatched defimap.yml" || echo "::warning::dispatch defimap.yml failed"; fi # v87 DeFi map
             if recent3h funding.yml; then echo "$(date -u +%FT%TZ) funding.yml ran in the last 170 min, skip"; else gh workflow run funding.yml && echo "$(date -u +%FT%TZ) dispatched funding.yml" || echo "::warning::dispatch funding.yml failed"; fi # v86 Delta-neutral
+            # v98: GitHub's scheduler skipped these too (Dec 5-9: screener, set for every 3 h, ran about every 12 h; news every 8-16 h
+            # instead of 3; flows and interop every 8-16 h instead of 2). workflow:minutes = dispatch when no run started in that time.
+            for wm in screener.yml:170 news.yml:170 flows.yml:110 interop.yml:110; do
+              w=${wm%%:*}; m=${wm##*:}; since=$(date -u -d "-$m min" +%FT%TZ)
+              n=$(gh run list -w "$w" -L 20 --json createdAt -q "[.[] | select(.createdAt > \"$since\")] | length") || n=0
+              if [ "${n:-0}" -gt 0 ]; then echo "$(date -u +%FT%TZ) $w ran in the last $m min, skip"; else gh workflow run "$w" && echo "$(date -u +%FT%TZ) dispatched $w" || echo "::warning::dispatch $w failed"; fi
+            done
             [ "$r" -lt "$ROUNDS" ] && sleep 3600 || true
           done
       - name: Relay to the next heartbeat
