@@ -55,3 +55,12 @@ The page suggests rebalancing at half that move. Large positions use higher marg
 - **Payback:** fees ÷ the 30-day daily income.
 - **Likely range over 7 / 30 / 90 days:** the 10th–90th percentile of every such window in the last year, minus fees. For one year, the last year's real result.
 - **"If you had done it":** funding on N, day by day, minus fees. Days the short paid are shaded red.
+
+## v98: funding history fix
+
+Each run resumes from the last 48 hourly records it kept. The day at the edge of that window was rebuilt from only the hours inside it,
+so from Dec 2 every closed day ended up with 2-3 of its 24 hours for every coin: the 7-day APR showed nothing, the 30-day APR used
+24 of 30 days (BTC 5.80 % instead of 6.48 % for Nov 9 - Dec 8), and the "if you had done it" chart left most of those days' funding out.
+Now only days whose hours were all fetched replace stored ones, and a closed day stored with fewer than 24 hours in the last 60 days
+is fetched again from its start (the first run after the fix repaired Dec 2-7 for all 27 coins; a coin's first, partly listed day is
+left alone). `tests/funding-merge.mjs` drives the builder with a fake API through runs every 1-5 hours for 6 days.
