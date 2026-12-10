@@ -194,5 +194,420 @@
     "rule": "|1h| > max(3x mean, p98) of trailing 720h"
    }
   ]
- }
+ },
+ "post": {
+  "ref": {
+   "BTC": {
+    "price": 49657.36,
+    "at": "2026-12-09T14:02:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796824920000&limit=1"
+   },
+   "ETH": {
+    "price": 1477.08,
+    "at": "2026-12-09T14:02:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796824920000&limit=1"
+   },
+   "MON": {
+    "price": 0.007274,
+    "at": "2026-12-09T14:02:00Z",
+    "src": "OKX MON-USDT 1m open",
+    "url": "https://www.okx.com/api/v5/market/history-candles?instId=MON-USDT&bar=1m&after=1796824980000&before=1796824919999&limit=1"
+   },
+   "HYPE": {
+    "price": 63.97,
+    "at": "2026-12-09T14:02:00Z",
+    "src": "Binance HYPEUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=HYPEUSDT&interval=1m&startTime=1796824920000&limit=1"
+   },
+   "AAVE": {
+    "price": 90.86,
+    "at": "2026-12-09T14:02:00Z",
+    "src": "Binance AAVEUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=AAVEUSDT&interval=1m&startTime=1796824920000&limit=1"
+   },
+   "LIT": {
+    "price": 1.8427,
+    "at": "2026-12-09T14:02:00Z",
+    "src": "OKX LIT-USDT 1m open",
+    "url": "https://www.okx.com/api/v5/market/history-candles?instId=LIT-USDT&bar=1m&after=1796824980000&before=1796824919999&limit=1"
+   },
+   "SOL": {
+    "price": 62.06,
+    "at": "2026-12-09T14:02:00Z",
+    "src": "Binance SOLUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=SOLUSDT&interval=1m&startTime=1796824920000&limit=1"
+   },
+   "NEAR": {
+    "price": 2.928,
+    "at": "2026-12-09T14:02:00Z",
+    "src": "Binance NEARUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=NEARUSDT&interval=1m&startTime=1796824920000&limit=1"
+   },
+   "PENDLE": {
+    "price": 0.964,
+    "at": "2026-12-09T14:02:00Z",
+    "src": "Binance PENDLEUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=PENDLEUSDT&interval=1m&startTime=1796824920000&limit=1"
+   }
+  },
+  "before24h": {
+   "BTC": {
+    "pct": 4.1655,
+    "from": {
+     "price": 47671.6,
+     "at": "2026-12-08T14:02:00Z",
+     "src": "Binance BTCUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796738520000&limit=1"
+    },
+    "to": {
+     "price": 49657.36,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance BTCUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "measured_at": "2026-12-09T14:02:00Z"
+   },
+   "ETH": {
+    "pct": 1.9991,
+    "from": {
+     "price": 1448.13,
+     "at": "2026-12-08T14:02:00Z",
+     "src": "Binance ETHUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796738520000&limit=1"
+    },
+    "to": {
+     "price": 1477.08,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance ETHUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "measured_at": "2026-12-09T14:02:00Z"
+   },
+   "MON": {
+    "pct": -6.1056,
+    "from": {
+     "price": 0.007747,
+     "at": "2026-12-08T14:02:00Z",
+     "src": "OKX MON-USDT 1m open",
+     "url": "https://www.okx.com/api/v5/market/history-candles?instId=MON-USDT&bar=1m&after=1796738580000&before=1796738519999&limit=1"
+    },
+    "to": {
+     "price": 0.007274,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "OKX MON-USDT 1m open",
+     "url": "https://www.okx.com/api/v5/market/history-candles?instId=MON-USDT&bar=1m&after=1796824980000&before=1796824919999&limit=1"
+    },
+    "measured_at": "2026-12-09T14:02:00Z"
+   },
+   "HYPE": {
+    "pct": 8.1671,
+    "from": {
+     "price": 59.14,
+     "at": "2026-12-08T14:02:00Z",
+     "src": "Binance HYPEUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=HYPEUSDT&interval=1m&startTime=1796738520000&limit=1"
+    },
+    "to": {
+     "price": 63.97,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance HYPEUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=HYPEUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "measured_at": "2026-12-09T14:02:00Z"
+   },
+   "AAVE": {
+    "pct": -1.8473,
+    "from": {
+     "price": 92.57,
+     "at": "2026-12-08T14:02:00Z",
+     "src": "Binance AAVEUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=AAVEUSDT&interval=1m&startTime=1796738520000&limit=1"
+    },
+    "to": {
+     "price": 90.86,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance AAVEUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=AAVEUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "measured_at": "2026-12-09T14:02:00Z"
+   },
+   "LIT": {
+    "pct": -0.3353,
+    "from": {
+     "price": 1.8489,
+     "at": "2026-12-08T14:02:00Z",
+     "src": "OKX LIT-USDT 1m open",
+     "url": "https://www.okx.com/api/v5/market/history-candles?instId=LIT-USDT&bar=1m&after=1796738580000&before=1796738519999&limit=1"
+    },
+    "to": {
+     "price": 1.8427,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "OKX LIT-USDT 1m open",
+     "url": "https://www.okx.com/api/v5/market/history-candles?instId=LIT-USDT&bar=1m&after=1796824980000&before=1796824919999&limit=1"
+    },
+    "measured_at": "2026-12-09T14:02:00Z"
+   },
+   "SOL": {
+    "pct": 3.7446,
+    "from": {
+     "price": 59.82,
+     "at": "2026-12-08T14:02:00Z",
+     "src": "Binance SOLUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=SOLUSDT&interval=1m&startTime=1796738520000&limit=1"
+    },
+    "to": {
+     "price": 62.06,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance SOLUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=SOLUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "measured_at": "2026-12-09T14:02:00Z"
+   },
+   "NEAR": {
+    "pct": -0.5097,
+    "from": {
+     "price": 2.943,
+     "at": "2026-12-08T14:02:00Z",
+     "src": "Binance NEARUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=NEARUSDT&interval=1m&startTime=1796738520000&limit=1"
+    },
+    "to": {
+     "price": 2.928,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance NEARUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=NEARUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "measured_at": "2026-12-09T14:02:00Z"
+   },
+   "PENDLE": {
+    "pct": 0.1038,
+    "from": {
+     "price": 0.963,
+     "at": "2026-12-08T14:02:00Z",
+     "src": "Binance PENDLEUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=PENDLEUSDT&interval=1m&startTime=1796738520000&limit=1"
+    },
+    "to": {
+     "price": 0.964,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance PENDLEUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=PENDLEUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "measured_at": "2026-12-09T14:02:00Z"
+   }
+  },
+  "h1": {
+   "BTC": {
+    "pct": 1.6979,
+    "from": {
+     "price": 49657.36,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance BTCUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "to": {
+     "price": 50500.49,
+     "at": "2026-12-09T15:02:00Z",
+     "src": "Binance BTCUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1796828520000&limit=1"
+    },
+    "measured_at": "2026-12-09T15:02:00Z"
+   },
+   "ETH": {
+    "pct": 3.3275,
+    "from": {
+     "price": 1477.08,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance ETHUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "to": {
+     "price": 1526.23,
+     "at": "2026-12-09T15:02:00Z",
+     "src": "Binance ETHUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1796828520000&limit=1"
+    },
+    "measured_at": "2026-12-09T15:02:00Z"
+   },
+   "MON": {
+    "pct": 1.6497,
+    "from": {
+     "price": 0.007274,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "OKX MON-USDT 1m open",
+     "url": "https://www.okx.com/api/v5/market/history-candles?instId=MON-USDT&bar=1m&after=1796824980000&before=1796824919999&limit=1"
+    },
+    "to": {
+     "price": 0.007394,
+     "at": "2026-12-09T15:02:00Z",
+     "src": "OKX MON-USDT 1m open",
+     "url": "https://www.okx.com/api/v5/market/history-candles?instId=MON-USDT&bar=1m&after=1796828580000&before=1796828519999&limit=1"
+    },
+    "measured_at": "2026-12-09T15:02:00Z"
+   },
+   "HYPE": {
+    "pct": -0.1876,
+    "from": {
+     "price": 63.97,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance HYPEUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=HYPEUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "to": {
+     "price": 63.85,
+     "at": "2026-12-09T15:02:00Z",
+     "src": "Binance HYPEUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=HYPEUSDT&interval=1m&startTime=1796828520000&limit=1"
+    },
+    "measured_at": "2026-12-09T15:02:00Z"
+   },
+   "AAVE": {
+    "pct": 2.4323,
+    "from": {
+     "price": 90.86,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance AAVEUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=AAVEUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "to": {
+     "price": 93.07,
+     "at": "2026-12-09T15:02:00Z",
+     "src": "Binance AAVEUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=AAVEUSDT&interval=1m&startTime=1796828520000&limit=1"
+    },
+    "measured_at": "2026-12-09T15:02:00Z"
+   },
+   "LIT": {
+    "pct": 4.0321,
+    "from": {
+     "price": 1.8427,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "OKX LIT-USDT 1m open",
+     "url": "https://www.okx.com/api/v5/market/history-candles?instId=LIT-USDT&bar=1m&after=1796824980000&before=1796824919999&limit=1"
+    },
+    "to": {
+     "price": 1.917,
+     "at": "2026-12-09T15:02:00Z",
+     "src": "OKX LIT-USDT 1m open",
+     "url": "https://www.okx.com/api/v5/market/history-candles?instId=LIT-USDT&bar=1m&after=1796828580000&before=1796828519999&limit=1"
+    },
+    "measured_at": "2026-12-09T15:02:00Z"
+   },
+   "SOL": {
+    "pct": 1.2085,
+    "from": {
+     "price": 62.06,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance SOLUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=SOLUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "to": {
+     "price": 62.81,
+     "at": "2026-12-09T15:02:00Z",
+     "src": "Binance SOLUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=SOLUSDT&interval=1m&startTime=1796828520000&limit=1"
+    },
+    "measured_at": "2026-12-09T15:02:00Z"
+   },
+   "NEAR": {
+    "pct": 1.6393,
+    "from": {
+     "price": 2.928,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance NEARUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=NEARUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "to": {
+     "price": 2.976,
+     "at": "2026-12-09T15:02:00Z",
+     "src": "Binance NEARUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=NEARUSDT&interval=1m&startTime=1796828520000&limit=1"
+    },
+    "measured_at": "2026-12-09T15:02:00Z"
+   },
+   "PENDLE": {
+    "pct": 2.6971,
+    "from": {
+     "price": 0.964,
+     "at": "2026-12-09T14:02:00Z",
+     "src": "Binance PENDLEUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=PENDLEUSDT&interval=1m&startTime=1796824920000&limit=1"
+    },
+    "to": {
+     "price": 0.99,
+     "at": "2026-12-09T15:02:00Z",
+     "src": "Binance PENDLEUSDT 1m open",
+     "url": "https://data-api.binance.vision/api/v3/klines?symbol=PENDLEUSDT&interval=1m&startTime=1796828520000&limit=1"
+    },
+    "measured_at": "2026-12-09T15:02:00Z"
+   }
+  },
+  "d1": {},
+  "to_expiry": {},
+  "lock_d1": {}
+ },
+ "pre": {
+  "implied": {}
+ },
+ "pos": {
+  "BTC": {
+   "oi_na": "No free open-interest source with public-display rights reachable from GitHub runners (Bybit blocks US runners; OKX, Deribit and Coinbase terms forbid public display, Kraken restricts redistribution; Hyperliquid has no OI history).",
+   "funding": {
+    "pct1h": 0.00125,
+    "pct8h": 0.01,
+    "at": "2026-12-09T13:00:00.045Z",
+    "src": "Hyperliquid BTC perp funding (hourly; shown x8 for an 8h rate)",
+    "url": "https://app.hyperliquid.xyz/trade/BTC",
+    "data_url": "https://api.hyperliquid.xyz/info",
+    "request": {
+     "type": "fundingHistory",
+     "coin": "BTC",
+     "startTime": 1796813820000,
+     "endTime": 1796824620000
+    }
+   },
+   "cot": {
+    "published": "2026-12-04T20:30:00Z",
+    "lev_net": -868,
+    "am_net": 963,
+    "oi": 16424,
+    "report_date": "2026-12-01",
+    "market": "BITCOIN - CHICAGO MERCANTILE EXCHANGE",
+    "src": "CFTC Traders in Financial Futures (weekly)",
+    "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+    "data_url": "https://publicreporting.cftc.gov/resource/gpe5-46if.json?$limit=3&$order=report_date_as_yyyy_mm_dd%20DESC&$where=cftc_contract_market_code='133741'%20AND%20report_date_as_yyyy_mm_dd<='2026-12-09'"
+   }
+  },
+  "ETH": {
+   "oi_na": "No free open-interest source with public-display rights reachable from GitHub runners (Bybit blocks US runners; OKX, Deribit and Coinbase terms forbid public display, Kraken restricts redistribution; Hyperliquid has no OI history).",
+   "funding": {
+    "pct1h": 0.00125,
+    "pct8h": 0.01,
+    "at": "2026-12-09T13:00:00.045Z",
+    "src": "Hyperliquid ETH perp funding (hourly; shown x8 for an 8h rate)",
+    "url": "https://app.hyperliquid.xyz/trade/ETH",
+    "data_url": "https://api.hyperliquid.xyz/info",
+    "request": {
+     "type": "fundingHistory",
+     "coin": "ETH",
+     "startTime": 1796813820000,
+     "endTime": 1796824620000
+    }
+   },
+   "cot": {
+    "published": "2026-12-04T20:30:00Z",
+    "lev_net": -1252,
+    "am_net": -1905,
+    "oi": 21721,
+    "report_date": "2026-12-01",
+    "market": "ETHER CASH SETTLED - CHICAGO MERCANTILE EXCHANGE",
+    "src": "CFTC Traders in Financial Futures (weekly)",
+    "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+    "data_url": "https://publicreporting.cftc.gov/resource/gpe5-46if.json?$limit=3&$order=report_date_as_yyyy_mm_dd%20DESC&$where=cftc_contract_market_code='146021'%20AND%20report_date_as_yyyy_mm_dd<='2026-12-09'"
+   }
+  }
+ },
+ "scored_at": "2026-12-10T00:35:14.714Z"
 }
