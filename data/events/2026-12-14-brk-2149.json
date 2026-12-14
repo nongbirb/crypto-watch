@@ -1,0 +1,140 @@
+{
+ "schema": 1,
+ "id": "2026-12-14-brk-2149",
+ "kind": "breaking",
+ "type": "news",
+ "title": "Hylo exploit on Solana",
+ "th_title": "Hylo บน Solana โดนเจาะ",
+ "at": "2026-12-14T21:49:00Z",
+ "time_known": true,
+ "impact": "high",
+ "tokens": [
+  "SOL"
+ ],
+ "source": {
+  "name": "Hylo",
+  "url": "https://x.com/hylo_so/status/2132593751960715441"
+ },
+ "unclear": false,
+ "candidates": [
+  {
+   "title": "Hylo exploit on Solana",
+   "th_title": "Hylo บน Solana โดนเจาะ",
+   "url": "https://x.com/hylo_so/status/2132593751960715441",
+   "src": "Hylo",
+   "tier": "T1",
+   "at": "2026-12-14T21:49:06.800Z",
+   "gate": {
+    "pass": true,
+    "by": "ETH",
+    "thr": {
+     "btc": 2.4214,
+     "eth": 2.3661
+    },
+    "m": {
+     "btc": -2.4147,
+     "eth": -3.5369
+    },
+    "u": {
+     "btc": {
+      "avg": 0.5471,
+      "p98": 2.4214,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.5615,
+      "p98": 2.3661,
+      "n": 719
+     }
+    },
+    "tok": {
+     "sym": "SOL",
+     "rel": -0.2904,
+     "usual": {
+      "avg": 0.3254,
+      "p98": 1.2973,
+      "n": 719
+     }
+    },
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  }
+ ],
+ "pre_move": {
+  "BTC": {
+   "pct": -0.2471,
+   "from": {
+    "price": 46593.28,
+    "at": "2026-12-14T20:49:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1797281340000&limit=1"
+   },
+   "to": {
+    "price": 46478.14,
+    "at": "2026-12-14T21:49:00Z",
+    "src": "Binance BTCUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1797284940000&limit=1"
+   },
+   "measured_at": "2026-12-14T21:49:00Z"
+  },
+  "ETH": {
+   "pct": -0.5973,
+   "from": {
+    "price": 1436.39,
+    "at": "2026-12-14T20:49:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1797281340000&limit=1"
+   },
+   "to": {
+    "price": 1427.81,
+    "at": "2026-12-14T21:49:00Z",
+    "src": "Binance ETHUSDT 1m open",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=ETHUSDT&interval=1m&startTime=1797284940000&limit=1"
+   },
+   "measured_at": "2026-12-14T21:49:00Z"
+  }
+ },
+ "created_at": "2026-12-14T23:33:44.119Z",
+ "qualifies": true,
+ "gate_check": {
+  "rule": "|1h| > max(3x mean, p98) of trailing 720h",
+  "checked_at": "2026-12-14T23:33:44.119Z",
+  "pass": true,
+  "results": [
+   {
+    "pass": true,
+    "by": "ETH",
+    "thr": {
+     "btc": 2.4214,
+     "eth": 2.3661
+    },
+    "m": {
+     "btc": -2.4147,
+     "eth": -3.5369
+    },
+    "u": {
+     "btc": {
+      "avg": 0.5471,
+      "p98": 2.4214,
+      "n": 719
+     },
+     "eth": {
+      "avg": 0.5615,
+      "p98": 2.3661,
+      "n": 719
+     }
+    },
+    "tok": {
+     "sym": "SOL",
+     "rel": -0.2904,
+     "usual": {
+      "avg": 0.3254,
+      "p98": 1.2973,
+      "n": 719
+     }
+    },
+    "rule": "|1h| > max(3x mean, p98) of trailing 720h"
+   }
+  ]
+ }
+}
