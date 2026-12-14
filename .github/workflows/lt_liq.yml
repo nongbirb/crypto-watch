@@ -7,7 +7,7 @@ concurrency: { group: ltliq, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30   # ~6 min trade scan + ~1,500 /account reads at 150 a minute (~10 min)
+    timeout-minutes: 40   # ~6 min trade scan + ~1,500 /account reads at 110 a minute (~14 min)
     steps:
       - uses: actions/checkout@v4
       # the list of accounts seen in trades grows hour by hour; it lives in the Actions cache, not in git

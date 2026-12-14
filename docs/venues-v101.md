@@ -27,7 +27,7 @@ Lighter publishes every account's positions with the liquidation price it comput
 
 1. pages back through the last hour of trades (since the previous scan, at most 2 h) of the 40 largest markets, within a 6-minute budget;
 2. remembers each account seen with the biggest position it showed, and what it held at its last read (`data/lt/cands.json`, kept in the Actions cache, not in git; dropped after 21 days unseen and small);
-3. reads the 1,500 largest candidates in full (150 requests a minute; a 120-request burst got no 429 on Dec 14 2026);
+3. reads the 1,500 largest candidates in full (110 requests a minute: a 120-request burst from here got no 429, but GitHub runners got 72 at 150 a minute);
 4. bins every position at its real liquidation price with the Hyperliquid builder's own `aggregate` (same step, range, `noLiq`, `outside`), and writes `data/ltliq.json` in the same shape as `data/hlliq.json`.
 
 Coverage per coin = tracked long + short / (2 × open interest). An account that never trades is found only once it does, so coverage starts lower than Hyperliquid's and grows as the list fills. First local run (400 accounts, 2.5-minute scan): BTC 20%, ETH 16%, SOL 38%.
@@ -48,4 +48,4 @@ Coverage per coin = tracked long + short / (2 × open interest). An account that
 
 ## Big Picture (FRED)
 
-All five FRED series timed out from GitHub's runners on Dec 14 (3 tries × 40 s, in parallel). They are now fetched one at a time with a 75-second timeout and only from Dec 2013 (the oldest point used). If one times out on every try, the rest are skipped for that run instead of each waiting. The page keeps showing the last good values with their date, as before.
+All five FRED series timed out from GitHub's runners on Dec 14 (3 tries × 40 s, in parallel). They are now fetched one at a time with a 60-second timeout and only from Dec 2013 (the oldest point used). If one fails every try with a network error, or the FRED step passes 5 minutes, the rest are skipped for that run. The page keeps showing the last good values with their date, as before.

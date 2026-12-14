@@ -14,16 +14,18 @@ import fs from 'node:fs';
 import { lights as LIGHTS, monthly, fwdStats, at } from './bigpicture-lib.mjs';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), iso = (t) => new Date(t).toISOString().replace('.000Z', 'Z'), D = 864e5;
 async function get(u, text = false, ms = 40000) { let e; for (let i = 0; i < 3; i++) { try { const r = await fetch(u, { headers: { 'user-agent': 'kms-capital-bigpicture', accept: text ? 'text/csv,*/*' : 'application/json' }, signal: AbortSignal.timeout(ms) }); if (r.ok) return text ? r.text() : r.json(); throw new Error('HTTP ' + r.status); } catch (x) { e = x; await sleep(/429/.test(x.message) ? 30000 : 1500 * (i + 1)); } } throw new Error(u.replace(/\?.*/, '') + ': ' + e.message); }
-// v101: FRED timed out on all five series from GitHub's runners on Dec 14 (parallel, 40 s): now one at a time, 75 s, and only from Dec 2013 (the oldest point used)
-const fred = async (id) => (await get(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=2013-12-01`, true, 75000)).trim().split('\n').slice(1).map((l) => l.split(',')).filter(([, v]) => v && v !== '.').map(([d, v]) => [Date.parse(d + 'T00:00:00Z'), +v]).filter(([t, v]) => Number.isFinite(t) && Number.isFinite(v));
+// v101: FRED timed out on all five series from GitHub's runners on Dec 14 (parallel, 40 s): now one at a time, 60 s, and only from Dec 2013 (the oldest point used)
+const fred = async (id) => (await get(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=2013-12-01`, true, 60000)).trim().split('\n').slice(1).map((l) => l.split(',')).filter(([, v]) => v && v !== '.').map(([d, v]) => [Date.parse(d + 'T00:00:00Z'), +v]).filter(([t, v]) => Number.isFinite(t) && Number.isFinite(v));
 async function cm(asset, metrics, start) { const out = []; let u = `https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=${asset}&metrics=${metrics}&frequency=1d&page_size=10000&start_time=${start}`;
   for (let i = 0; u && i < 5; i++) { const r = await get(u); out.push(...r.data); u = r.next_page_url || null; } return out; }
 const r2 = (v, d = 2) => (v == null || !Number.isFinite(v) ? null : +v.toFixed(d));
 export async function build(now = Date.now(), prev = null) {
   const errs = {}, src = {}, safe = async (k, f) => { try { return await f(); } catch (e) { errs[k] = String(e.message).slice(0, 200); return null; } };
   // ---- macro (FRED) ----
-  const FR = []; let down = null; // a series that times out on every try means FRED is unreachable: the rest are not tried (each try waits 75 s)
-  for (const id of ['WALCL', 'WTREGEN', 'RRPONTSYD', 'DTWEXBGS', 'DFII10']) { if (down) { errs[id] = down; FR.push(null); continue; } const v = await safe(id, () => fred(id)); if (v == null && /timeout|abort/i.test(errs[id] || '')) down = 'skipped, FRED unreachable: ' + errs[id]; FR.push(v); }
+  // a series that fails every try with a network error (not an HTTP status) means FRED is unreachable: the rest are not tried; the whole FRED step stops after 5 minutes
+  const FR = [], fr0 = Date.now(); let down = null;
+  for (const id of ['WALCL', 'WTREGEN', 'RRPONTSYD', 'DTWEXBGS', 'DFII10']) { if (!down && Date.now() - fr0 > 300e3) down = 'skipped, FRED step over 5 minutes';
+    if (down) { errs[id] = down; FR.push(null); continue; } const v = await safe(id, () => fred(id)); if (v == null && !/HTTP \d+/.test(errs[id] || '')) down = 'skipped, FRED unreachable: ' + errs[id]; FR.push(v); }
   const [walcl, tga, rrp, usd, real] = FR;
   let liq = null; if (walcl && tga && rrp) { // weekly (Wednesday) net liquidity, $ billions: balance sheet − TGA − reverse repo
     liq = walcl.filter(([t]) => t >= Date.UTC(2014, 0, 1)).map(([t, w]) => { const g = at(tga, t, 8), q = at(rrp, t, 8); return g == null || q == null ? null : [t, r2(w / 1e3 - g / 1e3 - q, 1)]; }).filter(Boolean); }
