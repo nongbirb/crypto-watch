@@ -124,7 +124,7 @@ function lxTick(price) {
 }
 function lxShell(box) {
   const btn = LXSPAN.map(([h, l]) => `<button type="button" class="lx-sp${LX.span === h ? ' on' : ''}" data-lxspan="${h}" aria-pressed="${LX.span === h}">${l}</button>`).join('');
-  const mb = [['est', X('Model · 4 venues', 'ประมาณการ 4 กระดาน')], ['real', X('Real · Hyperliquid', 'พอร์ตจริง Hyperliquid')]].map(([k, l]) => `<button type="button" class="lx-sp${LX.mode === k ? ' on' : ''}" data-lxmode="${k}" aria-pressed="${LX.mode === k}">${esc(l)}</button>`).join('');
+  const nv = (LX.M && LX.M.vs && LX.M.vs.length) || 4, mb = [['est', X(`Model · ${nv} venues`, `ประมาณการ ${nv} กระดาน`)], ['real', X('Real · Hyperliquid', 'พอร์ตจริง Hyperliquid')]].map(([k, l]) => `<button type="button" class="lx-sp${LX.mode === k ? ' on' : ''}" data-lxmode="${k}" aria-pressed="${LX.mode === k}">${esc(l)}</button>`).join('');
   box.innerHTML = `<div class="lx-bar"><div class="lx-spans lx-modes" role="group" aria-label="${esc(X('Source', 'ที่มา'))}">${mb}</div><div class="lx-spans" role="group" aria-label="${esc(X('Time range', 'ช่วงเวลา'))}">${btn}</div>
       <label class="lx-ctr"><span>${esc(X('Contrast', 'ความเข้ม'))}</span><input type="range" min="0.2" max="3" step="0.1" value="${LX.ctr}" data-lxctr aria-label="${esc(X('Contrast', 'ความเข้ม'))}"></label></div>
     <div class="lx-wrap" data-lxwrap><canvas class="lx-cv" data-lxcv role="img" aria-label="${esc(X('Liquidation heatmap: price over time, brighter where more would be liquidated', 'Liquidation heatmap: ราคาตามเวลา สีสว่างคือจุดที่จะโดนล้างมาก'))}"></canvas><div class="lx-tip" data-lxtip hidden></div></div>

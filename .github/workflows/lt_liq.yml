@@ -1,0 +1,29 @@
+name: lighter liquidation map
+on:
+  schedule: [{ cron: '53 * * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: ltliq, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30   # ~6 min trade scan + ~1,500 /account reads at 150 a minute (~10 min)
+    steps:
+      - uses: actions/checkout@v4
+      # the list of accounts seen in trades grows hour by hour; it lives in the Actions cache, not in git
+      - uses: actions/cache/restore@v4
+        with: { path: data/lt, key: ltc-${{ github.run_id }}, restore-keys: ltc- }
+      - name: Build (data/ltliq.json, largest known Lighter accounts)
+        run: python3 scripts/build_lt_liq.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with: { path: data/lt, key: ltc-${{ github.run_id }} }
+      - name: Validate
+        run: python3 scripts/validate.py ltliq 1
+      - name: Commit
+        run: |
+          git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ltliq.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: lighter liquidation map (Actions)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1

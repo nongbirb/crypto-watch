@@ -1,4 +1,4 @@
-/* KMS Capital – Leverage tab (derivatives). Free public APIs: Binance USDⓈ-M, Bybit v5, OKX v5, Hyperliquid. */
+/* KMS Capital – Leverage tab (derivatives). Free public APIs: Binance USDⓈ-M, Bybit v5, OKX v5, Hyperliquid; v101 adds Bitget, Gate and Lighter. */
 'use strict';
 const LEV = {}; // cache per symbol
 const HL = { ctx: null, at: 0 };
@@ -10,6 +10,16 @@ function perpVenues(t) {
   if (o.bybit !== false) v.push(['bybit', o.bybit || s + 'USDT']);
   if (o.okx !== false) v.push(['okx', o.okx || s + '-USDT-SWAP']);
   if (o.hyperliquid !== false) v.push(['hyperliquid', o.hyperliquid || s]);
+  return v;
+}
+/* v101: three more perp venues for open interest, funding and account ratios (keyless, CORS-ok). They join the totals and the maps.
+   A venue that doesn't list the coin, doesn't answer, or prices it more than 15% away from the core venues (same ticker, different token)
+   is simply left out, not shown as an error: the four core venues above stay the reference. */
+function extraVenues(t) {
+  const s = t.symbol, o = t.perps || {}, v = [];
+  if (o.bitget !== false) v.push(['bitget', o.bitget || s + 'USDT']);
+  if (o.gate !== false) v.push(['gate', o.gate || s + '_USDT']);
+  if (o.lighter !== false) v.push(['lighter', o.lighter || s]);
   return v;
 }
 const intervalH = (hist) => { if (hist.length < 3) return 8; const d = (hist[hist.length - 1].t - hist[hist.length - 2].t) / 36e5; return [1, 2, 4, 8].reduce((a, b) => Math.abs(b - d) < Math.abs(a - d) ? b : a, 8); };
@@ -59,7 +69,45 @@ async function vHyper(coin) {
   const b = fh.map((y) => ({ t: +y.time, r: +y.fundingRate * 8 }));
   return { venue: 'hyperliquid', pair: coin, mark: +x.markPx, index: +x.oraclePx, f8: +x.funding * 8, fh: b, oiHist: [], oiUsd: +x.openInterest * +x.markPx, ls: [], vol: +x.dayNtlVlm, svol: null, ih: 1, next: +x.funding, maxLev: +m.universe[i].maxLeverage || null, mm: +m.universe[i].maxLeverage ? 1 / (2 * m.universe[i].maxLeverage) : null };
 }
-const VF = { binance: vBinance, bybit: vBybit, okx: vOkx, hyperliquid: vHyper };
+async function vBitget(p) {
+  const B = 'https://api.bitget.com/api/v2/mix/market', P = 'productType=USDT-FUTURES';
+  const [tk, fr, ls, ct] = await Promise.all([getJSON(`${B}/ticker?symbol=${p}&${P}`), getJSON(`${B}/history-fund-rate?symbol=${p}&${P}&pageSize=90`).catch(() => null),
+    getJSON(`${B}/account-long-short?symbol=${p}&period=1h`).catch(() => null), getJSON(`${B}/contracts?symbol=${p}&${P}`).catch(() => null)]);
+  const x = tk && tk.data && tk.data[0], c = ct && ct.data && ct.data[0]; if (!x || !(+x.markPrice > 0) || !(+x.holdingAmount > 0)) throw new Error('no pair');
+  const ih = (c && +c.fundInterval) || 8, mark = +x.markPrice; // holdingAmount = open interest in coins (one side; matches its open-interest endpoint)
+  const fh = ((fr && fr.data) || []).map((y) => ({ t: +y.fundingTime, r: +y.fundingRate * 8 / ih })).sort((a, b) => a.t - b.t);
+  return { venue: 'bitget', pair: p, mark, index: +x.indexPrice || null, f8: +x.fundingRate * 8 / ih, fh, oiHist: [], oiUsd: +x.holdingAmount * mark,
+    ls: ((ls && ls.data) || []).map((y) => ({ t: +y.ts, r: +y.longShortAccountRatio })).filter((y) => y.r > 0).sort((a, b) => a.t - b.t).slice(-48), vol: +x.usdtVolume || null, svol: null, ih, next: +x.fundingRate, maxLev: c ? +c.maxLever || null : null, mm: null };
+}
+async function vGate(p) {
+  const B = 'https://api.gateio.ws/api/v4/futures/usdt';
+  const [ct, st, kl, fr, tk] = await Promise.all([getJSON(`${B}/contracts/${p}`), getJSON(`${B}/contract_stats?contract=${p}&interval=1h&limit=170`).catch(() => []), getJSON(`${B}/candlesticks?contract=${p}&interval=1h&limit=171`).catch(() => []),
+    getJSON(`${B}/funding_rate?contract=${p}&limit=90`).catch(() => []), getJSON(`${B}/tickers?contract=${p}`).catch(() => [])]);
+  if (!ct || ct.name !== p || ct.in_delisting || (ct.status && ct.status !== 'trading')) throw new Error('no pair');
+  const q = +ct.quanto_multiplier || 1, mark = +ct.mark_price, ih = Math.max(1, Math.round((+ct.funding_interval || 28800) / 3600)), hl = new Map((kl || []).map((k) => [k.t * 1e3, [+k.h, +k.l]]));
+  // contract_stats counts open interest on both sides: its open_interest is exactly twice the contract's position_size (checked on BTC, ETH and SOL), so it is halved
+  const rows = (Array.isArray(st) ? st : []).filter((x) => +x.open_interest > 0 && +x.mark_price > 0).sort((a, b) => a.time - b.time);
+  const steady = rows.length >= 150 && rows.every((x, i) => !i || x.time - rows[i - 1].time === 3600); // a short or gappy history would cut the shared timeline: added flat instead
+  const oiHist = steady ? rows.map((x) => { const t = x.time * 1e3, k = hl.get(t - 36e5), c = x.open_interest * q / 2; return { t, usd: c * +x.mark_price, c, px: +x.mark_price, hi: k ? k[0] : null, lo: k ? k[1] : null }; }) : [];
+  const fh = (Array.isArray(fr) ? fr : []).map((y) => ({ t: y.t * 1e3, r: +y.r * 8 / ih })).sort((a, b) => a.t - b.t), lr = rows[rows.length - 1], t0 = Array.isArray(tk) && tk[0];
+  return { venue: 'gate', pair: p, mark, index: +ct.index_price || null, f8: +ct.funding_rate * 8 / ih, fh, oiHist, oiUsd: +ct.position_size * q * mark,
+    ls: rows.slice(-48).map((x) => ({ t: x.time * 1e3, r: +x.lsr_account })).filter((y) => y.r > 0), topLs: lr && +lr.top_lsr_size > 0 ? +lr.top_lsr_size : null, vol: t0 ? +t0.volume_24h_quote || null : null, svol: null, ih, next: +ct.funding_rate,
+    maxLev: +ct.leverage_max || null, mm: +ct.maintenance_rate || null };
+}
+const LTAPI = 'https://mainnet.zklighter.elliot.ai/api/v1';
+async function vLighter(sym) {
+  const L = await listed('ltPerp'), e = L && [...L].find((x) => x.split(':')[0] === sym); if (!e) throw new Error('no pair');
+  const id = +e.split(':')[1], now = Math.floor(Date.now() / 1e3);
+  const [d, fu] = await Promise.all([getJSON(`${LTAPI}/orderBookDetails?market_id=${id}`), getJSON(`${LTAPI}/fundings?market_id=${id}&resolution=1h&start_timestamp=${now - 20 * 86400}&end_timestamp=${now}&count_back=480`).catch(() => null)]);
+  const x = d && d.order_book_details && d.order_book_details[0]; if (!x || x.symbol !== sym || !(+x.mark_price > 0)) throw new Error('no pair');
+  // hourly funding in percent with a direction ("long" = longs pay); open_interest is coins on one side (its open_interest_usd counts both sides), so coins × mark
+  const fh = ((fu && fu.fundings) || []).map((y) => ({ t: y.timestamp * 1e3, r: (y.direction === 'short' ? -1 : 1) * +y.rate / 100 * 8 })).filter((y) => Number.isFinite(y.r)).sort((a, b) => a.t - b.t);
+  if (!fh.length) throw new Error('no funding');
+  const h = fh[fh.length - 1].r / 8;
+  return { venue: 'lighter', pair: sym, mark: +x.mark_price, index: +x.index_price || null, f8: h * 8, fh, oiHist: [], oiUsd: +x.open_interest * +x.mark_price, ls: [], vol: +x.daily_quote_token_volume || null, svol: null, ih: 1, next: h,
+    maxLev: +x.min_initial_margin_fraction ? Math.round(1e4 / +x.min_initial_margin_fraction) : null, mm: +x.maintenance_margin_fraction ? +x.maintenance_margin_fraction / 1e4 : null };
+}
+const VF = { binance: vBinance, bybit: vBybit, okx: vOkx, hyperliquid: vHyper, bitget: vBitget, gate: vGate, lighter: vLighter };
 /* venue listings: one small public list per venue (cached 12h) so we never request a symbol a venue doesn't list (that was the stray HTTP 400s, e.g. Binance spot ticker for MON/LIT). null = list unreachable -> try anyway. */
 const LST = {};
 async function listed(key) {
@@ -70,7 +118,8 @@ async function listed(key) {
     bnSpot: () => getJSON('https://api.binance.com/api/v3/ticker/price').catch(() => getJSON('https://data-api.binance.vision/api/v3/ticker/price')).then((r) => r.map((x) => x.symbol)),
     byPerp: () => getJSON('https://api.bybit.com/v5/market/instruments-info?category=linear&limit=1000').then((r) => r.result.list.filter((x) => x.status === 'Trading').map((x) => x.symbol)),
     okPerp: () => getJSON('https://www.okx.com/api/v5/public/instruments?instType=SWAP').then((r) => r.data.filter((x) => x.state === 'live').map((x) => x.instId)),
-    okSpot: () => getJSON('https://www.okx.com/api/v5/public/instruments?instType=SPOT').then((r) => r.data.filter((x) => x.state === 'live').map((x) => x.instId)) };
+    okSpot: () => getJSON('https://www.okx.com/api/v5/public/instruments?instType=SPOT').then((r) => r.data.filter((x) => x.state === 'live').map((x) => x.instId)),
+    ltPerp: () => getJSON(LTAPI + '/orderBooks').then((r) => r.order_books.filter((x) => x.status === 'active' && x.market_type === 'perp').map((x) => x.symbol + ':' + x.market_id)) };
   try { const a = await F[key](); if (!a || !a.length) return null; try { localStorage.setItem('cw-lst-' + key, JSON.stringify({ at: Date.now(), s: a })); } catch (e) {} return (LST[key] = new Set(a)); } catch (e) { return null; }
 }
 const has = (set, sym) => !set || set.has(sym);
@@ -91,8 +140,11 @@ async function loadLev(t, force) {
   const c = LEV[t.symbol]; if (c && !force && Date.now() - c.at < 60e3) return c;
   const all = perpVenues(t); const lists = await Promise.all(all.map(([v]) => PERPLIST[v] ? listed(PERPLIST[v]) : null));
   const na = all.filter(([v, p], i) => !has(lists[i], p)).map(([v]) => v); // venue does not list this perp: shown as "not listed", never requested
-  const vs = all.filter(([v, p], i) => has(lists[i], p)); const res = await Promise.allSettled(vs.map(([v, p]) => VF[v](p)));
+  const vs = all.filter(([v, p], i) => has(lists[i], p)), xv = extraVenues(t);
+  const [res, xr] = await Promise.all([Promise.allSettled(vs.map(([v, p]) => VF[v](p))), Promise.allSettled(xv.map(([v, p]) => VF[v](p)))]);
   const ok = res.map((r, i) => r.status === 'fulfilled' && r.value && r.value.oiUsd > 0 ? r.value : null).filter(Boolean);
+  const ref = ok.map((v) => v.mark).filter((m) => m > 0).sort((a, b) => a - b), mid = ref.length ? ref[ref.length >> 1] : null;
+  xr.forEach((r) => { const v = r.status === 'fulfilled' && r.value; if (v && v.oiUsd > 0 && Number.isFinite(v.f8) && mid && Math.abs(v.mark / mid - 1) < 0.15) ok.push(v); });
   const errs = res.map((r, i) => r.status === 'rejected' ? `${EXNAME[vs[i][0]]}: ${r.reason && r.reason.message}` : null).filter(Boolean);
   await levHist().catch(() => null);
   ok.forEach((v) => { if (!v.oiHist.length) v.oiRec = recOi(t.symbol, v.venue); });
@@ -221,7 +273,7 @@ function levInsights(M) {
     else if (Math.abs(oi) <= 5) P('Open interest is steady: no big leverage shift in the last 24h.', 'OI ทรงตัว 24 ชม. ที่ผ่านมาไม่มีการเปลี่ยนแปลงเลเวอเรจมาก');
   }
   if (M.spot && M.volTot / M.spot < 0.25) P('Perp volume on these venues is small next to total market volume: price is mostly spot-led, so leverage matters less.', 'วอลุ่ม Perp บนกระดานเหล่านี้ยังน้อยเมื่อเทียบกับวอลุ่มรวมทั้งตลาด ราคาขับเคลื่อนด้วย Spot เป็นหลัก เลเวอเรจมีผลน้อย', 'up');
-  else if (M.spot && M.volTot / M.spot > 1) P(`Perp volume on 4 venues is ${(M.volTot / M.spot).toFixed(1)}× total market volume: price is driven by leverage.`, `วอลุ่ม Perp แค่ 4 กระดานก็มากกว่าวอลุ่มรวมทั้งตลาด ${(M.volTot / M.spot).toFixed(1)} เท่า ราคาถูกขับด้วยเลเวอเรจ`, 'dn');
+  else if (M.spot && M.volTot / M.spot > 1) P(`Perp volume on ${M.vs.length} venues is ${(M.volTot / M.spot).toFixed(1)}× total market volume: price is driven by leverage.`, `วอลุ่ม Perp แค่ ${M.vs.length} กระดานก็มากกว่าวอลุ่มรวมทั้งตลาด ${(M.volTot / M.spot).toFixed(1)} เท่า ราคาถูกขับด้วยเลเวอเรจ`, 'dn');
   const H = M.heat; if (H && H.topL) P(`Largest estimated long-liquidation cluster near ${px((H.topL.lo + H.topL.hi) / 2)} (${pct(((H.topL.lo + H.topL.hi) / 2 / H.p - 1) * 100, 1)}).`, `กลุ่ม Long ที่น่าจะโดนล้างพอร์ตมากที่สุด (ประมาณ) อยู่แถว ${px((H.topL.lo + H.topL.hi) / 2)} (${pct(((H.topL.lo + H.topL.hi) / 2 / H.p - 1) * 100, 1)})`);
   if (H && H.topS) P(`Largest estimated short-liquidation cluster near ${px((H.topS.lo + H.topS.hi) / 2)} (${pct(((H.topS.lo + H.topS.hi) / 2 / H.p - 1) * 100, 1)}).`, `กลุ่ม Short ที่น่าจะโดนล้างพอร์ตมากที่สุด (ประมาณ) อยู่แถว ${px((H.topS.lo + H.topS.hi) / 2)} (${pct(((H.topS.lo + H.topS.hi) / 2 / H.p - 1) * 100, 1)})`);
   return out;
@@ -229,7 +281,7 @@ function levInsights(M) {
 /* v60 Liquidation map tabs: Estimated (model, heatmap() below) and Hyperliquid On-chain (real liquidationPx of the
    Smart Money fixed panel, levReal()). Two methods, two tabs, never summed. WAI-ARIA tabs: roving tabindex,
    Left/Right/Home/End move and select, the choice is kept for the session. */
-const LVTABS = [['heat', 'Heatmap', 'Heatmap'], ['est', 'Estimated', 'Estimated'], ['real', 'Hyperliquid On-chain', 'Hyperliquid On-chain']]; // v96: Heatmap (liqheat.js) first
+const LVTABS = [['heat', 'Heatmap', 'Heatmap'], ['est', 'Estimated', 'Estimated'], ['real', 'On-chain', 'On-chain']]; // v96: Heatmap (liqheat.js) first; v101: On-chain = Hyperliquid + Lighter real positions
 const lvTabSel = () => (S.lvTab === 'real' || S.lvTab === 'est' ? S.lvTab : 'heat');
 // v60: the window actually used (hours between the first and last hourly OI row), shown instead of a fixed "7 days"
 // v60: how each venue's OI change is put in coins (so a price move alone opens or closes nothing), named per venue in the limits text
@@ -340,10 +392,22 @@ async function renderLev(t, b) {
    Live: the high / low since the snapshot (Hyperliquid 5m candles, then every live tick) marks the levels price has already reached
    as "reached" (faded, likely liquidated or closed), and the map is redrawn as price moves. Coverage = tracked notional / both sides of OI.
    Fallback when the file or the coin is missing: the Smart Money panel ladder (v55). Never added to the Estimated map. */
-const HLQ = { d: null, at: 0, req: null, ext: {} };
+const HLQ = { d: null, lt: null, at: 0, req: null, ext: {} };
 function hlqLoad() {
-  if (HLQ.req && Date.now() - HLQ.at < 6e5) return HLQ.req; HLQ.at = Date.now();
-  return (HLQ.req = getJSON('data/hlliq.json?t=' + Math.floor(Date.now() / 6e5)).then((d) => (HLQ.d = d)).catch(() => (HLQ.d = null)));
+  if (HLQ.req && Date.now() - HLQ.at < 6e5) return HLQ.req; HLQ.at = Date.now(); const q = '?t=' + Math.floor(Date.now() / 6e5);
+  HLQ.ltReq = getJSON('data/ltliq.json' + q).then((d) => (HLQ.lt = d)).catch(() => (HLQ.lt = null)); // v101 Lighter, same shape (scripts/build_lt_liq.py)
+  return (HLQ.req = getJSON('data/hlliq.json' + q).then((d) => (HLQ.d = d)).catch(() => (HLQ.d = null)));
+}
+/* v101: Lighter's real positions added onto the Hyperliquid map. Each Lighter bin moves to the Hyperliquid bin that holds its middle price
+   (the two snapshots use their own marks); totals, coverage and account counts become the sum. Only when the Lighter snapshot is under 3 h old. */
+const ltCoin = (t) => { const v = extraVenues(t).find((x) => x[0] === 'lighter'); return v ? v[1] : null; };
+function hlqMerge(x, d, lx, ld) {
+  if (!lx || !ld || ld.step !== d.step || Date.now() - Date.parse(ld.updated) > 3 * 36e5 || !(lx.mark > 0) || Math.abs(lx.mark / x.mark - 1) > 0.15) return x;
+  const st = d.step, add = (a, b) => { const m = new Map(a || []); (b || []).forEach(([i, v]) => { const j = Math.floor(Math.round(((lx.mark * (1 + (i + 0.5) * st / 100)) / x.mark - 1) * 100 * 1e9) / 1e9 / st); m.set(j, (m.get(j) || 0) + v); }); return [...m.entries()].sort((p, q) => p[0] - q[0]); };
+  const oi = (x.oi || 0) + (lx.oi || 0), tot = x.long + x.short + lx.long + lx.short;
+  return { ...x, L: add(x.L, lx.L), S: add(x.S, lx.S), long: x.long + lx.long, short: x.short + lx.short, n: x.n + lx.n, cov: oi > 0 ? Math.min(100, 100 * tot / (2 * oi)) : x.cov,
+    noLiq: { n: x.noLiq.n + lx.noLiq.n, long: x.noLiq.long + lx.noLiq.long, short: x.noLiq.short + lx.noLiq.short }, outside: { long: x.outside.long + lx.outside.long, short: x.outside.short + lx.outside.short },
+    hl: x, lt: lx, ltAt: ld.updated, ltRead: (ld.accounts || {}).read || 0 };
 }
 const hlqCoin = (t) => { const v = perpVenues(t).find((x) => x[0] === 'hyperliquid'); return v ? v[1] : null; };
 async function hlqExt(coin, d) { // high / low since the snapshot, from Hyperliquid 5m candles; kept per snapshot and widened by live ticks
@@ -392,7 +456,8 @@ function hlqModel(x, d, p, ext, L) { // -> bands at real prices, live / reached,
 }
 async function levReal(t, M) {
   const el = $('#lvR'); if (!el) return;
-  const coin = hlqCoin(t), d = coin ? await hlqLoad() : null, x = d && d.coins && d.coins[coin];
+  const coin = hlqCoin(t), d = coin ? await hlqLoad() : null, x0 = d && d.coins && d.coins[coin];
+  await (HLQ.ltReq || null); const lc = ltCoin(t), x = x0 ? hlqMerge(x0, d, lc && HLQ.lt && HLQ.lt.coins ? HLQ.lt.coins[lc] : null, HLQ.lt) : x0;
   if (!$('#lvR') || S.sel !== t.symbol) return;
   if (!x) return levRealPanel(t);
   const ext = await hlqExt(coin, d); if (!$('#lvR') || S.sel !== t.symbol) return;
@@ -416,16 +481,17 @@ function hlqDraw(p) {
   const chip = (l, v, c = '') => `<div class="hlq-k ${c}"><span>${esc(l)}</span><b class="num">${v}</b></div>`;
   const row = (l, v, dd, c) => `<div class="${c}"><dt>${esc(l)}</dt><dd><span class="num">${px(v)}</span> <span class="num mut">${pct(dd, 1)}</span></dd></div>`, mid = (b) => (b.lo + b.hi) / 2;
   el.innerHTML = `<div class="hlq-ks" data-hlqks>
-      ${chip(X('Accounts read', 'บัญชีที่อ่าน'), `${(A.read || 0).toLocaleString(loc())}`, '')}
-      ${chip(X('Hyperliquid OI covered', 'ครอบคลุม OI ของ Hyperliquid'), cov == null ? '–' : `${cov.toFixed(0)}%`, low ? 'low' : '')}
+      ${chip(X('Accounts read', 'บัญชีที่อ่าน'), `${((A.read || 0) + (x.ltRead || 0)).toLocaleString(loc())}`, '')}
+      ${chip(x.lt ? X('OI covered (HL + Lighter)', 'ครอบคลุม OI (HL + Lighter)') : X('Hyperliquid OI covered', 'ครอบคลุม OI ของ Hyperliquid'), cov == null ? '–' : `${cov.toFixed(0)}%`, low ? 'low' : '')}
       ${chip(X('Long liq within 5%', 'Long liq ในระยะ 5%'), big(H.n5L), 'l')}
       ${chip(X('Short liq within 5%', 'Short liq ในระยะ 5%'), big(H.n5S), 's')}
     </div>
     ${C.live ? `<p class="hlq-live" data-hlqlive><i class="dot"></i>${esc(X(`Live: the ${C.live.n} largest accounts on this coin (${x.hotShare}% of the tracked amount) re-read ${lvSec(Date.now() - C.live.at)} ago${C.live.ok < C.live.n ? ` (${C.live.n - C.live.ok} did not answer, kept from the snapshot)` : ''} · the rest from the snapshot`, `สด: บัญชีใหญ่สุด ${C.live.n} บัญชีของเหรียญนี้ (${x.hotShare}% ของยอดที่ติดตาม) อ่านใหม่เมื่อ ${lvSec(Date.now() - C.live.at)}ก่อน${C.live.ok < C.live.n ? ` (${C.live.n - C.live.ok} บัญชีไม่ตอบ ใช้ค่าจากรอบเก็บข้อมูล)` : ''} · ที่เหลือจากรอบเก็บข้อมูล`))}</p>` : ''}${call}<div class="lhm-box hlq-box"><div class="lhm-ax">${ticks}</div><div class="lhm-pc">${line}<div class="lhm-now" style="top:${y(p).toFixed(2)}%"></div></div><div class="lhm-heat">${bands || `<p class="lhm-empty">${esc(X('No real liquidation levels within ±30% right now', 'ตอนนี้ไม่มีจุด liq จริงในช่วง ±30%'))}</p>`}<div class="lhm-now live" data-hlqnow style="top:${y(p).toFixed(2)}%"><span class="num">${px(p)}</span></div></div></div><p class="lvcum" data-lvcum="real"></p>
     <div class="legend"><span><i class="lg-s"></i>${esc(X('Short liquidations above', 'Short โดนล้างด้านบน'))}</span><span><i class="lg-l"></i>${esc(X('Long liquidations below', 'Long โดนล้างด้านล่าง'))}</span><span><i class="lg-x"></i>${esc(X('Faded = price already reached it since the snapshot', 'จาง = ราคาเคยแตะแล้วหลังรอบเก็บข้อมูล'))}</span><span class="${old ? 'warn' : 'mut'}" data-hlqage${old ? ' data-hlqold' : ''}>${esc(X(`Dashed line = live price · snapshot ${lvAgo(age)} ago`, `เส้นประ = ราคาสด · ข้อมูลเมื่อ ${lvAgo(age)}ก่อน`))}${old ? esc(X(' · older than 3 h: clusters may have moved', ' · เก่ากว่า 3 ชม. กองอาจเปลี่ยนไปแล้ว')) : ''}</span></div>
+    ${x.lt ? `<p class="sub" data-hlqlt>${esc(X(`Hyperliquid ${big(x.hl.long)} long / ${big(x.hl.short)} short · Lighter ${big(x.lt.long)} long / ${big(x.lt.short)} short (${x.ltRead.toLocaleString('en')} largest accounts seen trading, snapshot ${jst(new Date(x.ltAt))}, ${x.lt.cov != null ? x.lt.cov.toFixed(0) + '% of Lighter OI' : 'coverage unknown'}). The live re-read covers Hyperliquid accounts only.`, `Hyperliquid Long ${big(x.hl.long)} / Short ${big(x.hl.short)} · Lighter Long ${big(x.lt.long)} / Short ${big(x.lt.short)} (${x.ltRead.toLocaleString('en')} บัญชีใหญ่สุดที่เห็นจากการเทรด รอบ ${jst(new Date(x.ltAt))} ${x.lt.cov != null ? 'ครอบคลุม ' + x.lt.cov.toFixed(0) + '% ของ OI บน Lighter' : 'ไม่ทราบความครอบคลุม'}) ส่วนที่อ่านใหม่แบบสดมีเฉพาะบัญชี Hyperliquid`))}</p>` : ''}
     <dl class="lvkeys" data-hlqkeys>${H.topS ? row(X('Largest real short cluster', 'ก้อน Short จริงใหญ่สุด'), mid(H.topS), (mid(H.topS) / p - 1) * 100, 's') : ''}${H.topL ? row(X('Largest real long cluster', 'ก้อน Long จริงใหญ่สุด'), mid(H.topL), (mid(H.topL) / p - 1) * 100, 'l') : ''}</dl>`;
   lvCumWire(el, 'real', { lo, hi, p, cl: H.bands.filter((b) => !b.hit), topS: H.topS, topL: H.topL });
-  const src = $('#lvSrcR'); if (src) src.textContent = X(`largest ${(A.asked || 0).toLocaleString('en')} accounts, snapshot ${at}`, `${(A.asked || 0).toLocaleString('en')} บัญชีใหญ่สุด รอบ ${at}`);
+  const src = $('#lvSrcR'); if (src) src.textContent = X(`Hyperliquid: largest ${(A.asked || 0).toLocaleString('en')} accounts, snapshot ${at}${x.lt ? ` · Lighter: ${x.ltRead.toLocaleString('en')} accounts` : ''}`, `Hyperliquid ${(A.asked || 0).toLocaleString('en')} บัญชีใหญ่สุด รอบ ${at}${x.lt ? ` · Lighter ${x.ltRead.toLocaleString('en')} บัญชี` : ''}`);
 }
 /* v65 live price on both maps: each tick widens the reached range, redraws at most every 2 s, and moves the price line in between */
 function lvTick(t, price) {

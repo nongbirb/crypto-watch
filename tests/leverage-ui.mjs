@@ -48,7 +48,7 @@ async function lev(sym, w, lang, hist = true) {
   ok(hw.wick > 0 && Math.abs(hw.down - hw.wick * (1 - 500 / 660)) < 1e-6, `heatmap L3: after a wick, an OI drop of 500 removes 500/660 of what is still open (${hw.wick.toFixed(1)} → ${hw.down.toFixed(1)})`);
   if (SHOT) await p.locator('.lev').screenshot({ path: SHOT + '/v56-lev-btc-desktop.png' });
   await c.close(); }
-function EXN(v) { return { binance: 'Binance', bybit: 'Bybit', okx: 'OKX', hyperliquid: 'Hyperliquid' }[v]; }
+function EXN(v) { return { binance: 'Binance', bybit: 'Bybit', okx: 'OKX', hyperliquid: 'Hyperliquid', bitget: 'Bitget', gate: 'Gate', lighter: 'Lighter' }[v]; }
 // 2b) audit M4: when the ranked venues hold under 50 % of today's open interest the reading says so and the number is greyed
 for (const sym of ['HYPE', 'BTC']) { const { c, p, errs } = await lev(sym, 390, 'en');
   const r = await p.evaluate((s) => { const M = levModel(tokBySym(s), LEV[s]), how = document.querySelector('[data-lvhow]'), tag = document.querySelector('[data-lvlow="how"]');
@@ -78,6 +78,7 @@ for (const [w, lang, sym] of [[360, 'en', 'HYPE'], [390, 'th', 'BTC'], [360, 'th
   await c.addInitScript(() => { localStorage.setItem('cw-lang', 'en'); localStorage.setItem('kms-sm-sel', '"BTC"'); });
   await c.route('**/smart_money.json*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(FX) }));
   await c.route('https://api.hyperliquid.xyz/**', (r) => r.abort());
+  await c.route('**/data/ltliq.json*', (r) => r.fulfill({ status: 404, body: 'nf' })); // v101: Lighter layer covered by tests/lighter-v101.mjs
   const p = await c.newPage(); await p.goto(B + '#/smart'); await p.waitForSelector('.smuw-sec', { timeout: 60000 });
   const lead = await p.evaluate(() => (document.querySelector('[data-smlqlead]') || {}).textContent || null);
   ok(far > inR ? lead && lead.startsWith(`${(100 * far / (far + inR)).toFixed(0)}% of this position value`) && lead.includes(`only ${(100 * inR / (far + inR)).toFixed(0)}%`) : lead === null, `L1: ladder lead line (${lead ? lead.slice(0, 60) : 'none'})`);
@@ -110,7 +111,7 @@ for (const w of [1920, 1440, 1280, 1024, 768, 390, 360]) for (const lang of ['en
   await p.waitForSelector('.lvmap .lhm-box', { timeout: 60000, state: 'attached' }); let r = await lvState(p);
   ok(r.tablist === 'tablist' && r.label && r.tabs.length === 3 && r.tabs[0].k === 'heat' && r.tabs[0].sel === 'true' && r.tabs[0].ti === 0 && r.tabs.slice(1).every((t) => t.sel === 'false' && t.ti === -1), `${tag}: tablist, v96 Heatmap selected first, roving tabindex`);
   ok(r.tabs.every((t) => r.pans.some((x) => x.id === t.ctl && x.by === 'lvTab-' + t.k)), `${tag}: aria-controls -> tabpanel, aria-labelledby back`);
-  ok(r.tabs[0].txt === 'Heatmap' && r.tabs[1].txt === 'Estimated' && r.tabs[2].txt === 'Hyperliquid On-chain' && r.est == null && r.realBadge == null, `${tag}: tab names (no repeated badges)`);
+  ok(r.tabs[0].txt === 'Heatmap' && r.tabs[1].txt === 'Estimated' && r.tabs[2].txt === 'On-chain' && r.est == null && r.realBadge == null, `${tag}: tab names (no repeated badges)`);
   ok(r.meth.length === 0, `${tag}: v68 no method lines under the tabs`);
   ok(r.pans[0].shown && r.pans.slice(1).every((x) => x.hidden && !x.shown), `${tag}: only the selected panel shows`);
   await p.waitForFunction(() => typeof LX !== 'undefined' && LX.G, null, { timeout: 60000 });
@@ -132,11 +133,11 @@ for (const w of [1920, 1440, 1280, 1024, 768, 390, 360]) for (const lang of ['en
   ok(!r.clipped.length, `${tag}: no clipped prices / dollar values ${JSON.stringify(r.clipped.slice(0, 4))}`);
   const o = await overflow(p); ok(!o.doc && !o.out.length, `${tag}: no sideways scroll ${JSON.stringify(o)}`);
   await p.focus('#lvTab-est'); await p.keyboard.press('ArrowRight'); r = await lvState(p);
-  ok(r.tabs[2].sel === 'true' && r.tabs[2].focus && r.tabs[2].ti === 0 && r.tabs[1].ti === -1 && r.pans[2].shown && r.pans[1].hidden, `${tag}: ArrowRight selects Hyperliquid On-chain`);
+  ok(r.tabs[2].sel === 'true' && r.tabs[2].focus && r.tabs[2].ti === 0 && r.tabs[1].ti === -1 && r.pans[2].shown && r.pans[1].hidden, `${tag}: ArrowRight selects On-chain`);
   await p.keyboard.press('ArrowRight'); r = await lvState(p); ok(r.tabs[0].sel === 'true' && r.tabs[0].focus && r.pans[0].shown, `${tag}: ArrowRight wraps to Heatmap`);
   await p.keyboard.press('End'); r = await lvState(p); ok(r.tabs[2].sel === 'true' && r.tabs[2].focus, `${tag}: End`);
   await p.keyboard.press('Home'); r = await lvState(p); ok(r.tabs[0].sel === 'true' && r.tabs[0].focus, `${tag}: Home`);
-  await p.keyboard.press('ArrowLeft'); r = await lvState(p); ok(r.tabs[2].sel === 'true' && r.pans[2].shown, `${tag}: ArrowLeft wraps to Hyperliquid On-chain`);
+  await p.keyboard.press('ArrowLeft'); r = await lvState(p); ok(r.tabs[2].sel === 'true' && r.pans[2].shown, `${tag}: ArrowLeft wraps to On-chain`);
   ok(await p.evaluate(() => S.lvTab === 'real'), `${tag}: choice kept for the session`);
   await p.click('#lvTab-est'); r = await lvState(p); ok(r.tabs[1].sel === 'true' && r.pans[1].shown, `${tag}: click selects`);
   ok(!errs.length, 'no page errors ' + errs.join(';')); if (SHOT) { await p.locator('.lvmap').screenshot({ path: `${SHOT}/v60-lvmap-${w}-${lang}.png` }); await p.locator('.dgrid').screenshot({ path: `${SHOT}/v60-token-${w}-${lang}.png` }); } await c.close(); }
