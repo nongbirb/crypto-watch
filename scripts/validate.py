@@ -391,6 +391,35 @@ if k == 'sm':  # Smart Money v2 (docs/architect-proof-layer.md §3): data/sm/ sc
                 lq = x.get('liq')
                 if lq and any(not (num(b.get('lo')) and num(b.get('hi')) and b['lo'] < b['hi'] and num(b.get('long')) and num(b.get('short'))) for b in lq.get('bins', [])): die(f'smart_money panel {c}: liq bins')
     print('OK sm', 'panel' if P else 'no panel', os.path.basename(SMJ), f'{os.path.getsize(SMJ) / 1024:.0f} KB' if os.path.exists(SMJ) else ''); sys.exit(0)
+if k == 'liqhist':  # v99 hourly market-quality history (scripts/build_liq_hist.mjs): fresh, sorted, numbers in range, slip grows with size
+    import os, math
+    num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+    P_ = 'data/premium.json'; d = json.load(open(P_)); fresh(d, 3)
+    if os.path.getsize(P_) > 500 * 1024: die('premium: over 500 KB')
+    R = d['rows']; ts = [r['t'] for r in R]
+    if ts != sorted(set(ts)) or not R: die('premium: rows not sorted / duplicated / empty')
+    for r in R[-3:]:
+        for c, x in r['c'].items():
+            if not (isinstance(x, list) and len(x) == 4 and all(v is None or (num(v) and -30 < v < 30) for v in x)): die(f'premium {c}: bad row {x}')
+    if 'BTC' not in R[-1]['c'] or R[-1]['c']['BTC'][0] is None: die('premium: no BTC Coinbase premium this hour')
+    ok = 0
+    for f in sorted(os.listdir('data/liqhist')):
+        F = 'data/liqhist/' + f; h = json.load(open(F))
+        if os.path.getsize(F) > 400 * 1024: die(f'{F}: over 400 KB')
+        rows = h['rows']; ts = [r['t'] for r in rows]
+        if ts != sorted(set(ts)): die(f'{F}: rows not sorted / duplicated')
+        if not rows: continue
+        for n, x in rows[-1]['v'].items():
+            if not (isinstance(x, list) and len(x) == 6): die(f'{F} {n}: bad row {x}')
+            sp, a, b, c, dep, ax = x
+            if not (num(sp) and 0 <= sp < 1000): die(f'{F} {n}: spread {sp}')
+            if not all(v is None or (num(v) and 0 <= v < 2000) for v in (a, b, c)): die(f'{F} {n}: slip {x}')
+            if ax == 0 and None not in (a, b, c) and not (a <= b + 0.01 <= c + 0.02): die(f'{F} {n}: slip falls with size {x}')
+            if dep is not None and not (num(dep) and dep >= 0): die(f'{F} {n}: depth {dep}')
+        if f == 'BTC.json' and len(rows[-1]['v']) < 3: die('liqhist BTC: fewer than 3 venues this hour')
+        ok += 1
+    if ok < 3: die('liqhist: fewer than 3 coins')
+    print('OK liqhist', d['updated'], 'coins', ok, 'premium rows', len(R)); sys.exit(0)
 if k == 'hlliq':  # v65 Hyperliquid on-chain liquidation map (scripts/build_hl_liq.py): fresh, enough accounts, bins inside the range, real numbers only
     import os
     P_ = 'data/hlliq.json'

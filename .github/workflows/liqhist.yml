@@ -1,0 +1,25 @@
+name: market quality history
+on:
+  schedule: [{ cron: '41 * * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: liqhist, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build (data/liqhist/<COIN>.json 30 days, data/premium.json 90 days; one snapshot an hour)
+        run: node scripts/build_liq_hist.mjs
+      - name: Validate
+        run: python3 scripts/validate.py liqhist
+      - name: Commit
+        run: |
+          git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/liqhist data/premium.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: market quality history (Actions)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1

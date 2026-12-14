@@ -56,7 +56,7 @@ await t('fresh build (no previous file) keeps 400 days', async () => {
 });
 await t('heartbeat also dispatches the screener, news (~3 h), flows and interop (~2 h) when GitHub skips them', async () => {
   const hb = fs.readFileSync('.github/workflows/heartbeat.yml', 'utf8');
-  assert.match(hb, /for wm in screener\.yml:170 news\.yml:170 flows\.yml:110 interop\.yml:110; do/);
-  for (const w of ['screener', 'news', 'flows', 'interop']) assert.match(fs.readFileSync(`.github/workflows/${w}.yml`, 'utf8'), /workflow_dispatch:/);
+  assert.match(hb, /for wm in screener\.yml:170 news\.yml:170 flows\.yml:110 interop\.yml:110 liqhist\.yml:90; do/);
+  for (const w of ['screener', 'news', 'flows', 'interop', 'liqhist']) assert.match(fs.readFileSync(`.github/workflows/${w}.yml`, 'utf8'), /workflow_dispatch:/);
 });
 console.log(`\n${n}/4 passed`);
