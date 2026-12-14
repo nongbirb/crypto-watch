@@ -180,6 +180,7 @@ function renderPriceTab(t, b) {
 
 function drawPrice(t, c, tf) {
   killCharts(); const wrap = $('#pcw'), host = $('#ch1'); if (!wrap || !host) return; host.innerHTML = '';
+  const faint = (c, al) => { const m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return c; const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${al})`; };
   const Cc = chartColors(), th = LANG === 'th', mob = isMobile(), oscs = OSC.filter((k) => IND[k]);
   const CP = CMPL.filter((x) => x.p && x.s !== t.symbol), COV = CMPL.filter((x) => x.o && x.s !== t.symbol); // compare panes / overlay coins
   const CMPSZ = { s: [110, 150], m: [140, 190], l: [180, 250] }, hOf = (kind, def) => (!mob && PH[kind] > 40 ? PH[kind] : def);
@@ -188,7 +189,8 @@ function drawPrice(t, c, tf) {
   const LW = LightweightCharts, intra = TFMS[tf] < 864e5;
   const chart = LW.createChart(host, { autoSize: true, layout: { background: { color: 'transparent' }, textColor: Cc.tx, fontSize: 11, fontFamily: getComputedStyle(document.body).fontFamily, panes: { separatorColor: Cc.line, separatorHoverColor: Cc.ac, enableResize: !mob } }, // v70: drag the separators on a desktop (a phone uses S / M / L: dragging there is the long-press reading)
     grid: { vertLines: { visible: false }, horzLines: { color: Cc.line } }, rightPriceScale: { borderVisible: false, minimumWidth: 64 }, timeScale: { borderVisible: false, timeVisible: intra, secondsVisible: false, rightOffset: 4, minBarSpacing: 0.05 }, // v67: "See all" fits years of candles
-    crosshair: { mode: 0, vertLine: { color: Cc.mut, labelBackgroundColor: Cc.tx }, horzLine: { visible: false, labelVisible: false } }, // v68: the horizontal line is drawn below, snapped to the candle
+    // v68: the line snapped to the candle is drawn below. v99: a faint line at the pointer itself, in the pane under it (its price is in the cursor tag)
+    crosshair: { mode: 0, vertLine: { color: Cc.mut, labelBackgroundColor: Cc.tx }, horzLine: { visible: true, labelVisible: false, color: faint(Cc.mut, 0.4), width: 1, style: 3 } },
     handleScroll: { vertTouchDrag: false }, trackingMode: { exitMode: LW.TrackingModeExitMode.OnTouchEnd } });
   S.charts.push(chart);
   const pxf = { type: 'custom', minMove: 1e-8, formatter: (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(4)) };

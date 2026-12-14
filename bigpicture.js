@@ -122,6 +122,10 @@ function bpSeason(d) { const k = BP.sea, S = d.season && d.season[k]; if (!S) re
     <div class="tbl-wrap bp-sw"><table class="bp-sea"><thead><tr><th></th>${M.map((m, i) => `<th class="${i === cm ? 'cm' : ''}">${esc(m)}</th>`).join('')}</tr></thead><tbody>${st('avg', XL('Average', 'เฉลี่ย'), bpR0)}${st('med', XL('Median', 'มัธยฐาน'), bpR0)}${st('up', XL('% up', '% ขึ้น'), (v) => v + '%')}${ys.map(row).join('')}</tbody></table></div>`,
     XL(`Month-end closes from ${bpLink('https://coinmetrics.io/community-network-data/', 'Coin Metrics')} since ${S.from}. About ${c ? c.n : 10} samples a month: a calendar habit, not a forecast.`, `ราคาปิดสิ้นเดือนจาก ${bpLink('https://coinmetrics.io/community-network-data/', 'Coin Metrics')} ตั้งแต่ปี ${S.from} · มีแค่ราว ${c ? c.n : 10} ตัวอย่างต่อเดือน เป็นนิสัยของปฏิทิน ไม่ใช่การพยากรณ์`)); }
 /* ---------- page ---------- */
+/* v99 Fed odds from Polymarket, live (odds.js fills the body) */
+const bpOdds = () => `<section class="card bp-sec" id="bp-odds"><div class="bp-sh"><h2>${esc(XL('Fed odds', 'โอกาสของการตัดสินใจ Fed'))}</h2><span class="mut">${esc(XL('What the prediction market prices for the next rate decisions', 'ตลาดคาดการณ์ให้โอกาสการตัดสินใจดอกเบี้ยครั้งถัดไปเท่าไหร่'))}</span><span class="bp-asofs" data-pmat>${esc(XL('live', 'สด'))}</span></div>
+  <div class="pm-body"><div class="sk" style="height:120px"></div></div>
+  <p class="bp-src">${XL('Source: <a href="https://polymarket.com" target="_blank" rel="noopener">Polymarket</a>, live. A price of 78% means the market puts 78% on that outcome: a crowd\'s bet, not a forecast of ours.', 'ที่มา: <a href="https://polymarket.com" target="_blank" rel="noopener">Polymarket</a> แบบสด · ราคา 78% แปลว่าตลาดให้โอกาส 78% เป็นราคาที่คนเดิมพันกัน ไม่ใช่การคาดการณ์ของเรา')}</p></section>`;
 function pBigPicture(soft) {
   if (soft && BP.d && $('#bpPg')) return; // the app's price refresh: nothing on this page depends on it, so the page (and the reader's place) stays
   const m = $('#main'), head = pageHead(XL('Big Picture', 'ภาพใหญ่'));
@@ -130,8 +134,9 @@ function pBigPicture(soft) {
   const d = BP.d; BP.ch = {}; bpN = 0;
   m.innerHTML = `<div class="page bp" id="bpPg">${head}<p class="sub bp-asof">${esc(XL(`The slow backdrop for crypto · updated ${lTime(Date.parse(d.updated))} · data as of each source's latest release`, `ภาพใหญ่ที่เปลี่ยนช้า · อัปเดต ${lTime(Date.parse(d.updated))} · ข้อมูลล่าสุดของแต่ละแหล่ง`))} ${fresh(d.updated, 12)}</p>
     ${bpLights(d)}<p class="sub sm bp-disc">${esc(XL('Each light is one published rule on one series, using each value only from the day it was published. The numbers are past BTC moves after weekly dates (overlapping, so not independent) in a market that mostly rose: compare them with "all", and with the ✓ / ⚠ line, which says whether the pattern held in both halves of the history. Not a buy or sell call.', 'แต่ละดวงคือเกณฑ์เดียวบนข้อมูลชุดเดียว และใช้ข้อมูลนับจากวันที่ประกาศจริงเท่านั้น · ตัวเลขคือผล BTC ในอดีต วัดทุกสัปดาห์ (ช่วงซ้อนกัน จึงไม่เป็นอิสระต่อกัน) ในตลาดที่ส่วนใหญ่เป็นขาขึ้น ให้เทียบกับ "ทุกช่วง" และดูบรรทัด ✓ / ⚠ ว่าผลคงที่ทั้งสองช่วงเวลาไหม · ไม่ใช่สัญญาณซื้อขาย'))}</p>
-    ${bpLiq(d)}${bpMacro(d)}${bpStable(d)}${bpCycle(d)}${bpInst(d)}${bpSeason(d)}</div>`;
+    ${bpLiq(d)}${bpMacro(d)}${bpOdds()}${bpStable(d)}${bpCycle(d)}${bpInst(d)}${bpSeason(d)}</div>`;
   $$('#bpPg [data-bpch]').forEach(bpDraw);
+  loadJS('odds').then(() => pmFed()).catch(() => { const b = $('#bp-odds .pm-body'); if (b) b.innerHTML = `<p class="mut">${esc(XL('Could not load', 'โหลดไม่สำเร็จ'))}</p>`; });
   const sw = $('#bpPg .bp-sw'), cm = sw && sw.querySelector('thead th.cm'); if (sw && cm && sw.scrollWidth > sw.clientWidth) sw.scrollLeft = Math.max(0, cm.offsetLeft + cm.offsetWidth - sw.clientWidth + 8); // phones: the current month in view
 }
 document.addEventListener('click', (e) => { if (S.route !== 'bigpicture') return; let el;

@@ -50,7 +50,7 @@ for (const [days, drawn] of [[2, false], [4, true]]) { const V = ROT.views['BTC.
   ok(drawn ? r.lv && !r.note && r.pill : !r.lv && /2 days so far/.test(r.note) && !r.pill, `weekly, ${days} days into the week: ${drawn ? 'live point drawn' : 'no live point, a note says why'}`); await c.close(); }
 function D0() { return 864e5; }
 /* ---------- Big Picture: stability, carried, dates ---------- */
-for (const carried of [false, true]) { const d = JSON.parse(JSON.stringify(BP)); if (carried) { d.lights[0].carried = true; d.liq.w = d.liq.w.map(([t, v]) => [t - 40 * 864e5, v]); }
+for (const carried of [false, true]) { const d = JSON.parse(JSON.stringify(BP)); d.lights.forEach((l) => { delete l.carried; }); if (carried) { d.lights[0].carried = true; d.liq.w = d.liq.w.map(([t, v]) => [t - 40 * 864e5, v]); }
   const c = await b.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' }); await c.route('**/data/bigpicture.json*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(d) }));
   await c.addInitScript(() => localStorage.setItem('cw-lang', 'th')); const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(String(e)));
   await p.goto(B + 'index.html#/bigpicture'); await p.waitForSelector('.bp-lights', { timeout: 30000 }); await p.waitForTimeout(400);

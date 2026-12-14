@@ -86,3 +86,54 @@ Forced closes on the same connections as the trades:
 - The OKX socket opens only after its contract size is known, so no trade or liquidation is ever counted in contracts.
 
 Tests: `tests/flow-core.mjs` (cost, approx, too thin, liquidation windows) and `tests/flow-ui.mjs` (subscriptions, other coins ignored, OKX read-back kept out of the windows, the reading, the cost table).
+
+## v99 additions (ideas and venue notes from monte, github.com/monad-xyz/monte, Apache-2.0)
+
+Monte is a market-making stack (Rust recorders, Python research, order placement). Its engine needs a server running all day,
+so none of it runs here; what this site takes is its venue knowledge and a few of its measures, re-implemented in the browser.
+
+### More venues (taker flow, book pressure, cost, liquidations)
+| Venue | Type | Trades | Book | Notes |
+|---|---|---|---|---|
+| Bitget | perp USDT | WS `trade` | REST merge-depth: 100 exact levels, then `scale1` / `scale2` grouped (≈) | |
+| Gate | perp USDT | WS `futures.trades` (subscribe carries the time) | REST 300 levels + one grouped book (`interval` ≈ price × 2e-4) | sizes are contracts × `quanto_multiplier`, signed (+ bought); REST times are seconds |
+| Lighter | perp USD | WS `trade/<id>` | WS `order_book/<id>`: full snapshot, then changed levels (size 0 removes) | `liquidation_trades` feed the liquidation cards; a crossed socket book is re-read |
+| Coinbase | spot USD | WS `matches` | REST level 2, every 2 min (5 on phones), kept within 10 % | wire `side` is the maker's: flipped (checked live: 99 % of trades sit on the other side of the book) |
+| Kraken | spot USD | WS v2 `trade` (`BTC/USD`, not `XBT/USD`) | REST 500 levels | |
+Each is listed per coin when the tab opens; a coin a venue does not list is left out.
+
+### Taker orders, not fills
+A market order that sweeps several resting orders prints one trade per fill. Fills are grouped back into the order
+(monte AggressorTradeImpulse keys): Hyperliquid tx hash + taker + side; Coinbase `taker_order_id`; Lighter the taker's order id;
+the others venue time + side. Hyperliquid fills with a zero hash are TWAP slices: labelled, each on its own.
+Measured on BTC over 3 minutes: largest single print vs largest order, Binance $354k vs $1.36M, OKX $553k vs $2.02M.
+
+### Feed health
+Silent: no trade for 8× the venue's own usual gap (at least 60 s). Book crossed (bid ≥ ask) or not refreshed for 3 rounds.
+Price more than 3 % from the other venues: another market with the same ticker. Each is named and left out of every total.
+
+### Prices across venues and premiums (every 15 s)
+- Coinbase premium = Coinbase / (Binance spot × USDT's own USD price on Coinbase): USDT's discount is not read as a premium.
+- Korea premium = Upbit KRW / (USD price × ECB USD/KRW); net of USDT = Upbit KRW / (Binance spot × Upbit's USDT price).
+- Perps over spot = median perp price / median spot price, all in USD.
+- Each venue's mid against the median of its type, in bps.
+
+### Depth guard
+The cost walk stops at levels more than 10 % from the best price (monte PriceForNotional `max_depth_bps`): a stray far order
+on a full book (Coinbase, Kraken) would otherwise "fill" a large order at an absurd price. The order is then "too thin".
+
+### Polymarket odds (odds.js)
+Coin page: the nearest "above ___ on <date>" ladder (with the level the market puts at 50/50, interpolated) and the month's
+"what price will … hit" ladder; levels under 2 % or over 98 % hidden. Big Picture: the next two Fed decision markets.
+
+### Hourly history (B)
+`scripts/build_liq_hist.mjs` (workflow `liqhist.yml`, hourly + heartbeat) writes `data/liqhist/<COIN>.json` (30 days) and
+`data/premium.json` (90 days) with the same adapters and math as the live tab. One snapshot an hour, not an average.
+GitHub's runners are in the US: Binance and Bybit futures refuse them (HTTP 451 / 403), recorded as errors and named on the chart.
+
+### Load
+Orders are grouped as fills arrive; book bins and costs are recomputed only when a book changes. Measured in Node on live BTC:
+5-15 ms of model work per second with 9 venues.
+
+### Tests
+`tests/flow-core.mjs` (41 checks, incl. orders, guard, health, premiums, Polymarket helpers), `tests/flow-v99-ui.mjs` (23 checks).

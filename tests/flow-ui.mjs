@@ -28,6 +28,9 @@ async function open(w, lang) {
   await c.route('https://www.okx.com/api/v5/market/books-full*', (r) => J(r, { data: [{ bids: [['99.8', '1000', '0', '3']], asks: [['100.2', '1000', '0', '2']] }] }));
   await c.route('https://www.okx.com/api/v5/public/liquidation-orders*', (r) => J(r, { data: [{ instId: 'BTC-USDT-SWAP', details: [{ bkPx: '100', sz: '5000', posSide: 'long', side: 'sell', ts: String(Date.now() - 20 * 60e3) }] }] }));
   await c.route('https://www.okx.com/api/v5/market/trades*', (r) => J(r, { data: [{ tradeId: '5', ts: String(Date.now() - 60e3), px: '100', sz: '10000', side: 'sell' }] }));
+  // v99: the extra venues, premiums, odds and history are tested in flow-v99-ui.mjs; here they are not listed / not reachable
+  for (const u of ['https://api.bitget.com/**', 'https://api.gateio.ws/**', 'https://mainnet.zklighter.elliot.ai/**', 'https://api.exchange.coinbase.com/**', 'https://api.kraken.com/**',
+    'https://data-api.binance.vision/**', 'https://api.upbit.com/**', 'https://api.frankfurter.dev/**', 'https://gamma-api.polymarket.com/**', 'https://www.okx.com/api/v5/market/ticker*', '**/data/liqhist/**', '**/data/premium.json*']) await c.route(u, (r) => J(r, {}, 404));
   await c.route('https://api.hyperliquid.xyz/info', (r) => { const q = JSON.parse(r.request().postData() || '{}');
     if (q.type === 'l2Book') return J(r, { coin: q.coin, levels: [[{ px: '99.7', sz: '10', n: 1 }], [{ px: '100.3', sz: '10', n: 1 }]] });
     if (q.type === 'recentTrades') return J(r, []); return r.continue(); });
@@ -96,7 +99,7 @@ const push = (p) => p.evaluate(() => { const now = Date.now();
   await p.waitForFunction(() => OF.tr.length >= 3, null, { timeout: 30000 }); await p.waitForTimeout(1300);
   const r = await p.evaluate(() => ({ hl: document.querySelector('[data-ofv="hyperliquid"]').dataset.ofst, since: ofSince(), now: Date.now(), ow: document.documentElement.scrollWidth - innerWidth,
     tab: document.querySelector('[data-tab="flow"]').textContent.trim(), h: [...document.querySelectorAll('.of-h')].map((x) => x.textContent) }));
-  ok(r.tab === 'Order flow' && /Taker flow/.test(r.h[0]) && /Liquidations/.test(r.h[1]) && /Order book pressure/.test(r.h[2]) && /Cost to trade now/.test(r.h[3]), `EN labels (${r.h.map((x) => x.split(' ')[0]).join(', ')})`);
+  ok(r.tab === 'Order flow' && /Taker flow/.test(r.h[0]) && /Liquidations/.test(r.h[1]) && /Order book pressure/.test(r.h[2]) && /Prices across venues/.test(r.h[3]) && /Cost to trade now/.test(r.h[4]), `EN labels (${r.h.map((x) => x.split(' ')[0]).join(', ')})`);
   ok(r.hl === 'idle' && r.now - r.since >= 50e3, `Hyperliquid connected but silent: shown idle, windows start from the others' read-back trades (${Math.round((r.now - r.since) / 1e3)} s seen)`);
   ok(r.ow <= 0, `phone: no sideways scroll (${r.ow})`);
   ok(!errs.length, `no page errors ${errs[0] || ''}`); await c.close(); }

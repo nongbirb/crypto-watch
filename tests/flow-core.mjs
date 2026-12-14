@@ -61,4 +61,36 @@ const near = (a, b) => Math.abs(a - b) < 1e-6;
   const a = O.liq(lq, now, 60e3, now - 300e3), c = O.liq(lq, now, 900e3, now - 300e3);
   ok(a.long === 30 && a.short === 12 && a.n === 2 && a.full, `1 min: longs ${a.long}, shorts ${a.short}`);
   ok(c.long === 37 && c.short === 12 && !c.full && c.seen === 300e3, `15 min seen 5 min: the one before since is left out (${c.long}/${c.short}, seen ${c.seen / 1e3} s)`); }
+// v99 taker orders: fills with one grouping key are one order; no key: the fill alone; TWAP flag kept
+{ const tr = [{ v: 'x', id: 1, t: 10, usd: 100, px: 100, b: 1, g: 'k' }, { v: 'x', id: 2, t: 11, usd: 202, px: 101, b: 1, g: 'k' }, { v: 'y', id: 3, t: 10, usd: 50, px: 100, b: 0, g: 'k' },
+    { v: 'x', id: 4, t: 12, usd: 70, px: 100, b: 1 }, { v: 'x', id: 5, t: 12, usd: 80, px: 100, b: 1, tw: true }, { v: 'x', id: 6, t: 99, usd: 1e6, px: 100, b: 1, g: 'k' }];
+  const o = O.orders(tr, 0, 50).sort((a, b) => b.usd - a.usd);
+  ok(o.length === 4 && o[0].usd === 302 && o[0].n === 2 && near(o[0].px, 302 / (1 + 2)) && o[0].t === 11 && o[0].t0 === 10, `two fills of key k on x: one $302 order, average price ${o[0].px.toFixed(3)}; same key on another venue is another order`);
+  ok(o.some((x) => x.tw && x.usd === 80) && o.every((x) => x.usd !== 1e6), 'TWAP slice kept on its own; a fill outside the window is left out');
+  ok(O.bigCutU([5, 6]) === 1e4 && O.bigCutU(Array.from({ length: 400 }, (_, i) => i * 1e3)) === 396e3, 'large-order cut: $10k floor, the top 1 % once there are 300 orders'); }
+// v99 depth guard: levels more than 10 % from the best price are not walked
+{ const lv = [[100, 1000], [200, 1e9]];
+  ok(O.cost(lv, 99.95, 5000, true) === null && O.cost(lv, 99.95, 5000, true, 1e6) > 40, 'a stray ask at 2x: too thin with the guard, a 50 % "slip" without it');
+  ok(near(O.cost([[100, 1000], [105, 1000]], 100, 2000, true), (2000 / (10 + 1000 / 105) / 100 - 1) * 100), 'levels within 10 % are walked as before'); }
+// v99 feed health
+{ const now = 1e6, H = (v, e = 10e3) => O.health(v, now, e);
+  ok(H({ state: 'ok', last: now - 30e3, gap: 1e3 }).feed === 'ok' && H({ state: 'ok', last: now - 61e3, gap: 1e3 }).feed === 'silent', 'silent after 60 s when trades usually come every second');
+  ok(H({ state: 'ok', last: now - 100e3, gap: 20e3 }).feed === 'ok' && H({ state: 'ok', last: now - 170e3, gap: 20e3 }).feed === 'silent', 'a slow market: silent only after 8x its own usual gap');
+  ok(H({ state: 'ok' }).feed === 'quiet' && H({ state: 'wait' }).feed === 'wait' && H({ state: 'bad' }).feed === 'down', 'connected without trades: quiet; connecting: wait; failed: down');
+  ok(H({ state: 'ok', last: now, book: { at: now - 36e3 } }).book === 'stale' && H({ state: 'ok', last: now, book: { at: now - 30e3 } }).book === 'ok' && H({ state: 'ok', last: now, book: { at: now, crossed: true } }).book === 'crossed', 'book: stale after 3 refreshes, crossed named'); }
+// v99 prices across venues and premiums
+{ const b = O.basis([{ v: 'a', usd: 100 }, { v: 'b', usd: 101 }, { v: 'c', usd: 99 }, { v: 'd', usd: 100.5 }]);
+  ok(b.med === 100.25 && near(b.rows.find((r) => r.v === 'b').bps, (101 / 100.25 - 1) * 1e4), `median of 4 = 100.25; bps from it (${b.med})`);
+  ok(O.basis([]) === null, 'no prices: null');
+  const P = O.prem({ cb: 100.1, ref: 100, usdt: 0.999, krw: 140000, ukrw: 1390, fx: 1350 });
+  ok(near(P.cb, (100.1 / 99.9 - 1) * 100) && near(P.kimFx, (140000 / (100.1 * 1350) - 1) * 100) && near(P.kimUsdt, (140000 / 139000 - 1) * 100) && near(P.usdtFx, (1390 / 1350 - 1) * 100), 'premiums: Coinbase at USDT\'s own price, Korea vs FX and net of USDT');
+  const Q = O.prem({ ref: 100, usdt: 0.999, krw: 140000, fx: 1350 }); ok(Q.cb === null && near(Q.kimFx, (140000 / (99.9 * 1350) - 1) * 100) && Q.kimUsdt === null, 'a missing source leaves its premium blank; Korea falls back to the USDT reference price'); }
+// v99 Polymarket helpers (odds.js)
+{ const P = createRequire(import.meta.url)('../odds.js');
+  ok(near(P.pmMedian([{ k: 90, p: 0.9 }, { k: 100, p: 0.6 }, { k: 110, p: 0.2 }]), 102.5) && P.pmMedian([{ k: 1, p: 0.4 }]) === null, '50/50 level interpolated between the levels around 50 %');
+  ok(P.pmK('↑ 82,500') === 82500 && P.pmK('$1.25') === 1.25 && P.pmYes({ outcomePrices: '["0.78","0.22"]' }) === 0.78 && P.pmYes({ outcomePrices: 'x' }) === null, 'level and Yes price parsing');
+  const now = Date.parse('2026-12-14T12:00:00Z'), E = (title, end) => ({ title, endDate: end, markets: [] });
+  const pk = P.pmPick([E('Bitcoin above ___ on December 14?', '2026-12-14T12:30:00Z'), E('Bitcoin above ___ on December 16?', '2026-12-16T17:00:00Z'), E('Bitcoin above ___ on December 15?', '2026-12-15T17:00:00Z'),
+    E('What price will Bitcoin hit in 2026?', '2027-01-01T05:00:00Z'), E('What price will Bitcoin hit December 14-20?', '2026-12-21T05:00:00Z'), E('What price will Bitcoin hit in December?', '2027-01-01T05:00:00Z'), E('Ethereum above ___ on December 15?', '2026-12-15T17:00:00Z')], 'Bitcoin', now);
+  ok(pk.above.title.endsWith('December 15?') && pk.hit.title === 'What price will Bitcoin hit in December?', 'picks the nearest daily ladder ending over an hour away, and the month (not the year or week) touch ladder'); }
 console.log(`PASS flow-core: ${n} checks`);

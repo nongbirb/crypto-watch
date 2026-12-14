@@ -59,7 +59,7 @@ jobs:
             if recent3h funding.yml; then echo "$(date -u +%FT%TZ) funding.yml ran in the last 170 min, skip"; else gh workflow run funding.yml && echo "$(date -u +%FT%TZ) dispatched funding.yml" || echo "::warning::dispatch funding.yml failed"; fi # v86 Delta-neutral
             # v98: GitHub's scheduler skipped these too (Dec 5-9: screener, set for every 3 h, ran about every 12 h; news every 8-16 h
             # instead of 3; flows and interop every 8-16 h instead of 2). workflow:minutes = dispatch when no run started in that time.
-            for wm in screener.yml:170 news.yml:170 flows.yml:110 interop.yml:110; do
+            for wm in screener.yml:170 news.yml:170 flows.yml:110 interop.yml:110 liqhist.yml:90; do
               w=${wm%%:*}; m=${wm##*:}; since=$(date -u -d "-$m min" +%FT%TZ)
               n=$(gh run list -w "$w" -L 20 --json createdAt -q "[.[] | select(.createdAt > \"$since\")] | length") || n=0
               if [ "${n:-0}" -gt 0 ]; then echo "$(date -u +%FT%TZ) $w ran in the last $m min, skip"; else gh workflow run "$w" && echo "$(date -u +%FT%TZ) dispatched $w" || echo "::warning::dispatch $w failed"; fi
