@@ -10,14 +10,15 @@ largest markets, remembers every account seen with the biggest position it showe
 (/account: every position with its liquidation price). An account that never trades is only found once it does, so
 coverage (tracked notional / 2 x open interest) is reported per coin and shown in the app.
 
-Rate limit: ~200 requests a minute answered without a 429 in a burst test (Dec 14 2026); this job paces at LT_RPM (150).
+Rate limit: ~200 requests a minute answered without a 429 in a burst test (Dec 14 2026), but GitHub's runners got 72 429s at 150 a
+minute on the first run (shared IPs); this job paces at LT_RPM (110).
 Exit 1 (file left unchanged) when fewer than MIN_OK of the asked accounts could be read."""
 import concurrent.futures as cf, datetime as dt, json, os, sys, threading, time, urllib.request, urllib.error
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_hl_liq import aggregate, STEP, RANGE
 
 API = 'https://mainnet.zklighter.elliot.ai/api/v1'
-N = int(os.environ.get('LT_N', 1500)); RPM = int(os.environ.get('LT_RPM', 150)); THREADS = 3
+N = int(os.environ.get('LT_N', 1500)); RPM = int(os.environ.get('LT_RPM', 110)); THREADS = 3
 SCAN_MARKETS = int(os.environ.get('LT_SCAN_MARKETS', 40)); SCAN_SECS = int(os.environ.get('LT_SCAN_SECS', 360)); MAX_PAGES = 250
 MIN_OK = 0.8; KEEP_DAYS = 21; MAX_CANDS = 20000
 OUT = os.environ.get('LT_OUT', 'data/ltliq.json'); CANDS = os.environ.get('LT_CANDS', 'data/lt/cands.json')
