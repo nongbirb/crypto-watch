@@ -12,12 +12,17 @@ jobs:
       - uses: actions/checkout@v4
       # the list of accounts seen in trades grows hour by hour; it lives in the Actions cache, not in git
       - uses: actions/cache/restore@v4
-        with: { path: data/lt, key: ltc-${{ github.run_id }}, restore-keys: ltc- }
+        with:
+          path: data/lt
+          key: ltc-${{ github.run_id }}
+          restore-keys: ltc-
       - name: Build (data/ltliq.json, largest known Lighter accounts)
         run: python3 scripts/build_lt_liq.py
       - uses: actions/cache/save@v4
         if: always()
-        with: { path: data/lt, key: ltc-${{ github.run_id }} }
+        with:
+          path: data/lt
+          key: ltc-${{ github.run_id }}
       - name: Validate
         run: python3 scripts/validate.py ltliq 1
       - name: Commit
