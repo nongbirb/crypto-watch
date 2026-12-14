@@ -42,7 +42,7 @@ for (const vp of [{ width: 1280, height: 1000 }, { width: 390, height: 844 }]) {
   const p4 = PJ.futures.BTC.okx.pts4; // written by the positioning Action from v77 on; an older file has no history, so the chart is hidden
   if (p4) ok(/OKX BTC-USDT-SWAP · 4h/.test(g.src) && g.n.some((x) => x === p4.length), `no Binance: history from OKX 4h (${g.n.join(', ')} points)`);
   else ok(await p.evaluate(() => document.querySelector('.lsch').hidden), 'no Binance and no OKX history yet: the history chart is hidden, not empty');
-  ok(g.rows.join() === (PJ.futures.BTC.okx.top4 ? 'hl,top,acc' : 'hl,acc'), `no Binance: bars from Hyperliquid + OKX (${g.rows.join()})`); ok(errs.length === 0, 'no page errors ' + errs.join(' | ')); await c.close(); }
+  ok(g.rows.filter((k) => k !== 'lt').join() === (PJ.futures.BTC.okx.top4 ? 'hl,top,acc' : 'hl,acc'), `no Binance: bars from Hyperliquid + OKX, plus Lighter real money when data/ltliq.json is fresh (v101) (${g.rows.join()})`); ok(errs.length === 0, 'no page errors ' + errs.join(' | ')); await c.close(); }
 // 3) Market health table
 for (const vp of [{ width: 1280, height: 1000 }, { width: 390, height: 844 }]) { const tag = vp.width < 500 ? 'phone' : 'desktop';
   const { c, p, errs } = await open(vp, 'index.html#/breadth', { unlisted: ['ZEC'] }); await p.waitForSelector('#hmLs table', { timeout: 60000 }); await p.waitForFunction(() => ![...document.querySelectorAll('#hmLs [data-bn]')].some((x) => x.textContent === '…'), null, { timeout: 60000 });

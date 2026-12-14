@@ -27,6 +27,7 @@ async function open(w, lang, cov = 31.4, coins = null, mod = null, chs = null) {
   await p.waitForFunction(() => tokBySym('BTC') && tokBySym('BTC').price > 0, null, { timeout: 60000 });
   const mark = await p.evaluate(() => tokBySym('BTC').price), fx = FIX(mark, cov); if (coins) fx.coins = coins(fx.coins); if (mod) mod(fx, mark);
   await c.route('**/data/hlliq.json*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(fx) }));
+  await c.route('**/data/ltliq.json*', (r) => r.fulfill({ status: 404, body: 'nf' })); // v101: Lighter layer covered by tests/lighter-v101.mjs
   await c.route('https://api.hyperliquid.xyz/info', async (r) => { const q = JSON.parse(r.request().postData() || '{}');
     if (q.type === 'clearinghouseState' && chs) { const v = chs(q.user, mark); return v ? r.fulfill({ contentType: 'application/json', body: JSON.stringify(v) }) : r.fulfill({ status: 500, body: 'x' }); }
     if (q.type !== 'candleSnapshot') return r.continue(); // since the snapshot: low -1.6 %, high +0.8 %

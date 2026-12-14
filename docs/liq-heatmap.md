@@ -40,7 +40,7 @@ Tests: `tests/liqheat-core.mjs` (levels, sweeping, OI decrease, account split, r
 
 ## v97: real positions (Hyperliquid)
 
-The Heatmap has a source switch: "Model · 4 venues" (above) or "Real · Hyperliquid". The choice is kept when you change coin.
+The Heatmap has a source switch: "Model · N venues" (above; N = venues that answered, up to 7 since v101) or "Real · Hyperliquid". The choice is kept when you change coin.
 
 **Data.** "Real · Hyperliquid" draws the actual liquidation prices of the largest 5,000 Hyperliquid accounts, hour by hour.
 
