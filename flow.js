@@ -286,6 +286,14 @@ const ofBookEvery = () => (Date.now() - OF.opened < 300e3 ? 10e3 : 30e3);
    Binance spot (USDT) is the reference price; Upbit (KRW) and the official USD/KRW rate (ECB via frankfurter, once a day) give the Korea
    premium. Each source that fails is left blank; nothing is guessed. */
 const OFQ = { fx: null, fxAt: 0, up: {} };
+/* v100 Upbit: one request for the coin and USDT (its limit is strict: a refused request, 429, is not "not listed"). Only a 404 marks the coin
+   as not on Upbit; a refused or failed read keeps the last good prices for up to 2 minutes, then leaves them blank. */
+async function ofUpbit(S, P) {
+  const px = (d, m) => { const x = (d || []).find((r) => r.market === m); return x ? +x.trade_price : null; }, prev = OF.prem && OF.prem.up;
+  try { const d = await getJSON(`https://api.upbit.com/v1/ticker?markets=${OFQ.up[S] === false ? '' : `KRW-${S},`}KRW-USDT`); P.krw = px(d, 'KRW-' + S); P.ukrw = px(d, 'KRW-USDT'); P.up = { at: Date.now(), krw: P.krw, ukrw: P.ukrw }; }
+  catch (e) { if (/HTTP 404/.test(e.message) && OFQ.up[S] !== false) { OFQ.up[S] = false; return ofUpbit(S, P); }
+    if (prev && Date.now() - prev.at < 120e3) { P.krw = prev.krw; P.ukrw = prev.ukrw; P.up = prev; } }
+}
 async function ofPrem() {
   const sym = OF.sym; if (!sym) return; OF.premAt = Date.now(); const S = sym.toUpperCase(), mid = (b, a) => (+b > 0 && +a > 0 ? (+b + +a) / 2 : null), P = { at: Date.now() };
   const cb = OF.V.coinbase ? OF.V.coinbase.pair : S + '-USD';
@@ -294,8 +302,7 @@ async function ofPrem() {
     getJSON(`https://data-api.binance.vision/api/v3/ticker/bookTicker?symbol=${S}USDT`).then((d) => { P.ref = mid(d.bidPrice, d.askPrice); P.refV = 'Binance'; },
       () => getJSON(`https://www.okx.com/api/v5/market/ticker?instId=${S}-USDT`).then((d) => { const x = d.data[0]; P.ref = mid(x.bidPx, x.askPx); P.refV = 'OKX'; }, () => {})),
     getJSON(`https://api.exchange.coinbase.com/products/${cb}/ticker`).then((d) => { P.cb = mid(d.bid, d.ask); }, () => {}),
-    OFQ.up[S] === false ? null : getJSON(`https://api.upbit.com/v1/ticker?markets=KRW-${S}`).then((d) => { P.krw = d[0] && +d[0].trade_price; }, () => { OFQ.up[S] = false; }),
-    getJSON('https://api.upbit.com/v1/ticker?markets=KRW-USDT').then((d) => { P.ukrw = d[0] && +d[0].trade_price; }, () => {}),
+    ofUpbit(S, P),
     OFQ.fx && Date.now() - OFQ.fxAt < 6 * 3600e3 ? null : getJSON('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW').then((d) => { OFQ.fx = +d.rates.KRW; OFQ.fxDate = d.date; OFQ.fxAt = Date.now(); }, () => {})]);
   if (OF.sym !== sym) return; P.fx = OFQ.fx; P.fxDate = OFQ.fxDate; P.v = OFC.prem(P); OF.prem = P;
 }

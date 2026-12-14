@@ -12,7 +12,7 @@ const B = process.argv[2] || process.env.U || 'http://localhost:8787/';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok', m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const J = (r, o, status = 200) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(o) });
-const H0 = Math.floor(Date.now() / 3600e3) * 3600e3;
+const H0 = Math.floor(Date.now() / 3600e3) * 3600e3; let UP429 = false;
 
 async function open(w, lang) {
   const c = await b.newContext({ viewport: { width: w, height: 900 }, serviceWorkers: 'block', isMobile: w < 600, hasTouch: w < 600 });
@@ -54,7 +54,9 @@ async function open(w, lang) {
   // premiums
   await c.route('https://data-api.binance.vision/**', (r) => J(r, { bidPrice: '99.99', askPrice: '100.01' }));
   await c.route('https://www.okx.com/api/v5/market/ticker*', (r) => J(r, {}, 404));
-  await c.route('https://api.upbit.com/v1/ticker*', (r) => { const u = r.request().url(); return u.includes('KRW-BTC') ? J(r, [{ trade_price: 140000 }]) : u.includes('KRW-USDT') ? J(r, [{ trade_price: 1390 }]) : J(r, { error: {} }, 404); });
+  // v100: one request for the coin and USDT; a coin Upbit does not list makes the whole request 404; UP429 refuses every request
+  await c.route('https://api.upbit.com/v1/ticker*', (r) => { const m = new URL(r.request().url()).searchParams.get('markets').split(','), P = { 'KRW-BTC': 140000, 'KRW-USDT': 1390 };
+    if (UP429) return J(r, { name: 'too_many_requests' }, 429); if (m.some((x) => !P[x])) return J(r, { error: { name: 404 } }, 404); return J(r, m.map((x) => ({ market: x, trade_price: P[x] }))); });
   await c.route('https://api.frankfurter.dev/**', (r) => J(r, { date: '2026-12-14', rates: { KRW: 1350 } }));
   // hourly history
   await c.route('**/data/liqhist/BTC.json*', (r) => J(r, { rows: [0, 1, 2].map((i) => ({ t: H0 - (2 - i) * 3600e3, v: { okx: [0.2, 0.1, 1 + i, 5, 1e8, 0], coinbase: [1, 0.5, 4, 9, 5e7, 0] } })), errors: { binance: 'HTTP 451' } }));
@@ -118,6 +120,11 @@ async function open(w, lang) {
   ok(r.kraken === 1 && r.gateTr === 1, 'Kraken and Gate trades are read (Gate size -100 contracts x 0.01 = a $110 sale)');
   ok(r.hist.some((x) => /OKX 0\.030%/.test(x)) && r.hist.some((x) => /Coinbase/.test(x)) && r.hist.some((x) => /Coinbase premium/.test(x)) && /Binance/.test(r.histNote), `history charts: latest $100k cost per venue, premiums; the venues the US runner cannot read are named (${r.hist.slice(0, 3)})`);
   ok(r.odds[0] === '$102.50' && r.odds[1] === 4 && r.odds[2] === 2 && !r.odds[3].includes('$95'), `Polymarket: 50/50 level between 100 (60 %) and 110 (20 %) = 102.5; above-ladder 90-110 plus 120 (<1 %) as its tail, the settled 80 left out; touch ladder without the <2 % and settled rows (${r.odds.slice(0, 3)})`);
+  // v100: Upbit refuses (429): the Korea premium keeps its last good value, and the coin is not marked as unlisted
+  UP429 = true; await p.evaluate(() => { OF.premAt = 0; }); await p.waitForTimeout(2500);
+  const k = await p.evaluate(() => [document.querySelector('[data-ofprem="kim"] .v').textContent, OFQ.up.BTC, OF.prem.up && OF.prem.at - OF.prem.up.at > 1e3]);
+  ok(k[0] === '+3.60%' && k[1] !== false && k[2], `Upbit refused: the last good Korea premium kept, BTC still treated as listed (${k})`);
+  UP429 = false;
   // Big Picture: Fed odds
   await p.evaluate(() => { location.hash = '#/bigpicture'; }); await p.waitForSelector('#bp-odds [data-pmrow]', { timeout: 60000 });
   const f = await p.evaluate(() => [...document.querySelectorAll('#bp-odds [data-pmrow]')].map((x) => [x.textContent.replace(/\s+/g, ' ').trim(), x.classList.contains('top')]));
