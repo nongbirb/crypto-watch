@@ -52,7 +52,8 @@ Good derivatives and on-chain data usually sits behind paid terminals. The raw f
 
 | Page | What it shows |
 |---|---|
-| **Markets** | Daily brief, watchlist prices, market health, rotation |
+| **Markets** | Daily brief, market cap, BTC dominance, Fear & Greed, a today-at-a-glance summary and what changed since the last run |
+| **Market health / Rotation** | A map of the top 100 coins' moves, and a relative rotation graph of which coins are gaining or losing strength against BTC or ETH |
 | **On-chain** | TVL, stablecoins and flows for 15 chains (Ethereum, Solana, Tron, Base, BSC, Arbitrum, Hyperliquid L1, Monad and more), plus bridges and interop |
 | **Screener** | Top 200 coins with 24 h / 7 d change, funding, RSI, distance from MA50/MA200 and support, and breakout flags |
 | **Smart Money** | Positions and recent moves of the most profitable Hyperliquid accounts |
