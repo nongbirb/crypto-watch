@@ -61,7 +61,7 @@ Keep the newest **14 editions**, newest first, and drop the oldest when you add 
 ## 4. Validate → commit → push → live verify
 ```bash
 python3 -c "import json;d=json.load(open('narrative.json'));e=d['editions'];assert len(e)<=14;[ (x['top']['th'],x['narratives']) for x in e];print('ok',len(e))"
-node test_narr.mjs                       # headless: phone + desktop, EN/TH, light/dark, no console errors
+node tests/scratch/test_narr.mjs                    # headless: phone + desktop, EN/TH, light/dark, no console errors
 git add narrative.json sources_tiers.json && git commit -m "Narrative: <date> <slot> edition" && git push
 # wait ~1 min for GitHub Pages, then:
 curl -s https://nongbirb.github.io/crypto-watch/narrative.json | python3 -c "import json,sys;print(json.load(sys.stdin)['editions'][0]['id'])"

@@ -1,15 +1,34 @@
 {
-  "name": "crypto-watch-app",
+  "name": "crypto-watch",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "private": true,
+  "description": "KMS Capital: open-source crypto market dashboard (live order flow, liquidation heatmaps, on-chain positions, macro) built on public APIs and GitHub Actions.",
+  "homepage": "https://nongbirb.github.io/crypto-watch/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nongbirb/crypto-watch.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/nongbirb/crypto-watch/issues"
+  },
+  "license": "MIT",
+  "author": "nongbirb",
+  "keywords": [
+    "crypto",
+    "dashboard",
+    "order-flow",
+    "liquidation-heatmap",
+    "hyperliquid",
+    "defi",
+    "github-actions",
+    "pwa"
+  ],
   "type": "commonjs",
+  "scripts": {
+    "test": "bash scripts/test-core.sh",
+    "build": "bash scripts/build_min.sh",
+    "serve": "python3 -m http.server 8787"
+  },
   "dependencies": {
     "playwright-core": "^1.64.1"
   },

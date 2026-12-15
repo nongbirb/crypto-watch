@@ -1,0 +1,25 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['data/**', '*.json', 'reports/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check app modules
+        run: for f in *.js; do node --check "$f"; done
+      - name: Browser-free tests
+        run: bash scripts/test-core.sh
