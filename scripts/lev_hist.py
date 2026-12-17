@@ -91,11 +91,11 @@ def hl_one_side(o, daily):
         for row in o.get('days', {}).values():
             for v in row.values():
                 h = v[3] if isinstance(v, list) and len(v) > 3 else None
-                if isinstance(h, list) and len(h) > 3 and isinstance(h[3], (int, float)): h[3] = round(h[3] / 2)
+                if isinstance(h, list) and len(h) > 3 and isinstance(h[3], (int, float)) and h[3] > 0: h[3] = max(1, round(h[3] / 2))
     else:
         for row in o.get('hours', {}).values():
             for v in row.values():
-                if isinstance(v, list) and len(v) > 1 and isinstance(v[1], (int, float)): v[1] = round(v[1] / 2)
+                if isinstance(v, list) and len(v) > 1 and isinstance(v[1], (int, float)) and v[1] > 0: v[1] = max(1, round(v[1] / 2))
     o['hlOneSide'] = True; return o
 def cg_daily(cid):
     """{day: [close, mc_MUSD]}: the 00:00 UTC point of day D is the close of D - 1 (audit M2); the intraday 'now' point is skipped."""
