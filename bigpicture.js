@@ -78,16 +78,26 @@ const bpLink = (u, l) => `<a href="${esc(u)}" target="_blank" rel="noopener">${e
 const bpKv = (l, v, sub = '') => `<div class="bp-kv"><span>${esc(l)}</span><b class="num">${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
 const bpLast = (d) => (d && d.length ? d[d.length - 1] : [null, null]);
 const bpAgo = (d, days) => { if (!d || !d.length) return null; const t = d[d.length - 1][0] - days * 864e5; let v = null; for (const p of d) { if (p[0] <= t) v = p[1]; else break; } return v; };
+/* v104: each macro series names where it came from this run: FRED, or (when FRED could not be reached) the agency FRED copies it from */
+const BP_SRC = { WALCL: ['https://www.federalreserve.gov/releases/h41/', 'Fed H.4.1 total assets'], WTREGEN: ['https://www.federalreserve.gov/releases/h41/', 'H.4.1 Treasury account'],
+  RRPONTSYD: ['https://www.newyorkfed.org/markets/desk-operations/reverse-repo', 'NY Fed reverse repo'], DTWEXBGS: ['https://www.federalreserve.gov/releases/h10/', 'Fed H.10 broad dollar'],
+  DFII10: ['https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve', 'US Treasury real yield']};
+function bpSrcLine(d, ids, tail) { const via = d.via || {};
+  const one = (x) => { const [id, t] = Array.isArray(x) ? x : [x, null], g = via[id] === 'gov' && BP_SRC[id];
+    return (g ? bpLink(g[0], g[1]) : bpLink('https://fred.stlouisfed.org/series/' + id, 'FRED ' + id)) + (t ? ` (${bpD(t)})` : ''); };
+  const gov = ids.some((x) => via[Array.isArray(x) ? x[0] : x] === 'gov');
+  return XL(`Source: ${ids.map(one).join(', ')}${tail}${gov ? ' · FRED was unreachable, so this is the original government source (same series)' : ''}`,
+    `ที่มา: ${ids.map(one).join(', ')}${tail}${gov ? ' · FRED เข้าไม่ได้ จึงใช้ข้อมูลชุดเดียวกันจากหน่วยงานรัฐต้นทาง' : ''}`); }
 function bpLiq(d) { const w = d.liq && d.liq.w; if (!w) return ''; const [t, v] = bpLast(w), a = bpAgo(w, 91), btc = (d.cycle && d.cycle.d || []).filter((p) => p[0] >= w[0][0]).map((p) => [p[0], p[2]]);
   return bpSec('bp-liq', XL('Liquidity', 'สภาพคล่อง'), XL('Fed balance sheet − Treasury General Account − reverse repo', 'งบดุล Fed − บัญชีกระทรวงการคลัง (TGA) − Reverse Repo'),
     `<div class="bp-kvs">${bpKv(XL('Net liquidity', 'สภาพคล่องสุทธิ'), bpUsdB(v), esc(XL(`week of ${bpD(t)}`, `สัปดาห์ ${bpD(t)}`)))}${bpKv(XL('13 weeks', '13 สัปดาห์'), `<span class="${cls(v - a)}">${esc(bpP(a ? (v / a - 1) * 100 : null))}</span>`)}</div>`
     + bpChart([{ d: w, col: '#7c9cff', label: XL('Net liquidity', 'สภาพคล่องสุทธิ'), fmt: bpUsdB, fill: 1 }, { d: btc, col: '#f7931a', label: 'BTC', fmt: px, axis: 'r', log: 1, op: 0.55, w: 1.2 }], { h: 210, note: XL('blue = net liquidity · orange = BTC (log)', 'น้ำเงิน = สภาพคล่องสุทธิ · ส้ม = BTC (log)') }),
-    XL(`Source: ${bpLink('https://fred.stlouisfed.org/series/WALCL', 'FRED WALCL')}, ${bpLink('https://fred.stlouisfed.org/series/WTREGEN', 'WTREGEN')}, ${bpLink('https://fred.stlouisfed.org/series/RRPONTSYD', 'RRPONTSYD')} · weekly (Wednesday, out on Thursday)`, `ที่มา: ${bpLink('https://fred.stlouisfed.org/series/WALCL', 'FRED WALCL')}, ${bpLink('https://fred.stlouisfed.org/series/WTREGEN', 'WTREGEN')}, ${bpLink('https://fred.stlouisfed.org/series/RRPONTSYD', 'RRPONTSYD')} · รายสัปดาห์ (ข้อมูลวันพุธ ออกวันพฤหัส)`), t, 12); }
+    bpSrcLine(d, ['WALCL', 'WTREGEN', 'RRPONTSYD'], XL(' · weekly (Wednesday, out on Thursday)', ' · รายสัปดาห์ (ข้อมูลวันพุธ ออกวันพฤหัส)')), t, 12); }
 function bpMacro(d) { const u = d.usd && d.usd.d, r = d.real && d.real.d; if (!u || !r) return ''; const [tu, vu] = bpLast(u), [tr, vr] = bpLast(r), au = bpAgo(u, 60), ar = bpAgo(r, 60);
   return bpSec('bp-macro', XL('Dollar & real rates', 'ดอลลาร์และดอกเบี้ยจริง'), XL('A weaker dollar and lower real yields have usually helped risk assets', 'ดอลลาร์อ่อนและดอกเบี้ยจริงต่ำ มักหนุนสินทรัพย์เสี่ยง'),
     `<div class="bp-kvs">${bpKv(XL('Broad dollar index', 'ดัชนีดอลลาร์'), bpNum(vu, 1), esc(bpP(au ? (vu / au - 1) * 100 : null) + XL(' in 60 days', ' ใน 60 วัน')))}${bpKv(XL('10-year real yield', 'ดอกเบี้ยจริง 10 ปี'), bpNum(vr, 2) + '%', esc(`${bpPt(vr - ar)} ${XL('pt in 60 days', 'จุด ใน 60 วัน')}`))}</div>`
     + `<div class="bp-two">${bpChart([{ d: u, col: '#22c55e', label: XL('Dollar', 'ดอลลาร์'), fmt: (x) => bpNum(x, 1) }], { h: 150, note: XL('Broad dollar index', 'ดัชนีดอลลาร์') })}${bpChart([{ d: r, col: '#f59e0b', label: XL('Real yield', 'ดอกเบี้ยจริง'), fmt: (x) => x.toFixed(2) + '%' }], { h: 150, note: XL('10-year real yield (TIPS)', 'ดอกเบี้ยจริง 10 ปี (TIPS)') })}</div>`,
-    XL(`Source: ${bpLink('https://fred.stlouisfed.org/series/DTWEXBGS', 'FRED DTWEXBGS')} (${bpD(tu)}), ${bpLink('https://fred.stlouisfed.org/series/DFII10', 'DFII10')} (${bpD(tr)})`, `ที่มา: ${bpLink('https://fred.stlouisfed.org/series/DTWEXBGS', 'FRED DTWEXBGS')} (${bpD(tu)}), ${bpLink('https://fred.stlouisfed.org/series/DFII10', 'DFII10')} (${bpD(tr)})`), Math.min(tu, tr), 12); }
+    bpSrcLine(d, [['DTWEXBGS', tu], ['DFII10', tr]], ''), Math.min(tu, tr), 12); }
 function bpStable(d) { const s = d.stable && d.stable.d; if (!s) return ''; const [t, v] = bpLast(s), a = bpAgo(s, 30), b = bpAgo(s, 90);
   return bpSec('bp-stable', XL('Stablecoins', 'สเตเบิลคอยน์'), XL('Cash parked on-chain, ready to buy', 'เงินสดบนเชนที่พร้อมซื้อ'),
     `<div class="bp-kvs">${bpKv(XL('All USD stablecoins', 'สเตเบิลคอยน์ USD ทั้งหมด'), bpUsdB(v), esc(bpD(t)))}${bpKv(XL('30 days', '30 วัน'), `<span class="${cls(v - a)}">${esc(bpP(a ? (v / a - 1) * 100 : null))}</span>`, esc(bpUsdB(v - a)))}${bpKv(XL('90 days', '90 วัน'), `<span class="${cls(v - b)}">${esc(bpP(b ? (v / b - 1) * 100 : null))}</span>`)}</div>`

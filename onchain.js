@@ -166,9 +166,10 @@ function radar(el, comp, size, key) {
 /* ---------- per-card guard: one bad record shows 'data unavailable' in its card, never blanks the tab ---------- */
 function cardSafe(el, fn) { try { return fn(); } catch (e) { console.warn('card render failed', e); if (el) el.innerHTML = `<p class="mut sm cardna">${esc(X('Data unavailable', 'ไม่มีข้อมูล'))}</p>`; } }
 /* ---------- page shell ---------- */
-const SUBS = ['chains', 'flows', 'health'];
+const SUBS = ['chains', 'flows', 'health', 'bridges'];
 const clogo = (c, cl = '') => c.logo ? `<img class="logo ${cl}" src="${esc(c.logo)}" alt="" loading="lazy">` : `<span class="logo lt ${cl}">${esc(cname(c.name).slice(0, 1))}</span>`;
 const nodeLogo = (n, cl) => { const c = OC.data.chains.find((x) => x.name === n); return c ? clogo(c, cl) : `<span class="logo lt ${cl}">·</span>`; };
+const ocBridgesL = (soft) => loadJS('bridges').then(() => { if (S.route === 'onchain' && S.sub === 'bridges') return ocBridges(soft); }).catch((e) => { const b = $('#ocBody'); if (b) b.innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 const ocFlowsL = (soft) => loadJS('interop').then(() => { if (S.route === 'onchain' && S.sub === 'flows') return ocFlows(soft); }).catch((e) => { console.warn('flows render failed', e); const b = $('#ocBody'); if (b) b.insertAdjacentHTML('afterbegin', `<p class="mut sm cardna">${esc(X('Some flow data unavailable', 'ข้อมูล flow บางส่วนยังไม่มา'))}</p>`); });
 async function pOnchain(soft) {
   const sub = SUBS.includes(S.sub) ? S.sub : 'chains'; S.sub = sub;
@@ -178,8 +179,8 @@ async function pOnchain(soft) {
   if (!(soft && $('#oc') && $('#oc').dataset.sub === sub)) m.innerHTML = `<div class="page" id="oc" data-sub="${sub}">${seg}${head}<div id="ocBody"><div class="sk" style="height:18px;width:40%"></div><div class="sk" style="height:300px;margin-top:16px"></div></div></div>`;
   try { await ensureOC(); } catch (e) { $('#ocBody').innerHTML = `<p class="err">onchain.json: ${esc(e.message)} <button data-ocretry>${esc(T('retry'))}</button></p>`; return; }
   if (S.route !== 'onchain' || S.sub !== sub) return;
-  if (sub !== 'flows') $('#ocUpd').innerHTML = esc(X('DefiLlama · updated ', 'DefiLlama · อัปเดต ') + jst(new Date(OC.data.updated))) + ' ' + fresh(OC.data.updated, 3) + (sub === 'chains' && OC.fl && OC.fl.updated ? ' · ' + fresh(OC.fl.updated, 2, X('bridge 7d', 'บริดจ์ 7 วัน')) : '');
-  cardSafe($('#ocBody'), () => ({ chains: ocChains, flows: ocFlowsL, health: ocHealth })[sub](soft));
+  if (sub !== 'flows' && sub !== 'bridges') $('#ocUpd').innerHTML = esc(X('DefiLlama · updated ', 'DefiLlama · อัปเดต ') + jst(new Date(OC.data.updated))) + ' ' + fresh(OC.data.updated, 3) + (sub === 'chains' && OC.fl && OC.fl.updated ? ' · ' + fresh(OC.fl.updated, 2, X('bridge 7d', 'บริดจ์ 7 วัน')) : '');
+  cardSafe($('#ocBody'), () => ({ chains: ocChains, flows: ocFlowsL, health: ocHealth, bridges: ocBridgesL })[sub](soft));
   countUps($('#ocBody'));
 }
 

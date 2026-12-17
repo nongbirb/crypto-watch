@@ -2,12 +2,12 @@
    It only reads data the app already has: the latest narrative.json edition, screener.json (the Screener's existing
    Momentum breakout preset, via scRows(PRESETS.momo)) and the calendar (S.cal). No new API, no push, no login:
    the last-opened time and the item keys already seen are kept in localStorage. Text is descriptive, never advice. */
-Object.assign(I18N.en, { bell: "What's new", bellNews: 'Top news', bellMomo: 'Momentum breakout (Screener)', bellCal: 'Next 24 hours',
+Object.assign(I18N.en, { bell: "What's new", bellNews: 'Top news', bellMomo: 'Momentum breakout (Screener)', bellCal: 'Next 24 hours', bellBridge: 'Monad bridge changes',
   bellNew: 'New', bellNa: 'Unavailable', bellUpd: 'updated', bellClose: 'Close', bellAllDay: 'all day', bellMore: (n) => `+${n} more in the calendar`,
   bellNoMomo: 'No token meets the Momentum breakout preset in the latest Screener data.', bellNoCal: 'No events in the next 24 hours.',
   bellMomoRule: 'Screener preset: price within 0.5% of (or above) its 120-day swing high, 24h volume at least 1.5× the 20-day average, RSI 55–75. A description, not a signal.',
   bellFoot: 'Summaries of the app’s own data. Times are in your time zone. Not financial advice.', bellHasNew: (n) => `${n} new`, bellLoad: 'Loading…' });
-Object.assign(I18N.th, { bell: 'มีอะไรใหม่', bellNews: 'ข่าวเด่น', bellMomo: 'เหรียญเข้าเกณฑ์ Momentum breakout', bellCal: 'อีเวนต์ใน 24 ชม. ข้างหน้า',
+Object.assign(I18N.th, { bell: 'มีอะไรใหม่', bellNews: 'ข่าวเด่น', bellMomo: 'เหรียญเข้าเกณฑ์ Momentum breakout', bellCal: 'อีเวนต์ใน 24 ชม. ข้างหน้า', bellBridge: 'บริดจ์บน Monad เปลี่ยนค่าตั้ง',
   bellNew: 'ใหม่', bellNa: 'ไม่พร้อมใช้งาน', bellUpd: 'อัปเดต', bellClose: 'ปิด', bellAllDay: 'ทั้งวัน', bellMore: (n) => `ดูอีก ${n} รายการในปฏิทิน`,
   bellNoMomo: 'ข้อมูลสแกนล่าสุดยังไม่มีเหรียญเข้าเกณฑ์ Momentum breakout', bellNoCal: 'ไม่มีอีเวนต์ใน 24 ชม. ข้างหน้า',
   bellMomoRule: 'เกณฑ์เดียวกับหน้าสแกนเหรียญ: ราคาแตะหรือห่าง swing high 120 วันไม่เกิน 0.5% วอลุ่ม 24 ชม. ตั้งแต่ 1.5× ของค่าเฉลี่ย 20 วัน และ RSI 55–75 เป็นการบรรยายสภาพราคา ไม่ใช่สัญญาณ',
@@ -53,7 +53,17 @@ function bellCal() {
     t: bellShort(LANG === 'th' ? e.th_title || e.title : e.title, 110), link: '#/calendar', when: t != null ? new Date(t).toISOString() : null,
     whenTxt: t != null ? jst(new Date(t)) : `${new Date(at + 9 * 36e5).toLocaleDateString(loc(), { month: 'short', day: 'numeric', timeZone: 'UTC' })} · ${T('bellAllDay')} (JST)` })) };
 }
-const bellSecs = () => [['news', 'bellNews', bellNews()], ['momo', 'bellMomo', bellMomo()], ['cal', 'bellCal', bellCal()]];
+// (d) bridge security changes on Monad in the last 48h (data/bridges.json, read from chain every 3h). Shown only when there is one.
+const BR_CH = { impl: ['Contract code changed', 'เปลี่ยนโค้ดสัญญา'], upgrader: ['Upgrader changed', 'เปลี่ยนผู้อัปเกรด'], owner: ['Owner changed', 'เปลี่ยนเจ้าของ'], bridgeOwner: ['Bridge owner changed', 'เปลี่ยนเจ้าของบริดจ์'],
+  paused: ['Paused', 'ถูกหยุดชั่วคราว'], unpaused: ['Unpaused', 'กลับมาใช้งาน'], verifiers: ['Required verifiers changed', 'เปลี่ยนจำนวนผู้ตรวจ'], confirmations: ['Block confirmations changed', 'เปลี่ยนจำนวนบล็อกที่รอ'],
+  dvnSet: ['Verifier set changed', 'เปลี่ยนชุดผู้ตรวจ'], rateLimits: ['Rate limits changed', 'เปลี่ยนเพดานถอน'], supply: ['Supply moved over 25%', 'supply เปลี่ยนเกิน 25%'] };
+const brChTxt = (c) => { const n = BR_CH[c.k] || [c.k, c.k]; return `${c.s}: ${XL(n[0], n[1])}`; };
+function bellBridge() {
+  const d = BELL.br; if (!d || !Array.isArray(d.changes) || bellAge(d.updated) > 12 * 36e5) return null;
+  const ch = d.changes.filter((c) => bellAge(c.t) < BELL_NEW_MS).reverse();
+  return { upd: d.updated, more: Math.max(0, ch.length - 4), items: ch.slice(0, 4).map((c, i) => ({ key: `b:${c.addr}:${c.k}:${c.t}`, ts: Date.parse(c.t), when: c.t, link: '#/onchain/bridges', t: brChTxt(c) })) };
+}
+const bellSecs = () => { const br = bellBridge(); return [['news', 'bellNews', bellNews()], ...(br && br.items.length ? [['bridge', 'bellBridge', br]] : []), ['momo', 'bellMomo', bellMomo()], ['cal', 'bellCal', bellCal()]]; };
 const bellIsNew = (it) => Number.isFinite(it.ts) && it.ts > BELL.seenT && Date.now() - it.ts < BELL_NEW_MS && !BELL.seenK.has(it.key);
 
 function bellDot() {
@@ -67,7 +77,7 @@ function bellBody() {
     if (!s) return `<section class="bell-sec" data-bellsec="${id}">${head}<p class="bell-mut" data-bellna>${esc(T('bellNa'))}</p></section>`;
     const li = s.items.map((it) => `<li><a href="${esc(it.link)}" ${/^https:/.test(it.link) ? 'target="_blank" rel="noopener"' : ''}>${BELL.newAtOpen.has(it.key) ? `<span class="bell-new">${esc(T('bellNew'))}</span>` : ''}<span class="bell-t">${esc(it.t)}</span><span class="bell-when">${esc(it.whenTxt || (it.when ? jst(new Date(it.when)) : ''))}</span></a></li>`).join('');
     const empty = id === 'momo' ? T('bellNoMomo') : id === 'cal' ? T('bellNoCal') : T('bellNa');
-    const more = s.more ? `<a class="bell-more" href="${id === 'cal' ? '#/calendar' : '#/screener/momo'}">${esc(id === 'cal' ? T('bellMore')(s.more) : XL(`+${s.more} more in the Screener`, `ดูอีก ${s.more} เหรียญในหน้าสแกน`))}</a>` : '';
+    const more = s.more ? `<a class="bell-more" href="${id === 'cal' ? '#/calendar' : id === 'bridge' ? '#/onchain/bridges' : '#/screener/momo'}">${esc(id === 'cal' ? T('bellMore')(s.more) : id === 'bridge' ? XL(`+${s.more} more on the Bridges page`, `ดูอีก ${s.more} รายการในหน้าบริดจ์`) : XL(`+${s.more} more in the Screener`, `ดูอีก ${s.more} เหรียญในหน้าสแกน`))}</a>` : '';
     return `<section class="bell-sec" data-bellsec="${id}">${head}${s.items.length ? `<ul class="bell-list">${li}</ul>` : `<p class="bell-mut">${esc(empty)}</p>`}${more}${id === 'momo' ? `<p class="bell-rule">${esc(T('bellMomoRule'))}</p>` : ''}</section>`;
   };
   return `<div class="bell-top"><h2 id="bellTitle" tabindex="-1">${esc(T('bell'))}</h2><button type="button" class="icon-btn" data-bellclose aria-label="${esc(T('bellClose'))}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
@@ -94,6 +104,10 @@ function bellClose(focus) {
   $$('[data-bell]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   if (focus && BELL.opener && BELL.opener.isConnected) BELL.opener.focus();
 }
+async function bellBr() { // ~11KB gzipped, at most every 30 min
+  if (BELL.brAt && Date.now() - BELL.brAt < 30 * 6e4) return; BELL.brAt = Date.now();
+  try { const d = await getJSON('data/bridges.json?t=' + Math.floor(Date.now() / 6e5)); if (d && Array.isArray(d.changes)) BELL.br = d; } catch (e) {}
+}
 async function bellScr() { // the screener file only (no CoinGecko call); the Screener page later adds its live prices to the same object
   if (S.scr && S.scr.updated && Date.now() - BELL.scrAt < 30 * 6e4) return; BELL.scrAt = Date.now();
   try { const d = await getJSON('screener.json?ts=' + Date.now()); if (d && Array.isArray(d.coins)) { if (!S.scr || !S.scr.updated || S.scr.updated !== d.updated) S.scr = d; S.errors.scr = null; } }
@@ -101,7 +115,7 @@ async function bellScr() { // the screener file only (no CoinGecko call); the Sc
 }
 function bellRefresh() {
   if (typeof nLoad === 'function' && (typeof NX === 'undefined' || !NX.d || Date.now() - NX.loaded > 10 * 6e4)) nLoad().then(bellUpd);
-  bellScr().then(bellUpd);
+  bellScr().then(bellUpd); bellBr().then(bellUpd);
 }
 function bellUpd() { bellDot(); const p = $('#bellPanel'); if (p && !p.hidden && !p.contains(document.activeElement)) { p.innerHTML = bellBody(); bellPlace(); } }
 

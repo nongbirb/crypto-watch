@@ -4,7 +4,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 export NET=0
 fail=0; n=0
-for t in bigpicture defimap delta events-gate events-lock events flow-core funding-merge health-core heartbeat-rounds \
+for t in bigpicture bigpicture-gov bridges-core defimap delta events-gate events-lock events flow-core funding-merge health-core heartbeat-rounds \
          hlh-core hlliq-hot liq-cov-cap leverage-p4 liqheat-core narrative-freshness patterns-sane patterns-sources proof-layer \
          pulse-p5 rotation setup-card-p3 smart-v2 v85 verdict weekly; do
   n=$((n + 1))

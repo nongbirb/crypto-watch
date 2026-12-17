@@ -54,11 +54,11 @@ Good derivatives and on-chain data usually sits behind paid terminals. The raw f
 |---|---|
 | **Markets** | Daily brief, market cap, BTC dominance, Fear & Greed, a today-at-a-glance summary and what changed since the last run |
 | **Market health / Rotation** | A map of the top 100 coins' moves, and a relative rotation graph of which coins are gaining or losing strength against BTC or ETH |
-| **On-chain** | TVL, stablecoins and flows for 15 chains (Ethereum, Solana, Tron, Base, BSC, Arbitrum, Hyperliquid L1, Monad and more), plus bridges and interop |
+| **On-chain** | TVL, stablecoins and flows for 15 chains (Ethereum, Solana, Tron, Base, BSC, Arbitrum, Hyperliquid L1, Monad and more), bridges and interop, and who controls each token bridged into Monad (owners, upgrade keys, verifiers, rate limits), read from Monad's chain every 3 hours with change alerts |
 | **Screener** | Top 200 coins with 24 h / 7 d change, funding, RSI, distance from MA50/MA200 and support, and breakout flags |
 | **Smart Money** | Positions and recent moves of the most profitable Hyperliquid accounts |
 | **Calendar / Events** | Macro release calendar (BLS, Fed, ECB, BoJ), and event write-ups that trace a release through rates, the dollar and liquidity to crypto, with the crypto reaction measured from 1-minute candles |
-| **Big Picture** | Rates, liquidity, the dollar and CFTC positioning (FRED, US Treasury, CFTC), plus live Polymarket odds for the next Fed decisions |
+| **Big Picture** | Rates, liquidity, the dollar and CFTC positioning (FRED, with automatic fallback to the Fed Board, NY Fed and US Treasury; CFTC), plus live Polymarket odds for the next Fed decisions |
 | **DeFi map / Delta-neutral** | Yields and looping routes (DefiLlama), and funding carry history with a "what if I had started on…" backtest |
 | **Track record / Reports** | Every change in the site's Long / Wait / Avoid verdicts and chart patterns is appended to a ledger and graded 1, 7 and 30 days later, alongside weekly backtests |
 | **Learn** | Plain-language explanations of each metric, in English and Thai |
@@ -95,6 +95,7 @@ flowchart LR
 | Perp markets (prices, OI, funding, books, trades, liquidations) | Binance, Bybit, OKX, Hyperliquid, Bitget, Gate, Lighter, Coinbase, Kraken, Upbit, Deribit |
 | On-chain positions | Hyperliquid (`clearinghouseState`, leaderboard), Lighter (public account API) |
 | Chains, DeFi, stablecoins | DefiLlama, L2BEAT, Coin Metrics, Blockscout, NearBlocks, public RPCs |
+| Monad bridge controls | Monad public RPC, [monad-crypto/token-list](https://github.com/monad-crypto/token-list) (MIT), LayerZero verifier metadata |
 | Prices and market caps | CoinGecko, Binance public data |
 | Macro | FRED, US Treasury, BLS, BEA, Federal Reserve, ECB, BoJ, Japan MoF, CFTC |
 | Sentiment and odds | Polymarket, alternative.me Fear & Greed |
@@ -170,7 +171,7 @@ How each feature is calculated, and what it can't do, is written up in `docs/`:
 - **Leverage and liquidations:** [Leverage](docs/leverage-p4.md) · [Liquidation heatmap](docs/liq-heatmap.md) · [Live liquidation map](docs/liq-live.md) · [Venues: Bitget, Gate, Lighter](docs/venues-v101.md)
 - **Order flow:** [Order flow](docs/orderflow.md)
 - **Smart Money:** [Smart Money](docs/smart-money-v2-p2.md)
-- **Macro and on-chain:** [Big Picture](docs/bigpicture.md) · [Market health](docs/market-health-p6.md) · [Rotation](docs/rotation.md) · [DeFi map](docs/defimap.md) · [Delta-neutral](docs/delta.md)
+- **Macro and on-chain:** [Big Picture](docs/bigpicture.md) · [Market health](docs/market-health-p6.md) · [Rotation](docs/rotation.md) · [DeFi map](docs/defimap.md) · [Delta-neutral](docs/delta.md) · [Monad bridges](docs/bridges.md)
 - **Track record:** [Proof layer](docs/proof-layer-p1.md) · [Setup card](docs/setup-card-p3.md)
 - **Events and news:** [Events](docs/events-v1.md) · [News tracking](docs/news-tracking.md)
 
@@ -179,12 +180,12 @@ How each feature is calculated, and what it can't do, is written up in `docs/`:
 - **Some venues block some regions.** Binance and Bybit don't serve some regions, including GitHub's US runners, so a few server-built datasets rely on the other venues. In the browser, every venue your network can reach is used.
 - **Liquidation heatmaps are models.** The model view estimates leverage, so its numbers won't match other sites exactly. The on-chain view is real, but it only covers venues that publish positions (Hyperliquid and Lighter).
 - **Scheduled jobs can be late.** GitHub Actions can delay or skip scheduled runs. The heartbeat job re-runs skipped builders, and the UI shows the age of every dataset.
-- **FRED sometimes times out from GitHub runners.** When it does, Big Picture keeps the last good values and shows their date.
+- **FRED is often unreachable from GitHub runners.** Big Picture then reads each series from the agency FRED copies it from (Fed H.4.1 and H.10, NY Fed, US Treasury) and says so under the chart. The values are the same series; only if both fail does it keep the last good values and show their date.
+- **Bridge facts are not a security rating.** The Bridges tab reports who controls each contract and what limits are set. A single wallet may still be held by custody or MPC off-chain, which the chain does not show.
 
 ## Roadmap
 
 - Smart Money for Lighter accounts, ranked by realized 30-day PnL
-- A Big Picture fallback that reads directly from the Fed, US Treasury and NY Fed
 - Live Screener prices instead of the 3-hourly snapshot
 - More on-chain perp venues as they publish account-level data
 

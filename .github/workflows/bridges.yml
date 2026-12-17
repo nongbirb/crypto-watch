@@ -1,0 +1,31 @@
+name: monad bridges
+# On-chain › Bridges (v102): for every token on Monad's official token list that names a bridge, read who controls it straight
+# from Monad's public RPC (proxy admin, owner, Safe threshold, timelock delay, LayerZero verifiers, CCIP rate limits, Wormhole NTT
+# settings) -> data/bridges.json, plus a 90-day list of changes since the previous run (the bell shows those from the last 48 h).
+# Keyless. Bridgescan's reports are linked from the page, not copied (Monad's terms forbid redistribution).
+on:
+  schedule: [{ cron: '41 */3 * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: bridges, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build
+        run: node scripts/build_bridges.mjs
+      - name: Check (enough tokens, recent)
+        run: |
+          node -e "const d=require('./data/bridges.json');const age=(Date.now()-Date.parse(d.updated))/36e5;
+          if(!Array.isArray(d.tokens)||d.tokens.length<40||!(age<1)){console.error('bridges rejected',d.tokens&&d.tokens.length,age);process.exit(1)}console.log('ok',d.stats,'changes',d.changes.length)"
+      - name: Commit
+        run: |
+          git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/bridges.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: monad bridges (Actions)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1
