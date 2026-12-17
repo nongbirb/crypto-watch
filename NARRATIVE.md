@@ -31,6 +31,8 @@ and story ids. **Every number you write comes from this file or from a page you 
 3. **RSS news** (`ai_context.news`, from `news.json`, refreshed every 3 h) and Google News RSS for anything else, for example
    `https://news.google.com/rss/search?q=bitcoin+when:1d&hl=en-US&gl=US&ceid=US:en`, a second query for US macro (Fed, CPI, jobs, earnings, oil, gold).
    Open each article you use and cite **the publisher's URL**, never the news.google.com link.
+   **Read the page itself, never a search snippet or a headline.** A fact goes in only if you saw it on the page you cite. If that page will not open
+   (403, "Just a moment…", a paywall), the fact needs a second source that opens, or it stays out.
 4. **Primary sources** for any market number not in `ai_context.json`: Fed, BLS, BEA, US Treasury, SEC, company IR, exchange announcement pages,
    Farside or SoSoValue for ETF flows, project blogs and docs.
    - If two sources disagree, use the primary source's figure.
@@ -45,6 +47,10 @@ and story ids. **Every number you write comes from this file or from a page you 
 - Every item has at least one `src` entry `{n, u, tier}`, plus `at` (ISO) when you know when the source was published: always for Telegram posts.
   Link the exact post or article.
 - Write neutral, factual language. No price calls, no predictions, no financial advice.
+- **No price-prediction or price-forecast articles as sources** (they are opinions about the future), and **no new x.com links**: you cannot open X, so you cannot
+  check what a post says. Cite the same news from the project's site, a T1/T2 Telegram post or an article. X links already in older editions stay as they are.
+- **Causes:** say a move was caused by something only when a source says so, and name it ("ETF outflows of $281M, per Farside, came the same day …" or
+  "… per The Block"). Otherwise put the news and the move side by side as two facts.
 - Do not describe "the mood on X" or count mentions: there is no X data. Describe what the sources and the numbers show.
 
 ## 3. Schema (`schema: 1`)
@@ -83,6 +89,7 @@ and story ids. **Every number you write comes from this file or from a page you 
 
 ## 4. Check → push to ai/update → the gate publishes
 ```bash
+git fetch origin main                                   # check_ai compares with GitHub: a stale origin/main fails
 node scripts/check_ai.mjs --base origin/main --links   # must end "OK check_ai". Fix every FAIL line, read every WARN line
 python3 scripts/validate.py thai
 git add narrative.json && git commit -m "News: <date> <slot> edition" && git push -f origin ai/update

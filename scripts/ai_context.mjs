@@ -52,7 +52,7 @@ const inWin = (t, slack = 2 * H) => { const x = Date.parse(t); return x >= W.fro
 const post = (p) => ({ u: p.u, ch: p.ch, tier: p.tier, at: p.at, t: p.t.length > 420 ? p.t.slice(0, 420) + '…' : p.t, links: p.links });
 
 const out = { slot: SLOT, generated: isoJ(NOW), now_jst: jst(NOW),
-  rules: 'Every number you write must come from this file or from a page you opened. Cite Telegram posts by their u (and copy at into the source). T3 posts need a T1/T2 source or an article for the same claim. Never invent a link.',
+  rules: 'Every number you write must come from this file or from a page you opened. Funding: quote fundingHrPct/fundingApr (the 24 h settled average) and use funding.read for what it means; never call one hour "crowded". Cite Telegram posts by their u (and copy at into the source). T3 posts need a T1/T2 source or an article for the same claim. Never invent a link.',
   fear_greed: fng, telegram_channels: tg.channels.map((c) => ({ h: c.h, tier: c.tier, ok: c.ok, last: c.last })) };
 
 if (SLOT !== 'judgment') {
@@ -75,17 +75,30 @@ if (SLOT !== 'judgment') {
   const LBL = { Long: 'Uptrend setup', Wait: 'Mixed', Avoid: 'Downtrend', Insufficient: 'Insufficient data' };
   const LBL_TH = { Long: 'เซ็ตอัปขาขึ้น', Wait: 'ยังไม่ชัด', Avoid: 'ขาลง', Insufficient: 'ข้อมูลไม่พอ' };
   const daily = await pool(tokens, 4, async (s) => { const x = byCoin.get(s); if (!x) return null; return HL({ type: 'candleSnapshot', req: { coin: x.coin, interval: '1d', startTime: NOW - 230 * 24 * H, endTime: NOW } }); });
+  /* funding: the average of the hourly rates Hyperliquid actually settled over the last 24 h, not the live predicted rate
+     (that one jumps with every tick: on 2026-12-17 it showed NEAR at +0.0002%/hr while every settled hour paid +0.00125%) */
+  const fhist = await pool(tokens, 4, async (s) => { const x = byCoin.get(s); if (!x) return null; return HL({ type: 'fundingHistory', coin: x.coin, startTime: NOW - 24 * H }); });
+  const BASE_HR = 0.0000125; // Hyperliquid's interest part: 0.00125%/hr ≈ 11% APR. A coin at this rate has no premium either way
+  const fundingOf = (h, x) => {
+    const v = (h || []).map((e) => +e.fundingRate).filter(Number.isFinite);
+    if (v.length < 6) return { hrPct: x ? r(x.fundingHr * 100, 4) : null, apr: x ? r(x.fundingHr * 24 * 365 * 100, 1) : null, hours: v.length, basis: 'live predicted rate (too few settled hours)' };
+    const avg = v.reduce((a, b) => a + b, 0) / v.length, neg = v.filter((y) => y < 0).length;
+    const read_ = Math.abs(avg - BASE_HR) <= 0.000004 ? 'at the 0.00125%/hr default: no premium, neither side paying extra (neutral)'
+      : avg > BASE_HR ? 'above the default: longs pay a premium' : avg >= 0 ? 'below the default but positive: a small discount' : 'negative: shorts pay longs';
+    return { hrPct: r(avg * 100, 4), apr: r(avg * 24 * 365 * 100, 1), hours: v.length, negHours: neg, minHrPct: r(Math.min(...v) * 100, 4), maxHrPct: r(Math.max(...v) * 100, 4),
+      nowHrPct: x ? r(x.fundingHr * 100, 4) : null, read: read_, basis: `average of ${v.length} settled hourly rates (last 24 h)` };
+  };
   const ledUpd = (read('data/ledger/summary.json') || {}).updated || null;
   const sma = (a, n) => (a.length >= n ? a.slice(-n).reduce((s, v) => s + v, 0) / n : null);
   const rsi = (a, n = 14) => { if (a.length <= n) return null; let g = 0, l = 0; for (let i = 1; i <= n; i++) { const d = a[i] - a[i - 1]; d > 0 ? (g += d) : (l -= d); } g /= n; l /= n;
     for (let i = n + 1; i < a.length; i++) { const d = a[i] - a[i - 1]; g = (g * (n - 1) + Math.max(d, 0)) / n; l = (l * (n - 1) + Math.max(-d, 0)) / n; } return l === 0 ? 100 : 100 - 100 / (1 + g / l); };
   out.tokens = Object.fromEntries(tokens.map((s, i) => {
-    const x = byCoin.get(s), v = led.filter((e) => e.sym === s && e.kind === 'verdict').pop(), d = daily[i] || [];
+    const x = byCoin.get(s), v = led.filter((e) => e.sym === s && e.kind === 'verdict').pop(), d = daily[i] || [], f = fundingOf(fhist[i], x);
     const c7 = d.length >= 8 ? +d[d.length - 8].c : null;
     const closed = d.filter((k) => k.T < NOW).map((k) => +k.c); // closed daily candles only, like the site's Technical setup
     const mine = tg.posts.filter((p) => inWin(p.at, 24 * H) && new RegExp(`(?<![A-Za-z0-9])\\$?${s}(?![A-Za-z0-9])`).test(p.t)).slice(0, 8).map(post);
     return [s, {
-      price: x ? { mark: x.mark, chg24: r((x.mark / x.prevDay - 1) * 100), chg7d: c7 ? r((x.mark / c7 - 1) * 100) : null, fundingHrPct: r(x.fundingHr * 100, 4), fundingApr: r(x.fundingHr * 24 * 365 * 100, 1), oiUsd: Math.round(x.oiUsd), vol24: Math.round(x.vol24), src: 'Hyperliquid perp' } : null,
+      price: x ? { mark: x.mark, chg24: r((x.mark / x.prevDay - 1) * 100), chg7d: c7 ? r((x.mark / c7 - 1) * 100) : null, fundingHrPct: f.hrPct, fundingApr: f.apr, funding: f, oiUsd: Math.round(x.oiUsd), vol24: Math.round(x.vol24), src: 'Hyperliquid perp' } : null,
       setup: v ? { code: v.to, label: LBL[v.to], th: LBL_TH[v.to], since: v.t, ledger_checked: ledUpd, note: 'The site\'s Technical setup state after the last daily close (data/ledger records each change). Write verdict_note from it with the label, never the code.' } : null,
       daily: closed.length ? { last_close: closed[closed.length - 1], ma50: r(sma(closed, 50), 6), ma200: r(sma(closed, 200), 6), rsi14: r(rsi(closed), 1), closes: closed.length, src: 'Hyperliquid perp, closed UTC daily candles (the site may use another exchange; levels can differ slightly)' } : null,
       news: ((news.tokens || {})[s] || []).filter((n) => n.date && Date.parse(n.date) >= NOW - 48 * H).slice(0, 10),
