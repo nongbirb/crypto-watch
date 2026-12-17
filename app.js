@@ -274,7 +274,7 @@ function deepLink(m) {
   if (S.route === 'screener' && m[2] && typeof PRESETS !== 'undefined' && PRESETS[m[2]] && S.sc) { S.sc.preset = m[2]; scSave(); }
 }
 /* Lazy-loaded modules (Flows map, Wallets): fetched on first use only. */
-const ASSETV = 103, LAZY = {};
+const ASSETV = 104, LAZY = {};
 const loadJS = (name) => LAZY[name] || (LAZY[name] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = `min/${name}.js?v=${ASSETV}`; s.onload = ok; s.onerror = () => { delete LAZY[name]; no(new Error(name + '.js failed to load')); }; document.body.appendChild(s); }));
 const pBreadthL = () => loadJS('health-core').then(() => loadJS('health')).then(() => { if (S.route === 'breadth') pBreadth(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 const pBigPictureL = (soft) => loadJS('bigpicture').then(() => { if (S.route === 'bigpicture') pBigPicture(soft); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v83 Big Picture page
@@ -584,11 +584,11 @@ function killCharts() { S.charts.forEach((c) => { try { if (c._ro) c._ro.disconn
 const cfgOnly = (t) => ({ symbol: t.symbol, name: t.name, coingecko: t.coingecko, logo: t.logo, sources: t.sources });
 function saveCfg() { store.set('cw-tokens', S.cfg.map(cfgOnly)); }
 function pWatchlist() {
-  const rows = S.cfg.map((t, i) => `<div class="wl-row">${'<div class="tok">' + logo(t) + `<div><b>${esc(t.symbol)}</b><small>${esc(t.name)}</small></div></div>`}
-    <span class="src">${esc(T('feeds'))}: ${esc(EXNAME[(t._src || t.sources[0]).ex])}</span>
+  const rows = S.cfg.map((t, i) => { const c = ch24(t); return `<div class="wl-row"><a class="tok" href="#/markets/${encodeURIComponent(t.symbol)}">${logo(t)}<div><b>${esc(t.symbol)}</b><small>${esc(t.name)} · ${esc(EXNAME[(t._src || t.sources[0]).ex])}</small></div></a>
+    <span class="wl-px num">${px(t.price)}<small class="${cls(c)}">${c == null ? '' : pct(c, 2)}</small></span>
     <div class="wl-act"><button data-mv="${i}:-1" aria-label="${esc(T('moveUp'))}" ${i === 0 ? 'disabled' : ''}><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button data-mv="${i}:1" aria-label="${esc(T('moveDown'))}" ${i === S.cfg.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    <button class="x" data-rm="${t.symbol}" aria-label="${esc(T('remove'))}"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>`).join('');
+    <button class="x" data-rm="${t.symbol}" aria-label="${esc(T('remove'))}"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>`; }).join(''); // v104: price and 24h change on each row; the name opens the coin
   $('#main').innerHTML = `<div class="page narrow">${pageHead(T('watchlist'))}
     <div class="wl">${rows}</div>
     <div class="sec"><div class="sec-h"><h2>${esc(T('addToken'))}</h2></div><div class="search"><input id="q" type="search" autocomplete="off" placeholder="${esc(T('searchPh'))}"></div><div class="results" id="res"></div></div>
@@ -730,6 +730,12 @@ function pJournal() {
     return `<div class="jrow" data-jedit="${x.id}"><div class="tok">${logo(t)}<div><b>${esc(x.token)}${kTag(x.kind)}${x.kind === 'perp' ? `<span class="side-tag">${x.side === 'short' ? 'SHORT' : 'LONG'}</span>` : ''}${x.manual ? `<span class="side-tag">${esc(T('jManual'))}</span>` : ''}</b><small>${esc(x.date || '')} · ${px(+x.entry)} → ${p.exit ? `<span>${px(p.exit)}</span>` : '–'}</small></div></div>
       <div class="r"><b class="num ${cls(p.pnl)}" data-jp="${x.id}">${usd(p.pnl)}</b><span class="num sub ${cls(p.pct)}" data-jq="${x.id}">${pct(p.pct)}${p.r != null ? ' · ' + p.r.toFixed(2) + 'R' : ''}</span>${na}</div>
       <div class="meta">${meta}${fees}${x.notes ? `<span>${esc(x.notes)}</span>` : ''}</div></div>`; }).join('');
+  if (!all.length) { // v104: an empty journal shows one clear start, not $0.00 totals and an empty curve
+    $('#main').innerHTML = `<div class="page">${pageHead(T('journal'))}
+    <div class="card jempty"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 4h11l3 3v13H5z M9 10h7 M9 14h7 M9 18h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><p>${esc(T('jEmpty'))}</p>
+      <div class="jempty-a"><button class="btn pri" data-jnew>+ ${esc(T('newTrade'))}</button><label class="btn ghost" style="cursor:pointer">${esc(T('imp'))}<input type="file" accept="application/json,.json" id="jimp" hidden></label></div>
+      <p class="sub">${esc(T('jSaved'))}</p></div></div>`;
+    $('#jimp').addEventListener('change', importJ); return; }
   const views = [['all', T('jAll'), all.length], ['perp', T('jPerp'), all.filter((x) => x.kind === 'perp').length], ['spot', T('jSpot'), all.filter((x) => x.kind === 'spot').length]];
   $('#main').innerHTML = `<div class="page">${pageHead(T('journal'), `<button class="btn pri" data-jnew>+ ${esc(T('newTrade'))}</button>`)}
     <div class="jtools jviews"><div class="seg">${views.map(([k, n, c]) => `<button data-jv="${k}" aria-pressed="${S.jView === k}">${esc(n)} · ${c}</button>`).join('')}</div></div>
@@ -849,6 +855,7 @@ document.addEventListener('click', (e) => {
   let el;
   if ((el = q('[data-gear]'))) { closeLang(); const m = $('#gearMenu'); if (m.hidden) openGear(el); else closeGear(); return; }
   if (!q('#gearMenu') && !$('#gearMenu').hidden) closeGear();
+  if ((el = q('p.what')) && matchMedia('(max-width:767px)').matches) { el.classList.toggle('open'); return; } // v104: the coin blurb is two lines on a phone; a tap shows the rest
   if ((el = q('[data-langm]'))) { const m = $('#langMenu'); if (m.hidden) openLang(el); else closeLang(); return; }
   if (!q('#langMenu') && !$('#langMenu').hidden) closeLang();
   if ((el = q('[data-sel]'))) { const fromTable = !el.hasAttribute('data-chip'); select(el.dataset.sel); if (fromTable) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
@@ -861,7 +868,7 @@ document.addEventListener('click', (e) => {
   if ((el = q('[data-volto]'))) { if (S.sc) { S.sc.preset = el.dataset.volto; store.set('kms-screener', S.sc); } return; }
   if ((el = q('[data-tdgo="vol"]'))) { const sq = TD.vol && Object.values(TD.vol.coins || {}).some((x) => x.sqz); if (S.sc && sq) { S.sc.preset = 'sqz'; store.set('kms-screener', S.sc); } return; }
   if ((el = q('[data-lang]'))) { const fromMenu = !!q('#langMenu'), btn = LANG_BTN; closeLang(); LANG = el.dataset.lang; try { localStorage.setItem('cw-lang', LANG); } catch (er) {} const d = $('#detail'); if (d) d.dataset.sym = ''; render(); if (fromMenu && btn && btn.isConnected) btn.focus(); return; }
-  if ((el = q('[data-theme]')) && el.tagName === 'BUTTON') { applyTheme(el.dataset.theme); render(); return; }
+  if ((el = q('[data-theme]')) && el.tagName === 'BUTTON') { const k = el.dataset.theme, go = () => { applyTheme(k); render(); }; if (typeof moTheme === 'function') moTheme(go); else go(); return; }
   if ((el = q('[data-mv]'))) { const [i, dd] = el.dataset.mv.split(':').map(Number); const a = S.cfg; [a[i], a[i + dd]] = [a[i + dd], a[i]]; saveCfg(); pWatchlist(); return; }
   if ((el = q('[data-rm]'))) { const s = el.dataset.rm; if (S.cfg.length <= 1) return; S.cfg = S.cfg.filter((t) => t.symbol !== s); if (S.sel === s) S.sel = S.cfg[0].symbol; saveCfg(); syncWS(); toast(T('removed')(s)); pWatchlist(); return; }
   if ((el = q('[data-add]'))) return addToken(JSON.parse(el.dataset.add));

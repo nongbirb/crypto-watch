@@ -227,14 +227,14 @@ const smFlowLbl = (h, short) => h && h.sinceSelection ? XL(`since ${jst(new Date
 function smHeadline() {
   if (!SM.d || !smHasPanel()) return '';
   const h = smFl('h24'), last = SM.d.flows && SM.d.flows.last;
-  if (!h) return `<div class="smhl card" data-smhl="none"><b>${esc(XL('Fixed panel: no flow measured yet.', 'Fixed panel: ยังไม่มีตัวเลขเงินไหล'))}</b> <span class="sub">${esc(smWhy(last))}</span></div>`;
-  const pre = h.sinceSelection ? XL(`Fixed panel, since ${jst(new Date(smPSel()))}`, `Fixed panel ตั้งแต่ ${jst(new Date(smPSel()))}`) : XL('Fixed panel, last 24h', 'Fixed panel 24 ชม.ล่าสุด');
+  if (!h) return `<div class="smhl card" data-smhl="none"><b>${esc(XL('Fixed panel: no flow measured yet.', 'กลุ่มคงที่: ยังไม่มีตัวเลขเงินไหล'))}</b> <span class="sub">${esc(smWhy(last))}</span></div>`;
+  const pre = h.sinceSelection ? XL(`Fixed panel, since ${jst(new Date(smPSel()))}`, `กลุ่มคงที่ ตั้งแต่ ${jst(new Date(smPSel()))}`) : XL('Fixed panel, last 24h', 'กลุ่มคงที่ 24 ชม.ล่าสุด');
   const ss = (SM.sel === 'ALL' ? smSyms() : [SM.sel]).filter((s) => h.coins[s]).sort((a, b) => Math.abs(h.coins[b].net) - Math.abs(h.coins[a].net)).slice(0, SM.sel === 'ALL' ? 4 : 1);
   const li = ss.map((s) => { const f = h.coins[s], ps = smParts(f);
     const why = ps.length ? ` (${ps.map((p) => XL(`${p.n} ${p.en}`, `${p.th} ${p.n} ครั้ง`)).join(', ')})` : XL(' (no change of $100 or more)', ' (ไม่มีการเปลี่ยนตั้งแต่ $100)');
-    return `<li data-smhls="${esc(s)}">${esc(pre)}: ${esc(XL('net', 'สุทธิ'))} <b class="num ${cls(f.net)}">${smKs(f.net)}</b> <b>${esc(s)}</b>${esc(why)}</li>`; }).join('');
+    return `<li data-smhls="${esc(s)}"><b>${esc(s)}</b> ${esc(XL('net', 'สุทธิ'))} <b class="num ${cls(f.net)}">${smKs(f.net)}</b><span class="sub">${esc(why)}</span></li>`; }).join('');
   const miss = last && !last.ok ? `<p class="sub smnote smwarn">${esc(smWhy(last))}</p>` : '';
-  return `<div class="smhl card">${li ? `<ul>${li}</ul>` : `<p class="sub">${esc(XL('No tracked token has a measured flow yet.', 'ยังไม่มีเหรียญที่ติดตามมีตัวเลขเงินไหล'))}</p>`}
+  return `<div class="smhl card">${li ? `<p class="smhl-t">${esc(pre)}</p><ul>${li}</ul>` : `<p class="sub">${esc(XL('No tracked token has a measured flow yet.', 'ยังไม่มีเหรียญที่ติดตามมีตัวเลขเงินไหล'))}</p>`}
     <p class="sub smnote">${smHelp('flow')}${(() => { const U = smPanel().universe, part = U.wallets < U.members, w = [h.gaps ? XL(`${h.runs} intervals${smGapTxt(h)}`, `${h.runs} ช่วง${smGapTxt(h)}`) : '', part ? smSampleTxt() : ''].filter(Boolean); return w.length ? ` <span class="smwarn">(${esc(w.join(' · '))})</span>` : ''; })()}</p>${miss}</div>`; } // v68: only the missing-interval warning stays
 function smSpark(s) {
   const R = SM.rec, sel = smPSel(); if (!R || !Array.isArray(R.runs)) return `<span class="mut">–</span>`;
@@ -297,7 +297,7 @@ async function pSmart(soft) {
       <div class="filters smf">${['ALL', ...smSyms()].map((s) => `<button class="chip np" data-smsel="${esc(s)}" aria-pressed="${SM.sel === s}">${esc(smName(s))}</button>`).join('')}</div>
       ${SM.err && !SM.d ? `<div class="empty empty-cat"><img class="cat-quiet" src="icons/favicon.png" alt="" width="40" height="40" decoding="async"><p class="err">${esc(XL('Position snapshot unavailable', 'โหลดข้อมูลโพซิชันไม่ได้'))} (${esc(SM.err)}) <button class="link" data-smretry>${esc(T('retry'))}</button></p></div>` : ''}
       <p class="sub smsnap" data-smsnap>${esc(smSnapTxt())}</p>
-      <div class="smcoh"><div class="seg" role="group" aria-label="${esc(XL('Cohort', 'กลุ่ม'))}">${[...(smHasPanel() ? [['panel', XL('Fixed panel', 'Fixed panel')]] : []), ['profit', XL('Most profitable', 'กำไรสูงสุด')], ['size', XL('Biggest accounts', 'บัญชีใหญ่สุด')]].map(([k, l]) => `<button data-smcoh="${k}" aria-pressed="${smCohK() === k}">${esc(l)}</button>`).join('')}</div><span class="sub">${esc(smCohDesc())} ${smHelp(smCohK() === 'panel' ? 'panel' : 'cohort')}</span>${smCohK() === 'panel' ? `` : ''}</div>
+      <div class="smcoh"><div class="seg" role="group" aria-label="${esc(XL('Cohort', 'กลุ่ม'))}">${[...(smHasPanel() ? [['panel', XL('Fixed panel', 'กลุ่มคงที่')]] : []), ['profit', XL('Most profitable', 'กำไรสูงสุด')], ['size', XL('Biggest accounts', 'บัญชีใหญ่สุด')]].map(([k, l]) => `<button data-smcoh="${k}" aria-pressed="${smCohK() === k}">${esc(l)}</button>`).join('')}</div><span class="sub">${esc(smCohDesc())} ${smHelp(smCohK() === 'panel' ? 'panel' : 'cohort')}</span>${smCohK() === 'panel' ? `` : ''}</div>
       ${SM.d && !smHasPanel() ? `<p class="sub smnote">${esc(XL('The fixed panel is not in this snapshot yet; the next data run builds it. Showing Most profitable.', 'รอบนี้ยังไม่มีfixed panel รอบข้อมูลถัดไปจะสร้างให้ ตอนนี้แสดงกลุ่มกำไรสูงสุดแทน'))}</p>` : ''}
       ${u && Date.now() - Date.parse(u) > 60 * 60e3 ? `<p class="smwarn sub">${esc(XL('Position snapshot is over an hour old. It may not reflect current holdings; live trades below do not refresh these positions.', 'โพซิชันเก่าเกิน 1 ชม. อาจไม่ตรงกับที่ถืออยู่ตอนนี้ รายการเทรดสดด้านล่างไม่ได้อัปเดตโพซิชันส่วนนี้'))}</p>` : ''}
       ${smCohK() === 'panel' ? `${smHeadline()}
@@ -308,7 +308,7 @@ async function pSmart(soft) {
       ${smKpis()}
       ${smMktStrip()}
       ${smBiasTable()}</div>
-      <details class="sec card smbox smpos-sec smcol"${store.get('kms-sm-posopen', false) ? ' open' : ''} data-smcol="kms-sm-posopen"><summary class="sec-h"><h2>${esc(XL('Biggest positions · Long vs Short', 'โพซิชันใหญ่สุด · Long / Short'))}</h2><span class="sub">${esc(smName(SM.sel))} · ${esc(smCohK() === 'panel' ? XL('Fixed panel', 'Fixed panel') : smCohK() === 'size' ? XL('Biggest accounts', 'บัญชีใหญ่สุด') : XL('Most profitable', 'กำไรสูงสุด'))}</span></summary><p class="sub smnote">${smHelp('pos')}</p>${smPositions()}<p class="sub smnote">${esc(smSnapTxt())}</p></details>
+      <details class="sec card smbox smpos-sec smcol"${store.get('kms-sm-posopen', false) ? ' open' : ''} data-smcol="kms-sm-posopen"><summary class="sec-h"><h2>${esc(XL('Biggest positions · Long vs Short', 'โพซิชันใหญ่สุด · Long / Short'))}</h2><span class="sub">${esc(smName(SM.sel))} · ${esc(smCohK() === 'panel' ? XL('Fixed panel', 'กลุ่มคงที่') : smCohK() === 'size' ? XL('Biggest accounts', 'บัญชีใหญ่สุด') : XL('Most profitable', 'กำไรสูงสุด'))}</span></summary><p class="sub smnote">${smHelp('pos')}</p>${smPositions()}<p class="sub smnote">${esc(smSnapTxt())}</p></details>
       <details class="sec smtape-sec smcol"${store.get('kms-sm-tapeopen', false) ? ' open' : ''} data-smcol="kms-sm-tapeopen"><summary class="smmkt"><h2>${esc(XL('Exchange trades · separate from account snapshots', 'รายการเทรดบนกระดาน แยกจากโพซิชันบัญชี'))}</h2><span class="sub">${esc(XL('Large exchange trades (live) · observed large buys vs sells', 'รายการเทรดใหญ่ (สด) · ยอดซื้อขายขนาดใหญ่ที่เก็บได้'))}</span></summary>
       <div class="seg smmkt-seg" role="group">${[['A', XL('All', 'ทั้งหมด')], ['F', XL('Futures', 'Futures')], ['S', XL('Spot', 'Spot')]].map(([k, l]) => `<button data-smmkt="${k}" aria-pressed="${SM.mkt === k}">${esc(l)}</button>`).join('')}</div>
       <div class="smg">
