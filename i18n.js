@@ -59,8 +59,8 @@ th: {
 }
 };
 /* v4 additions */
-Object.assign(I18N.en, { defimap: 'DeFi map', delta: 'Delta-neutral', bigpicture: 'Big Picture', rotation: 'Rotation', breadth: 'Market health', onchain: 'On-chain', chains: 'Chains', bridges: 'Bridges', flows: 'Flows', health: 'Health', menu: 'Menu' });
-Object.assign(I18N.th, { defimap: 'แผนที่ DeFi', delta: 'Delta-neutral', bigpicture: 'ภาพใหญ่', rotation: 'Rotation', breadth: 'สุขภาพตลาด', onchain: 'ออนเชน', chains: 'เชน', bridges: 'บริดจ์', flows: 'กระแสเงิน', health: 'สุขภาพเชน', menu: 'เมนู' });
+Object.assign(I18N.en, { status: 'Data status', defimap: 'DeFi map', delta: 'Delta-neutral', bigpicture: 'Big Picture', rotation: 'Rotation', breadth: 'Market health', onchain: 'On-chain', chains: 'Chains', bridges: 'Bridges', flows: 'Flows', health: 'Health', menu: 'Menu' });
+Object.assign(I18N.th, { status: 'สถานะข้อมูล', defimap: 'แผนที่ DeFi', delta: 'Delta-neutral', bigpicture: 'ภาพใหญ่', rotation: 'Rotation', breadth: 'สุขภาพตลาด', onchain: 'ออนเชน', chains: 'เชน', bridges: 'บริดจ์', flows: 'กระแสเงิน', health: 'สุขภาพเชน', menu: 'เมนู' });
 I18N.en.tabs.lev = 'Leverage'; I18N.th.tabs.lev = 'เลเวอเรจ';
 I18N.en.tabs.flow = 'Order flow'; I18N.th.tabs.flow = 'แรงซื้อขาย'; // v94 flow.js, loaded when the tab opens
 
