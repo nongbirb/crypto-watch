@@ -199,13 +199,14 @@ const ICONS = {
   learn: '<path d="M3 9l9-4 9 4-9 4-9-4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7 11v4.5c1.5 1.3 3.2 2 5 2s3.5-.7 5-2V11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
   onchain: '<path d="M4 7h6v4H4zM14 13h6v4h-6zM10 9h2.5a1.5 1.5 0 0 1 1.5 1.5v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>',
   breadth: '<path d="M4 4h9v9H4zM15 4h5v5h-5zM15 11h5v9h-5zM4 15h9v5H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+  status: '<path d="M3 12h4l2.5-6 5 12 2.5-6H21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
   settings: '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
 };
 const svg = (k, sz = 20) => `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true">${ICONS[k]}</svg>`;
-const ROUTES = ['markets', 'portfolio', 'onchain', 'screener', 'smart', 'watchlist', 'calendar', 'journal', 'reports', 'record', 'bigpicture', 'breadth', 'rotation', 'defimap', 'delta', 'learn', 'settings'];
+const ROUTES = ['markets', 'portfolio', 'onchain', 'screener', 'smart', 'watchlist', 'calendar', 'journal', 'reports', 'record', 'bigpicture', 'breadth', 'rotation', 'defimap', 'delta', 'learn', 'status', 'settings'];
 const SHOW_WALLETS = false; // feature flag: Wallets hidden from menus; #/portfolio route and wallets.js kept intact
 const NAV = ['markets', ...(SHOW_WALLETS ? ['portfolio'] : []), 'onchain', 'screener', 'smart', 'calendar'];
-const MORE = ['bigpicture', 'breadth', 'rotation', 'defimap', 'delta', 'journal', 'reports', 'record', 'learn', 'watchlist', 'settings'];
+const MORE = ['bigpicture', 'breadth', 'rotation', 'defimap', 'delta', 'journal', 'reports', 'record', 'learn', 'watchlist', 'status', 'settings'];
 const J = (sym) => (S.judg && S.judg.tokens && S.judg.tokens[sym]) || {};
 const ch24 = (t) => t.ch24live ?? (S.cg[t.coingecko] || {}).price_change_percentage_24h_in_currency;
 const logo = (t, c = '') => { const src = t.logo || (S.cg[t.coingecko] || {}).image; const lt = `<span class="logo lt ${c}">${esc((t.symbol || '?').slice(0, 1))}</span>`;
@@ -215,7 +216,7 @@ const vd = (b) => `<span class="vd ${b}">${esc(T(b))}</span>`;
 const tokBySym = (s) => S.cfg.find((x) => x.symbol === s);
 
 /* v62: the More items in three labelled groups (sidebar and the phone menu), in this order; anything not listed goes in the last group */
-const MORE_GROUPS = [[['Research', 'วิเคราะห์'], ['bigpicture', 'screener', 'breadth', 'rotation', 'record', 'reports']], [['DeFi', 'DeFi'], ['defimap', 'delta']], [['Your tools', 'เครื่องมือของคุณ'], ['watchlist', 'journal']], [['App', 'แอป'], ['learn', 'settings']]];
+const MORE_GROUPS = [[['Research', 'วิเคราะห์'], ['bigpicture', 'screener', 'breadth', 'rotation', 'record', 'reports']], [['DeFi', 'DeFi'], ['defimap', 'delta']], [['Your tools', 'เครื่องมือของคุณ'], ['watchlist', 'journal']], [['App', 'แอป'], ['learn', 'status', 'settings']]];
 function moreGroups() { const seen = new Set(), out = MORE_GROUPS.map(([[en, th], rs]) => { const a = rs.filter((r) => MORE.includes(r)); a.forEach((r) => seen.add(r)); return [XL(en, th), a]; });
   const rest = MORE.filter((r) => !seen.has(r)); if (rest.length) out[out.length - 1][1].unshift(...rest); return out.filter(([, a]) => a.length); }
 function renderShell() {
@@ -274,8 +275,9 @@ function deepLink(m) {
   if (S.route === 'screener' && m[2] && typeof PRESETS !== 'undefined' && PRESETS[m[2]] && S.sc) { S.sc.preset = m[2]; scSave(); }
 }
 /* Lazy-loaded modules (Flows map, Wallets): fetched on first use only. */
-const ASSETV = 109, LAZY = {};
+const ASSETV = 110, LAZY = {};
 const loadJS = (name) => LAZY[name] || (LAZY[name] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = `min/${name}.js?v=${ASSETV}`; s.onload = ok; s.onerror = () => { delete LAZY[name]; no(new Error(name + '.js failed to load')); }; document.body.appendChild(s); }));
+const pStatusL = () => loadJS('status').then(() => { if (S.route === 'status') pStatus(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 const pBreadthL = () => loadJS('health-core').then(() => loadJS('health')).then(() => { if (S.route === 'breadth') pBreadth(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 const pBigPictureL = (soft) => loadJS('bigpicture').then(() => { if (S.route === 'bigpicture') pBigPicture(soft); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v83 Big Picture page
 const pDefiMapL = (soft) => loadJS('defimap').then(() => loadJS('dmlego')).then(() => { if (S.route === 'defimap') pDefiMap(soft); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v87 DeFi map
@@ -287,7 +289,7 @@ function render(soft) {
   renderShell();
   const y = scrollY;
   if (S.route !== 'markets') killCharts();
-  const pg = { markets: () => pMarkets, portfolio: () => pPortfolioL, screener: () => pScreener, smart: () => pSmart, reports: () => pReports, record: () => pRecord, breadth: () => pBreadthL, rotation: () => pRotationL, bigpicture: () => pBigPictureL, delta: () => pDeltaL, defimap: () => pDefiMapL, watchlist: () => pWatchlist, calendar: () => pCalendar, journal: () => pJournal, learn: () => pLearnL, settings: () => pSettings, onchain: () => pOnchain }[S.route];
+  const pg = { markets: () => pMarkets, portfolio: () => pPortfolioL, screener: () => pScreener, smart: () => pSmart, reports: () => pReports, record: () => pRecord, breadth: () => pBreadthL, status: () => pStatusL, rotation: () => pRotationL, bigpicture: () => pBigPictureL, delta: () => pDeltaL, defimap: () => pDefiMapL, watchlist: () => pWatchlist, calendar: () => pCalendar, journal: () => pJournal, learn: () => pLearnL, settings: () => pSettings, onchain: () => pOnchain }[S.route];
   let fn; try { fn = pg && pg(); } catch (e) { fn = null; } // a page script that failed to load must not crash the app
   if (typeof fn !== 'function') { $('#main').innerHTML = `<div class="page"><div class="empty empty-cat"><img class="cat-quiet" src="icons/favicon.png" alt="" width="40" height="40" decoding="async"><p class="err">${esc(XL('This page did not load.', 'หน้านี้โหลดไม่สำเร็จ'))}</p><button class="btn" type="button" onclick="location.reload()">${esc(T('retry'))}</button></div></div>`; return; }
   const kept = $('#main').firstElementChild; // v85: a page that keeps itself on a soft refresh (Big Picture) must not have its scroll reset, which cancelled a smooth scroll in progress
