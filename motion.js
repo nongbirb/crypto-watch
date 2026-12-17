@@ -222,7 +222,7 @@ document.addEventListener('click', (e) => {
   const c = e.target.closest('button,a[href^="#"],[role=tab],summary,[data-sel],[data-tab]'); if (!c || c.closest('details>summary') === c) return;
   if (c.tagName === 'A' && c.getAttribute('href').startsWith('#/')) return; // a page change: route() handles it
   MO.sig = new Set([...m.querySelectorAll(BLOCK)].map(moSig)); moOpen('pick', 1400);
-  if (c.matches('[data-ptf],[data-pall]')) moMorphStart(); else if (c.matches('[data-tf]')) moChartSnap();
+  if (c.matches('[data-ptf],[data-pall]')) moChartSnap(true); else if (c.matches('[data-tf]')) moChartSnap();
   const box = c.closest(MO_BOX); if (!box) return; const h0 = box.offsetHeight;
   requestAnimationFrame(() => { if (!box.isConnected) return; const h1 = box.offsetHeight; if (Math.abs(h1 - h0) < 6) return;
     box.style.overflow = 'clip'; const an = box.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: Math.min(620, 300 + Math.abs(h1 - h0) * 0.3), easing: EASE });
@@ -231,78 +231,26 @@ document.addEventListener('click', (e) => {
       .forEach((x, i) => x.animate([{ opacity: 0, transform: 'translate3d(0,8px,0)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: 40 + i * 25, easing: EASE, fill: 'backwards' })); } });
 }, true);
 /* chart: freeze a picture of the old chart over the new one, then cross-fade once the new chart has drawn */
-/* v106: timeframe change on the coin chart. The old candles rearrange themselves into the new ones:
-   several old candles merge into one (bigger timeframe), one old candle splits into several (smaller timeframe), and candles outside the old view fade in. */
-function moMorphStart() {
-  const w = document.getElementById('pcw'), api = w && w._moApi, g0 = api && api.geo();
-  if (MO.morph) moMorphEnd(MO.morph);
-  if (!g0 || !g0.bars.length) return moChartSnap();
-  MO.morph = { g0, t: moNow(), snap: moChartSnap(true) };
-  setTimeout(() => { const m = MO.morph; if (m && !m.run && moNow() - m.t >= 3900) moMorphEnd(m); }, 4000);
-}
-function moMorphEnd(m) { if (MO.morph === m) MO.morph = null; if (m.api) m.api.show(true); if (m.cv) m.cv.remove(); if (m.snap) m.snap.remove(); m.dead = true; }
-function moChartBorn(wrap) {
-  const m = MO.morph; if (!m || m.api || !MO_ON || moNow() - m.t > 4000) return;
-  m.api = wrap._moApi; m.wrap = wrap; m.api.show(false); wrap._moOnReady = () => moMorph(m);
-  setTimeout(() => { if (!m.run && !m.dead) moMorphEnd(m); }, 1500);
-}
-function moRGB(s) {
-  const t = document.createElement('i'); t.style.color = s; document.body.appendChild(t); const v = getComputedStyle(t).color; t.remove();
-  const a = (v.match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number); return [a[0], a[1], a[2], a[3] == null ? 1 : a[3]];
-}
-function moMorph(m) {
-  if (m.dead) return; const g1 = m.api.geo(), g0 = m.g0; if (!g1 || !g1.bars.length) return moMorphEnd(m); m.run = true;
-  const dx = g0.left - g1.left, dy = g0.top - g1.top, w0 = Math.max(1, g0.bs * 0.8), w1 = Math.max(1, g1.bs * 0.8), UP = moRGB(g1.upc), DN = moRGB(g1.dnc);
-  const used = new Set(), O = g0.bars.map((b) => ({ ...b, x: b.x + dx, o: b.o + dy, c: b.c + dy, h: b.h + dy, l: b.l + dy }));
-  const anim = g1.bars.map((b) => {
-    const to = { x: b.x, w: w1, o: b.o, c: b.c, h: b.h, l: b.l, col: b.up ? UP : DN, a: 1 };
-    let kids = O.filter((o) => o.t >= b.t && o.t < b.t + g1.dt), from;
-    if (kids.length) { // bigger timeframe: the old candles inside this one merge
-      kids.forEach((o) => used.add(o)); const f = kids[0], z = kids[kids.length - 1];
-      from = { x: (f.x + z.x) / 2, w: z.x - f.x + w0, o: f.o, c: z.c, h: Math.min(...kids.map((o) => o.h)), l: Math.max(...kids.map((o) => o.l)), col: z.c <= f.o ? UP : DN, a: 1 };
-    } else { const p = O.find((o) => b.t >= o.t && b.t < o.t + g0.dt); // smaller timeframe: this candle comes out of the old one that held it
-      if (p) { used.add(p); const fr = (b.t - p.t) / g0.dt + g1.dt / g0.dt / 2; from = { x: p.x + (fr - 0.5) * w0, w: Math.max(1, w0 * g1.dt / g0.dt), o: p.o, c: p.c, h: p.h, l: p.l, col: p.up ? UP : DN, a: 1 }; }
-      else { const mid = (b.o + b.c) / 2; from = { ...to, o: mid, c: mid, h: mid, l: mid, a: 0 }; } // outside the old view: grows in place
-    }
-    return { from, to };
-  });
-  O.filter((o) => !used.has(o)).forEach((o) => { const s = { x: o.x, w: w0, o: o.o, c: o.c, h: o.h, l: o.l, col: o.up ? UP : DN, a: 1 }; anim.push({ from: s, to: { ...s, a: 0 } }); });
-  const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; m.cv = cv; cv.className = 'mo-morph';
-  cv.width = Math.round(g1.width * dpr); cv.height = Math.round(g1.height * dpr);
-  const wr = m.wrap.getBoundingClientRect(); // inside the chart, under its legend and labels
-  Object.assign(cv.style, { left: g1.left - wr.left - scrollX + 'px', top: g1.top - wr.top - scrollY + 'px', width: g1.width + 'px', height: g1.height + 'px' }); m.wrap.appendChild(cv);
-  if (m.snap) { const s = m.snap; m.snap = null; s.animate([{ opacity: getComputedStyle(s).opacity }, { opacity: 0 }], { duration: 340, easing: 'ease-out', fill: 'forwards' }).onfinish = () => s.remove(); }
-  const g = cv.getContext('2d'), D = 720, SPREAD = 140, t0 = moNow(), L = (a, b, p) => a + (b - a) * p;
-  const ez = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-  const frame = () => {
-    if (m.dead) return; const now = moNow() - t0; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, g1.width, g1.height);
-    for (const { from: f, to: t } of anim) {
-      const p = ez(Math.min(1, Math.max(0, (now - SPREAD * Math.min(1, Math.max(0, t.x / g1.width))) / D))), a = L(f.a, t.a, p); if (a <= 0.01) continue;
-      const x = L(f.x, t.x, p), bw = L(f.w, t.w, p), o = L(f.o, t.o, p), c = L(f.c, t.c, p), h = L(f.h, t.h, p), l = L(f.l, t.l, p), col = f.col.map((v, i) => L(v, t.col[i], p));
-      g.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${col[3] * a})`;
-      g.fillRect(Math.round(x) - 0.5, Math.min(h, l), 1, Math.max(1, Math.abs(l - h))); g.fillRect(x - bw / 2, Math.min(o, c), bw, Math.max(1, Math.abs(c - o)));
-    }
-    if (now < D + SPREAD) return requestAnimationFrame(frame);
-    m.api.show(true); requestAnimationFrame(() => moMorphEnd(m));
-  };
-  frame();
-}
-function moChartSnap(keep) {
+/* v107: timeframe change crossfades. A picture of the old chart stays fully on top while the new data loads,
+   then fades away once the new chart has drawn, so the change reads as one smooth dissolve with no blank or flash. */
+function moChartFade(s) { if (!s || s._gone) return; s._gone = true; s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 460, easing: EASE_IO, fill: 'forwards' }).onfinish = () => s.remove(); }
+function moChartBorn(wrap) { const f = MO.fade; if (!f || moNow() - f.t > 4000) return; MO.fade = null; wrap._moOnReady = () => moChartFade(f.snap); }
+function moChartSnap(pc) {
+  if (MO.fade) { MO.fade.snap.remove(); MO.fade = null; }
   const w = document.getElementById('pcw') || (document.getElementById('ch1') || {}).parentElement; if (!w) return;
   const r = w.getBoundingClientRect(); if (!r.width || !r.height) return;
   const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
   const g = cv.getContext('2d'); let n = 0;
   w.querySelectorAll('canvas').forEach((s) => { const q = s.getBoundingClientRect(); if (!q.width) return; try { g.drawImage(s, (q.left - r.left) * dpr, (q.top - r.top) * dpr, q.width * dpr, q.height * dpr); n++; } catch (err) {} });
-  if (!n) return null;
-  cv.className = 'mo-snap'; Object.assign(cv.style, { left: r.left + scrollX + 'px', top: r.top + scrollY + 'px', width: r.width + 'px', height: r.height + 'px' });
-  document.body.appendChild(cv); const bars0 = w.dataset.pcBars + '|' + w.dataset.pcTf;
-  cv.animate([{ opacity: 1 }, { opacity: keep ? 0.85 : 0.55 }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
-  if (keep) return cv;
-  const t0 = moNow();
-  const wait = () => { const nw = document.getElementById('pcw'), ready = nw && nw !== w ? nw.dataset.pcBars : nw && (nw.dataset.pcBars + '|' + nw.dataset.pcTf) !== bars0;
-    if (!ready && moNow() - t0 < 4000) return setTimeout(wait, 60);
-    if (nw) nw.animate([{ opacity: 0, transform: 'scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: EASE });
-    cv.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 360, easing: 'ease-out', fill: 'forwards' }).onfinish = () => cv.remove(); };
+  if (!n) return;
+  const sn = document.createElement('div'); sn.className = 'mo-snap'; sn.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'display:block;width:100%;height:100%';
+  Object.assign(sn.style, { left: r.left + scrollX + 'px', top: r.top + scrollY + 'px', width: r.width + 'px', height: r.height + 'px', background: getComputedStyle(document.body).backgroundColor });
+  sn.append(cv); w.querySelectorAll(':scope>.pc-read,:scope>#pLbls').forEach((el) => { const k = el.cloneNode(true); k.removeAttribute('id'); sn.append(k); }); // keep the legend in the picture too
+  document.body.appendChild(sn); setTimeout(() => moChartFade(sn), 4000); // never leave it behind
+  if (pc) { MO.fade = { snap: sn, t: moNow() }; return; } // the coin chart tells us when it has drawn (moChartBorn)
+  const bars0 = w.dataset.pcBars + '|' + w.dataset.pcTf, t0 = moNow();
+  const wait = () => { const nw = document.getElementById('pcw') || (document.getElementById('ch1') || {}).parentElement, ready = nw && (nw !== w || (nw.dataset.pcBars + '|' + nw.dataset.pcTf) !== bars0);
+    if (!ready && moNow() - t0 < 4000) return setTimeout(wait, 60); setTimeout(() => moChartFade(sn), 120); };
   setTimeout(wait, 60);
 }
 

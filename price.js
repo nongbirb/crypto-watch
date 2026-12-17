@@ -311,7 +311,7 @@ function drawPrice(t, c, tf) {
     while ((need === Infinity || k.length < need + 5) && !c.done && k.length < MAXB) { $('#pLoad').hidden = false; const n = await pcMore(c, tf); if (!n) break; k = c.k; I = pcCalc(k); apply(); }
     $('#pLoad').hidden = true; const n = k.length, from = need === Infinity ? 0 : Math.max(0, n - need);
     chart.timeScale().setVisibleLogicalRange({ from, to: n + 3 }); fibZone();
-    if (wrap._moOnReady) { const f = wrap._moOnReady; wrap._moOnReady = null; requestAnimationFrame(() => requestAnimationFrame(f)); } // v106: motion.js morphs the candles once the new view is drawn
+    if (wrap._moOnReady) { const f = wrap._moOnReady; wrap._moOnReady = null; requestAnimationFrame(() => requestAnimationFrame(f)); } // v107: motion.js fades the old chart out once the new view is drawn
   };
   // ---- Fibonacci (v67): fixed on the latest big swing (the last FIB_BARS bars), so zooming or scrolling never moves it. Each level has its
   //      price on the right axis; the swing high and low are marked; the 50–61.8% golden zone is shaded from the swing start to the right edge.
@@ -444,13 +444,7 @@ function drawPrice(t, c, tf) {
     if (now >= last.t + TFMS[tf]) { const t0 = Math.floor(now / TFMS[tf]) * TFMS[tf]; if (tf === '1w' || tf === '1M') return; k.push({ t: t0, o: price, h: price, l: price, c: price, v: 0, q: 0 }); I = pcCalc(k); apply(); return; }
     last.c = price; last.h = Math.max(last.h, price); last.l = Math.min(last.l, price);
     try { ser.c.update({ time: T0(last), open: Y(last.o), high: Y(last.h), low: Y(last.l), close: Y(last.c) }); } catch (e) {} } };
-  // v106: what motion.js needs to morph old candles into new ones: each visible candle's screen geometry, and a switch to hide the real candles meanwhile
-  wrap._moApi = { dt: TFMS[tf], show: (v) => { try { ser.c.applyOptions({ visible: v }); } catch (e) {} },
-    geo: () => { try { const tsc = chart.timeScale(), r = tsc.getVisibleLogicalRange(), ph = chart.panes()[0].getHTMLElement(); if (!r || !ph) return null;
-      const pr = ph.getBoundingClientRect(), psw = chart.priceScale('right', 0).width() || 0, bs = tsc.options().barSpacing, bars = [];
-      for (let i = Math.max(0, Math.floor(r.from)); i <= Math.min(k.length - 1, Math.ceil(r.to)); i++) { const x = k[i], cx = tsc.logicalToCoordinate(i), P = (v) => ser.c.priceToCoordinate(Y(v));
-        const o = P(x.o), c2 = P(x.c), h = P(x.h), l = P(x.l); if (cx == null || o == null || c2 == null || h == null || l == null) continue; bars.push({ t: x.t, x: cx, o, c: c2, h, l, up: x.c >= x.o }); }
-      return { left: pr.left + scrollX, top: pr.top + scrollY, width: pr.width - psw, height: pr.height, bs, dt: TFMS[tf], upc: Cc.up, dnc: Cc.dn, bars }; } catch (e) { return null; } } };
+  // v107: motion.js fades the old chart out once this one has drawn
   if (typeof moChartBorn === 'function') moChartBorn(wrap);
   fib(); showSpan(PALL ? Infinity : VIEW_DEF[tf]);
 }
