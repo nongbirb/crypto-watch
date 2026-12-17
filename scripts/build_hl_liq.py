@@ -107,7 +107,12 @@ def aggregate(rows, mark, oi):
         tot = c['long'] + c['short']
         if tot < MIN_NTL or len(out) >= MAX_COINS: continue
         o = oi.get(coin) or 0
-        out[coin] = {'mark': sig(mark[coin]), 'oi': round(o), 'cov': round(100 * tot / (2 * o), 1) if o > 0 else None, 'n': c['n'],
+        # v103: accounts are read over many minutes while OI is one snapshot at the end, so a small, fast-moving market can show
+        # more tracked notional than open interest (Lighter MU: 148 % on Dec 15, which failed validation and dropped the whole map).
+        # Coverage is capped at 100 % and the coin is marked, instead of failing every coin.
+        cv = round(100 * tot / (2 * o), 1) if o > 0 else None
+        if cv is not None and cv > 100: print(f'  {coin}: tracked notional {cv} % of OI (OI moved during the scan), coverage capped at 100 %'); cv = 100.0
+        out[coin] = {'mark': sig(mark[coin]), 'oi': round(o), 'cov': cv, 'n': c['n'],
                      'long': round(c['long']), 'short': round(c['short']),
                      'L': [[i, round(v)] for i, v in sorted(c['L'].items()) if v >= 1], 'S': [[i, round(v)] for i, v in sorted(c['S'].items()) if v >= 1],
                      'noLiq': {'n': c['noLiq']['n'], 'long': round(c['noLiq']['long']), 'short': round(c['noLiq']['short'])},
