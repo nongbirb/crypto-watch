@@ -210,11 +210,15 @@ function moNum(el, s) {
   const old = el.querySelector(':scope>.od-v') ? el.dataset.odv : el.textContent;
   if (old === s && el.querySelector(':scope>.od-v')) return;
   el.dataset.odv = s;
+  /* v116: only the digits that changed move. The old digit slides out and fades while the new one slides in from the
+     other side (up when the number rose, down when it fell), in 0.42s. Digits never pass through 5,6,7..., and the
+     moving digit is real text on the same baseline, so a number caught mid-change never looks lifted or dropped. */
   const a = [...(old || '')], b = [...s], esc2 = (c) => c.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  el.innerHTML = `<span class="od-sr">${esc2(s)}</span><span class="od-v" aria-hidden="true">${b.map((c, i) => { const o = a[a.length - (b.length - i)];
-    return /\d/.test(c) ? `<i class="od-d" data-d="${c}" style="--n:${/\d/.test(o || '') ? o : c}"></i>` : `<i class="od-c" data-c="${esc2(c)}"></i>`; }).join('')}</span>`;
-  el.offsetWidth; // start from the old digits, then roll to the new ones
-  el.querySelectorAll('.od-d').forEach((d) => d.style.setProperty('--n', d.dataset.d));
+  const num = (x) => parseFloat(String(x || '').replace(/[^\d.-]/g, '')), dn = num(s) < num(old);
+  el.innerHTML = `<span class="od-sr">${esc2(s)}</span><span class="od-v${dn ? ' od-dn' : ''}" aria-hidden="true">${b.map((c, i) => {
+    const o = a.length === b.length ? a[i] : a[a.length - (b.length - i)];
+    if (o === c || !/\d/.test(c)) return `<i class="od-c" data-c="${esc2(c)}"></i>`; // drawn by CSS, so the element's text stays the plain number
+    return `<i class="od-d">${o && /\d/.test(o) ? `<i class="od-o" data-c="${o}"></i>` : ''}<i class="od-n" data-c="${c}"></i></i>`; }).join('')}</span>`;
 }
 
 /* ---------- 4) in-page clicks: only what changed animates (fade + 10px rise); a box that grows or shrinks (read more,

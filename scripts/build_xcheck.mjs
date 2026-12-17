@@ -70,12 +70,14 @@ async function main(dry) {
   const hq = read('data/hlliq.json'); for (const s of COINS) { const c = hq && hq.coins && hq.coins[s]; if (!c) continue;
     file('data/hlliq.json', 'Hyperliquid open interest', s, c.oi, hlRef(s), 'CoinGecko Hyperliquid now', TOL.oiFile, hq.updated);
     add({ group: 'file', file: 'data/hlliq.json', what: 'tracked accounts within open interest', sym: s, ours: c.cov, ref: 100, refSrc: 'at most 100 % of one side', at: hq.updated, ok: c.cov != null && c.cov <= 100 && (c.long + c.short) / 2 <= c.oi * 1.05, diff: null }); }
-  // screener prices (CoinGecko) vs OKX 1-minute candles at the time the file was built
-  const sc = read('screener.json'); if (sc && Array.isArray(sc.coins)) { const at = Date.parse(sc.updated);
+  // screener prices (CoinGecko) vs OKX 1-minute candles at the moment CoinGecko priced each coin (v116: `pt`; CoinGecko's
+  // price can be minutes older than the file, which on a fast day showed a false 1% gap), else at the file time
+  const sc = read('screener.json'); if (sc && Array.isArray(sc.coins)) {
     for (const c of sc.coins.filter((x) => x.rank && x.rank <= 15 && !/USD|DAI/.test(x.s)).slice(0, 10)) {
+      const at = Date.parse(c.pt || sc.updated);
       try { const k = (await getJSON(`${OKX}/market/history-candles?instId=${c.s}-USDT&bar=1m&after=${at + 6e4}&limit=3`)).data; const row = k && k.find((r) => +r[0] <= at) || (k && k[0]);
         if (!row) { add({ group: 'file', file: 'screener.json', what: 'price', sym: c.s, skip: 'no OKX candle' }); continue; }
-        add({ group: 'file', file: 'screener.json', what: 'price', sym: c.s, ours: c.p, ref: +row[4], refSrc: 'OKX spot 1m close at the file time', at: sc.updated, ...judge('px', c.p, +row[4], TOL.pxFile) });
+        add({ group: 'file', file: 'screener.json', what: 'price', sym: c.s, ours: c.p, ref: +row[4], refSrc: c.pt ? 'OKX spot 1m close when CoinGecko priced it' : 'OKX spot 1m close at the file time', at: c.pt || sc.updated, ...judge('px', c.p, +row[4], TOL.pxFile) });
       } catch (e) { add({ group: 'file', file: 'screener.json', what: 'price', sym: c.s, skip: e.message }); }
       await sleep(250); } }
   const n = { ok: checks.filter((c) => c.ok === true).length, fail: checks.filter((c) => c.ok === false).length, skip: checks.filter((c) => c.ok == null).length };

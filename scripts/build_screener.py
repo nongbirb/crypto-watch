@@ -94,6 +94,7 @@ def main():
             except Exception: k = None
         row = {'id': c['id'], 's': s, 'n': c['name'], 'img': c['image'], 'rank': c['market_cap_rank'], 'p': c['current_price'], 'mc': c['market_cap'], 'vol': c['total_volume'],
                'c24': c.get('price_change_percentage_24h_in_currency'), 'c7': c.get('price_change_percentage_7d_in_currency'), 'f': round(fund[s], 4) if s in fund else None}
+        if c.get('last_updated'): row['pt'] = c['last_updated'][:19] + 'Z'  # when CoinGecko priced it (can be minutes before the file time)
         if k and len(k) >= 30:
             cl = [x[3] for x in k]; p = cl[-1]; m50, m200 = sma(cl, 50), sma(cl, 200); sp = support(k, p); rs = resist(k[:-1], p)
             v20 = sum(x[4] for x in k[-21:-1]) / 20  # 20 completed UTC days
