@@ -14,7 +14,12 @@ Who controls each token that is bridged into Monad, read directly from Monad's c
 - **Wormhole NTT:** manager version, owner, pauser, `isPaused`, rate-limit window.
 - **Value:** CoinGecko prices, for sorting and totals only.
 
-All calls go to Monad's public RPC (`rpc.monad.xyz`, batches of 20; `rpc3.monad.xyz`, batches of 8). A reverted call is an answer (the function does not exist); other errors are retried up to 6 rounds. If fewer than 80% of the last run's tokens come back, or more than 200 calls fail, the previous file is kept.
+All calls go to Monad's public RPC (`rpc.monad.xyz`, batches of 20; `rpc3.monad.xyz`, batches of 8). Batches go out 120 ms apart, because GitHub's runners share IPs and get rate-limited. A reverted call is an answer (the function does not exist). Other errors are retried for up to 8 rounds, alternating endpoints. If fewer than 80% of the last run's tokens come back, or more than 200 calls fail, the previous file is kept.
+
+**Unanswered calls (v103).** The first run on GitHub (Dec 17) had 132 unanswered calls, and three tokens lost LayerZero routes. So now:
+- An address whose code could not be read is "not read this run". It is never called a single wallet.
+- A token with any unanswered call keeps its last complete record, marked `carried` with that run's time. Without a complete record, it is marked `miss` (the number of calls that went unanswered), and the page says some facts may be missing.
+- Carried or incomplete records never produce a change or a bell alert.
 
 ## Flags (facts only)
 
