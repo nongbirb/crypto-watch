@@ -68,5 +68,6 @@ function pStatus() {
     <div class="tbl-wrap"><table class="ov st-t"><thead><tr><th>${esc(XL('Feed', 'ข้อมูล'))}</th><th>${esc(XL('Updated', 'อัปเดต'))}</th><th>${esc(XL('Every', 'ทุก'))}</th><th></th></tr></thead><tbody>
     ${F.map((x) => `<tr><td>${x.f[4] ? `<a href="${ST_GH + x.f[4]}" target="_blank" rel="noopener">${esc(XL(x.f[0], x.f[1]))}</a>` : esc(XL(x.f[0], x.f[1]))}</td><td title="${esc(x.upd || '')}">${esc(stAgo(x.upd))}</td><td>${esc(stEvery(x.f[3]))}</td><td>${stPill(x.st)}</td></tr>`).join('')}</tbody></table></div>
     <p class="sub mut">${esc(XL('Prices, trades and order books stream straight from each exchange to your browser and are not listed here; their connection health is shown in each coin’s Order flow tab. GitHub often starts scheduled runs late, so "Late" is common for a short while.', 'ราคา การซื้อขาย และ order book ส่งตรงจากกระดานมาที่เบราว์เซอร์ของคุณ จึงไม่อยู่ในรายการนี้ สถานะการเชื่อมต่อดูได้ในแท็บ Order flow ของแต่ละเหรียญ GitHub มักเริ่มรอบตามตารางช้า จึงเห็น "ล่าช้า" ได้บ้างสั้นๆ'))}</p></section>`;
-  m.innerHTML = `<div class="page st">${head}${intro}${sum}${xs}${feeds}</div>`;
+  const rep = typeof reportBtn === "function" ? `<p class="st-rep mut">${esc(XL("See a wrong number or a broken page?", "เจอตัวเลขผิดหรือหน้าเว็บพัง?"))} ${reportBtn("link")}</p>` : "";
+  m.innerHTML = `<div class="page st">${head}${intro}${sum}${xs}${feeds}${rep}</div>`;
 }

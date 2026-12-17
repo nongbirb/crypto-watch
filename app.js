@@ -226,6 +226,7 @@ function renderShell() {
   $('#sideNav').innerHTML = NAV.map((r, i) => items[i] + (r === 'onchain' ? `<div class="subitems">${['chains', 'flows', 'health', 'bridges'].map((s) => `<a href="#/onchain/${s}" ${S.route === 'onchain' && S.sub === s ? 'aria-current="page"' : ''}>${esc(T(s))}</a>`).join('')}</div>` : '')).join('') + moreGroups().map(([g, rs]) => `<div class="nav-sep">${esc(g)}</div>` + rs.map((r) => `<a href="#/${r}" data-route="${r}" ${S.route === r ? 'aria-current="page"' : ''}>${svg(r)}<span>${esc(T(r))}</span></a>`).join('')).join('');
   $('#tabBar').innerHTML = items.join('') + `<button class="tb-more ${MORE.includes(S.route) ? 'on' : ''}" data-gear aria-haspopup="true" aria-expanded="false">${svg('more')}<span>${esc(T('more'))}</span></button>`;
   $('#pageTitle').textContent = T(S.route);
+  $$('[data-srlbl]').forEach((x) => { x.textContent = XL('Search', 'ค้นหา'); const k = x.nextElementSibling; if (k && /Mac|iPhone|iPad/.test(navigator.platform || '')) k.textContent = '⌘K'; });
   $('#gearMenu').innerHTML = `${moreGroups().map(([g, rs]) => `<div class="gm-sep">${esc(g)}</div>` + rs.map((r) => `<a href="#/${r}" ${S.route === r ? 'aria-current="page"' : ''}>${svg(r, 18)}<span>${esc(T(r))}</span></a>`).join('')).join('')}<hr>
     <div class="gm-row"><span>${esc(T('theme'))}</span><div class="seg sm">${['auto', 'light', 'dark'].map((k) => `<button data-theme="${k}" aria-pressed="${store.get('cw-theme-v', 'auto') === k}">${esc(T(k))}</button>`).join('')}</div></div>`;
   $$('[data-langsw]').forEach((el) => el.innerHTML = `<button data-lang="en" aria-pressed="${LANG === 'en'}">EN</button><button data-lang="th" aria-pressed="${LANG === 'th'}">ไทย</button>`);
@@ -275,7 +276,7 @@ function deepLink(m) {
   if (S.route === 'screener' && m[2] && typeof PRESETS !== 'undefined' && PRESETS[m[2]] && S.sc) { S.sc.preset = m[2]; scSave(); }
 }
 /* Lazy-loaded modules (Flows map, Wallets): fetched on first use only. */
-const ASSETV = 110, LAZY = {};
+const ASSETV = 111, LAZY = {};
 const loadJS = (name) => LAZY[name] || (LAZY[name] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = `min/${name}.js?v=${ASSETV}`; s.onload = ok; s.onerror = () => { delete LAZY[name]; no(new Error(name + '.js failed to load')); }; document.body.appendChild(s); }));
 const pStatusL = () => loadJS('status').then(() => { if (S.route === 'status') pStatus(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 const pBreadthL = () => loadJS('health-core').then(() => loadJS('health')).then(() => { if (S.route === 'breadth') pBreadth(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
@@ -433,12 +434,16 @@ function renderOverview() {
   $('#ovSec').innerHTML = `<div class="tbl-wrap"><table class="ov"><thead><tr><th>${esc(T('token'))}</th><th>${esc(T('price'))}</th><th>${esc(T('d24'))}</th><th class="l">${esc(T('setup'))}</th><th>${esc(XL('30d chart', 'กราฟ 30 วัน'))}</th><th>${esc(T('d7'))}</th><th>${esc(XL('30d %', '30 วัน %'))}</th><th>${esc(T('rsi'))}</th><th class="l">${esc(T('trend'))}</th><th>${esc(T('entryZone'))}</th><th>${esc(T('mcap'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   const w = $('#ovSec .tbl-wrap'); w.scrollLeft = sx; const f = () => w.classList.toggle('scrolled', w.scrollLeft > 2); w.addEventListener('scroll', f, { passive: true }); f();
 }
-const TABS = ['chart', 'pat', 'plan', 'lev', 'flow', 'pos'];
+const TABS = ['chart', 'pat', 'plan', 'lev', 'flow', 'pos', 'opt'];
+/* v111 Options tab (options.js, Deribit): only for coins Deribit lists options on */
+const OPT_COINS = { BTC: 1, ETH: 1, SOL: 1, XRP: 1, HYPE: 1, AVAX: 1, TRX: 1 };
+const tabsFor = (sym) => TABS.filter((x) => x !== 'opt' || OPT_COINS[sym]);
 /* v62/v63: RSI, MACD, Volume, Bollinger, Stochastic and Fibonacci live on the Price tab (price.js). The old tab ids open it. */
 const OLD_TABS = { mom: 'chart', vol: 'chart', bb: 'chart' };
 function renderDetail(soft) {
   if (OLD_TABS[S.tab]) S.tab = OLD_TABS[S.tab];
   const t = tokBySym(S.sel), el = $('#detail'); if (!t || !el) return;
+  if (S.tab === 'opt' && !OPT_COINS[t.symbol]) S.tab = 'chart';
   const chips = `<div class="chips" role="tablist">${S.cfg.map((x) => `<button class="chip" role="tab" data-sel="${x.symbol}" data-chip aria-pressed="${x.symbol === S.sel}">${logo(x, 'sm')}${esc(x.symbol)}</button>`).join('')}</div>`;
   if (!t.I) { killCharts(); el.innerHTML = chips + (t.err ? `<p class="err">${esc(T('feedFail'))}: ${esc(t.err)} <button data-retry="${t.symbol}">${esc(T('retry'))}</button></p>` : `<div class="sk" style="height:40px;width:50%"></div><div class="sk" style="height:320px;margin-top:16px"></div>`); return; }
   if (soft && el.dataset.sym === t.symbol && $('#tabBody')) { // light refresh: keep charts, update numbers
@@ -451,7 +456,7 @@ function renderDetail(soft) {
     ${L(j, 'what') ? `<p class="what">${esc(L(j, 'what'))}</p>` : ''}
     <div class="meta dmeta"><span>${esc(T('trend'))} <b>${esc(T(I.trend))}</b></span><span>${esc(T('setup'))} ${vd(P.bias)}</span>${j.risk ? `<span>${esc(T('risk'))} <b>${esc(T(j.risk))}</b></span>` : ''}${j.sentiment ? `<span>X <b>${esc(T(j.sentiment))}</b></span>` : ''}</div>
     <div class="dlinks" id="dLinks" data-sym="${esc(t.symbol)}">${TD.at ? tdLinksHTML(t.symbol) : ''}</div>
-    <div class="dgrid"><div style="min-width:0"><div class="tabs" role="tablist">${TABS.map((x) => `<button class="tab" role="tab" aria-selected="${S.tab === x}" data-tab="${x}">${esc(T('tabs')[x])}</button>`).join('')}</div><div id="tabBody"></div></div>
+    <div class="dgrid"><div style="min-width:0"><div class="tabs" role="tablist">${tabsFor(t.symbol).map((x) => `<button class="tab" role="tab" aria-selected="${S.tab === x}" data-tab="${x}">${esc(T('tabs')[x])}</button>`).join('')}</div><div id="tabBody"></div></div>
       <div class="plan" id="planBox">${planHTML(t)}</div></div>
     <div class="sec"><div class="sec-h"><h2>${esc(T('stats'))}</h2></div><div class="kv" id="kv">${kvHTML(t)}</div></div>
     ${typeof puHTML === 'function' ? `<div class="sec" id="pulseBox">${puHTML(t)}</div>` : ''}
@@ -541,6 +546,7 @@ function renderTab(t) {
   if (S.tab === 'lev') return renderLev(t, b);
   if (S.tab === 'pos') return renderPos(t, b);
   if (S.tab === 'flow') return loadJS('flow').then(() => { if (S.tab === 'flow' && S.sel === t.symbol && b.isConnected) renderFlow(t, b); }).catch((e) => { b.innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v94 Order flow
+  if (S.tab === 'opt') { b.innerHTML = '<div class="sk" style="height:16px;width:40%"></div><div class="sk" style="height:240px;margin-top:14px"></div>'; return loadJS('options').then(() => { if (S.tab === 'opt' && S.sel === t.symbol && b.isConnected) renderOpt(t, b); }).catch((e) => { b.innerHTML = `<p class="err">${esc(e.message)}</p>`; }); } // v111 Options (Deribit)
   if (S.tab === 'pat') return renderPat(t, b);
   if (S.tab === 'chart') return renderPriceTab(t, b);
   if (S.tab === 'plan') {
@@ -836,6 +842,7 @@ function pSettings() {
     <div><div class="l"><b>${esc(T('theme'))}</b></div><div class="seg">${['auto', 'light', 'dark'].map((k) => `<button data-theme="${k}" aria-pressed="${th === k}">${esc(T(k))}</button>`).join('')}</div></div>
     <div><div class="l"><b>${esc(T('about'))}</b><small>${esc(T('aboutTxt'))}</small></div></div>
     <div><div class="l"><b>${esc(T('sources'))}</b><small>${esc(T('srcLine'))}</small></div></div>
+    <div><div class="l"><b>${esc(XL('Something wrong?', 'เจอปัญหา?'))}</b><small>${esc(XL('Opens a GitHub issue with this page, the site version and your browser filled in. You can read and edit it before sending.', 'เปิดหน้าแจ้งปัญหาบน GitHub โดยกรอกหน้าเว็บ เวอร์ชัน และเบราว์เซอร์ไว้ให้ อ่านและแก้ไขได้ก่อนส่ง'))}</small></div>${reportBtn()}</div>
     <div><div class="l"><b>${esc(T('version'))}</b><small>${VERSION} · ${esc(T('analysisAt'))} ${esc(fmtUpdated(S.judg && S.judg.updated))}</small></div></div></div>
     <p class="nfa" style="margin-top:20px">${esc(T('nfa'))}</p></div>`;
 }
@@ -889,6 +896,24 @@ document.addEventListener('click', (e) => {
 });
 function openGear(btn) { const m = $('#gearMenu'), r = btn.getBoundingClientRect(); m.hidden = false; m.style.top = (r.bottom + 6 > innerHeight - 260 ? Math.max(8, r.top - m.offsetHeight - 6) : r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + 'px'; $$('[data-gear]').forEach((b) => b.setAttribute('aria-expanded', 'true')); }
 function closeGear() { const m = $('#gearMenu'); if (m) m.hidden = true; $$('[data-gear]').forEach((b) => b.setAttribute('aria-expanded', 'false')); }
+/* v111 report a problem: opens a prefilled GitHub issue (the visitor sees and can edit everything before sending; a GitHub account is needed).
+   It carries the page, site version, language, theme, screen, browser and the last few script errors on this page, nothing else. */
+const ERRS = [];
+const errPush = (m) => { m = String(m || '').replace(/https?:\/\/[^\s)]+\/(min\/)?/g, '').slice(0, 200); if (m && ERRS[ERRS.length - 1] !== m) { ERRS.push(m); if (ERRS.length > 5) ERRS.shift(); } };
+addEventListener('error', (e) => { if (e.message) errPush(`${e.message} (${(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno || 0})`); });
+addEventListener('unhandledrejection', (e) => errPush('Unhandled: ' + ((e.reason && e.reason.message) || e.reason)));
+function reportURL() {
+  const pg = location.hash || '#/markets', tab = S.route === 'markets' ? ` (${S.sel || ''} · ${S.tab})` : '';
+  const body = `**What happened?** (ภาษาไทยได้)\n\n\n**What did you expect?**\n\n\n---\n- Page: ${pg}${tab}\n- Site version: v${ASSETV}\n- Language: ${LANG} · theme: ${store.get('cw-theme-v', 'auto')}\n- Screen: ${innerWidth}×${innerHeight} @${devicePixelRatio || 1}x\n- Browser: ${navigator.userAgent}\n- Recent errors on this page: ${ERRS.length ? '\n' + ERRS.map((x) => '  - `' + x.replace(/`/g, "'") + '`').join('\n') : 'none'}\n`;
+  return 'https://github.com/nongbirb/crypto-watch/issues/new?' + new URLSearchParams({ title: `Problem on ${pg.replace(/^#\//, '') || 'markets'}: `, body });
+}
+document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-report]'); if (a) a.href = reportURL(); });
+const reportBtn = (cls = 'btn') => `<a class="${cls}" data-report href="https://github.com/nongbirb/crypto-watch/issues/new" target="_blank" rel="noopener">${esc(XL('Report a problem', 'แจ้งปัญหา'))}</a>`;
+/* v111 search (search.js, loaded on first use): header button, Ctrl+K / Cmd+K, or "/" outside a text field */
+const srOpenL = () => loadJS('search').then(() => srOpen()).catch((e) => toast(e.message));
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-search]')) { e.preventDefault(); srOpenL(); } });
+addEventListener('keydown', (e) => { const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || (document.activeElement || {}).isContentEditable;
+  if (((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey)) { if (typeof SR !== 'undefined' && SR.open) return; e.preventDefault(); srOpenL(); } });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeGear(); if (!$('#langMenu').hidden) { closeLang(); if (LANG_BTN) LANG_BTN.focus(); } } });
 /* v82 language menu: native names, the current one checked; arrow keys move, Esc closes and returns focus to the globe */
 let LANG_BTN = null;
