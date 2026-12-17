@@ -74,9 +74,9 @@ async function vBitget(p) {
   const [tk, fr, ls, ct] = await Promise.all([getJSON(`${B}/ticker?symbol=${p}&${P}`), getJSON(`${B}/history-fund-rate?symbol=${p}&${P}&pageSize=90`).catch(() => null),
     getJSON(`${B}/account-long-short?symbol=${p}&period=1h`).catch(() => null), getJSON(`${B}/contracts?symbol=${p}&${P}`).catch(() => null)]);
   const x = tk && tk.data && tk.data[0], c = ct && ct.data && ct.data[0]; if (!x || !(+x.markPrice > 0) || !(+x.holdingAmount > 0)) throw new Error('no pair');
-  const ih = (c && +c.fundInterval) || 8, mark = +x.markPrice; // holdingAmount = open interest in coins (one side; matches its open-interest endpoint)
+  const ih = (c && +c.fundInterval) || 8, mark = +x.markPrice; // holdingAmount = open interest in coins, longs + shorts (Bitget's docs: "the sum of long and short positions"; CoinGecko lists half) -> halved to one side (v109)
   const fh = ((fr && fr.data) || []).map((y) => ({ t: +y.fundingTime, r: +y.fundingRate * 8 / ih })).sort((a, b) => a.t - b.t);
-  return { venue: 'bitget', pair: p, mark, index: +x.indexPrice || null, f8: +x.fundingRate * 8 / ih, fh, oiHist: [], oiUsd: +x.holdingAmount * mark,
+  return { venue: 'bitget', pair: p, mark, index: +x.indexPrice || null, f8: +x.fundingRate * 8 / ih, fh, oiHist: [], oiUsd: +x.holdingAmount * mark / 2,
     ls: ((ls && ls.data) || []).map((y) => ({ t: +y.ts, r: +y.longShortAccountRatio })).filter((y) => y.r > 0).sort((a, b) => a.t - b.t).slice(-48), vol: +x.usdtVolume || null, svol: null, ih, next: +x.fundingRate, maxLev: c ? +c.maxLever || null : null, mm: null };
 }
 async function vGate(p) {
@@ -135,8 +135,8 @@ function levHist() {
 }
 /* v108: files written before carry Hyperliquid's two-sided open interest (longs + shorts); halve it until the builder has converted them */
 function levHl1(o, daily) { if (!o || o.hlOneSide) return o;
-  if (daily) Object.values(o.days || {}).forEach((row) => Object.values(row).forEach((v) => { const h = Array.isArray(v) && v[3]; if (Array.isArray(h) && typeof h[3] === 'number') h[3] = Math.round(h[3] / 2); }));
-  else Object.values(o.hours || {}).forEach((row) => Object.values(row).forEach((v) => { if (Array.isArray(v) && typeof v[1] === 'number') v[1] = Math.round(v[1] / 2); }));
+  if (daily) Object.values(o.days || {}).forEach((row) => Object.values(row).forEach((v) => { const h = Array.isArray(v) && v[3]; if (Array.isArray(h) && h[3] > 0) h[3] = Math.max(1, Math.round(h[3] / 2)); }));
+  else Object.values(o.hours || {}).forEach((row) => Object.values(row).forEach((v) => { if (Array.isArray(v) && v[1] > 0) v[1] = Math.max(1, Math.round(v[1] / 2)); }));
   o.hlOneSide = true; return o;
 }
 /* recorded hourly OI of a venue that has no history in the browser (OKX: CORS-blocked; Hyperliquid: no endpoint), as [{t, usd}] */

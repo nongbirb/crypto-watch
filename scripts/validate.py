@@ -188,6 +188,8 @@ if k == 'lev':  # Phase 4 leverage history (docs/architect-proof-layer.md §5): 
         if any(d >= NOW[:10] for d in fin): die(f + ': a day is final before it ended')
         if any(d in fin for d in pend) or any(d not in Y['days'] for d in pend) or any(not (isinstance(v, str) and v <= NOW) for v in pend.values()): die(f + ': pending days must be open days of this file, first written before now (audit H1)')
         pv = prev_of(f)
+        if pv and Y.get('hlOneSide') and not pv.get('hlOneSide'):  # v108: the one-time halving of Hyperliquid's two-sided OI is the only change allowed
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import lev_hist; pv = lev_hist.hl_one_side(json.loads(json.dumps(pv)), True)
         if pv:
             for d in pv.get('final', {}):
                 if d in pv.get('days', {}) and pv['days'][d] != Y['days'].get(d): die(f'{f} {d}: a closed day changed')

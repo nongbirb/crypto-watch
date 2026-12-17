@@ -1,0 +1,31 @@
+name: number cross-check
+# docs/xcheck.md: every 6 hours, the site's own exchange readers (leverage.js) and the numbers our other Actions store are compared with an
+# independent source taken at the same time (CoinGecko's per-exchange derivatives tickers, OKX candles) -> data/xcheck.json, shown on the
+# Data status page. A failed check turns the run red, so GitHub emails the repository owner. Keyless.
+on:
+  schedule: [{ cron: '47 */6 * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: xcheck, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Cross-check
+        id: x
+        run: node scripts/build_xcheck.mjs && echo "fail=0" >> "$GITHUB_OUTPUT" || echo "fail=$?" >> "$GITHUB_OUTPUT"
+      - name: Commit
+        run: |
+          node -e "const d=require('./data/xcheck.json');if(!Array.isArray(d.checks)||d.checks.length<20||(Date.now()-Date.parse(d.updated))>36e5){console.error('xcheck rejected');process.exit(1)}"
+          git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/xcheck.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: number cross-check (Actions)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1
+      - name: Fail when a number disagrees
+        if: steps.x.outputs.fail != '0'
+        run: echo "::error::a cross-check failed, see data/xcheck.json and the Data status page" && exit 1

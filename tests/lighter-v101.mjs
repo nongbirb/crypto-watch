@@ -1,6 +1,6 @@
 // v101 more venues, in Chromium (exchange answers are fixtures where numbers are checked):
 //  - Gate: contract_stats open interest is halved (it counts both sides), coins x multiplier, account ratio, top traders' size ratio;
-//    Bitget: holdingAmount x mark, account ratio; Lighter: one-side coins x mark, hourly funding in % with direction;
+//    Bitget: holdingAmount (both sides) x mark / 2, account ratio; Lighter: one-side coins x mark, hourly funding in % with direction;
 //  - an extra venue priced > 15 % away from the core venues (same ticker, other token) is left out, not shown as an error;
 //  - On-chain map: Lighter's real positions (data/ltliq.json) are added onto the Hyperliquid bins (moved to the bin holding their middle
 //    price), accounts and coverage are summed, a line splits the two; a Lighter snapshot older than 3 h is not added;
@@ -69,7 +69,7 @@ const venues = (gm) => async (c, mark) => {
   ok(near(R.g.oi, 300000000 * 0.0001 * mark), `Gate open interest = position_size x multiplier x mark (${R.g.oi.toFixed(0)})`);
   ok(near(R.g.c0, 600000000 * 0.0001 / 2) && R.g.n === 170, `Gate history halved: contract_stats counts both sides (${R.g.c0} coins, ${R.g.n} hours)`);
   ok(R.g.ls === 1.5 && R.g.top === 0.8 && near(R.g.f8, 0.00008) && near(R.g.fh[0], 0.00005) && R.g.ml === 200 && R.g.mm === 0.003, 'Gate account ratio, top traders, 8h funding, max leverage, MM');
-  ok(near(R.bg.oi, 20000 * mark) && R.bg.ls === 30 && R.bg.last === 3 && near(R.bg.f8, 0.00004) && R.bg.ml === 125, `Bitget OI = holdingAmount x mark, account ratio (${R.bg.oi.toFixed(0)})`);
+  ok(near(R.bg.oi, 20000 * mark / 2) && R.bg.ls === 30 && R.bg.last === 3 && near(R.bg.f8, 0.00004) && R.bg.ml === 125, `Bitget OI = holdingAmount x mark / 2 (it counts both sides), account ratio (${R.bg.oi.toFixed(0)})`);
   ok(near(R.lt.oi, 2000 * mark), `Lighter OI = one-side coins x mark, not its two-sided USD figure (${R.lt.oi.toFixed(0)})`);
   ok(near(R.lt.fh[0], 0.0012 / 100 * 8) && near(R.lt.fh[1], -0.0010 / 100 * 8) && near(R.lt.f8, -0.00008) && R.lt.ml === 50 && near(R.lt.mm, 0.012), `Lighter hourly funding in %, "short" = negative (${R.lt.fh.join(', ')})`);
   ok(!errs.length, 'no page errors (venue maths): ' + errs.join(' | '));
