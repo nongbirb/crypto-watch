@@ -5,14 +5,14 @@
 // and the table's statistics. Each run only fetches the hours after the last one stored.
 import fs from 'node:fs';
 import { daily, stats } from './funding-lib.mjs';
-const API = 'https://api.hyperliquid.xyz/info', DAY = 864e5, KEEP = 400, MIN_OI = 1e7, REPAIR = 60; // REPAIR: days back a short day is refetched
+const API = 'https://api.hyperliquid.xyz/info', DAY = 864e5, KEEP = 400, MIN_OI = 5e6, /* one side (v108; was 1e7 on HL's two-sided figure, same coins) */ REPAIR = 60; // REPAIR: days back a short day is refetched
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), iso = (t) => new Date(t).toISOString().replace('.000Z', 'Z');
 async function post(body) { let e; for (let i = 0; i < 4; i++) { try { const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': 'kms-capital-funding' }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
   if (r.ok) return r.json(); throw new Error('HTTP ' + r.status); } catch (x) { e = x; await sleep(/429/.test(x.message) ? 20000 : 1500 * (i + 1)); } } throw e; }
 export async function build(now = Date.now(), prev = null) {
   const [meta, ctx] = await post({ type: 'metaAndAssetCtxs' }), spot = await post({ type: 'spotMeta' });
   const spotNames = new Set((spot.tokens || []).map((t) => t.name)), tok = JSON.parse(fs.readFileSync('tokens.json', 'utf8')).tokens.map((t) => t.symbol);
-  const all = meta.universe.map((u, i) => ({ s: u.name, maxLev: u.maxLeverage, del: !!u.isDelisted, oi: +ctx[i].openInterest * +ctx[i].markPx, vol: +ctx[i].dayNtlVlm, mark: +ctx[i].markPx, rate: +ctx[i].funding })).filter((x) => !x.del);
+  const all = meta.universe.map((u, i) => ({ s: u.name, maxLev: u.maxLeverage, del: !!u.isDelisted, oi: +ctx[i].openInterest * +ctx[i].markPx / 2 /* v108: HL counts both sides */, vol: +ctx[i].dayNtlVlm, mark: +ctx[i].markPx, rate: +ctx[i].funding })).filter((x) => !x.del);
   const uni = all.filter((x) => x.oi >= MIN_OI || tok.includes(x.s)).sort((a, b) => b.oi - a.oi), coins = {}, errs = {}, end = now;
   for (const c of uni) {
     const old = prev && prev.coins && prev.coins[c.s], today0 = Math.floor(now / DAY) * DAY;

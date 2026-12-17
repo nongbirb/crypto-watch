@@ -167,6 +167,15 @@ H.main(NOW, src); Y = json.load(open(H.DIR + '/daily-2026.json')); print('RESULT
 });
 
 // ---------- Phase 2 audit L2, L3, L5 ----------
+t('v108: Hyperliquid open interest is halved once in old files (it counts both sides); converted files are left alone', () => {
+  const r = pyc(`R = H.hl_one_side({'v': 1, 'hours': {'2026-12-17T05': {'BTC': [1000, 2000], 'ETH': [5, None]}}}, False)
+D = H.hl_one_side({'days': {'2026-12-16': {'BTC': [45000, 900, [1, 0, 3, 700, 24], [2, 1, 24, 2000, 24]]}}}, True)
+again = H.hl_one_side(json.loads(json.dumps(R)), False)
+print(json.dumps({'r': R['hours']['2026-12-17T05'], 'f': R['hlOneSide'], 'd': D['days']['2026-12-16']['BTC'], 'again': again['hours']['2026-12-17T05'], 'none': H.hl_one_side(None, False)}))`);
+  assert.deepStrictEqual(r.r, { BTC: [1000, 1000], ETH: [5, null] }); assert.strictEqual(r.f, true);
+  assert.deepStrictEqual(r.d, [45000, 900, [1, 0, 3, 700, 24], [2, 1, 24, 1000, 24]], 'only the Hyperliquid OI column of a day row changes');
+  assert.deepStrictEqual(r.again, { BTC: [1000, 1000], ETH: [5, null] }, 'a converted file is not halved again'); assert.strictEqual(r.none, null);
+});
 t('L2: recent.json flow amounts are whole USD (v2); a v1 file is migrated, not dropped; the daily file stays kUSD', () => {
   const f = { L: {}, S: {} }; for (const sd of ['L', 'S']) for (const k of ['open', 'close', 'inc', 'red', 'flip']) f[sd][k] = [0, 0]; f.S.inc = [1, 450]; f.dL = 0; f.dS = 450; f.net = -450;
   const row = sm('flow_row', f); assert.equal(row[1], 450); assert.equal(row[2 + 10 + 4 + 1], 450, 'S.inc usd');

@@ -62,7 +62,7 @@ async function derivatives(uni, st) {
   let oi = {}, fr = {}, hl = {};
   try { for (const x of (await getJ(OKX + '/public/open-interest?instType=SWAP')).data) oi[x.instId] = +x.oiUsd; } catch (e) { out.err.push('okx oi: ' + e.message); }
   try { for (const x of (await getJ(OKX + '/public/funding-rate?instId=ANY')).data) { const ih = Math.max(1, (+x.nextFundingTime - +x.fundingTime) / 36e5); fr[x.instId] = (+x.fundingRate * 100 * 8) / ih; } } catch (e) { out.err.push('okx funding: ' + e.message); }
-  try { const [m, c] = await getJ(HL, { type: 'metaAndAssetCtxs' }); m.universe.forEach((a, i) => { hl[a.name] = { f: +c[i].funding * 8 * 100, oi: +c[i].openInterest * +c[i].markPx }; }); } catch (e) { out.err.push('hyperliquid: ' + e.message); }
+  try { const [m, c] = await getJ(HL, { type: 'metaAndAssetCtxs' }); m.universe.forEach((a, i) => { hl[a.name] = { f: +c[i].funding * 8 * 100, oi: +c[i].openInterest * +c[i].markPx / 2 /* v108: HL counts both sides; OKX one */ }; }); } catch (e) { out.err.push('hyperliquid: ' + e.message); }
   for (const c of uni) {
     const s = c.s, legs = [], o = s + '-USDT-SWAP';
     if (o in fr && oi[o] > 0) legs.push({ f: fr[o], oi: oi[o] });

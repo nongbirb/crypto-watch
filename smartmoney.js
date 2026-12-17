@@ -24,7 +24,7 @@ async function smLoadSnap() { try { SM.d = await getJSON('smart_money.json?ts=' 
 /* whole-market context: live from Hyperliquid (1 request), snapshot from smart_money.json as fallback */
 async function smLoadMk() { if (Date.now() - SM.mkT < 60e3) return; SM.mkT = Date.now();
   try { const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'metaAndAssetCtxs' }) }); if (!r.ok) throw new Error(r.status);
-    const [m, c] = await r.json(); const o = {}; m.universe.forEach((a, i) => { if (smSyms().includes(a.name) && c[i]) { const mk = +c[i].markPx; o[a.name] = { oiUsd: +c[i].openInterest * mk, funding: +c[i].funding, mark: mk }; } }); SM.mk = o; SM.mkLive = Date.now(); } catch (e) { SM.mkLive = 0; } }
+    const [m, c] = await r.json(); const o = {}; m.universe.forEach((a, i) => { if (smSyms().includes(a.name) && c[i]) { const mk = +c[i].markPx; o[a.name] = { oiUsd: +c[i].openInterest * mk / 2 /* v108: HL counts both sides */, funding: +c[i].funding, mark: mk }; } }); SM.mk = o; SM.mkLive = Date.now(); } catch (e) { SM.mkLive = 0; } }
 const smHasPanel = () => !!(SM.d && SM.d.cohorts && SM.d.cohorts.panel);
 const smCohK = () => (SM.coh === 'panel' && !smHasPanel() ? 'profit' : SM.coh);
 const smCoh = () => (SM.d && SM.d.cohorts && SM.d.cohorts[smCohK()]) || (SM.d && smCohK() === 'profit' ? { universe: SM.d.universe, coins: SM.d.coins } : null);

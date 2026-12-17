@@ -138,7 +138,7 @@ def main():
     mark, oi = {}, {}
     for u, c in zip(meta['universe'], ctx):
         m = f(c.get('markPx'))
-        if m: mark[u['name']] = m; oi[u['name']] = (f(c.get('openInterest')) or 0) * m
+        if m: mark[u['name']] = m; oi[u['name']] = (f(c.get('openInterest')) or 0) * m / 2  # Hyperliquid reports open interest on both sides (longs + shorts); every other venue counts one side, so it is halved (v108)
     print('accounts ok', ok, 'failed', len(top) - ok, 'positions', len(pos), '429s', N429[0], 'weight', LIM.used, 'secs', int(time.monotonic() - t0))
     if ok < MIN_OK * len(top): print(f'only {ok} of {len(top)} accounts read: keeping the previous file'); sys.exit(1)
     out = {'updated': iso(snap), 'started': iso(started), 'source': 'Hyperliquid public API (stats-data leaderboard + clearinghouseState + metaAndAssetCtxs)',
