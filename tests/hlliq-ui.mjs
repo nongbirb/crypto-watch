@@ -41,7 +41,7 @@ const read = (p) => p.evaluate(() => { const q = (s) => document.querySelector(s
   const now = q('#lvR [data-hlqnow]');
   return { chips: A('#lvR .hlq-k').map((x) => [x.className.replace('hlq-k', '').trim(), x.querySelector('span').textContent, x.querySelector('b').textContent]),
     bands: A('#lvR .lhm-heat i').map((i) => ({ s: i.classList.contains('s'), x: i.classList.contains('x'), t: i.title })), now: now && now.textContent, nowTop: now && now.style.top,
-    estTop: (q('#lvH .lhm-heat .lhm-now') || {}).style?.top, call: (q('#lvR [data-hlqcall]') || {}).textContent || '', keys: (q('#lvR [data-hlqkeys]') || {}).textContent || '',
+    estTop: (q('#lvH .lhm-heat .lhm-now') || {}).style?.top, estNum: (q('#lvH .lhm-heat .lhm-now .num') || {}).textContent || '', call: (q('#lvR [data-hlqcall]') || {}).textContent || '', keys: (q('#lvR [data-hlqkeys]') || {}).textContent || '',
     bul: A('#lvR .lvbul li').map((x) => x.textContent), age: (q('#lvR [data-hlqage]') || {}).textContent || '', src: (q('#lvSrcR') || {}).textContent, meth: (q('#lvPan-real .lvmeth') || {}).textContent || '', ow: document.documentElement.scrollWidth - innerWidth,
     cols: getComputedStyle(q('#lvR .hlq-ks')).gridTemplateColumns.split(' ').length }; });
 
@@ -79,7 +79,8 @@ const read = (p) => p.evaluate(() => { const q = (s) => document.querySelector(s
   const before = { now: r.nowTop, est: r.estTop };
   await p.evaluate((v) => { lvTick.at = 0; tokBySym("BTC").price = v; S.live.onTick(v); }, mark * 0.97); await p.waitForTimeout(300); const r2 = await read(p);
   ok(r2.nowTop !== before.now && r2.now === await p.evaluate((v) => px(v), mark * 0.97), `live tick moves the on-chain price line to ${r2.now}`);
-  ok(r2.estTop && r2.estTop !== before.est, `the Estimated map is redrawn at the live price (${before.est} -> ${r2.estTop})`);
+  // the Estimated map is built around the current price, so its price line stays centred; the redraw shows in its price label (v108)
+  ok(r2.estTop && r2.estNum === r2.now, `the Estimated map is redrawn at the live price (label ${r2.estNum}, live ${r2.now})`);
   ok(r2.bands.filter((x) => x.x && !x.s).length === 2, 'the long level the live price crossed is now faded too');
   ok(r.ow <= 0 && !errs.length, `no sideways scroll, no page errors ${errs[0] || ''}`); await c.close(); }
 
