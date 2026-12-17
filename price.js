@@ -178,6 +178,8 @@ function renderPriceTab(t, b) {
     .catch((e) => { const el = $('#ch1'); if (el) el.innerHTML = `<p class="err">${esc(T('feedFail'))}: ${esc(e.message)}</p>`; });
 }
 
+/* v104: white or near-black text on a value tag, whichever reads better on that line colour (white on the gold MA50 or the bright dark-mode green was 2.3:1) */
+function vtInk(c) { const m = String(c).match(/^#([0-9a-f]{6})$/i) || null, r = m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : (String(c).match(/[\d.]+/g) || []).slice(0, 3).map(Number); if (r.length < 3) return '#fff'; const L = r.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2] > 0.179 ? '#111' : '#fff'; }
 function drawPrice(t, c, tf) {
   killCharts(); const wrap = $('#pcw'), host = $('#ch1'); if (!wrap || !host) return; host.innerHTML = '';
   const faint = (c, al) => { const m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return c; const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${al})`; };
@@ -348,7 +350,7 @@ function drawPrice(t, c, tf) {
       out.push(...a); });
     const lv = []; LVQ.forEach(([sr, vals]) => { const el = sr.getPane() && sr.getPane().getHTMLElement(); if (!el) return; const pr = el.getBoundingClientRect();
       vals.forEach((v) => { const y = sr.priceToCoordinate(v); if (y != null && y > 6 && y < pr.height - 6 && !out.some((t) => Math.abs(t.top - (pr.top - wr.top + y)) < 14)) lv.push(`<span class="lv num" style="top:${(pr.top - wr.top + y).toFixed(1)}px;width:${sw}px">${v}</span>`); }); });
-    vtBox.innerHTML = lv.join('') + out.map((t) => `<span class="num${t.wide ? ' wide' : ''}" style="top:${t.top.toFixed(1)}px;${t.wide ? `min-width:${sw}px` : `width:${sw}px`};background:${t.col}">${esc(t.txt)}</span>`).join(''); };
+    vtBox.innerHTML = lv.join('') + out.map((t) => `<span class="num${t.wide ? ' wide' : ''}" style="top:${t.top.toFixed(1)}px;${t.wide ? `min-width:${sw}px` : `width:${sw}px`};background:${t.col};color:${vtInk(t.col)}">${esc(t.txt)}</span>`).join(''); };
   const vtSoon = () => requestAnimationFrame(vtDraw); vtRef = vtSoon;
   host.addEventListener('pointermove', vtSoon); host.addEventListener('wheel', vtSoon, { passive: true }); host.addEventListener('dblclick', vtSoon); // dragging or resetting the right axis moves the tags with it
   const lastClosed = () => { const n = k.length; return n > 1 && k[n - 1].t + TFMS[tf] > Date.now() ? n - 2 : n - 1; };

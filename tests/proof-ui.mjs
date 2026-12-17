@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium } from '../node_modules/playwright-core/index.mjs';
 const B = process.env.U || 'http://localhost:8787/', SHOT = process.env.SHOT || '/workspace/v54_preview'; fs.mkdirSync(SHOT, { recursive: true });
-const sw = fs.readFileSync('sw.js', 'utf8').match(/cw-shell-v(\d+)/)[1], EXP = Number(process.env.EXPECT_ASSETV || 103);
+const sw = fs.readFileSync('sw.js', 'utf8').match(/cw-shell-v(\d+)/)[1], EXP = Number(process.env.EXPECT_ASSETV || 104);
 assert.equal(Number(sw), EXP, 'sw.js cache name matches EXPECT_ASSETV');
 // ---- fixtures ----
 const st = (n, nEff, med, base) => ({ n, nEff, med, p25: med - 2, p75: med + 2, pos: 55, ci: [med - 1.5, med + 1.0], ciPos: [45, 62] });
@@ -86,7 +86,7 @@ for (const [vp, nm] of VPS) for (const lang of ['en', 'th']) for (const theme of
   if (vp.width < 600) ok(r.cells > 0 && r.off === 0 && r.inner === 0, `${tag} F2: every +7d / held-out cell on screen, no sideways table scroll (${r.cells} cells, ${r.off} off-screen, ${r.inner} scrolling)`);
   ok(r.dir, `${tag} F4: pattern rows keep the ↕ direction marker (the note under the table is gone in v68)`);
   ok(r.nav, `${tag} Track record in the menu`);
-  ok((lang === 'en' ? /\+0\.8%\s*n=25/ : /\+0\.8%\s*n=25/).test(r.t) && (lang === 'en' ? /not enough samples \(n=12\)/ : /ตัวอย่างไม่พอ \(n=12\)/).test(r.t), `${tag} ledger cells gated on nEff`);
+  ok((lang === 'en' ? /\+0\.8%\s*n=25/ : /\+0\.8%\s*n=25/).test(r.t) && /–\s*n=12/.test(r.t) && (lang === 'en' ? /fewer than \d+ independent cases/ : /มีไม่ถึง \d+ กรณี/).test(r.t), `${tag} ledger cells gated on nEff`);
   ok((lang === 'en' ? /short history/ : /ประวัติสั้น/).test(r.t) && r.held === (lang === 'en' ? 'Held-out 30%' : 'ช่วงทดสอบ 30%'), `${tag} backtest table: short history + held-out column (${r.held})`); // phones show labels per card, not in a header
   ok(r.ov <= 0, `${tag} record no sideways scroll (${r.ov})`);
   if (nm !== 'phone360') await p.screenshot({ path: `${SHOT}/v54-${tag}-record.png`, fullPage: true });

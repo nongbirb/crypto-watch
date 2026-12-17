@@ -187,7 +187,7 @@ function roExplain() { // what is compared and how to read it, in one strip abov
   const d = RO.d, p = d.params[RO.tf], win = RO.tf === 'd' ? XL(`${p.n} days`, `${p.n} วัน`) : XL(`${p.n} weeks`, `${p.n} สัปดาห์`), aw = d.alpha ? d.alpha.win : 60;
   const what = RO.lens === 'ALPHA' ? XL(`<b>Alpha</b>: each day's return minus what BTC explains (beta × BTC's move, beta from the last ${aw} days) · left-right = alpha above or below its normal over ${win} · up-down = gaining or fading`, `<b>Alpha</b>: ผลตอบแทนที่ไม่ได้มาจาก BTC (ตัดส่วนที่ขยับตาม BTC ด้วย beta ${aw} วันออก) · แกนนอน = alpha สูงหรือต่ำกว่าปกติ ${win} · แกนตั้ง = กำลังเร่งขึ้นหรือแผ่วลง`)
     : XL(`<b>Compared</b>: coin price ÷ BTC price · left-right = stronger or weaker than BTC vs its own normal over ${win} · up-down = gaining or fading`, `<b>เทียบอะไร</b>: ราคาเหรียญ ÷ ราคา BTC · แกนนอน = แข็งหรืออ่อนกว่า BTC เทียบกับปกติ ${win}ของตัวเอง · แกนตั้ง = แรงกำลังเร่งขึ้นหรือแผ่วลง`);
-  const step = (k, t) => `<span class="ro-step"><i style="background:${RQ[k][2]}"></i><b style="color:${RQ[k][2]}">${esc(roQ(k))}</b> ${esc(t)}</span>`;
+  const step = (k, t) => `<span class="ro-step"><i style="background:${RQ[k][2]}"></i><b style="color:var(--ink-${{ L: 'g', W: 'y', G: 'r', I: 'b' }[k]})">${esc(roQ(k))}</b> ${esc(t)}</span>`;
   return `<div class="ro-exp"><p>${what}</p><div class="ro-flow">${step('I', XL('weak, speeding up', 'ยังอ่อน แต่เริ่มเร่ง'))}<span class="ro-arr">→</span>${step('L', XL('strong, speeding up', 'แข็งและเร่ง'))}<span class="ro-arr">→</span>${step('W', XL('strong, slowing', 'ยังแข็ง แต่แรงลด'))}<span class="ro-arr">→</span>${step('G', XL('weak, slowing', 'อ่อนและแย่ลง'))}<span class="ro-zb2">${roZoomBtns()}</span></div></div>`;
 }
 /* ---------- page ---------- */

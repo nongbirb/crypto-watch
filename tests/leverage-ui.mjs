@@ -117,7 +117,7 @@ for (const w of [1920, 1440, 1280, 1024, 768, 390, 360]) for (const lang of ['en
   await p.waitForFunction(() => typeof LX !== 'undefined' && LX.G, null, { timeout: 60000 });
   const hx = await p.evaluate(() => { const c = document.querySelector('#lvX [data-lxcv]').getBoundingClientRect(), m = document.querySelector('.lvmap-main').getBoundingClientRect(); return { h: c.height, w: c.width, mw: m.width, ow: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
   ok(Math.abs(hx.w - hx.mw) < 1 && hx.h === (w < 600 ? 340 : 440) && hx.ow <= 0, `${tag}: v96 heatmap drawn full width (${hx.w.toFixed(0)} x ${hx.h})`);
-  await p.click('#lvTab-est'); r = await lvState(p); // the layout checks below measure the Estimated map
+  await p.click('#lvTab-est'); await p.waitForTimeout(300); r = await lvState(p); // v104: let the brief press animation finish before measuring sizes // the layout checks below measure the Estimated map
   ok(r.bul === 0 && !r.howOpen && r.how === (lang === 'th' ? 'วิธีคำนวณและข้อจำกัด' : "How it's calculated and limits"), `${tag}: ${r.bul} bullets, collapsed "${r.how}"`);
   ok(r.chart.h >= 420 && r.chart.h <= 480 && Math.abs(r.chart.w - r.lvH.w) < 1 && Math.abs(r.lvH.w - r.main.w) < 1, `${tag}: chart ${r.chart.h}px tall, full width of its column`);
   ok(r.maxW === '1400px' && r.keys, `${tag}: max-width 1400px, key levels shown`);
@@ -139,7 +139,7 @@ for (const w of [1920, 1440, 1280, 1024, 768, 390, 360]) for (const lang of ['en
   await p.keyboard.press('Home'); r = await lvState(p); ok(r.tabs[0].sel === 'true' && r.tabs[0].focus, `${tag}: Home`);
   await p.keyboard.press('ArrowLeft'); r = await lvState(p); ok(r.tabs[2].sel === 'true' && r.pans[2].shown, `${tag}: ArrowLeft wraps to On-chain`);
   ok(await p.evaluate(() => S.lvTab === 'real'), `${tag}: choice kept for the session`);
-  await p.click('#lvTab-est'); r = await lvState(p); ok(r.tabs[1].sel === 'true' && r.pans[1].shown, `${tag}: click selects`);
+  await p.click('#lvTab-est'); await p.waitForTimeout(300); r = await lvState(p); // v104: let the brief press animation finish before measuring sizes ok(r.tabs[1].sel === 'true' && r.pans[1].shown, `${tag}: click selects`);
   ok(!errs.length, 'no page errors ' + errs.join(';')); if (SHOT) { await p.locator('.lvmap').screenshot({ path: `${SHOT}/v60-lvmap-${w}-${lang}.png` }); await p.locator('.dgrid').screenshot({ path: `${SHOT}/v60-token-${w}-${lang}.png` }); } await c.close(); }
 await b.close();
 console.log(`PASS leverage-ui: ${n} checks (two readings, own-history ranks, not enough history, excluded venues named, heatmap OI decline, phones EN/TH, L1 ladder lead, M4 coverage label, v60 liquidation-map tabs: ARIA, keyboard, layout)`);

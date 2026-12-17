@@ -38,7 +38,7 @@ th: {
   totalCap: 'มูลค่าตลาดคริปโต', btcDom: 'BTC Dominance', fng: 'Fear & Greed', yesterday: 'เมื่อวาน', weekAgo: 'สัปดาห์ก่อน',
   brief: 'สรุปประจำวัน', analysisAt: 'บทวิเคราะห์', token: 'เหรียญ', price: 'ราคา', d24: '24 ชม.', d7: '7 วัน', d30: '30 วัน', rsi: 'RSI', trend: 'เทรนด์', setup: 'มุมมองเทคนิค', entryZone: 'โซนเข้า', risk: 'ความเสี่ยง', mcap: 'มาร์เก็ตแคป', vol24: 'วอลุ่ม 24 ชม.',
   Long: 'เซ็ตอัปขาขึ้น', Wait: 'ยังไม่ชัด', Avoid: 'ขาลง', Uptrend: 'ขาขึ้น', Downtrend: 'ขาลง', Mixed: 'ยังไม่ชัด',
-  Medium: 'กลาง', High: 'สูง', 'Very high': 'สูงมาก', Bullish: 'Bullish', Bearish: 'Bearish', Neutral: 'กลาง ๆ',
+  Medium: 'กลาง', High: 'สูง', 'Very high': 'สูงมาก', Bullish: 'มองขึ้น', Bearish: 'มองลง', Neutral: 'กลาง ๆ',
   riskSuffix: '', feedFail: 'โหลดราคาไม่ขึ้น', retry: 'ลองใหม่', unavail: 'ยังไม่มีข้อมูล',
   tabs: { chart: 'ราคาและอินดิเคเตอร์', plan: 'แผนเทรด', mom: 'RSI · MACD', vol: 'วอลุ่ม', bb: 'Bollinger' },
   dailyCandles: 'แท่งเทียนรายวัน', ma20: 'MA20 ระยะสั้น', ma50: 'MA50 ระยะกลาง', ma200: 'MA200 ระยะยาว',

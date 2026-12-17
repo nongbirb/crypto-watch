@@ -36,7 +36,7 @@ const overflow = (p) => p.evaluate(() => { const W = document.documentElement.cl
   const r = await p.evaluate(() => { const col = (i) => [...document.querySelectorAll('.smpcols .smpc')[i].querySelectorAll('.smpos')];
     const v = (e) => e.querySelector('.smpos-v').textContent; return { L: col(0).map((e) => [e.classList.contains('l'), v(e), !!e.querySelector('.smbadge'), e.textContent]), S: col(1).map((e) => [e.classList.contains('s'), v(e), !!e.querySelector('.smbadge'), e.textContent]),
       sum: document.querySelector('.smls').textContent, shown: [...document.querySelectorAll('.smpcols .smpc')].map((e) => e.querySelectorAll(':scope > .smpl > .smpos').length), assetv: ASSETV }; });
-  ok(r.assetv === Number(process.env.EXPECT_ASSETV || 103), 'ASSETV ' + r.assetv);
+  ok(r.assetv === Number(process.env.EXPECT_ASSETV || 104), 'ASSETV ' + r.assetv);
   ok(r.L.length === x.topL.length && r.S.length === x.topS.length, `top ${x.topL.length} longs + top ${x.topS.length} shorts stored and shown separately`);
   ok(r.L.every((e) => e[0]) && r.S.every((e) => e[0]), 'long column only longs, short column only shorts');
   ok(r.shown.every((k) => k <= 5), '5 visible per side, rest behind Show more');
@@ -136,7 +136,7 @@ for (const [w, h] of [[360, 780], [390, 844]]) for (const lang of ['en', 'th']) 
     ok(r.order.every((x, i) => x >= 0 && (!i || x > r.order[i - 1])), 'order: headline, flows, underwater, levels, biggest positions, tape ' + r.order);
     ok(!r.posOpen && !r.tapeOpen, 'biggest positions and live tape collapsed by default');
     ok(r.desc.includes('fixed panel of 300 wallets') && /selected .*\d:\d\d/.test(r.desc) && r.desc.includes('Monday 00:00 UTC'), 'rule + selection date stated');
-    ok(r.hl.includes(`net ${K(-42e6)} BTC (31 adds to shorts, 9 long cuts or closes)`) && /Fixed panel, since .*\d:\d\d/.test(r.hl), 'headline sentence from flows, labelled since the selection: ' + r.hl.slice(0, 140));
+    ok(r.hl.includes(`BTC net ${K(-42e6)} (31 adds to shorts, 9 long cuts or closes)`) && /Fixed panel, since .*\d:\d\d/.test(r.hl), 'headline sentence from flows, labelled since the selection: ' + r.hl.slice(0, 140));
     ok(r.hl.indexOf('BTC') < r.hl.indexOf('ETH'), 'largest |net| first');
     const want = (s) => WF.flows.h24.coins[s] ? K(WF.flows.h24.coins[s].net) : '–';
     ok(r.rows.length === 9 && r.rows.every(([s, cells]) => cells[1] === want(s)), 'flow table: one row per token, 24h net = flows.h24');
