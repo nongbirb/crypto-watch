@@ -27,11 +27,13 @@ function moNav(fn) {
   if (!MO_ON) return fn();
   const prev = MO.last, cur = typeof S !== 'undefined' ? S.route + (S.route === 'onchain' ? '/' + (S.sub || '') : '') : '';
   MO.last = cur; MO.navT = moNow(); moOpen('nav', 3200); moBar.start();
-  const whole = () => { const f = document.querySelector('#main>*'); if (f) f.animate([{ opacity: 0, transform: 'translate3d(0,8px,0)' }, { opacity: 1, transform: 'none' }], { duration: 440, easing: EASE }); };
-  if (!document.startViewTransition || prev == null || prev === cur) { fn(); if (prev !== cur) whole(); return; }
-  const h = document.documentElement; h.classList.add('mo-nav');
-  try { const vt = document.startViewTransition(fn); vt.finished.finally(() => h.classList.remove('mo-nav')); }
-  catch (e) { h.classList.remove('mo-nav'); fn(); whole(); }
+  /* v113: no View Transition snapshot (it covered the header and bottom menu on phones, and showed a blank sheet before the text).
+     The new page is drawn at once and only the content area fades up; the header, sidebar and bottom menu never move. */
+  fn();
+  if (prev == null || prev === cur) return;
+  const m = document.getElementById('main'); if (!m) return;
+  if (MO.navA) try { MO.navA.cancel(); } catch (e) { /* done */ }
+  MO.navA = m.animate([{ opacity: 0.4, transform: 'translate3d(0,4px,0)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 function moOpen(mode, ms) { MO.mode = mode; MO.win = moNow() + ms; }
 
@@ -54,8 +56,9 @@ function moRun(added) {
   top.forEach((b) => { const r = b.getBoundingClientRect(); if (!r.width && !r.height) return; if (inView(r)) vis.push([b, r]); else if (r.top >= innerHeight) below.push(b); });
   vis.sort((x, y) => (x[1].top - y[1].top) || (x[1].left - y[1].left));
   if (MO.mode === 'nav') {
-    const first = moNow() - (MO.navT || 0) < 250; // the page's first render rides on the whole-page fade
-    vis.forEach(([b], i) => { MO.done.add(b); if (!first) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: Math.min(i, 6) * 30, easing: 'ease-out', fill: 'backwards' }); moInner(b, first ? 120 : 0); });
+    // v113: after a page change, content that arrives with its data fades in together, quickly, with no stagger and no count-up
+    const first = moNow() - (MO.navT || 0) < 250; // the page's first render rides on the content fade
+    vis.forEach(([b]) => { MO.done.add(b); if (!first) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); });
   } else vis.slice(0, 20).forEach(([b], i) => moIn(b, Math.min(i, 8) * 30));
   below.slice(0, 60).forEach(moWatch);
 }
