@@ -27,7 +27,9 @@ for(const [name,viewport,lang] of [['desktop',{width:1440,height:1000},'en'],['p
  // then a fresh edition must show no notice, and (below) an old one must show it
  assert.equal(await p.locator('.n-overdue').count(),await p.evaluate(()=>nIsOverdue(NX.d.editions[0].generated_at))?1:0);
  await p.evaluate(()=>{NX.d.editions[0].generated_at=new Date().toISOString();pNarrative(true);});assert.equal(await p.locator('.n-overdue').count(),0);assert.ok((await p.locator('.nmeta').innerText()).length>10);
- const mentions=await p.locator('.nment').allTextContents();console.log(name,'mention deltas',mentions);assert.ok(mentions.length>0&&mentions.every(t=>/[+−-]/.test(t)));
+ // v114: mentions came from X and are optional; when an edition has them, every row shows a delta, when it has none the card is gone
+ const hasM=await p.evaluate(()=>!!(NX.d.editions[0].mentions?.items||[]).length);
+ const mentions=await p.locator('.nment').allTextContents();console.log(name,'mention deltas',mentions);assert.ok(hasM?mentions.length>0&&mentions.every(t=>/[+−-]/.test(t)):mentions.length===0);
  await p.evaluate(()=>{NX.d.editions[0].generated_at='2026-11-05T20:10:47+09:00';pNarrative(true);});assert.equal(await p.locator('.n-overdue').count(),1);
  assert.match(await p.locator('.n-overdue').innerText(),lang==='th'?/ฉบับใหม่ยังไม่มา/:/overdue/);
  await p.screenshot({path:`${D}/p1-${name}-overdue-test.png`,fullPage:false});

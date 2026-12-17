@@ -1,4 +1,4 @@
-/* KMS Capital: news, X sentiment, portfolio, screener, reports. Loaded after app.js (shares its globals). */
+/* KMS Capital: news, sentiment (X sentiment when an X read is present), portfolio, screener, reports. Loaded after app.js (shares its globals). */
 Object.assign(ICONS, {
   portfolio: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 4v8l5.7 5.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
   screener: '<path d="M4 5h16l-6 7.5V19l-4-2v-4.5L4 5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
@@ -9,7 +9,7 @@ Object.assign(I18N.en, {
   portfolio: 'Portfolio', screener: 'Screener', reports: 'Reports', more: 'More',
   justNow: 'just now', mAgo: (n) => `${n}m ago`, hAgo: (n) => `${n}h ago`, dAgo: (n) => `${n}d ago`, showMore: (n) => `Show ${n} more`, showLess: 'Show less',
   xSplit: 'Bullish / neutral / bearish', xVol: 'Mentions (7d)', xDaily:'Daily mentions, last 7 days',xVsPrev: 'vs prior week', xPoints: 'Key talking points', xTop: 'Top posts', xAcct: 'Notable accounts', xNone: 'No X read yet. The daily update fills this in.',
-  bull3: 'Bullish', neu3: 'Neutral', bear3: 'Bearish',
+  bull3: 'Bullish', neu3: 'Neutral', bear3: 'Bearish', sentMood: 'Sentiment', sentFrom: 'Read each morning from the news, funding, long/short and open interest.',
   pfValue: 'Value', pfCost: 'Cost basis', pfPnl: 'Unrealized P&L', pf24: '24h', pfAdd: 'Add holding', pfEdit: 'Edit holding', pfQty: 'Quantity', pfAvg: 'Avg buy price (USD)', pfAlloc: 'Allocation', pfHist: 'Value history', pfEmpty: 'No holdings yet. Add what you hold to track value and P&L. Nothing leaves this device.',
   pfSaved: 'Saved only on this device (localStorage). No wallet connection. Export a backup now and then.', pfFromJ: 'Add open Journal spot buys', pfFromJn: (n) => n ? `Added ${n} from Journal` : 'No open spot buys to add', pfSearch: 'Search coin (name or symbol)', pfHistNote: 'One snapshot per day, saved when you open this page.', pfTrades: 'Linked trades',
   scUni: (n, d) => `${n} coins · top 200 by market cap + watchlist · price live · RSI & volume as of ${d}`, scPreset: 'Presets', scAll: 'All', scOversold: 'Oversold near support', scMomo: 'Momentum breakout', scFund: 'Funding reset', scFilters: 'Filters', scRsi: 'RSI', scSup: '% above support', scMa: '% from 50D MA', scCh24: '24h %', scCh7: '7d %', scVs: 'Vol× (24h ÷ 20d avg)', scFundL: 'Funding %/8h', scMc: 'Mkt cap $B', scMin: 'min', scMax: 'max', scReset: 'Clear', scNone: 'No coins match. Loosen a filter.', scAdd: '+ Watch', scAdded: 'Watching', scResults: (n) => `${n} results`,
@@ -23,7 +23,7 @@ Object.assign(I18N.th, {
   portfolio: 'พอร์ต', screener: 'สแกนเหรียญ', reports: 'รายงาน', more: 'เพิ่มเติม',
   justNow: 'เมื่อสักครู่', mAgo: (n) => `${n} นาทีที่แล้ว`, hAgo: (n) => `${n} ชม.ที่แล้ว`, dAgo: (n) => `${n} วันที่แล้ว`, showMore: (n) => `ดูเพิ่มอีก ${n}`, showLess: 'ย่อ',
   xSplit: 'บวก / กลาง / ลบ', xVol: 'จำนวนการพูดถึง (7 วัน)', xDaily: 'การพูดถึงรายวัน 7 วันล่าสุด', xVsPrev: 'เทียบสัปดาห์ก่อน', xPoints: 'ประเด็นที่คนพูดถึง', xTop: 'โพสต์เด่น', xAcct: 'มุมมองจากบัญชีดัง', xNone: 'ยังไม่มีข้อมูลจาก X อัปเดตรายวันจะเติมให้',
-  bull3: 'บวก', neu3: 'กลาง', bear3: 'ลบ',
+  bull3: 'บวก', neu3: 'กลาง', bear3: 'ลบ', sentMood: 'อารมณ์ตลาด', sentFrom: 'สรุปทุกเช้าจากข่าว funding long/short และ OI',
   pfValue: 'มูลค่า', pfCost: 'ต้นทุน', pfPnl: 'กำไร/ขาดทุนที่ยังไม่ขาย', pf24: '24 ชม.', pfAdd: 'เพิ่มเหรียญ', pfEdit: 'แก้ไขเหรียญ', pfQty: 'จำนวน', pfAvg: 'ราคาซื้อเฉลี่ย (USD)', pfAlloc: 'สัดส่วนพอร์ต', pfHist: 'มูลค่าย้อนหลัง', pfEmpty: 'ยังไม่มีเหรียญ ใส่สิ่งที่ถืออยู่เพื่อดูมูลค่าและกำไรขาดทุน ข้อมูลไม่ออกจากเครื่องนี้',
   pfSaved: 'บันทึกไว้ในเครื่องนี้เท่านั้น (localStorage) ไม่ต้องเชื่อมกระเป๋า ควร Export สำรองไว้เป็นระยะ', pfFromJ: 'ดึงรายการซื้อ Spot ที่เปิดอยู่จากบันทึกเทรด', pfFromJn: (n) => n ? `เพิ่มจากบันทึกเทรด ${n} รายการ` : 'ไม่มีรายการซื้อ Spot ที่เปิดอยู่', pfSearch: 'ค้นหาเหรียญ (ชื่อหรือตัวย่อ)', pfHistNote: 'เก็บวันละหนึ่งจุด ตอนที่คุณเปิดหน้านี้', pfTrades: 'เทรดที่เชื่อมไว้',
   scUni: (n, d) => `${n} เหรียญ · ท็อป 200 ตามมาร์เก็ตแคป + รายการที่ติดตาม · ราคาสด · RSI และวอลุ่ม ณ ${d}`, scPreset: 'ชุดตัวกรองสำเร็จรูป', scAll: 'ทั้งหมด', scOversold: 'ขายมากเกิน ใกล้แนวรับ', scMomo: 'โมเมนตัมเบรกขึ้น', scFund: 'Funding รีเซ็ต', scFilters: 'ตัวกรอง', scRsi: 'RSI', scSup: '% เหนือแนวรับ', scMa: '% ห่างจาก MA50', scCh24: '24 ชม. %', scCh7: '7 วัน %', scVs: 'Vol× (24 ชม. ÷ เฉลี่ย 20 วัน)', scFundL: 'Funding %/8 ชม.', scMc: 'มาร์เก็ตแคป $B', scMin: 'ต่ำสุด', scMax: 'สูงสุด', scReset: 'ล้าง', scNone: 'ไม่มีเหรียญที่ตรง ลองผ่อนตัวกรองลง', scAdd: '+ ติดตาม', scAdded: 'ติดตามแล้ว', scResults: (n) => `${n} เหรียญ`,
@@ -52,8 +52,11 @@ function newsHTML(t, j) {
 /* ---------- X SENTIMENT ---------- */
 function xHTML(t, j) {
   const x = j.x; const pill = j.sentiment ? `<span class="vd ${j.sentiment === 'Bullish' ? 'Long' : j.sentiment === 'Bearish' ? 'Avoid' : 'Wait'}">${esc(T(j.sentiment))}</span>` : '';
+  // v114: without an X read (tokens[SYM].x) the section is the daily sentiment from news and derivatives data, not "Mood on X".
+  // The X layout below stays for when an X source is back (docs/grok-x-mode.md).
+  if (!x) { const note = L(j, 'sentiment_note'); if (!note && !pill) return '';
+    return `<div class="sec"><div class="sec-h"><h2>${esc(T('sentMood'))}</h2>${pill}</div>${note ? `<p class="p">${esc(note)}</p>` : ''}<p class="sub">${esc(T('sentFrom'))}</p></div>`; }
   const head = `<div class="sec-h"><h2>${esc(T('xMood'))}</h2>${pill}</div>`;
-  if (!x) return `<div class="sec">${head}<p class="p">${esc(L(j, 'sentiment_note') || T('xNone'))}</p></div>`;
   const sp = x.split || {}; const b = +sp.bull || 0, n = +sp.neu || 0, r = +sp.bear || 0, tot = b + n + r || 1;
   const m = x.mentions || {}; const dv = m.prev ? (m.now / m.prev - 1) * 100 : null;
   const arr = (k) => (LANG === 'th' && x.th && Array.isArray(x.th[k]) && x.th[k].length ? x.th[k] : x[k]) || [];

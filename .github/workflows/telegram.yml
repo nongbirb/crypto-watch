@@ -1,0 +1,24 @@
+name: telegram channels
+# v114: public previews of a few crypto news channels (t.me/s, no key) for the AI routines (docs/antigravity.md).
+on:
+  schedule: [{ cron: '11,41 * * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: telegram, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: python3 scripts/build_telegram.py
+      - name: Validate
+        run: python3 scripts/validate.py telegram
+      - name: Commit
+        run: |
+          git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/telegram.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: telegram (Actions)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1

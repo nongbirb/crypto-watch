@@ -1,80 +1,102 @@
-# X Narrative: how each edition is generated
+# News editions: how each one is generated
 
-The **X Narrative** menu (`#/narrative`) reads `narrative.json`. An agent adds a new edition twice a day:
+The **News** menu (`#/narrative`) reads `narrative.json`. A scheduled agent adds a new edition twice a day (docs/antigravity.md):
 
 | Slot | JST | Label (EN / TH) | Window covered |
 |---|---|---|---|
 | `am` | 08:00 | Overnight / US session · ฉบับเช้า: ช่วงตลาดสหรัฐฯ | previous 20:00 → 08:00 |
 | `pm` | 20:00 | Asia & Europe day · ฉบับค่ำ: ช่วงเอเชีย & ยุโรป | 08:00 → 20:00 |
 
-Keep the newest **14 editions**, newest first, and drop the oldest when you add one.
+Keep the newest **14 editions**, newest first, and drop the oldest when you add one. Never change an edition that is already published.
 
-## 1. Gather (free tools only)
-1. Read the `x-api-mcp-guide` skill first. X reads are free, so never mention credits.
-2. `x.search_news` (built-in `x` namespace): run a query for crypto (`bitcoin OR ethereum OR Binance OR ETF OR stablecoin OR Solana OR Hyperliquid`, `max_age_hours` 14) and a second for US macro (Fed, CPI, jobs, earnings, elections, oil, gold).
-3. `x.search_posts_all`, `-is:retweet`, `start_time` set to the window start:
-   - posts `from:` the **T1** and **T2** lists in `sources_tiers.json` (OR-joined, split into batches of about 30 handles)
-   - topical searches for each candidate narrative
-   - always request `expansions=author_id` and `user.fields=created_at,public_metrics,username`
-4. `x.get_posts_counts_recent` (granularity `day` or `hour`) for each ticker and theme, used for the mention deltas. `$` is stripped by the API, so tickers match as words. Label the counts approximate.
-5. Cross-check every market number (prices, ETF flows, Fed, data dates) with `WebSearch` on primary or T2 outlets (company IR, CNBC, AP, Reuters, CoinDesk, The Block, Farside).
-   - If an X claim conflicts with these outlets, use the outlet's figure.
-   - If you can't verify a claim, drop it or mark it `"confirmed": false`.
+Since v114 the routine runs **without X**. The X steps it used before are archived in `docs/grok-x-mode.md`.
+
+## 0. Start
+```bash
+git fetch origin main && git checkout -B ai/update origin/main     # always start from the latest main
+node scripts/ai_context.mjs --slot am        # or pm. Writes ai_context.json (never commit it)
+```
+`ai_context.json` holds the window, Fear & Greed, price moves over the window for the most traded Hyperliquid perps (with the `chg` text
+ready to paste), the Telegram posts and RSS news inside the window, the next 8 days of the calendar, and the previous edition's stories
+and story ids. **Every number you write comes from this file or from a page you opened. Never from memory.**
+
+## 1. Gather (free, no keys)
+1. **Read `ai_context.json` first.** It is the base of the edition.
+2. **Telegram** (`ai_context.telegram`, from `data/telegram.json`, refreshed every 30 min):
+   - **T1** official: `binance_announcements`, `hyperliquid_announcements`.
+   - **T2** news desks: `the_block_crypto`, `cointelegraph`, `wublockchainenglish`.
+   - **T3** fast signal: `BWEnews` (Korean/Chinese exchange listings, its own coin matching "could be wrong"), `WatcherGuru` (much is not crypto).
+     A T3 post is a lead, never a source on its own: use it only when a T1/T2 post or an article confirms the same fact, and cite both.
+   - Cite a post by its `u` (`https://t.me/<channel>/<id>`) and copy its `at` into the source. Never write a t.me link that is not in the file.
+3. **RSS news** (`ai_context.news`, from `news.json`, refreshed every 3 h) and Google News RSS for anything else, for example
+   `https://news.google.com/rss/search?q=bitcoin+when:1d&hl=en-US&gl=US&ceid=US:en`, a second query for US macro (Fed, CPI, jobs, earnings, oil, gold).
+   Open each article you use and cite **the publisher's URL**, never the news.google.com link.
+4. **Primary sources** for any market number not in `ai_context.json`: Fed, BLS, BEA, US Treasury, SEC, company IR, exchange announcement pages,
+   Farside or SoSoValue for ETF flows, project blogs and docs.
+   - If two sources disagree, use the primary source's figure.
+   - If you cannot verify a claim, drop it, or keep it in `concerns` with `"confirmed": false`.
+5. **Prices and moves:** take them from `ai_context.moves` (Hyperliquid). `winners` / `losers` come from `moves.winners` / `moves.losers`
+   (coins with at least $20M of 24 h volume): paste the row's `text` as `chg`. Leave a list empty rather than use a move you did not measure.
 
 ## 2. Source rules
-- **T1:** official project, founder, foundation, exchange, government or regulator accounts, explorers, and primary press releases.
+- **T1:** official project, founder, foundation, exchange, government or regulator channels and pages, explorers, primary press releases.
 - **T2:** research firms, data providers, on-chain analysts and major news outlets.
-- **T3:** community accounts. Use one only when a T1 or T2 source backs the same claim, and cite both.
-- **Exclude:** accounts younger than about 6 months (check `created_at`), bought-follower patterns (large following but almost no engagement), engagement farming (giveaways, "like & RT", recycled "BREAKING" lists), bots, AI content farms, impersonators, and anything on `blocklist`. Add newly found offenders to the blocklist with a reason.
-- Every item must have at least one `src` entry `{n, u, tier}`. Link the exact post (`https://x.com/<handle>/status/<id>`) or article.
-- Write neutral, factual language. No price calls or financial advice.
+- **T3:** fast signal or community channels. Only together with a T1 or T2 source for the same claim.
+- Every item has at least one `src` entry `{n, u, tier}`, plus `at` (ISO) when you know when the source was published: always for Telegram posts.
+  Link the exact post or article.
+- Write neutral, factual language. No price calls, no predictions, no financial advice.
+- Do not describe "the mood on X" or count mentions: there is no X data. Describe what the sources and the numbers show.
 
 ## 3. Schema (`schema: 1`)
 ```jsonc
 { "updated": "ISO+09:00", "schema": 1, "editions": [ {
   "id": "2026-11-03-am", "date": "2026-11-03", "slot": "am|pm|special",
-  "label": {"en": "...", "th": "..."}, "generated_at": "ISO+09:00", "window": {"from": "...", "to": "..."},
+  "label": {"en": "...", "th": "..."}, "generated_at": "ISO+09:00", "window": {"from": "...", "to": "..."},   // window from ai_context.window
   "top": {"en": [3 lines], "th": [3 lines], "src": [Src]},
-  "highlights": [{"en": "...", "th": "...", "link": "#/narrative"}],   // optional (v59): 1-3 short, factual lines for the bell panel; link is optional (#/route or https URL). Omit it and the bell shows the first 1-3 "top" lines instead.
-  // NOTE: the site shows the LIVE Fear & Greed (alternative.me) on the latest edition. Do NOT put F&G numbers in sentiment.note; describe X mood only. score/prev are kept as fallback/archive.
-  "sentiment": {"score": 0-100, "prev": 0-100, "label": {en,th}, "note": {en,th}, "src": [Src]},
-  "narratives": [{"title": {en,th}, "body": {en,th}, "dir": "rising|fading", "momentum": -100..100, "src": [Src],
-                  "story": "btc-capitulation", "syms": ["BTC", "ETH"]}],   // story, syms: optional (v92), see "Tracking" below
+  "highlights": [{"en": "...", "th": "...", "link": "#/narrative"}],   // optional: 1-3 short, factual lines for the bell panel
+  "narratives": [{"title": {en,th}, "body": {en,th}, "dir": "rising|fading", "momentum": null, "src": [Src],
+                  "story": "btc-capitulation", "syms": ["BTC", "ETH"]}],
   "macro":     [{"title": {en,th}, "body": {en,th}, "src": [Src], "story": "...", "syms": [...]}],
-  "mentions":  {"note": {en,th}, "items": [{"sym": "BTC", "n": 51744, "prev": 64313}]},
-  "catalysts": [{"date": "YYYY-MM-DD", "title": {en,th}, "src": [Src]}],
-  "winners":   [{"sym": "HYPE", "chg": "+16% 7d", "why": {en,th}, "src": [Src]}],
+  "catalysts": [{"date": "YYYY-MM-DD", "at": "ISO (optional)", "title": {en,th}, "src": [Src]}],
+  "winners":   [{"sym": "HYPE", "chg": "+2.3% 08:00 → 20:00 JST (Hyperliquid)", "why": {en,th}, "src": [Src]}],
   "losers":    [ ...same shape as winners ],
   "concerns":  [{"title": {en,th}, "body": {en,th}, "src": [Src], "confirmed": true|false, "story": "...", "syms": [...]}],
-  "posts":     [{"h": "handle", "tier": "T1|T2", "u": "url", "at": "ISO", "likes": 0, "t": "short quote"}]
+  "posts":     [{"h": "the_block_crypto", "n": "The Block", "tier": "T1|T2", "u": "https://t.me/...", "at": "ISO", "views": 0, "t": "short quote"}]   // optional
 } ] }
-// Src = {"n": "display name", "u": "url", "tier": "T1|T2|T3"}
+// Src = {"n": "display name", "u": "url", "tier": "T1|T2|T3", "at": "ISO (optional; required for Telegram posts)"}
+// Not written any more (they came from X; the page hides them when absent): "sentiment", "mentions". See docs/grok-x-mode.md.
 ```
-- **Diff:** the UI compares narrative titles (EN) and momentum with the next-older edition, so keep a narrative's `title.en` the same across editions while the story continues.
-- **Tracking (v92, optional fields; older editions without them still work):**
-  - `story`: a short, stable kebab-case id for the story, e.g. `"btc-capitulation"`, `"wlfi-usd1-depeg"`. **Reuse the same id in every edition while the story continues, even if you rename the title.** Read the previous edition's ids first. Use a new id only for a new story. The News page links items with the same id into one thread ("followed in 12 editions · since Nov 15"). Without an id it falls back to the same title, then a near-identical one.
-  - `syms`: the coins the story is actually about, as Hyperliquid tickers, e.g. `["BTC"]`, `["ETH", "STRK"]`; at most 3, most important first. Leave it out (or `[]`) for a story about no particular coin, e.g. a Fed or stocks item. Do not list a coin that is only mentioned in passing. Without `syms` the page guesses from tickers and names in the text.
-  - The page shows, per coin, the move from the story's **first X source post** to now (an X status link carries its time), so link the exact post that first reported it.
-- **Mentions:** by default the delta uses the previous edition's `n` for the same `sym`, and falls back to `prev`. For an explicit pair of equal windows, set `mentions.comparison: "explicit"`, provide `window` and `previous_window`, and use `prev` from the matched comparison window. Never compare unequal windows. Raw keyword counts can include bots and unrelated word matches; disclose that.
-- **Thai (every `th` field): first read `docs/thai_style.md`.** Write the EN, then write the TH natively from the same facts, as a Thai trader would post it (Siam Blockchain / Thai crypto X tone). Do not mirror English sentence order; no `;` or `—`; short sentences; keep long/short/funding/OI/ATH/TVL/perp/spot/tickers in English. Then run `python3 scripts/validate.py thai`, rewrite any WARN item, and read the 3 spot-check lines it prints before committing.
+- **At least 2 narratives.** `momentum` is `null`: there is no measured score without X. `dir` (rising/fading) stays editorial, with evidence in `body`.
+- **Posts (optional):** up to 5 notable T1/T2 Telegram posts from the window, copied from `ai_context.telegram` (`h` = channel, `n` = channel name,
+  `views` and `at` as in the file, `t` = a short quote or paraphrase in English).
+- **Sentiment:** the page shows the live Fear & Greed on the newest edition, so leave `sentiment` out.
+- **Diff:** the page compares narrative titles (EN) with the previous edition, so keep a narrative's `title.en` while the story continues.
+- **Tracking:**
+  - `story`: a short, stable kebab-case id. **Reuse the id from `ai_context.previous_edition.stories` while the story continues, even if you rename the title.**
+    A new id only for a new story. The News page links items with the same id into one thread.
+  - `syms`: the coins the story is about, as Hyperliquid tickers, at most 3, most important first. Leave it out for a story about no coin.
+  - The page shows, per coin, the move from the story's **first timed source** to now. A source is timed by its `at`, so copy `at` from Telegram posts
+    and write the article's publication time when you know it.
+- **Thai (every `th` field): first read `docs/thai_style.md`.** Write the EN, then write the TH natively from the same facts, as a Thai trader would post it
+  (Siam Blockchain tone). Do not mirror English sentence order; no `;` or `—`; short sentences; keep long/short/funding/OI/ATH/TVL/perp/spot/tickers in English.
+  Then run `python3 scripts/validate.py thai`, rewrite any WARN item, and read the 3 spot-check lines it prints.
 
-## 4. Validate → commit → push → live verify
+## 4. Check → push to ai/update → the gate publishes
 ```bash
-python3 -c "import json;d=json.load(open('narrative.json'));e=d['editions'];assert len(e)<=14;[ (x['top']['th'],x['narratives']) for x in e];print('ok',len(e))"
-node tests/scratch/test_narr.mjs                    # headless: phone + desktop, EN/TH, light/dark, no console errors
-git add narrative.json sources_tiers.json && git commit -m "Narrative: <date> <slot> edition" && git push
-# wait ~1 min for GitHub Pages, then:
-curl -s https://nongbirb.github.io/crypto-watch/narrative.json | python3 -c "import json,sys;print(json.load(sys.stdin)['editions'][0]['id'])"
+node scripts/check_ai.mjs --base origin/main --links   # must end "OK check_ai". Fix every FAIL line, read every WARN line
+python3 scripts/validate.py thai
+git add narrative.json && git commit -m "News: <date> <slot> edition" && git push -f origin ai/update
 ```
-`narrative.json` is network-first in the service worker, so installed PWAs pick up new editions on next open.
+- **Never push to `main`.** The `ai gate` workflow (`.github/workflows/ai-gate.yml`) takes `narrative.json` from `ai/update`, runs the same checks plus
+  page tests in English and Thai on desktop and phone, and only then publishes it to main and starts the news archive.
+- After about 5 minutes, check that it went live:
+  `curl -s https://nongbirb.github.io/crypto-watch/narrative.json | python3 -c "import json,sys;print(json.load(sys.stdin)['editions'][0]['id'])"`.
+  If it did not, open `https://api.github.com/repos/nongbirb/crypto-watch/actions/runs?branch=ai/update&per_page=1` and say in your summary
+  that the gate failed. Never push the same edition to main yourself.
 
-After the push, the **news archive** Action (`.github/workflows/narrative-archive.yml`) copies the new edition, in compact form, into `data/narrative-archive.json`, which keeps 180 days. Nothing to do by hand. The News page uses it to follow a story further back than the 14 editions here (`docs/news-tracking.md`).
-
-## Recovery and freshness (v46)
-- Keep the existing 08:00/20:00 JST routine; never add a duplicate schedule to cover a failed run.
-- If a slot was missed, publish one `special` catch-up edition with its real `generated_at` and coverage window, not a backdated AM/PM edition. State that it is delayed.
-- The UI marks an edition overdue 45 minutes after the most recent scheduled slot if it predates that slot's 15-minute early-start allowance. This is a publication guard, not a repair to an unknown runtime failure. Latest data refreshes while the Narrative tab is visible.
-- `momentum` may be `null` when no defensible measured score exists. The UI omits that numeric score and its delta; never invent a number. Rising/fading can remain explicitly editorial, with evidence and a note.
-- `catalysts[].at` optionally carries an ISO timestamp and is displayed in the viewer's device timezone; `date` remains the fallback for date-only events.
-- Empty winners are allowed when no positive relative-price claim was verified. Dated returns are not labeled current prices.
-- Test `node tests/narrative-freshness.mjs`, `node tests/p1-ui.mjs` and `node tests/news-track.mjs`, in addition to the existing four language/theme/viewport checks.
+## Recovery and freshness
+- One run per slot. Never add a duplicate schedule to cover a failed run.
+- If a slot was missed, publish one `special` catch-up edition with its real `generated_at` and coverage window, not a backdated AM/PM edition. Say that it is delayed.
+- The page marks an edition overdue 45 minutes after the scheduled slot if it was generated more than 15 minutes before that slot.
+- `catalysts[].at` optionally carries an ISO time and is shown in the viewer's timezone; `date` is the fallback.
+- Empty winners or losers are allowed when no move was measured. Dated returns are not labeled current prices.

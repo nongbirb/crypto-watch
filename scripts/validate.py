@@ -452,6 +452,20 @@ if k in ('hlliq', 'ltliq'):  # v65 Hyperliquid (scripts/build_hl_liq.py) / v101 
         binned = sum(v for _, v in (x.get('L') or []) + (x.get('S') or [])) + sum(x['noLiq'][s] + x['outside'][s] for s in ('long', 'short'))
         if abs(binned - x['long'] - x['short']) > 2 + 1e-6 * (x['long'] + x['short']) + len(x.get('L') or []) + len(x.get('S') or []): die(f'{K_} {c}: bins + noLiq + outside != long + short')
     print('OK', K_, d['updated'], 'accounts', a['read'], 'of', a['asked'], 'coins', len(C), f"BTC cov {C['BTC'].get('cov')}%", f'{os.path.getsize(P_) / 1024:.0f} KB'); sys.exit(0)
+if k == 'telegram':  # v114 Telegram channel previews (scripts/build_telegram.py): fresh, real t.me links, at least half the channels read
+    import os, re
+    d = json.load(open('data/telegram.json', encoding='utf-8')); fresh(d, 2)
+    ch = {c['h']: c for c in d['channels']}; ok = [h for h, c in ch.items() if c['ok']]
+    if len(ok) * 2 < len(ch): die(f'only {len(ok)} of {len(ch)} channels read')
+    seen = set()
+    for p in d['posts']:
+        if p['ch'] not in ch or p['tier'] != ch[p['ch']]['tier']: die(f"post from unknown channel {p['ch']}")
+        if p['u'] != f"https://t.me/{p['ch']}/{p['id']}" or (p['ch'], p['id']) in seen: die(f"bad or duplicate post link {p['u']}")
+        if not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', p['at']) or p['at'] > d['updated']: die(f"bad time {p['at']} on {p['u']}")
+        if not all(isinstance(u, str) and u.startswith(('http://', 'https://')) for u in p['links']): die(f"bad link on {p['u']}")
+        seen.add((p['ch'], p['id']))
+    if os.path.getsize('data/telegram.json') > 600_000: die('telegram.json over 600 KB')
+    print('OK telegram', d['updated'], f"{len(ok)}/{len(ch)} channels", len(d['posts']), 'posts'); sys.exit(0)
 d = json.load(open({'screener': 'screener.json', 'news': 'news.json', 'onchain': 'onchain.json', 'flows': 'flows.json', 'smart': 'smart_money.json'}[k]))
 fresh(d, float(sys.argv[2]) if len(sys.argv) > 2 else 3)
 if k == 'screener':
