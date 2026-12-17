@@ -490,77 +490,117 @@
    "weekly": false
   },
   "dollar": {
-   "status": "unavailable",
-   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: The operation was aborted due to timeout",
+   "status": "waiting",
+   "before": {
+    "d": "2026-12-11",
+    "v": 125.1602
+   },
+   "latest": "2026-12-11",
    "src": "Federal Reserve H.10 via FRED",
    "url": "https://fred.stlouisfed.org/series/DTWEXBGS",
-   "fetched_at": "2026-12-17T13:55:06.732Z"
+   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS&cosd=2026-11-26",
+   "fetched_at": "2026-12-17T17:47:24.584Z",
+   "weekly": false
   },
   "usdjpy": {
-   "status": "waiting",
+   "status": "ok",
+   "chg": -0.509,
    "before": {
     "d": "2026-12-16",
     "v": 162.0142
    },
-   "latest": "2026-12-16",
+   "after": {
+    "d": "2026-12-17",
+    "v": 161.1894
+   },
    "src": "ECB euro reference rates (JPY per USD cross)",
    "url": "https://data.ecb.europa.eu/data/datasets/EXR",
    "data_url": "https://data-api.ecb.europa.eu/service/data/EXR/D.JPY+USD.EUR.SP00.A?startPeriod=2026-11-26&format=csvdata",
-   "fetched_at": "2026-12-17T13:55:06.732Z",
+   "fetched_at": "2026-12-17T17:47:24.584Z",
    "weekly": false
   },
   "spx": {
-   "status": "unavailable",
-   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: The operation was aborted due to timeout",
+   "status": "waiting",
+   "before": {
+    "d": "2026-12-16",
+    "v": 6974.08
+   },
+   "latest": "2026-12-16",
    "src": "S&P Dow Jones Indices via FRED",
    "url": "https://fred.stlouisfed.org/series/SP500",
-   "fetched_at": "2026-12-17T13:55:06.732Z"
+   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500&cosd=2026-11-26",
+   "fetched_at": "2026-12-17T17:47:24.584Z",
+   "weekly": false
   },
   "ndq": {
-   "status": "unavailable",
-   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: The operation was aborted due to timeout",
+   "status": "waiting",
+   "before": {
+    "d": "2026-12-16",
+    "v": 23448.5
+   },
+   "latest": "2026-12-16",
    "src": "Nasdaq via FRED",
    "url": "https://fred.stlouisfed.org/series/NASDAQCOM",
-   "fetched_at": "2026-12-17T13:55:06.732Z"
+   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM&cosd=2026-11-26",
+   "fetched_at": "2026-12-17T17:47:24.584Z",
+   "weekly": false
   },
   "vix": {
-   "status": "unavailable",
-   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: The operation was aborted due to timeout",
+   "status": "waiting",
+   "before": {
+    "d": "2026-12-16",
+    "v": 23.77
+   },
+   "latest": "2026-12-16",
    "src": "Cboe via FRED",
    "url": "https://fred.stlouisfed.org/series/VIXCLS",
-   "fetched_at": "2026-12-17T13:55:06.732Z"
+   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS&cosd=2026-11-26",
+   "fetched_at": "2026-12-17T17:47:24.584Z",
+   "weekly": false
   },
   "oil": {
-   "status": "unavailable",
-   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: The operation was aborted due to timeout",
+   "status": "waiting",
+   "before": {
+    "d": "2026-12-15",
+    "v": 77.73
+   },
+   "latest": "2026-12-15",
    "src": "US EIA via FRED",
    "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
-   "fetched_at": "2026-12-17T13:55:06.732Z"
+   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO&cosd=2026-11-26",
+   "fetched_at": "2026-12-17T17:47:24.584Z",
+   "weekly": false
   },
   "gold": {
    "status": "unavailable",
    "reason": "No free official daily gold price with reuse terms (LBMA series left FRED)."
   },
   "fedbs": {
-   "status": "unavailable",
-   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: The operation was aborted due to timeout",
+   "status": "waiting",
+   "before": {
+    "d": "2026-12-09",
+    "v": 6743107
+   },
+   "latest": "2026-12-09",
    "src": "Federal Reserve H.4.1 via FRED (weekly, Wednesday level)",
    "url": "https://fred.stlouisfed.org/series/WALCL",
-   "fetched_at": "2026-12-17T13:55:06.732Z"
+   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WALCL&cosd=2026-11-26",
+   "fetched_at": "2026-12-17T17:47:24.584Z",
+   "weekly": true
   },
   "stables": {
    "status": "waiting",
    "before": {
     "d": "2026-12-17",
-    "v": 279797413044.14
+    "v": 279819267780.1
    },
    "latest": "2026-12-17",
    "src": "DefiLlama stablecoins (USD-pegged)",
    "url": "https://defillama.com/stablecoins",
    "data_url": "https://stablecoins.llama.fi/stablecoincharts/all",
-   "fetched_at": "2026-12-17T14:55:41.047Z",
+   "fetched_at": "2026-12-17T17:47:24.584Z",
    "weekly": false
   }
  },
- "scored_at": "2026-12-17T14:55:41.047Z"
+ "scored_at": "2026-12-17T17:47:24.584Z"
 }
