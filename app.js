@@ -174,10 +174,10 @@ function tick(pair, price, ch24, ex, qv) {
   const prev = t.price; t.price = price; t.ch24live = ch24; if (qv > 0) t.qv = qv; t.liveAt = Date.now(); S.lastOk = Date.now();
   if (t.d1) { const l = t.d1[t.d1.length - 1]; if (!(l.t + 864e5 <= Date.now())) { l.c = price; l.h = Math.max(l.h, price); l.l = Math.min(l.l, price); } } // ticks never rewrite a closed daily candle (the verdict reads closed candles)
   document.querySelectorAll(`[data-px="${t.symbol}"]`).forEach((el) => {
-    el.textContent = px(price);
+    if (typeof moNum === 'function') moNum(el, px(price)); else el.textContent = px(price); // v106: digits roll to the new price when motion is on
     if (prev && price !== prev) { el.classList.remove('flash-up', 'flash-dn'); void el.offsetWidth; el.classList.add(price > prev ? 'flash-up' : 'flash-dn'); }
   });
-  document.querySelectorAll(`[data-ch="${t.symbol}"]`).forEach((el) => { el.textContent = pct(ch24); el.className = el.className.replace(/\b(up|dn|mut)\b/g, '') + ' ' + cls(ch24); });
+  document.querySelectorAll(`[data-ch="${t.symbol}"]`).forEach((el) => { if (typeof moNum === 'function') moNum(el, pct(ch24)); else el.textContent = pct(ch24); el.className = el.className.replace(/\b(up|dn|mut)\b/g, '') + ' ' + cls(ch24); });
   onTick(t);
   if (S.sel === t.symbol && S.live && S.live.onTick) S.live.onTick(price);
   else if (S.sel === t.symbol && S.live && S.live.candle && t.d1) { const l = t.d1[t.d1.length - 1]; try { S.live.candle.update({ time: ts(l.t), open: l.o, high: l.h, low: l.l, close: l.c }); } catch (e) {} }
@@ -274,7 +274,7 @@ function deepLink(m) {
   if (S.route === 'screener' && m[2] && typeof PRESETS !== 'undefined' && PRESETS[m[2]] && S.sc) { S.sc.preset = m[2]; scSave(); }
 }
 /* Lazy-loaded modules (Flows map, Wallets): fetched on first use only. */
-const ASSETV = 105, LAZY = {};
+const ASSETV = 106, LAZY = {};
 const loadJS = (name) => LAZY[name] || (LAZY[name] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = `min/${name}.js?v=${ASSETV}`; s.onload = ok; s.onerror = () => { delete LAZY[name]; no(new Error(name + '.js failed to load')); }; document.body.appendChild(s); }));
 const pBreadthL = () => loadJS('health-core').then(() => loadJS('health')).then(() => { if (S.route === 'breadth') pBreadth(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 const pBigPictureL = (soft) => loadJS('bigpicture').then(() => { if (S.route === 'bigpicture') pBigPicture(soft); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; }); // v83 Big Picture page
