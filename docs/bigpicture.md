@@ -20,6 +20,20 @@ The realized price is derived as price ÷ MVRV.
 
 The short-term-holder cost basis was left out: the only free source found (BGeometrics) is 7 days late, and its terms for public display are unclear.
 
+## v102: government fallback when FRED is unreachable
+
+FRED's website is often unreachable from GitHub's runners (Big Picture went stale Dec 14-17, 2026). The builder still tries FRED first, then, per series, reads the agency FRED copies from. The page says which source was used.
+
+| FRED series | Fallback (same series) | Check against FRED, Dec 17 2026 |
+|---|---|---|
+| `WALCL` | Fed H.4.1 data download, `RESPPMA_N.WW` ($ millions) | 156/156 weeks of net liquidity within $0.1B |
+| `WTREGEN` | Fed H.4.1, `RESPPLLDT_XAW_N.WW` (week average, as FRED; not the Wednesday level) | (in the net liquidity check) |
+| `RRPONTSYD` | NY Fed reverse repo operations API, `totalAmtAccepted` summed per day, $ billions | (in the net liquidity check) |
+| `DTWEXBGS` | Fed H.10 data download, `JRXWTFB_N.B` | 742/742 days equal |
+| `DFII10` | US Treasury daily real yield curve CSV, `10 YR` | 236/236 days equal |
+
+The output adds `via` (`fred` or `gov` per series) and `fredErrors`. Tests: `tests/bigpicture-gov.mjs` (offline).
+
 ## The lights
 
 Each light is one rule on one series. It is decided with data up to that day only (`tests/bigpicture.mjs` checks this).
