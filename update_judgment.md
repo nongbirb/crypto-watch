@@ -101,7 +101,11 @@ never viewers' local lists. It records actual source/pair, quote currency and ma
 - Validate using `node tests/weekly.mjs`. Commit only the newly generated report and `reports/index.json`, then push to `ai/update` as in step 4.
 
 ## Calendar unlocks & airdrops (weekly, plus when news breaks)
-Sources (free): cryptolunar.com/token-unlocks-<month>-<year>/ (DefiLlama-derived table), defillama.com/calendar, cryptensive.com/dashboards/token-unlocks/, airdrops.io/calendar/,
-airdroptracker.io, project docs. DefiLlama's /emissions API is paid (402) — do not use.
+Sources (free): cryptolunar.com/token-unlocks-<month>-<year>/ (DefiLlama-derived table), defillama.com/calendar, cryptensive.com/dashboards/token-unlocks/,
+project docs. DefiLlama's /emissions API is paid (402) — do not use.
+Airdrops: calendar_auto.json no longer has an airdrop list (airdrops.io blocks automated access, so it was dropped in v116; it only adds Binance
+listings and HODLer Airdrops). Add claim, snapshot, deadline and TGE dates for well-known projects yourself, each from the project's own blog, docs or
+announcement page, or an exchange announcement (Binance, OKX, Bybit, Coinbase). Do not cite airdrops.io or other aggregators that block bots: the gate
+cannot open them. Check calendar_auto.json first so a Binance listing is not added twice.
 Add `type:'unlock'` events with value_usd, supply_pct (% of circulating), vs_vol (value ÷ 24h volume from screener.json `vol`), impact (high if ≥5% supply or ≥$40M),
 JST date/time, th_title/th_note, url. Airdrops: `type:'airdrop'`, kind snapshot|claim|deadline|tge, url. Keep only well-known projects; skip testnet "est. allocation" spam.

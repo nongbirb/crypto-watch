@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build calendar_auto.json from free keyless official/primary sources.
-Sources: airdrops.io/calendar (airdrops), DefiLlama emissions datasets (token unlocks),
+Sources: Binance announcements (new listings, HODLer Airdrops), DefiLlama emissions datasets (token unlocks),
 federalreserve.gov (FOMC), bls.gov (CPI / jobs / PPI). Manual events stay in calendar.json.
 Each source is independent: if one fails, its last good events are kept from the previous file for up to KEEP_FAILED days.
 Dates are never guessed: only dates printed by the source are used. Output times are JST."""
@@ -29,34 +29,66 @@ def in_window(ds):
     d = datetime.strptime(ds, '%Y-%m-%d').date()
     return -KEEP_PAST <= (d - TODAY).days <= AHEAD
 
-# ---------- airdrops.io ----------
-AKIND = {'claim': 'claim', 'snapshot': 'snapshot', 'deadline': 'deadline', 'tge': 'tge', 'ends': 'ends', 'starts': 'starts', 'launch': 'tge', 'listing': 'tge'}
-TH_KIND = {'claim': 'เปิดเคลม', 'snapshot': 'สแนปช็อต', 'deadline': 'เดดไลน์', 'tge': 'TGE', 'ends': 'สิ้นสุด', 'starts': 'เริ่ม'}
-def airdrops():
-    s = ''
-    for fn in (lambda: get('https://airdrops.io/calendar/'),
-               lambda: __import__('subprocess').run(['curl', '-sL', '--compressed', '-m', '30', '-A', UA, '-H', 'Accept: text/html', 'https://airdrops.io/calendar/'], capture_output=True, text=True).stdout):
-        try: s = fn()
-        except Exception as e: print('airdrops try failed:', str(e)[:60]); continue
-        if 'next 60 days' in s: break
-    i = s.find('next 60 days')
-    if i < 0: raise RuntimeError('section not found')
-    seg = s[i:s.find('</ul>', i)]
-    out = []
-    for li in re.findall(r'<li[^>]*>(.*?)</li>', seg, re.S):
-        m = re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})"', li)
-        a = re.search(r'<a href="(https://airdrops\.io/[^"]+)">([^<]+)</a>\s*,\s*([^.<]+)\.', li)
-        if not m or not a: continue
-        txt = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', li))).strip()
-        note = txt.split(a.group(3).strip() + '.', 1)[-1].strip()
-        name, what = html.unescape(a.group(2)).strip(), a.group(3).strip()
-        kw = what.lower().split()[0] if what else ''
-        wl = what.lower()
-        kind = 'ends' if ('end' in wl or 'wind-down' in wl or 'close' in wl) else ('deadline' if 'deadline' in wl else AKIND.get(kw) or ('tge' if 'launch' in wl else None))
-        out.append({'date': m.group(1), 'type': 'airdrop', 'tokens': [], 'impact': 'high' if kind in ('claim', 'tge', 'snapshot') else 'medium' if kind == 'deadline' else 'low',
-                    'title': f'{name}: {what}', 'th_title': f'{name}: {TH_KIND.get(kind, what)}', 'note': note[:220], 'th_note': '',
-                    **({'kind': kind} if kind else {}), 'url': a.group(1), 'src': 'airdrops.io'})
-    if not out: raise RuntimeError('no rows parsed')
+# ---------- Binance announcements (new spot listings + HODLer Airdrops) ----------
+# v116: airdrops.io now answers every automated request with a Cloudflare challenge and its RSS carries only blog posts,
+# so it was dropped (we do not get around a site's bot block). Binance's own announcement API is public and keyless, and
+# each article prints the exact trading start in UTC. Other airdrop dates (claims, snapshots) come from the daily routine,
+# which adds them to calendar.json from official project or exchange posts (update_judgment.md).
+BN_LIST = 'https://www.binance.com/bapi/composite/v1/public/cms/article/list/query?type=1&catalogId={c}&pageNo={p}&pageSize=20'
+BN_ART = 'https://www.binance.com/bapi/composite/v1/public/cms/article/detail/query?articleCode={code}'
+BN_PAGE = 'https://www.binance.com/en/support/announcement/detail/{code}'
+BN_TITLE = (  # (pattern, kind): only real new-token events; "Will Add X on Earn/Margin", stock tokens and promos are skipped
+    (re.compile(r'^Introducing (.+?) \(([A-Z0-9]{2,15})\) on Binance HODLer Airdrops', re.I), 'hodler'),
+    (re.compile(r'^Binance Will List (.+?) \(([A-Z0-9]{2,15})\)', re.I), 'list'),
+)
+
+def bn_text(node, out):
+    """The article body is a JSON tree of {node, tag, child, text}; collect its text in reading order."""
+    if isinstance(node, dict):
+        if node.get('node') == 'text' and node.get('text'): out.append(node['text'])
+        for c in node.get('child') or []: bn_text(c, out)
+    elif isinstance(node, list):
+        for c in node: bn_text(c, out)
+    return out
+
+def binance(tokens):
+    syms = {(t.get('symbol') or t.get('sym') or '').upper() for t in tokens}
+    arts = []
+    for c, pages in ((48, (1, 2)), (128, (1,))):
+        for p in pages:
+            d = json.loads(get(BN_LIST.format(c=c, p=p)))
+            arts += d['data']['catalogs'][0]['articles']
+    out, seen = [], set()
+    for a in arts:
+        if a['code'] in seen or (NOW.timestamp() * 1000 - a['releaseDate']) > 45 * 86400e3: continue
+        seen.add(a['code'])
+        hit = next(((m, k) for rx, k in BN_TITLE for m in [rx.search(a['title'])] if m), None)
+        if not hit: continue
+        (m, kind) = hit; name, sym = m.group(1).strip(), m.group(2).upper()
+        body = json.loads(get(BN_ART.format(code=a['code'])))['data'].get('body') or ''
+        txt = re.sub(r'\s+', ' ', ' '.join(bn_text(json.loads(body), [])) if body.startswith(('{', '[')) else html.unescape(re.sub(r'<[^>]+>', ' ', body)))
+        # the trading start is the first "YYYY-MM-DD HH:MM (UTC)" after the words that announce trading; a HODLer
+        # airdrop that prints no trading time falls back to the time the tokens reach users' accounts
+        tm = re.search(r'(?:open trading|list\b[^.]{0,120}?\bat)[^.]{0,200}?(\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2}) \(UTC\)', txt, re.I)
+        dist = not tm and kind == 'hodler' and re.search(r'distributed[^.]{0,120}?\bby (\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2}) \(UTC\)', txt, re.I)
+        tm = tm or dist
+        if not tm: print('binance: no trading time in', a['title'][:70]); continue
+        t = datetime.strptime(f'{tm.group(1)} {tm.group(2)}:{tm.group(3)}', '%Y-%m-%d %H:%M').replace(tzinfo=timezone.utc).astimezone(JST)
+        ds, hm = t.strftime('%Y-%m-%d'), t.strftime('%H:%M')
+        if not in_window(ds): continue
+        utc = f'{tm.group(1)} {tm.group(2)}:{tm.group(3)} UTC'
+        ours = sym in syms
+        if kind == 'hodler':
+            ev = {'type': 'airdrop', 'kind': 'claim' if dist else 'tge',
+                  'title': f'{name} ({sym}): Binance HODLer Airdrop' + ('' if dist else ', spot trading opens'),
+                  'th_title': f'{name} ({sym}): แอร์ดรอป Binance HODLer' + ('' if dist else ' และเปิดเทรด spot'),
+                  'note': f'Binance airdrops {sym} to BNB holders in Simple Earn; ' + (f'tokens reach Spot accounts by {utc}.' if dist else f'spot trading opens at {utc}.'),
+                  'th_note': f'Binance แจก {sym} ให้คนถือ BNB ใน Simple Earn ' + (f'เหรียญเข้าบัญชี Spot ภายใน {utc}' if dist else f'และเปิดเทรด spot เวลา {utc}')}
+        else:
+            ev = {'type': 'listing', 'title': f'Binance lists {name} ({sym})', 'th_title': f'Binance ลิสต์ {name} ({sym})',
+                  'note': f'Spot trading opens at {utc}, per the Binance announcement.', 'th_note': f'เปิดเทรด spot เวลา {utc} ตามประกาศของ Binance'}
+        out.append({'date': ds, 'time': hm, 'tokens': [sym] if ours else [], 'impact': 'high' if ours or kind == 'hodler' else 'medium',
+                    **ev, 'url': BN_PAGE.format(code=a['code']), 'src': 'Binance'})
     return out
 
 # ---------- DefiLlama unlocks ----------
@@ -176,7 +208,7 @@ def main():
     try: prev = json.load(open(OUT))
     except Exception: pass
     pev = prev.get('events', []); status = {}; events = []
-    for name, fn in (('airdrops.io', airdrops), ('DefiLlama', lambda: unlocks(tokens)), ('Federal Reserve', fomc), ('BLS', bls)):
+    for name, fn in (('Binance', lambda: binance(tokens)), ('DefiLlama', lambda: unlocks(tokens)), ('Federal Reserve', fomc), ('BLS', bls)):
         try:
             ev = fn(); status[name] = {'ok': True, 'n': len(ev), 'at': NOW.strftime('%Y-%m-%dT%H:%M:%SZ')}
         except Exception as e:

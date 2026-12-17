@@ -24,9 +24,10 @@ for (const [nm, o] of [['desk', { viewport: { width: 1280, height: 820 } }], ['p
   await p.waitForTimeout(150); ok(await p.evaluate(() => document.querySelectorAll('.mo-snap').length === 1), `${nm}: timeframe change holds the old chart while the new one loads`);
   await p.waitForTimeout(3000);
   ok(await p.evaluate(() => !document.querySelector('.mo-snap') && !MO.fade), `${nm}: the old chart has faded away`);
-  // v106: live prices roll digit by digit and keep their text
-  const od = await p.evaluate(() => { const el = document.querySelector('.dh [data-px]'); moNum(el, el.textContent); moNum(el, '$12,345.6'); return [el.textContent, el.querySelectorAll('.od-d').length]; });
-  ok(od[0] === '$12,345.6' && od[1] === 6, `${nm}: price odometer (${od})`);
+  // v116: only the changed digits move (slide + fade, direction follows the change) and the text stays readable
+  const od = await p.evaluate(() => { const el = document.querySelector('.dh [data-px]'); moNum(el, '$12,345.0'); moNum(el, '$12,349.6'); const up = [el.textContent, el.querySelectorAll('.od-d').length, !!el.querySelector('.od-dn')];
+    moNum(el, '$12,301.6'); return [...up, el.querySelectorAll('.od-d').length, !!el.querySelector('.od-dn')]; });
+  ok(od[0] === '$12,345.0$12,349.6'.slice(9) && od[1] === 2 && !od[2] && od[3] === 2 && od[4], `${nm}: live number changes (${od})`);
   await p.evaluate(() => { location.hash = '#/smart'; }); await p.waitForTimeout(3500);
   for (let i = 0; i < 14; i++) { await p.mouse.wheel(0, 600); await p.waitForTimeout(200); } await p.waitForTimeout(1800);
   ok(await p.evaluate(() => [...document.querySelectorAll('.mo-hid')].filter((e) => { const r = e.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }).length) === 0, `${nm}: scroll reveal leaves nothing hidden on screen`);

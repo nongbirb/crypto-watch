@@ -34,8 +34,8 @@ function ixRender() {
   const body = $('#ocBody'), d = IX.d, A = ixAgg(); IX.A = A;
   if (IX.a && !IX.sel.has(IX.a)) IX.a = IX.b = null; if (IX.b && !IX.sel.has(IX.b)) IX.b = null;
   if (!$('#ixWrap', body)) {
-    body.innerHTML = `<div id="ixWrap"><div class="ixtop"><div class="ixf" id="ixFil"></div><div class="ixhint" id="ixHint"></div></div>
-      <div class="ixgrid"><aside class="ixcard ixstats" id="ixStats"></aside><div class="ixmapw"><div class="ixmap" id="ixMap"><canvas></canvas><div class="ixnodes"></div></div><div class="ixleg" id="ixLeg"></div></div>
+    body.innerHTML = `<div id="ixWrap"><div class="ixtop"><div class="ixf" id="ixFil"></div></div>
+      <div class="ixgrid"><aside class="ixcard ixstats" id="ixStats"></aside><div class="ixmapw"><div class="ixhint" id="ixHint"></div><div class="ixmap" id="ixMap"><canvas></canvas><div class="ixnodes"></div></div><div class="ixleg" id="ixLeg"></div></div>
       <aside class="ixcard ixsel" id="ixSel"></aside></div>
       <div class="sec"><div class="sec-h"><h2>${esc(X('Net flows by chain', 'เงินไหลสุทธิรายเชน'))}</h2><span class="sub" id="ixTsub"></span></div><div class="tbl-wrap" id="ixTbl"></div></div>
       <p class="sub note" id="ixNote"></p></div>`;
@@ -120,20 +120,29 @@ function ixMapData(A) {
   cs.forEach((c, i) => { const ang = -Math.PI / 2 + i / n * Math.PI * 2, m = A.ch[c.id]; P[c.id] = { x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang), ang, r: nr, c, m }; });
   el._P = P; el._c = [cx, cy]; el._R = R; el.style.setProperty('--nr', nr * 2 + 'px');
   box.innerHTML = cs.map((c) => { const p = P[c.id], on = IX.a === c.id || IX.b === c.id, dim = IX.a && !on && !(IX.a && IX.d.flows.some((f) => (f.srcChain === IX.a && f.dstChain === c.id) || (f.dstChain === IX.a && f.srcChain === c.id)));
-    const co = Math.cos(p.ang), si = Math.sin(p.ang), g = nr + (ph ? 5 : 8), side = Math.abs(co) < 0.12 ? (si < 0 ? 't' : 'b') : co < 0 ? 'l' : 'r', sh = p.m.total / tot;
+    const co = Math.cos(p.ang), si = Math.sin(p.ang), g = nr + (ph ? 5 : 8), side = Math.abs(co) < 0.3 ? (si < 0 ? 't' : 'b') : co < 0 ? 'l' : 'r', sh = p.m.total / tot;
     const nm = ph ? ({ hyperliquid: 'HL', hyperevm: 'HyperEVM', robinhood: 'Robinhood' })[c.id] || c.name.replace(/ (Smart Chain|Chain|One|PoS|Mainnet)$/, '') : c.name;
-    return `<button class="ixn ${on ? 'on' : ''} ${dim ? 'dim' : ''}" data-ixn="${c.id}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;--cc:${c.color};--p:${Math.max(0.02, p.m.total / mx).toFixed(3)}" aria-pressed="${on}" title="${esc(c.name)} · ${esc(X('volume', 'วอลุ่ม'))} ${u2(p.m.total)} (${(sh * 100).toFixed(1)}%) · ${esc(X('net', 'สุทธิ'))} ${su2(p.m.net)}"><span class="ixb">${ixIco(c.iconUrl)}</span><span class="ixl s${side}" style="--dx:${(co * g).toFixed(1)}px;--dy:${(si * g).toFixed(1)}px"><b>${esc(nm)}</b><small class="num ${cls(p.m.net)}">${ph ? sk(p.m.net) : su2(p.m.net)}</small></span></button>`; }).join('');
+    return `<button class="ixn ${on ? 'on' : ''} ${dim ? 'dim' : ''}" data-ixn="${c.id}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;--cc:${c.color};--p:${Math.max(0.02, p.m.total / mx).toFixed(3)}" aria-pressed="${on}" title="${esc(c.name)} · ${esc(X('volume', 'วอลุ่ม'))} ${u2(p.m.total)} (${(sh * 100).toFixed(1)}%) · ${esc(X('net', 'สุทธิ'))} ${su2(p.m.net)}"><span class="ixb">${ixIco(c.iconUrl)}</span><span class="ixl ixs-${side}" style="--dx:${(co * g).toFixed(1)}px;--dy:${(si * g).toFixed(1)}px"><b>${esc(nm)}</b><small class="num ${cls(p.m.net)}">${ph ? sk(p.m.net) : su2(p.m.net)}</small></span></button>`; }).join('');
 
   };
+  // v116: a side label sits beside its circle. Near the top or bottom of the ring the radial anchor is close to the
+  // circle's middle, so the label's near edge would cover the circle; push it out until the label box clears the circle.
+  const gap = nr + (ph ? 5 : 8);
+  const push = (l, p) => { const s = l.classList; if (!(s.contains('ixs-l') || s.contains('ixs-r'))) return 0;
+    const co = Math.cos(p.ang), v = Math.max(0, Math.abs(Math.sin(p.ang) * gap) - l.offsetHeight / 2), need = Math.sqrt(Math.max(0, gap * gap - v * v)) + 2;
+    return Math.max(0, need - Math.abs(co) * gap); };
+  const clear = () => $$('.ixn', box).forEach((n) => { const l = $('.ixl', n), p = P[n.dataset.ixn], x = push(l, p);
+    if (x) l.style.setProperty('--dx', (Math.cos(p.ang) * gap + Math.sign(Math.cos(p.ang)) * x).toFixed(1) + 'px'); });
   lay();
   // fit: measure real label sizes and shrink the circle so no label touches the frame
-  { const pad = ph ? 4 : 14, g = nr + (ph ? 5 : 8), H2 = S / 2 - pad; let lim = Infinity;
+  { const pad = ph ? 4 : 14, g = gap, H2 = S / 2 - pad; let lim = Infinity;
     $$('.ixn', box).forEach((n) => { const l = $('.ixl', n), p = P[n.dataset.ixn], co = Math.abs(Math.cos(p.ang)), si = Math.abs(Math.sin(p.ang)), w = l.offsetWidth, h = l.offsetHeight, s = l.classList;
-      const side = s.contains('sl') || s.contains('sr');
-      const hx = side ? w : w / 2, vy = side ? h / 2 : h; // label extent beyond its anchor
+      const side = s.contains('ixs-l') || s.contains('ixs-r');
+      const hx = side ? w + push(l, p) : w / 2, vy = side ? h / 2 : h; // label extent beyond its anchor
       if (co > 0.01) lim = Math.min(lim, (H2 - hx) / co - g); if (si > 0.01) lim = Math.min(lim, (H2 - vy) / si - g);
       lim = Math.min(lim, H2 - nr - 2); });
     if (isFinite(lim) && Math.abs(lim - R) > 1) { R = lim; lay(); } }
+  clear();
   // particles: 1 particle = $100 of 24h volume, emitted at the real per-second rate of each route
   const rate = A.vol / 86400, unit = 100;
   el._links = A.rows.map((f) => ({ s: f.srcChain, t: f.dstChain, v: f.volume, rate: f.volume / 86400 / unit, acc: Math.random() }));
