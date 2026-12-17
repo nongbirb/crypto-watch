@@ -17,14 +17,13 @@ for (const [nm, o] of [['desk', { viewport: { width: 1280, height: 820 } }], ['p
     const pill = await p.evaluate((ph) => { const pl = document.querySelector(ph ? '.mo-tpill' : '.mo-spill'), a = ph ? document.querySelector('#tabBar a[aria-current=page] svg, #tabBar .tb-more.on svg') : [...document.querySelectorAll('#sideNav a[aria-current=page]')].pop(); if (!pl || !a) return null; const r1 = pl.getBoundingClientRect(), r2 = a.getBoundingClientRect(); return Math.abs((r1.left + r1.width / 2) - (r2.left + r2.width / 2)) + Math.abs((r1.top + r1.height / 2) - (r2.top + r2.height / 2)); }, nm === 'phone');
     ok(pill != null && pill < 4, `${nm} ${r}: menu pill centred on the active item (off by ${pill})`);
   }
-  // v106: changing the chart timeframe morphs the candles, then leaves only the real chart
+  // v107: changing the chart timeframe crossfades from the old chart to the new one
   await p.waitForSelector('#pcw[data-pc-bars]', { timeout: 30000 });
   const tf = await p.evaluate(() => { const w = document.querySelector('#pcw'); w.scrollIntoView({ block: 'center' }); return w.dataset.pcTf === '4H' ? '1d' : '4h'; });
   await p.waitForTimeout(400); await p.click(`[data-ptf="${tf}"]`);
-  let ran = false; for (let i = 0; i < 120 && !ran; i++) { ran = await p.evaluate(() => !!(MO.morph && MO.morph.run && document.querySelector('#pcw .mo-morph'))); if (!ran) await p.waitForTimeout(50); }
-  ok(ran, `${nm}: timeframe change morphs the candles`);
-  await p.waitForTimeout(1800);
-  ok(await p.evaluate(() => !document.querySelector('.mo-morph,.mo-snap') && !MO.morph), `${nm}: the morph cleans up after itself`);
+  await p.waitForTimeout(150); ok(await p.evaluate(() => document.querySelectorAll('.mo-snap').length === 1), `${nm}: timeframe change holds the old chart while the new one loads`);
+  await p.waitForTimeout(3000);
+  ok(await p.evaluate(() => !document.querySelector('.mo-snap') && !MO.fade), `${nm}: the old chart has faded away`);
   // v106: live prices roll digit by digit and keep their text
   const od = await p.evaluate(() => { const el = document.querySelector('.dh [data-px]'); moNum(el, el.textContent); moNum(el, '$12,345.6'); return [el.textContent, el.querySelectorAll('.od-d').length]; });
   ok(od[0] === '$12,345.6' && od[1] === 6, `${nm}: price odometer (${od})`);
