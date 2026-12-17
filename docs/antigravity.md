@@ -50,8 +50,10 @@ Repository nongbirb/crypto-watch. Write the morning (am) News edition.
 Follow NARRATIVE.md exactly, from section 0 to section 4:
 - start with: git fetch origin main && git checkout -B ai/update origin/main && node scripts/ai_context.mjs --slot am
 - use only numbers from ai_context.json or pages you opened; cite Telegram posts by their t.me link and copy their "at"
+- open every page you cite and use only what it says, never a search snippet; if a page will not open, find a second source or leave the fact out
+- no price-prediction/forecast articles, no new x.com links, and never say news caused a move unless the source says so (then write "per <source>")
 - write English first, then natural Thai following docs/thai_style.md
-- run node scripts/check_ai.mjs --base origin/main --links until it prints "OK check_ai", and python3 scripts/validate.py thai
+- run git fetch origin main, then node scripts/check_ai.mjs --base origin/main --links until it prints "OK check_ai", and python3 scripts/validate.py thai
 - commit only narrative.json and push with: git push -f origin ai/update  (never push to main)
 - 5 minutes later confirm the live site shows the new edition id; if not, report that the ai gate failed.
 End with a 3-line summary: edition id, top 3 stories, any warning.
@@ -66,9 +68,12 @@ Repository nongbirb/crypto-watch. Do the daily judgment update.
 Follow update_judgment.md exactly, steps 0 to 5:
 - start with: git fetch origin main && git checkout -B ai/update origin/main && node scripts/ai_context.mjs --slot judgment
 - for every coin in tokens.json update judgment.json (English and Thai), sentiment from news, funding, open interest and Fear & Greed only (no X)
+- funding is the 24 h average in ai_context.json: about +0.0013%/hr (11% APR) is Hyperliquid's default and means neutral
+- news per coin: published in the last 48 h, opened and read by you (never a search snippet), no price-prediction/forecast articles, no x.com links
+- never say news drove, boosted or triggered a move unless the cited article says so (then write "per <source>"); state the news and the move as two facts
 - update calendar.json with verified dates for the next 60 days
 - if today is Monday, also build the weekly report (the "Weekly report v1" section)
-- run node scripts/check_ai.mjs --base origin/main --links until it prints "OK check_ai", and python3 scripts/validate.py thai
+- run git fetch origin main, then node scripts/check_ai.mjs --base origin/main --links until it prints "OK check_ai", and python3 scripts/validate.py thai
 - commit only judgment.json, calendar.json (and a new reports/ file on Monday) and push with: git push -f origin ai/update  (never main)
 - 5 minutes later confirm the live judgment.json shows your "updated"; if not, report that the ai gate failed.
 End with a 3-line summary.

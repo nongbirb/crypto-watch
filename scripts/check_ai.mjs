@@ -5,14 +5,17 @@
    node scripts/check_ai.mjs [--base <git ref>] [--links]
      --base   compare with this commit (default HEAD): what is new, and that older editions and locked files did not change
      --now    pretend it is this ISO time (to re-check an old commit)
-     --links  open every new link (news, sources, calendar). A 404/410 or a dead host fails; 401/403/429/5xx only warn (many sites block bots)
+     --links  open every new link (news, sources, calendar). A 404/410 or a dead host fails; 401/403/429/5xx only warn (many sites block bots).
+              It also reads each article's published date: a coin's news older than 7 days fails, older than 72 h warns
+     --allow-x  accept new x.com / twitter.com links (only when an X-reading model writes the files again, docs/grok-x-mode.md)
+     With --base origin/<branch> (the agent's run) it also checks that origin/<branch> is up to date and that only the routines' files changed.
 
    Errors exit 1. Warnings are printed and do not fail. The rules mirror NARRATIVE.md and update_judgment.md. */
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i < 0 ? d : process.argv[i + 1]; };
-const BASE = arg('--base', 'HEAD'), LINKS = process.argv.includes('--links');
+const BASE = arg('--base', 'HEAD'), LINKS = process.argv.includes('--links'), ALLOW_X = process.argv.includes('--allow-x');
 const ERR = [], WARN = [];
 const err = (m) => ERR.push(m), warn = (m) => WARN.push(m);
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -25,17 +28,25 @@ const day = (s) => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && Numbe
 const enTh = (o) => o && str(o.en) && str(o.th);
 const NOW = arg('--now') ? Date.parse(arg('--now')) : Date.now(), H = 36e5; // --now: check an old commit as if it were that time (tests)
 const newUrls = new Map(); // url -> where it is used (only links that were not in the base commit)
+const NAR_NAMES = new Map(); // narrative source url -> its name (for the prediction-piece check)
 
 /* Telegram posts the routines may cite (data/telegram.json, built every 30 min by telegram.yml) */
 const TG = new Map();
 try { for (const p of read('data/telegram.json').posts) TG.set(p.u, p); } catch (e) { warn('data/telegram.json not readable: Telegram links cannot be checked'); }
 const banned = (u) => /^https:\/\/(news\.google\.com|www\.google\.com\/url|t\.co|bit\.ly)\//.test(u || ''); // cite the publisher's page, not a redirect
 const tgLink = (u) => /^https:\/\/t\.me\/[A-Za-z0-9_]+\/\d+$/.test(u || '');
+const xLink = (u) => /^https:\/\/(www\.|mobile\.)?(x|twitter)\.com\//.test(u || ''); // the routines cannot open X, so they cannot check what a post says
+/* price-prediction and price-forecast pieces are opinions about the future, not news (update_judgment.md "Sources") */
+const predictive = (title, u) => /\bprice[\s_-]+(prediction|forecast)s?\b/i.test(title || '') || /price-(prediction|forecast)/i.test(u || '');
 
 /* Wording rules (update_judgment.md "Wording and data rules"): no predictions, advice or pending wording */
 const BANNED = [/\bwill (rise|fall|pump|dump|rally|crash|bounce|break out)\b/i, /\blikely to (rise|fall|bounce|rally|break)/i, /\bgood (entry|buy)\b/i, /\bwait for (a|the) (dip|pullback|breakout)\b/i,
   /\bavoid (this|it|the token)\b/i, /\bstay away\b/i, /\bawaiting (a )?(breakout|confirmation)\b/i, /\bwaiting for confirmation\b/i, /\bbuy the dip\b/i];
 const wording = (s, where) => { for (const r of BANNED) if (r.test(s)) err(`${where}: wording not allowed (${r.source.replace(/\\b/g, '')}): "${s.slice(0, 90)}"`); };
+/* cause and effect: "news X drove the bounce" is a guess unless the cited article says so. Coin pages state facts side by side instead */
+const CAUSAL = /\b(drove|drives|driving|boosted|boosting|fuel(l)?ed|fuel(l)?ing|sparked|triggered|powered|propelled)\b[^.;]{0,60}?(\b(bounce|rally|rebound|surge|jump|gain|rise|sell-?off|slide|drop|decline|move)s?\b|[+−-]\d+(\.\d+)?%)/i;
+const OLD_TEXT = new Set(); // judgment lines already published: only new text is held to the newer rules
+const causal = (s, where) => { if (OLD_TEXT.has(s) || /\b(per|according to) ([A-Z]|[a-z0-9-]+\.[a-z]{2,})/.test(s || '')) return; const m = CAUSAL.exec(s || ''); if (m) err(`${where}: says what caused a price move ("${m[0].slice(0, 70)}"). State the news and the move as separate facts, unless the cited article makes that link (then say so: "per crypto.news")`); };
 const thaiPunct = (s, where) => { if (/[;—]/.test(s)) warn(`${where}: Thai text has ";" or "—" (docs/thai_style.md)`); };
 
 /* ---------- judgment.json ---------- */
@@ -48,6 +59,7 @@ function checkJudgment() {
   if (!str(j.market_note) || !j.th || !str(j.th.market_note)) err('judgment market_note and th.market_note are required');
   else { j.market_note.split('\n').forEach((l, i) => wording(l, `market_note line ${i + 1}`)); thaiPunct(j.th.market_note, 'th.market_note'); }
   const oldUrls = new Set(b ? Object.values(b.tokens || {}).flatMap((t) => (t.news || []).map((n) => n.url)) : []);
+  if (b) for (const t of Object.values(b.tokens || {})) for (const k of ['sentiment_note', 'take', 'verdict_note', 'bull', 'bear', 'watch']) [].concat(t[k] || []).forEach((x) => OLD_TEXT.add(x));
   for (const s of syms) {
     const t = (j.tokens || {})[s], w = `judgment.tokens.${s}`;
     if (!t) { err(`${w} missing (every coin in tokens.json needs an entry)`); continue; }
@@ -59,8 +71,8 @@ function checkJudgment() {
     const th = t.th || {};
     for (const k of ['what', 'sentiment_note', 'take', 'verdict_note']) if (!str(th[k])) err(`${w}.th.${k} missing`); else thaiPunct(th[k], `${w}.th.${k}`);
     for (const k of ['bull', 'bear', 'watch']) if (!strs(th[k])) err(`${w}.th.${k} missing`); else if (th[k].length !== t[k].length) warn(`${w}.th.${k} has ${th[k].length} lines, English has ${t[k].length}`);
-    for (const k of ['sentiment_note', 'take', 'verdict_note']) if (str(t[k])) wording(t[k], `${w}.${k}`);
-    [...(t.bull || []), ...(t.bear || []), ...(t.watch || [])].forEach((l) => str(l) && wording(l, `${w} bull/bear/watch`));
+    for (const k of ['sentiment_note', 'take', 'verdict_note']) if (str(t[k])) { wording(t[k], `${w}.${k}`); causal(t[k], `${w}.${k}`); }
+    [...(t.bull || []), ...(t.bear || []), ...(t.watch || [])].forEach((l) => { if (str(l)) { wording(l, `${w} bull/bear/watch`); causal(l, `${w} bull/bear/watch`); } });
     const news = t.news || [];
     if (news.length < 3 || news.length > 5) err(`${w}.news needs 3-5 items, has ${news.length}`);
     const seen = new Set();
@@ -70,8 +82,11 @@ function checkJudgment() {
       if (!n.th || !str(n.th.title)) err(`${nw}.th.title missing`);
       if (seen.has(n.url)) err(`${nw} repeats a link`); seen.add(n.url);
       if (banned(n.url)) err(`${nw} links a redirect (${n.url.slice(0, 40)}…): open it and cite the publisher's page`);
-      if (tgLink(n.url) && !TG.has(n.url)) err(`${nw} cites ${n.url}, which is not in data/telegram.json (made-up or older than 48 h)`);
-      if (https(n.url) && !oldUrls.has(n.url)) newUrls.set(n.url, nw);
+      if (tgLink(n.url) && !oldUrls.has(n.url) && !TG.has(n.url)) err(`${nw} cites ${n.url}, which is not in data/telegram.json (made-up or older than 48 h)`);
+      if (https(n.url) && !oldUrls.has(n.url)) {
+        newUrls.set(n.url, nw);
+        if (predictive(n.title, n.url)) err(`${nw} is a price-prediction/forecast piece ("${String(n.title).slice(0, 60)}"): cite news or a primary source instead`);
+      }
     });
     if (t.x != null && typeof t.x !== 'object') err(`${w}.x must be an object or absent`);
   }
@@ -94,7 +109,7 @@ function srcList(a, where, { need = 1 } = {}) {
         if (s.at && Math.abs(Date.parse(s.at) - Date.parse(p.at)) > 120e3) err(`${w}.at ${s.at} is not the post time ${p.at}`);
       }
     } else if (s.at != null && !iso(s.at)) err(`${w}.at must be an ISO time`);
-    newUrls.set(s.u, newUrls.get(s.u) || w);
+    newUrls.set(s.u, newUrls.get(s.u) || w); NAR_NAMES.set(s.u, s.n);
   });
   if (a.some((s) => s && s.tier === 'T3') && !a.some((s) => s && (s.tier === 'T1' || s.tier === 'T2'))) err(`${where}: a T3 source needs a T1 or T2 source for the same claim`);
 }
@@ -202,6 +217,40 @@ function checkReports() {
   }
 }
 
+/* ---------- new links: no X posts (the routines cannot open X) and no price-prediction pieces ---------- */
+function checkNewLinks(fromNarrative) {
+  for (const [u, w] of newUrls) {
+    if (!ALLOW_X && xLink(u)) err(`${w}: ${u} is an X post, which the routines cannot open. Cite the same news from the project's site, a T1/T2 Telegram post or an article`);
+    if (fromNarrative.has(u) && predictive(fromNarrative.get(u), u)) err(`${w} is a price-prediction/forecast piece (${u.slice(0, 70)}): cite news or a primary source instead`);
+  }
+}
+
+/* ---------- the agent's own run: fresh base and only the routines' files ---------- */
+const MAY_CHANGE = /^(judgment\.json|narrative\.json|calendar\.json|sources_tiers\.json|reports\/index\.json|reports\/weekly-v1-\d{4}-\d\d-\d\d\.json)$/;
+function checkRun() {
+  const m = /^origin\/(.+)$/.exec(BASE); if (!m) return; // the gate passes --base HEAD after copying only these files
+  try {
+    const here = execFileSync('git', ['rev-parse', BASE], { encoding: 'utf8' }).trim();
+    const there = (execFileSync('git', ['ls-remote', 'origin', `refs/heads/${m[1]}`], { encoding: 'utf8', timeout: 30000 }).split(/\s/)[0] || '').trim();
+    if (there && there !== here) err(`${BASE} is out of date (${here.slice(0, 8)}, GitHub has ${there.slice(0, 8)}): run git fetch origin ${m[1]} && git checkout -B ai/update ${BASE}, then redo the update on the fresh files`);
+  } catch (e) { warn(`could not compare ${BASE} with GitHub (${String(e.message).slice(0, 60)}): run git fetch origin ${m[1]} first`); }
+  try {
+    const files = [...execFileSync('git', ['diff', '--name-only', BASE], { encoding: 'utf8' }).split('\n'),
+      ...execFileSync('git', ['ls-files', '--others', '--exclude-standard'], { encoding: 'utf8' }).split('\n')].filter(Boolean); // committed, edited and new files
+    const other = files.filter((f) => !MAY_CHANGE.test(f));
+    if (other.length) err(`files outside the routines' list changed: ${other.slice(0, 6).join(', ')}${other.length > 6 ? ' …' : ''}. Restore them with git checkout ${BASE} -- <file>`);
+  } catch (e) { warn('could not list changed files: ' + String(e.message).slice(0, 60)); }
+}
+
+/* published time of an article page: meta tags, then JSON-LD */
+function publishedAt(html) {
+  const pats = [/<meta[^>]+(?:property|name|itemprop)=["'](?:article:published_time|og:article:published_time|datePublished|parsely-pub-date|pubdate|publish-date)["'][^>]*content=["']([^"']+)["']/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name|itemprop)=["'](?:article:published_time|datePublished|parsely-pub-date)["']/i,
+    /"datePublished"\s*:\s*"([^"]+)"/i];
+  for (const p of pats) { const m = p.exec(html); if (m && Number.isFinite(Date.parse(m[1]))) return Date.parse(m[1]); }
+  return null;
+}
+
 /* ---------- links ---------- */
 async function checkLinks() {
   const list = [...newUrls].filter(([u]) => !tgLink(u)); // Telegram links were checked against data/telegram.json
@@ -211,7 +260,15 @@ async function checkLinks() {
     try {
       let r = await fetch(u, { method: 'GET', redirect: 'follow', signal: ac.signal, headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', accept: 'text/html,*/*' } });
       if (r.status === 404 || r.status === 410) err(`${w}: link is dead (${r.status}) ${u}`);
-      else if (r.status >= 400) warn(`${w}: link answered ${r.status} (site may block bots) ${u}`);
+      else if (r.status >= 400) warn(`${w}: link answered ${r.status} (site may block bots: the claim it backs needs a second source that opens) ${u}`);
+      else if (/^judgment\.tokens\./.test(w) && /html/i.test(r.headers.get('content-type') || '')) {
+        const t = publishedAt((await r.text()).slice(0, 600000));
+        if (t) {
+          const age = (NOW - t) / H, d = new Date(t).toISOString().slice(0, 10);
+          if (age > 7 * 24) err(`${w}: article is from ${d} (${Math.round(age / 24)} days old). A coin's news covers the last 24-48 h; older background belongs in "what" or bull/bear, not in news ${u}`);
+          else if (age > 72) warn(`${w}: article is from ${d} (${Math.round(age)} h old); the news list covers the last 24-48 h ${u}`);
+        }
+      }
       try { await r.body?.cancel(); } catch (e) { /* ignore */ }
     } catch (e) {
       const c = e.cause && (e.cause.code || e.cause.message);
@@ -223,7 +280,7 @@ async function checkLinks() {
   return list.length;
 }
 
-checkJudgment(); checkNarrative(); checkCalendar(); checkReports();
+checkJudgment(); checkNarrative(); checkCalendar(); checkReports(); checkNewLinks(NAR_NAMES); checkRun();
 const n = LINKS ? await checkLinks() : 0;
 for (const m of WARN) console.log('WARN', m);
 for (const m of ERR) console.log('FAIL', m);

@@ -15,6 +15,9 @@ const TG = { updated: at(0), channels: [], posts: [
   { ch: 'the_block_crypto', id: 101, u: 'https://t.me/the_block_crypto/101', at: at(90), tier: 'T2', t: 'Spot bitcoin ETFs saw outflows', links: [] },
   { ch: 'WatcherGuru', id: 202, u: 'https://t.me/WatcherGuru/202', at: at(60), tier: 'T3', t: 'JUST IN: ...', links: [] }] };
 fs.writeFileSync(path.join(T, 'data/telegram.json'), JSON.stringify(TG));
+{ // the test adds its own 2026-12-17-pm edition: drop real editions from that time on, so the test does not depend on today's data
+  const f = path.join(T, 'narrative.json'), n = JSON.parse(fs.readFileSync(f, 'utf8'));
+  n.editions = n.editions.filter((e) => Date.parse(e.generated_at) < Date.parse('2026-12-17T08:00:00+09:00')); fs.writeFileSync(f, JSON.stringify(n)); }
 const git = (...a) => execFileSync('git', a, { cwd: T, stdio: 'pipe' });
 git('init', '-q'); git('-c', 'user.email=t@t', '-c', 'user.name=t', 'add', '-A'); git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'base');
 
@@ -27,14 +30,16 @@ const good = () => ({ id: '2026-12-17-pm', date: '2026-12-17', slot: 'pm', label
   window: { from: '2026-12-17T08:00:00+09:00', to: '2026-12-17T20:00:00+09:00' },
   top: { en: ['a', 'b', 'c'], th: ['ก', 'ข', 'ค'], src: [tg] }, narratives: [story(1), story(2)], macro: [], concerns: [], catalysts: [],
   winners: [{ sym: 'LIT', chg: '+7.5% 08:00 → 20:00 JST (Hyperliquid)', why: txt('Listing news', 'ข่าวลิสต์'), src: [tg] }], losers: [] });
-const run = (ed, tweak) => {
+const J0 = fs.readFileSync(path.join(T, 'judgment.json'), 'utf8');
+const run = (ed, tweak, { args = [], judg } = {}) => {
   const n = structuredClone(N0); n.editions = [ed, ...n.editions].slice(0, 14); n.updated = ed.generated_at; if (tweak) tweak(n);
   fs.writeFileSync(path.join(T, 'narrative.json'), JSON.stringify(n));
-  const r = spawnSync('node', ['scripts/check_ai.mjs', '--now', new Date(now).toISOString()], { cwd: T, encoding: 'utf8' });
+  const j = JSON.parse(J0); if (judg) judg(j); fs.writeFileSync(path.join(T, 'judgment.json'), JSON.stringify(j));
+  const r = spawnSync('node', ['scripts/check_ai.mjs', '--now', new Date(now).toISOString(), ...args], { cwd: T, encoding: 'utf8' });
   return { ok: r.status === 0, out: r.stdout + r.stderr };
 };
-const pass = (name, ed, tweak) => { const r = run(ed, tweak); assert.ok(r.ok, name + '\n' + r.out); console.log('ok  ', name); };
-const fail = (name, ed, re, tweak) => { const r = run(ed, tweak); assert.ok(!r.ok && re.test(r.out), name + ' should fail with ' + re + '\n' + r.out); console.log('ok  ', name); };
+const pass = (name, ed, tweak, o) => { const r = run(ed, tweak, o); assert.ok(r.ok, name + '\n' + r.out); console.log('ok  ', name); };
+const fail = (name, ed, re, tweak, o) => { const r = run(ed, tweak, o); assert.ok(!r.ok && re.test(r.out), name + ' should fail with ' + re + '\n' + r.out); console.log('ok  ', name); };
 
 pass('a well-formed edition (Telegram source with its time, no X fields)', good());
 pass('optional Telegram posts', { ...good(), posts: [{ h: 'the_block_crypto', n: 'The Block', tier: 'T2', u: tg.u, at: at(90), views: 10, t: 'quote' }] });
@@ -49,5 +54,34 @@ fail('a stale generated_at', { ...good(), generated_at: '2026-12-16T20:05:00+09:
 fail('Thai top lines missing', (() => { const e = good(); e.top.th = ['ก']; return e; })(), /top needs 3 lines/);
 fail('a published edition changed', good(), /was changed after it was published/, (n) => { n.editions[1].top.en[0] += ' (edited)'; });
 fail('three new editions at once', good(), /new editions at once/, (n) => { n.editions.splice(1, 0, { ...good(), id: '2026-12-17-special' }, { ...good(), id: '2026-12-17-special-2' }); n.editions = n.editions.slice(0, 14); });
+// v115: sources the routines cannot check, prediction pieces, and cause-and-effect guesses
+const xs = S('https://x.com/HyperliquidX/status/1234567890', 'T1', 'Hyperliquid');
+fail('a new X post as a source', (() => { const e = good(); e.narratives[0].src = [tg, xs]; return e; })(), /X post, which the routines cannot open/);
+pass('a new X post with --allow-x (Grok mode)', (() => { const e = good(); e.narratives[0].src = [tg, xs]; return e; })(), null, { args: ['--allow-x'] });
+const known = N0.editions.flatMap((e) => JSON.stringify(e).match(/https:\/\/x\.com\/[^"]+/g) || [])[0];
+if (known) pass('an X link carried over from an older edition', (() => { const e = good(); e.catalysts = [{ date: '2026-12-20', title: txt('Upgrade', 'อัปเกรด'), src: [tg, S(known, 'T1', 'Project')] }]; return e; })());
+fail('a price-prediction article as a source', (() => { const e = good(); e.narratives[0].src = [tg, S('https://coinedition.com/lighter-price-prediction-bullish-momentum/', 'T2', 'Coin Edition')]; return e; })(), /price-prediction\/forecast/);
+const sym0 = Object.keys(JSON.parse(J0).tokens)[0];
+fail('a coin news item that is a price forecast', good(), /price-prediction\/forecast/, null, { judg: (j) => { j.tokens[sym0].news[0] = { ...j.tokens[sym0].news[0], title: 'BTC Price Forecast: bulls eye $50K', url: 'https://www.fxstreet.com/cryptocurrencies/news/btc-price-forecast-1' }; } });
+fail('a guessed cause for a price move', good(), /says what caused a price move/, null, { judg: (j) => { j.tokens[sym0].take = 'The SEC statement drove the bounce to $92.'; } });
+pass('a cause the cited article states (per ...)', good(), null, { judg: (j) => { j.tokens[sym0].take = 'Whale buying drove the +5% move, per crypto.news.'; } });
+pass('published text is not re-judged by newer rules', good(), null, { judg: () => {} });
+
+// the agent's run (--base origin/main): GitHub must not be ahead, and only the routines' files may change
+const O = fs.mkdtempSync(path.join(os.tmpdir(), 'check-ai-origin-'));
+fs.writeFileSync(path.join(T, 'narrative.json'), JSON.stringify(N0)); fs.writeFileSync(path.join(T, 'judgment.json'), J0);
+git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qam', 'reset', '--allow-empty');
+execFileSync('git', ['init', '-q', '--bare', O]); git('remote', 'add', 'origin', O); git('push', '-q', 'origin', 'HEAD:refs/heads/main'); git('fetch', '-q', 'origin');
+const agent = () => { const r = spawnSync('node', ['scripts/check_ai.mjs', '--base', 'origin/main', '--now', new Date(now).toISOString()], { cwd: T, encoding: 'utf8' }); return { ok: r.status === 0, out: r.stdout + r.stderr }; };
+let r = agent(); assert.ok(r.ok, 'fresh base, nothing changed\n' + r.out); console.log('ok   agent run on a fresh base');
+fs.writeFileSync(path.join(T, 'scripts/extra.js'), '// not the routines\' file\n');
+r = agent(); assert.ok(!r.ok && /files outside the routines' list changed: scripts\/extra\.js/.test(r.out), r.out); console.log('ok   agent run that touched a code file');
+fs.rmSync(path.join(T, 'scripts/extra.js'));
+// GitHub moves on (another run published) while this checkout still has the old origin/main
+const old = git('rev-parse', 'HEAD').toString().trim();
+git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'ahead', '--allow-empty'); git('push', '-q', 'origin', 'HEAD:main');
+git('reset', '-q', '--hard', old); git('update-ref', 'refs/remotes/origin/main', old);
+r = agent(); assert.ok(!r.ok && /origin\/main is out of date/.test(r.out), r.out); console.log('ok   agent run on a stale origin/main');
+fs.rmSync(O, { recursive: true, force: true });
 console.log('PASS check-ai');
 fs.rmSync(T, { recursive: true, force: true });

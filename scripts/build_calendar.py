@@ -2,7 +2,7 @@
 """Build calendar_auto.json from free keyless official/primary sources.
 Sources: airdrops.io/calendar (airdrops), DefiLlama emissions datasets (token unlocks),
 federalreserve.gov (FOMC), bls.gov (CPI / jobs / PPI). Manual events stay in calendar.json.
-Each source is independent: if one fails, its last good events are kept from the previous file.
+Each source is independent: if one fails, its last good events are kept from the previous file for up to KEEP_FAILED days.
 Dates are never guessed: only dates printed by the source are used. Output times are JST."""
 import json, re, html, ast, time, os, sys, urllib.request
 from datetime import datetime, timedelta, timezone
@@ -15,6 +15,7 @@ UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chr
 NOW = datetime.now(timezone.utc)
 TODAY = NOW.astimezone(JST).date()
 KEEP_PAST, AHEAD = 7, 120  # days
+KEEP_FAILED = 7  # days a failing source keeps its last good events
 
 def get(url, t=30):
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': '*/*', 'Accept-Language': 'en-US,en;q=0.9'})
@@ -179,8 +180,11 @@ def main():
         try:
             ev = fn(); status[name] = {'ok': True, 'n': len(ev), 'at': NOW.strftime('%Y-%m-%dT%H:%M:%SZ')}
         except Exception as e:
-            ev = [x for x in pev if x.get('src') == name and in_window(x['date'])]
             old = (prev.get('sources') or {}).get(name, {})
+            # keep the last good events for a while (dates rarely move), but not forever: after KEEP_FAILED days of failures
+            # they drop out, so the calendar never shows a stale list as if it were current (the status page names the source)
+            last = old.get('at'); age = (NOW - datetime.strptime(last, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)).days if last else 99
+            ev = [x for x in pev if x.get('src') == name and in_window(x['date'])] if age < KEEP_FAILED else []
             status[name] = {'ok': False, 'n': len(ev), 'err': str(e)[:120], 'at': old.get('at')}
             print('FAILED', name, e, '-> kept', len(ev))
         events += ev

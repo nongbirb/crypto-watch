@@ -23,8 +23,11 @@ const ST = { feeds: null, x: undefined, at: 0 }, ST_GH = 'https://github.com/non
 const stUpd = (txt) => { const m = /"updated"\s*:\s*"([^"]+)"/.exec(txt || ''); return m && Number.isFinite(Date.parse(m[1])) ? m[1] : null; };
 async function stStamp(f) {
   const get = async (range) => { const r = await fetch(f + '?t=' + Math.floor(Date.now() / 6e4), { headers: { Range: range }, cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); };
-  try { return stUpd(await get('bytes=0-1499')) || stUpd(await get('bytes=-800')); } catch (e) { return null; }
+  try { const h = await get('bytes=0-1499'), u = stUpd(h); return u ? { upd: u, down: stDown(h) } : { upd: stUpd(await get('bytes=-800')), down: [] }; } catch (e) { return { upd: null, down: [] }; }
 }
+/* a file can be on time while one of its sources has been failing (calendar_auto.json lists them under "sources"): name those down for over a day */
+const stDown = (txt) => [...String(txt).matchAll(/"([^"]{2,40})"\s*:\s*\{\s*"ok"\s*:\s*false[^}]*?(?:"at"\s*:\s*(?:"([^"]+)"|null))?\s*\}/g)]
+  .map((m) => ({ name: m[1], since: m[2] || null })).filter((d) => !d.since || Date.now() - Date.parse(d.since) > 864e5);
 /* on time: within 1.5x the schedule + 20 min (GitHub often starts scheduled runs late); late: within 4x; stale beyond */
 const stState = (upd, min) => { if (!upd) return 'na'; if (!min) return 'chg'; const a = (Date.now() - Date.parse(upd)) / 6e4; return a <= min * 1.5 + 20 ? 'ok' : a <= min * 4 + 30 ? 'late' : 'stale'; };
 const stEvery = (m) => !m ? XL('on change', 'เมื่อมีการเปลี่ยน') : m < 60 ? XL(`${m} min`, `${m} นาที`) : m < 1440 ? XL(`${m / 60} h`, `${m / 60} ชม.`) : m < 10080 ? XL('daily', 'รายวัน') : XL('weekly', 'รายสัปดาห์');
@@ -37,7 +40,7 @@ const stNum = (c) => { const f = (v) => v == null ? '–' : /open interest/.test
 async function stLoad() {
   if (ST.req && Date.now() - ST.at < 6e4) return ST.req; ST.at = Date.now();
   return (ST.req = Promise.all([Promise.all(ST_FEEDS.map((x) => stStamp(x[2]))), getJSON('data/xcheck.json?t=' + Math.floor(Date.now() / 6e4)).catch(() => null)])
-    .then(([u, x]) => { ST.feeds = ST_FEEDS.map((f, i) => ({ f, upd: u[i], st: stState(u[i], f[3]) })); ST.x = x; }));
+    .then(([u, x]) => { ST.feeds = ST_FEEDS.map((f, i) => { const s = stState(u[i].upd, f[3]); return { f, upd: u[i].upd, down: u[i].down, st: s === 'ok' && u[i].down.length ? 'late' : s }; }); ST.x = x; }));
 }
 function pStatus() {
   const m = $('#main'), head = pageHead(T('status')), intro = `<p class="sub st-intro">${esc(XL('Every number here comes from a public source. This page shows when each data feed last updated, and whether our numbers match an independent source checked at the same time.', 'ตัวเลขทุกตัวบนเว็บนี้มาจากแหล่งสาธารณะ หน้านี้บอกว่าข้อมูลแต่ละชุดอัปเดตล่าสุดเมื่อไหร่ และตัวเลขของเราตรงกับแหล่งอิสระที่ตรวจในเวลาเดียวกันหรือไม่'))}</p>`;
@@ -66,7 +69,7 @@ function pStatus() {
   }
   const feeds = `<section class="sec"><div class="sec-h"><h2>${esc(XL('Data feeds', 'ชุดข้อมูล'))}</h2></div>
     <div class="tbl-wrap"><table class="ov st-t"><thead><tr><th>${esc(XL('Feed', 'ข้อมูล'))}</th><th>${esc(XL('Updated', 'อัปเดต'))}</th><th>${esc(XL('Every', 'ทุก'))}</th><th></th></tr></thead><tbody>
-    ${F.map((x) => `<tr><td>${x.f[4] ? `<a href="${ST_GH + x.f[4]}" target="_blank" rel="noopener">${esc(XL(x.f[0], x.f[1]))}</a>` : esc(XL(x.f[0], x.f[1]))}</td><td title="${esc(x.upd || '')}">${esc(stAgo(x.upd))}</td><td>${esc(stEvery(x.f[3]))}</td><td>${stPill(x.st)}</td></tr>`).join('')}</tbody></table></div>
+    ${F.map((x) => `<tr><td>${x.f[4] ? `<a href="${ST_GH + x.f[4]}" target="_blank" rel="noopener">${esc(XL(x.f[0], x.f[1]))}</a>` : esc(XL(x.f[0], x.f[1]))}</td><td title="${esc(x.upd || '')}">${esc(stAgo(x.upd))}${x.down && x.down.length ? `<br><span class="sub">${esc(x.down.map((d) => XL(`${d.name} not answering${d.since ? ', last worked ' + stAgo(d.since) : ''}`, `${d.name} ดึงไม่ได้${d.since ? ' สำเร็จล่าสุด ' + stAgo(d.since) : ''}`)).join(' · '))}</span>` : ''}</td><td>${esc(stEvery(x.f[3]))}</td><td>${stPill(x.st)}</td></tr>`).join('')}</tbody></table></div>
     <p class="sub mut">${esc(XL('Prices, trades and order books stream straight from each exchange to your browser and are not listed here; their connection health is shown in each coin’s Order flow tab. GitHub often starts scheduled runs late, so "Late" is common for a short while.', 'ราคา การซื้อขาย และ order book ส่งตรงจากกระดานมาที่เบราว์เซอร์ของคุณ จึงไม่อยู่ในรายการนี้ สถานะการเชื่อมต่อดูได้ในแท็บ Order flow ของแต่ละเหรียญ GitHub มักเริ่มรอบตามตารางช้า จึงเห็น "ล่าช้า" ได้บ้างสั้นๆ'))}</p></section>`;
   const rep = typeof reportBtn === "function" ? `<p class="st-rep mut">${esc(XL("See a wrong number or a broken page?", "เจอตัวเลขผิดหรือหน้าเว็บพัง?"))} ${reportBtn("link")}</p>` : "";
   m.innerHTML = `<div class="page st">${head}${intro}${sum}${xs}${feeds}${rep}</div>`;

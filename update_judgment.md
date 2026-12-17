@@ -13,21 +13,27 @@ Write each `verdict_note` from the state after that close (this routine runs aft
    git fetch origin main && git checkout -B ai/update origin/main
    node scripts/ai_context.mjs --slot judgment     # writes ai_context.json (never commit it)
    ```
-   Per tracked coin `ai_context.json` holds the Hyperliquid price, 24 h and 7 d moves, funding (hourly % and APR), open interest, the site's Technical setup
+   Per tracked coin `ai_context.json` holds the Hyperliquid price, 24 h and 7 d moves, funding (the 24 h average of settled hourly rates, with `funding.read`), open interest, the site's Technical setup
    state (`setup.label` / `setup.th`, from the track-record ledger), the 50/200-day averages and RSI from closed daily candles, and the RSS news and
    Telegram posts that name it. **Every number you write comes from this file or from a page you opened. Never from memory.**
 1. For each token in `tokens.json`, gather news from the last 24–48 h: `ai_context.tokens[SYM].news` and `.telegram`, the project's blog or docs,
    CoinDesk / The Block / Decrypt / Cointelegraph, and Google News RSS (`https://news.google.com/rss/search?q=<name>+when:2d&hl=en-US&gl=US&ceid=US:en`).
    Open every article you use and cite the publisher's URL, never a news.google.com link. A T3 Telegram post (BWEnews, WatcherGuru) is a lead only:
    use it when an official page or a news desk confirms it, and cite that.
+   **Read the page itself, never a search snippet or a headline.** A fact goes in only if you saw it on the page you cite. If that page will not open for you
+   (403, "Just a moment…", a paywall), the fact needs a second source that does open, or it stays out. If two sources disagree, use the primary one (the project,
+   the regulator) or leave the fact out.
+   **Which articles count as news** (see "Sources" below): published in the last 48 h; not a "price prediction" or "price forecast" piece; not an X post.
 2. Edit `judgment.json`:
    - top level: `updated` (ISO with +09:00, the time of this run), `updated_label` ("Nov 3, 2026, 8:40 AM JST"), `market_note`
    - **`market_note` and `th.market_note`: one topic per line, separated by `\n`, in this order:** (1) market, Fear & Greed and BTC; (2) top news; (3) standout tokens;
      (4) setup states; (5) what to watch. Each line is short and factual, at most about two sentences, no predictions. The app adds the "Not financial advice" footer itself.
-   - `tokens.SYM`: what, trend, sentiment (Bullish|Neutral|Bearish|Mixed), sentiment_note, risk (Medium|High|Very high), news[{title,source,url}] (3–5 items, real URLs only),
+   - `tokens.SYM`: what, trend, sentiment (Bullish|Neutral|Bearish|Mixed), sentiment_note, risk (Medium|High|Very high), news[{title,source,url}] (3–5 items, real URLs only,
+     each published in the last 48 h; for a quiet coin keep an older item from the previous file rather than add an old article),
      bull[], bear[], watch[], take, verdict_note
    - **`sentiment` and `sentiment_note` (no X):** judge the sentiment from what can be measured: the coin's news flow (tone of the last 24–48 h of articles and official posts),
-     funding and open interest from `ai_context.tokens[SYM].price`, and the market-wide Fear & Greed. `sentiment_note` is 1–2 short sentences that name that evidence,
+     funding and open interest from `ai_context.tokens[SYM].price` (funding is a 24 h average: read `price.funding.read`; about +0.0013%/hr ≈ 11% APR is Hyperliquid's
+     default and means neutral, not "long appetite"), and the market-wide Fear & Greed. `sentiment_note` is 1–2 short sentences that name that evidence,
      for example "Funding is near zero and open interest fell 8% in a week while news is dominated by the ETF outflows." Never claim what "people on X" think, never give
      percentages of bullish/bearish posts, never count mentions. The coin page shows this as "Sentiment", read from the news and derivatives data.
    - Leave `tokens.SYM.x` out (it was the X read; the page hides the X layout without it). Do not update `x_history.json`.
@@ -44,7 +50,10 @@ Write each `verdict_note` from the state after that close (this routine runs aft
 3. When a token is added to `tokens.json` ({symbol,name,coingecko,sources:[{ex,pair}]}; ex = binance|bybit|okx|hyperliquid), add a matching `tokens.SYM` entry.
 4. Check, then push to `ai/update` (never to main):
    ```bash
+   git fetch origin main                                   # check_ai compares with GitHub: a stale origin/main fails
    node scripts/check_ai.mjs --base origin/main --links   # must end "OK check_ai". Fix every FAIL line, read every WARN line
+   #   it fails on: files other than judgment/calendar changed, a stale origin/main, prediction articles, X links, guessed causes,
+   #   coin news older than 7 days. A WARN "answered 403" means the checker could not open the page: the claim it backs needs a second source
    python3 scripts/validate.py thai                        # rewrite any WARN item, read the 3 spot-check lines
    git add judgment.json calendar.json && git commit -m "Daily analysis: <date>" && git push -f origin ai/update
    ```
@@ -60,6 +69,13 @@ Not financial advice. Keep the wording neutral and educational.
 - **Never use "Avoid" as advice** ("avoid this token", "stay away"). Describe the state: "in a Downtrend".
 - **No pending wording:** no "waiting for confirmation", "pending", "awaiting a breakout". Say what the data shows now.
 - **No predictions and no buy/sell language:** no "will rise", "likely to bounce", "good entry", "wait for a dip". State facts, levels and scheduled dates.
+- **No guessed causes:** do not write that a piece of news "drove", "boosted", "fuelled" or "triggered" a price move. Put the news and the move side by side as two facts
+  ("AAVE rose 7.0% in 24 h. The same day the SEC published …"). Only if the cited article itself makes the link, say whose claim it is: "… per crypto.news".
+  The whole market moving the same way (BTC +4%) is usually the bigger fact: say it. Words like "crowded shorts" or "long appetite" need a 24 h average that shows it
+  (`funding.negHours`, `funding.read`), never one hour.
+- **Sources:** news a coin page lists is from the last 48 h. Background older than that (an upgrade announced last week) may go in `what` or a bull/bear line, with its date.
+  No price-prediction or price-forecast articles (Coin Edition "Price Prediction", FXStreet "Price Forecast" and the like): they are opinions about the future.
+  No x.com links: you cannot open X, so you cannot check what a post says. Cite the same news from the project's site, a T1/T2 Telegram post or an article.
 - **Numbers:** prices, moves, funding, OI, averages and RSI come from `ai_context.json`; other figures (ETF flows, macro data, unlock sizes) from a page you opened and cite.
   Round as the source does. If a number is not in either, leave it out.
 - **Never edit by hand** (build scripts and Actions own them): `data/` (all of it), `verdict_backtest.json`, `patterns_backtest.json`, `smart_money.json`, `positioning.json`,
