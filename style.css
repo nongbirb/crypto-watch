@@ -2083,3 +2083,25 @@ details[open]>:not(summary){animation:dIn .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes srFade{from{opacity:0}}@keyframes srPop{from{opacity:0;transform:translateY(-8px) scale(.98)}}
 @media (prefers-reduced-motion:reduce){.sr-wrap,.sr{animation:none}}
 .st-rep{margin-top:22px;font-size:13px}
+/* v112 coin page actions: price alert and share as image */
+.dh-act{margin-left:auto;display:flex;gap:6px;align-self:flex-start}
+.dh-btn{position:relative;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--line2);background:var(--sf);color:var(--tx2);font-size:13px;font-weight:550}
+.dh-btn:hover{color:var(--tx);border-color:var(--tx3)}
+.dh-btn.on{color:var(--ac);border-color:var(--ac)}
+.dh-btn .n{font-style:normal;font-size:11px;font-weight:650;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:8px;background:var(--ac);color:#fff;padding:0 4px}
+.dh-btn .n:empty{display:none}
+@media (max-width:560px){.dh-btn .lb{display:none}.dh-btn{width:36px;height:36px;padding:0;justify-content:center}.dh-btn .n{position:absolute;top:-5px;right:-5px}}
+.sh{max-width:720px}
+.sh-top{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}
+.sh-img{padding:14px;overflow:auto}.sh-img img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+.sh-act{display:flex;gap:8px;justify-content:flex-end;padding:0 14px 14px;flex-wrap:wrap}
+.al-pop{position:fixed;z-index:190;background:var(--sf);border-radius:12px;box-shadow:0 0 0 1px var(--line),0 18px 44px -12px rgba(0,0,0,.3);padding:14px;animation:srPop .18s cubic-bezier(.2,.9,.3,1.1)}
+.al-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;margin-bottom:10px}.al-h .mut{font-size:12px}
+.al-f{display:flex;gap:8px}.al-f input{flex:1;min-width:0;height:36px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--tx);padding:0 10px;font:inherit;font-size:16px}
+.al-f input:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.al-q{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.al-q .chip{padding:4px 10px}
+.al-l{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+.al-l li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.al-l li.hit{opacity:.6}
+.al-n{font-size:12px;line-height:1.5;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){.al-pop{animation:none}}
+.dh .chg{display:inline-flex;vertical-align:baseline}

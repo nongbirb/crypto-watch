@@ -172,6 +172,7 @@ function connectWS(ex) {
 function tick(pair, price, ch24, ex, qv) {
   const t = S.cfg.find((x) => x._src && x._src.ex === ex && x._src.pair === pair); if (!t || !price) return;
   const prev = t.price; t.price = price; t.ch24live = ch24; if (qv > 0) t.qv = qv; t.liveAt = Date.now(); S.lastOk = Date.now();
+  if (ALERTS.length) alCheck(t, price); // v112 price alerts
   if (t.d1) { const l = t.d1[t.d1.length - 1]; if (!(l.t + 864e5 <= Date.now())) { l.c = price; l.h = Math.max(l.h, price); l.l = Math.min(l.l, price); } } // ticks never rewrite a closed daily candle (the verdict reads closed candles)
   document.querySelectorAll(`[data-px="${t.symbol}"]`).forEach((el) => {
     if (typeof moNum === 'function') moNum(el, px(price)); else el.textContent = px(price); // v106: digits roll to the new price when motion is on
@@ -276,7 +277,7 @@ function deepLink(m) {
   if (S.route === 'screener' && m[2] && typeof PRESETS !== 'undefined' && PRESETS[m[2]] && S.sc) { S.sc.preset = m[2]; scSave(); }
 }
 /* Lazy-loaded modules (Flows map, Wallets): fetched on first use only. */
-const ASSETV = 111, LAZY = {};
+const ASSETV = 112, LAZY = {};
 const loadJS = (name) => LAZY[name] || (LAZY[name] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = `min/${name}.js?v=${ASSETV}`; s.onload = ok; s.onerror = () => { delete LAZY[name]; no(new Error(name + '.js failed to load')); }; document.body.appendChild(s); }));
 const pStatusL = () => loadJS('status').then(() => { if (S.route === 'status') pStatus(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 const pBreadthL = () => loadJS('health-core').then(() => loadJS('health')).then(() => { if (S.route === 'breadth') pBreadth(); }).catch((e) => { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
@@ -452,7 +453,9 @@ function renderDetail(soft) {
   el.dataset.sym = t.symbol;
   const j = J(t.symbol), I = t.I, P = I.plan;
   el.innerHTML = chips + `<div class="dh">${logo(t, 'lg')}<div><div class="nm">${esc(t.name)} · ${esc(t.symbol)}</div>
-      <div><span class="big num" data-px="${t.symbol}">${px(t.price)}</span><span class="chg num ${cls(ch24(t))}" data-ch="${t.symbol}">${pct(ch24(t))}</span></div></div></div>
+      <div><span class="big num" data-px="${t.symbol}">${px(t.price)}</span><span class="chg num ${cls(ch24(t))}" data-ch="${t.symbol}">${pct(ch24(t))}</span></div></div>
+      <div class="dh-act"><button type="button" class="dh-btn" data-alert="${esc(t.symbol)}" aria-label="${esc(XL('Price alert', 'แจ้งเตือนราคา'))}" title="${esc(XL('Price alert', 'แจ้งเตือนราคา'))}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="lb">${esc(XL('Alert', 'เตือนราคา'))}</span><i class="n"></i></button>
+        <button type="button" class="dh-btn" data-share="${esc(t.symbol)}" aria-label="${esc(XL('Share as image', 'แชร์เป็นรูป'))}" title="${esc(XL('Share as image', 'แชร์เป็นรูป'))}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lb">${esc(XL('Share', 'แชร์'))}</span></button></div></div>
     ${L(j, 'what') ? `<p class="what">${esc(L(j, 'what'))}</p>` : ''}
     <div class="meta dmeta"><span>${esc(T('trend'))} <b>${esc(T(I.trend))}</b></span><span>${esc(T('setup'))} ${vd(P.bias)}</span>${j.risk ? `<span>${esc(T('risk'))} <b>${esc(T(j.risk))}</b></span>` : ''}${j.sentiment ? `<span>X <b>${esc(T(j.sentiment))}</b></span>` : ''}</div>
     <div class="dlinks" id="dLinks" data-sym="${esc(t.symbol)}">${TD.at ? tdLinksHTML(t.symbol) : ''}</div>
@@ -462,7 +465,7 @@ function renderDetail(soft) {
     ${typeof puHTML === 'function' ? `<div class="sec" id="pulseBox">${puHTML(t)}</div>` : ''}
     <div class="sec"><div class="sec-h"><h2>${esc(T('indicators'))}</h2><span class="sub" data-indasof>${esc(T('asOfClose'))} · ${esc(EXNAME[(t._hsrc || t._src).ex])}</span></div><div class="ind" id="indBox">${indHTML(t)}</div></div>
     ${analysisHTML(t)}`;
-  renderTab(t); if (!TD.at) tdLinks();
+  renderTab(t); if (!TD.at) tdLinks(); alMark();
 }
 function biasWhyL(t) {
   const I = t.I, P = I.plan, p = t.price, q = P.close ?? p, th = LANG === 'th', r = [];
@@ -896,6 +899,34 @@ document.addEventListener('click', (e) => {
 });
 function openGear(btn) { const m = $('#gearMenu'), r = btn.getBoundingClientRect(); m.hidden = false; m.style.top = (r.bottom + 6 > innerHeight - 260 ? Math.max(8, r.top - m.offsetHeight - 6) : r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + 'px'; $$('[data-gear]').forEach((b) => b.setAttribute('aria-expanded', 'true')); }
 function closeGear() { const m = $('#gearMenu'); if (m) m.hidden = true; $$('[data-gear]').forEach((b) => b.setAttribute('aria-expanded', 'false')); }
+/* v112 price alerts: kept on this device (localStorage cw-alerts), checked on every live price tick, so they work while the site is open in a
+   tab (it may be in the background). A hit shows a toast and, with permission, a system notification; it fires once. UI: coinact.js. */
+const alLoad = () => { try { const a = JSON.parse(localStorage.getItem('cw-alerts') || '[]'); return Array.isArray(a) ? a.filter((x) => x && x.sym && x.px > 0 && (x.dir === 'above' || x.dir === 'below')) : []; } catch (e) { return []; } };
+let ALERTS = alLoad();
+const alSave = () => { try { localStorage.setItem('cw-alerts', JSON.stringify(ALERTS)); } catch (e) { /* private mode: kept for this visit */ } alMark(); };
+addEventListener('storage', (e) => { if (e.key === 'cw-alerts') { ALERTS = alLoad(); alMark(); } });
+const alHits = (a, price) => (a.dir === 'above' ? price >= a.px : price <= a.px);
+function alCheck(t, price) {
+  let hit = false;
+  ALERTS.forEach((a) => { if (a.hit || a.sym !== t.symbol || !alHits(a, price)) return; a.hit = Date.now(); a.hitPx = price; hit = true; alFire(a, price); });
+  if (hit) alSave();
+}
+function alFire(a, price) {
+  const msg = `${a.sym} ${a.dir === 'above' ? XL('rose above', 'ขึ้นเหนือ') : XL('fell below', 'ลงต่ำกว่า')} ${px(a.px)} · ${XL('now', 'ตอนนี้')} ${px(price)}`;
+  toast('🔔 ' + msg);
+  try { if (navigator.vibrate) navigator.vibrate([90, 50, 90]); } catch (e) { /* no vibration */ }
+  try {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const opt = { body: msg, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'cw-al-' + a.id, data: { url: location.href.split('#')[0] + '#/markets/' + a.sym } };
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then((r) => r.showNotification('KMS Capital', opt)).catch(() => { /* blocked */ });
+    else new Notification('KMS Capital', opt);
+  } catch (e) { /* notifications not available */ }
+}
+/* the Alert button on a coin page shows how many alerts are waiting */
+function alMark() { $$('[data-alert]').forEach((b) => { const n = ALERTS.filter((a) => a.sym === b.dataset.alert && !a.hit).length; b.classList.toggle('on', n > 0); const i = b.querySelector('.n'); if (i) i.textContent = n ? String(n) : ''; }); }
+const coinActL = (fn) => loadJS('coinact').then(fn).catch((e) => toast(e.message));
+document.addEventListener('click', (e) => { const el = e.target.closest && e.target.closest('[data-share],[data-alert]'); if (!el) return; e.preventDefault();
+  if (el.dataset.share) coinActL(() => shOpen(el.dataset.share)); else coinActL(() => alOpen(el.dataset.alert, el)); });
 /* v111 report a problem: opens a prefilled GitHub issue (the visitor sees and can edit everything before sending; a GitHub account is needed).
    It carries the page, site version, language, theme, screen, browser and the last few script errors on this page, nothing else. */
 const ERRS = [];
