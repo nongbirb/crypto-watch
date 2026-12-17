@@ -1,4 +1,5 @@
 // v102: On-chain › Bridges. The LayerZero config decoder, the fact flags and the change list, offline.
+process.env.BRIDGES_TEST = '1';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const M = await import('../scripts/build_bridges.mjs');
@@ -45,5 +46,24 @@ t('changes: a supply move under 25% or on a token worth under $100k is ignored',
 });
 t('LayerZero chains checked: unique endpoint ids, named', () => {
   const ids = Object.keys(M.LZ_EIDS); assert.ok(ids.length >= 20); assert.equal(new Set(Object.values(M.LZ_EIDS)).size, ids.length);
+});
+t('changes: incomplete or carried records never produce a change', () => {
+  const a = tok({ tok: { proxy: '0xi', upg: safe, owner: safe, paused: false } }), b = JSON.parse(JSON.stringify(a)); b.tok.owner = eoa;
+  assert.equal(M.diff({ tokens: [a] }, { tokens: [b] }, 0).length, 1);
+  assert.deepEqual(M.diff({ tokens: [a] }, { tokens: [{ ...b, miss: 2 }] }, 0), []);
+  assert.deepEqual(M.diff({ tokens: [{ ...a, miss: 1 }] }, { tokens: [b] }, 0), []);
+  assert.deepEqual(M.diff({ tokens: [a] }, { tokens: [{ ...b, carried: '2026-12-17T00:00:00Z' }] }, 0), []);
+});
+// controllers against a mocked RPC: an address whose code could not be read is "unknown", never a single wallet
+const A1 = '0x' + 'a'.repeat(40), A2 = '0x' + 'b'.repeat(40), A3 = '0x' + 'c'.repeat(40);
+globalThis.fetch = async (u, o) => { const body = JSON.parse(o.body); return { ok: true, status: 200, json: async () => body.map((c) => {
+  const to = c.params[0] && (c.params[0].to || c.params[0]); const a = String(to).toLowerCase();
+  if (c.method === 'eth_getCode') return a === A1 ? { id: c.id, error: { code: -32005, message: 'rate limited' } } : { id: c.id, result: a === A2 ? '0x' : '0x6080' };
+  if (a === A3 && c.params[0].data.startsWith('0xe75235b8')) return { id: c.id, result: '0x' + '2'.padStart(64, '0') }; // getThreshold 2
+  if (a === A3 && c.params[0].data.startsWith('0xa0e67e2b')) return { id: c.id, result: '0x' + '20'.padStart(64, '0') + '3'.padStart(64, '0') + '1'.padStart(64, '0').repeat(3) }; // 3 owners
+  return { id: c.id, error: { code: 3, message: 'execution reverted' } }; }) }; };
+const cr = await M.controllers([A1, A2, A3]);
+t('controllers: unread code -> unknown; no code -> single wallet; Safe -> threshold of owners', () => {
+  assert.equal(cr[A1].kind, 'unknown'); assert.equal(cr[A2].kind, 'eoa'); assert.deepEqual(cr[A3], { a: A3, kind: 'safe', thr: 2, n: 3 });
 });
 console.log(`bridges-core: ${n} groups ok`);

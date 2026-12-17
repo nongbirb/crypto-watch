@@ -10,7 +10,7 @@ const bzHrs = (s) => { const h = s / 3600; return h >= 48 ? XL(`${Math.round(h /
 function bzCtl(c) {
   if (!c) return `<span class="mut">${esc(XL('not found', 'ไม่พบ'))}</span>`;
   const t = c.kind === 'eoa' ? XL('a single wallet', 'กระเป๋าเดียว') : c.kind === 'safe' ? XL(`${c.thr}-of-${c.n} multisig`, `multisig ${c.thr} จาก ${c.n}`)
-    : c.kind === 'timelock' ? XL(`timelock, ${bzHrs(c.delay)} delay`, `timelock หน่วง ${bzHrs(c.delay)}`) : c.kind === 'contract' ? XL('another contract', 'สัญญาอื่น') : XL('unknown', 'ไม่ทราบ');
+    : c.kind === 'timelock' ? XL(`timelock, ${bzHrs(c.delay)} delay`, `timelock หน่วง ${bzHrs(c.delay)}`) : c.kind === 'contract' ? XL('another contract', 'สัญญาอื่น') : XL('not read this run', 'รอบนี้อ่านไม่ได้');
   return `<b class="${c.kind === 'eoa' ? 'dn' : c.kind === 'timelock' ? 'up' : ''}">${esc(t)}</b> ${bzA(c.a)}`;
 }
 const BZ_FLAG = {
@@ -25,7 +25,7 @@ function bzVerif(t) {
   const b = t.br || {}, out = [];
   if (b.lz) { const z = b.lz;
     out.push(z.lanes ? [XL('Verifiers (weakest route)', 'ผู้ตรวจ (เส้นทางที่อ่อนสุด)'), `<b>${z.min}</b> ${esc(XL(`required · ${z.weakest} · ${z.conf} block confirmations · ${z.lanes} routes checked`, `ราย · ${z.weakest} · รอ ${z.conf} บล็อก · ตรวจ ${z.lanes} เส้นทาง`))}${z.dvns.length ? `<div class="sub">${esc(z.dvns.join(', '))}</div>` : ''}`]
-      : [XL('Verifiers', 'ผู้ตรวจ'), `<span class="mut">${esc(XL('no route found among the 24 chains we check', 'ไม่พบเส้นทางใน 24 เชนที่เราตรวจ'))}</span>`]);
+      : [XL('Verifiers', 'ผู้ตรวจ'), `<span class="mut">${esc(t.miss ? XL('routes could not be read this run', 'รอบนี้อ่านเส้นทางไม่ได้') : XL('no route found among the 24 chains we check', 'ไม่พบเส้นทางใน 24 เชนที่เราตรวจ'))}</span>`]);
     if (z.perLane && z.perLane.length > 1) out.push([XL('Each route', 'แต่ละเส้นทาง'), `<div class="bz-lanes">${z.perLane.map(([c, r, o, ot, cf]) => `<span>${esc(c)} <b>${r}</b>${o ? `+${ot}/${o}` : ''} <small>· ${cf}</small></span>`).join('')}</div>`]); }
   if (b.ccip) out.push([XL('Token pool owner', 'เจ้าของ token pool'), bzCtl(b.ccip.owner)], [XL('Rate limits', 'เพดานถอน'), b.ccip.lanes ? `<b class="${b.ccip.limited ? '' : 'dn'}">${b.ccip.limited}/${b.ccip.lanes}</b> ${esc(XL('routes have an inbound limit', 'เส้นทางมีเพดานรับเข้า'))}` : '–']);
   if (b.ntt) out.push([XL('Rate limit window', 'ช่วงเพดานถอน'), b.ntt.rateLimit ? esc(bzHrs(b.ntt.rateLimit)) : '–'], [XL('Pauser', 'ผู้สั่งหยุด'), bzCtl(b.ntt.pauser)]);
@@ -42,7 +42,8 @@ function bzCard(t) {
     [XL('Supply on Monad', 'supply บน Monad'), t.supply == null ? '–' : `<span class="num">${t.supply.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>`],
     [XL('Contracts', 'สัญญา'), `${esc(XL('token', 'เหรียญ'))} ${bzA(t.addr)} · ${esc(XL('bridge', 'บริดจ์'))} ${bzA(b.a)}${b.ccip && b.ccip.pool ? ` · pool ${bzA(b.ccip.pool)}` : ''}`],
   ];
-  return `<div class="bz-c${open ? ' on' : ''}" data-bzrow="${esc(t.addr)}"><button class="bz-h" data-bzopen="${esc(t.addr)}" aria-expanded="${open}"><span class="bz-s"><b>${esc(t.s)}</b><small>${esc(t.name)}</small></span><span class="bz-p">${esc(t.proto)}</span><span class="num bz-v">${t.usd ? big(t.usd) : '–'}</span><span class="bz-fs">${bzFlags(t)}</span></button>
+  return `<div class="bz-c${open ? ' on' : ''}" data-bzrow="${esc(t.addr)}"><button class="bz-h" data-bzopen="${esc(t.addr)}" aria-expanded="${open}"><span class="bz-s"><b>${esc(t.s)}</b><small>${esc(t.name)}</small></span><span class="bz-p">${esc(t.proto)}</span><span class="num bz-v">${t.usd ? big(t.usd) : '–'}${t.carried || t.miss ? ' <small class="mut" title="' + esc(XL('not every fact was read this run', 'รอบนี้อ่านข้อมูลได้ไม่ครบ')) + '">*</small>' : ''}</span><span class="bz-fs">${bzFlags(t)}</span></button>
+    ${open && (t.carried || t.miss) ? `<p class="sub bz-note">${esc(t.carried ? XL(`Some calls to Monad's RPC went unanswered this run, so these are the facts read at ${jst(new Date(t.carried))}.`, `รอบนี้ RPC ของ Monad ไม่ตอบบางคำขอ จึงแสดงข้อมูลที่อ่านได้เมื่อ ${jst(new Date(t.carried))}`) : XL(`${t.miss} call(s) to Monad's RPC went unanswered this run, so some facts below may be missing.`, `รอบนี้ RPC ของ Monad ไม่ตอบ ${t.miss} คำขอ ข้อมูลด้านล่างบางส่วนอาจขาดไป`))}</p>` : ''}
     ${open ? `<dl class="bz-d">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}</div>`;
 }
 const bzChFT = (c) => c.k === 'supply' ? `${(+c.from).toLocaleString('en-US', { maximumFractionDigits: 0 })} → ${(+c.to).toLocaleString('en-US', { maximumFractionDigits: 0 })}` : c.k === 'impl' ? `${c.from.slice(0, 8)} → ${c.to.slice(0, 8)}` : `${c.from} → ${c.to}`;
