@@ -12,12 +12,12 @@ const ST_FEEDS = [
   ['Market health', 'สุขภาพตลาด', 'health.json', 60, 'health.yml'], ['Rotation', 'Rotation', 'data/rotation-live.json', 60, 'rotation.yml'],
   ['Stablecoin and chain flows', 'กระแสเงิน stablecoin และเชน', 'flows.json', 120, 'flows.yml'], ['Interop volume', 'ปริมาณข้ามเชน', 'interop.json', 120, 'interop.yml'],
   ['Screener', 'สแกนเหรียญ', 'screener.json', 180, 'screener.yml'], ['Funding · Hyperliquid', 'Funding · Hyperliquid', 'data/funding.json', 180, 'funding.yml'],
-  ['News', 'ข่าว', 'news.json', 180, 'news.yml'], ['On-chain activity', 'กิจกรรม on-chain', 'onchain.json', 180, 'onchain.yml'],
+  ['News', 'ข่าว', 'news.json', 180, 'news.yml'], ['Telegram channels', 'ช่อง Telegram', 'data/telegram.json', 30, 'telegram.yml'], ['On-chain activity', 'กิจกรรม on-chain', 'onchain.json', 180, 'onchain.yml'],
   ['Business pulse', 'ชีพจรธุรกิจ', 'data/pulse.json', 180, 'onchain.yml'], ['Monad bridge safety', 'ความปลอดภัย bridge บน Monad', 'data/bridges.json', 180, 'bridges.yml'],
   ['Track record ledger', 'บันทึกผลงาน', 'data/ledger/summary.json', 0, 'ledger.yml'], ['Big Picture (macro)', 'ภาพใหญ่ (มาโคร)', 'data/bigpicture.json', 360, 'bigpicture.yml'],
   ['DeFi map', 'แผนที่ DeFi', 'data/defimap.json', 360, 'defimap.yml'], ['Calendar', 'ปฏิทิน', 'calendar_auto.json', 360, 'calendar.yml'],
-  ['Number cross-check', 'ตรวจตัวเลข', 'data/xcheck.json', 360, 'xcheck.yml'], ['Market narrative', 'เรื่องเล่าตลาด', 'narrative.json', 720, null],
-  ['Daily analysis', 'บทวิเคราะห์รายวัน', 'judgment.json', 1440, null], ['Pattern backtest', 'Backtest รูปแบบกราฟ', 'patterns_backtest.json', 1440, 'patterns_backtest.yml'],
+  ['Number cross-check', 'ตรวจตัวเลข', 'data/xcheck.json', 360, 'xcheck.yml'], ['Market narrative', 'เรื่องเล่าตลาด', 'narrative.json', 720, 'ai-gate.yml'],
+  ['Daily analysis', 'บทวิเคราะห์รายวัน', 'judgment.json', 1440, 'ai-gate.yml'], ['Pattern backtest', 'Backtest รูปแบบกราฟ', 'patterns_backtest.json', 1440, 'patterns_backtest.yml'],
   ['Verdict backtest', 'Backtest มุมมอง', 'verdict_backtest.json', 10080, 'verdict_backtest.yml']];
 const ST = { feeds: null, x: undefined, at: 0 }, ST_GH = 'https://github.com/nongbirb/crypto-watch/actions/workflows/';
 const stUpd = (txt) => { const m = /"updated"\s*:\s*"([^"]+)"/.exec(txt || ''); return m && Number.isFinite(Date.parse(m[1])) ? m[1] : null; };

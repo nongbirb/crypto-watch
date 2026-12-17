@@ -23,6 +23,7 @@ const ed = { id: 'e1', generated_at: '2026-12-08T08:10:00+09:00', window: { from
 const x1 = { src: [{ u: `https://x.com/a/status/${sid(t0 + 36e5)}` }, { u: `https://x.com/b/status/${sid(t0)}` }, { u: `https://x.com/old/status/${sid(t0 - 5 * 864e5)}` }, { u: 'https://cnbc.com/x' }] };
 ok(N.itemTime(x1, ed).t === t0 && N.itemTime(x1, ed).exact, 'news time = earliest X source in the window (a 5-day-old post is ignored)');
 ok(N.itemTime({ src: [{ u: 'https://cnbc.com/x' }] }, ed).t === Date.parse(ed.generated_at) && !N.itemTime({ src: [] }, ed).exact, 'no X source: the edition time, marked not exact');
+ok(N.itemTime({ src: [{ u: 'https://t.me/the_block_crypto/1', at: new Date(t0 + 6e5).toISOString() }, { u: 'https://cnbc.com/x', at: new Date(t0).toISOString() }] }, ed).t === t0, 'v114: a source with its own time (Telegram post, article) times the news like an X post');
 const U = N.universe(['BTC', 'ETH', 'SOL', 'NEAR', 'HYPE', 'ZK', 'GMT', 'kPEPE', 'STRK', 'ZEC', 'ALGO', 'xyz:TSLA']);
 ok(U.coin('PEPE') === 'kPEPE' && U.has('BTC') && !U.has('xyz:TSLA') && !U.has('TSLA'), 'universe: kPEPE is PEPE, builder-deployed markets left out');
 const sy = (o) => N.syms(o, U).map((c) => c.sym).join(',');

@@ -1,0 +1,85 @@
+# Morning and evening AI updates (v114)
+
+Three parts of the site are written by an AI agent on a schedule, not by a build script:
+
+| What | File | Instructions | When (JST) |
+|---|---|---|---|
+| News page edition | `narrative.json` | `NARRATIVE.md` | 08:00 and 20:00 daily |
+| Daily analysis on each coin page, calendar | `judgment.json`, `calendar.json` | `update_judgment.md` | 08:40 daily (Mondays also the weekly report) |
+
+Until 2026-12-16 a Grok agent did this with X data. Since v114 it runs without X on any agent that can clone the repo, run `node` and `python3`, open web pages
+and push a branch: Google Antigravity Remote Agents (Google AI Pro), a Claude Code scheduled task, or a person by hand. The X steps are kept in `docs/grok-x-mode.md`.
+
+## How a run works
+```
+GitHub Actions, every 30 min     data/telegram.json  (7 public Telegram channels, scripts/build_telegram.py)
+GitHub Actions, every 3 h        news.json           (RSS)
+                                        │
+agent:  node scripts/ai_context.mjs --slot am|pm|judgment   →  ai_context.json  (every number the run may use)
+agent:  writes narrative.json / judgment.json / calendar.json following NARRATIVE.md / update_judgment.md
+agent:  node scripts/check_ai.mjs --base origin/main --links   (must end "OK check_ai")
+agent:  git push -f origin ai/update                           (never main)
+                                        │
+GitHub Actions "ai gate"  takes only those files from ai/update onto the latest main, runs check_ai + Thai check + page tests
+                          (every coin page and the News page, English and Thai, desktop and phone), then publishes to main.
+                          Anything fails → nothing is published, the run is red, GitHub emails the pusher.
+```
+
+What `scripts/check_ai.mjs` refuses:
+- missing fields, wrong enums, an edition without 3 top lines in both languages, fewer than 2 narratives, a coin from `tokens.json` without an entry;
+- a source without a link, a T3 source with no T1/T2 source beside it, a redirect link (news.google.com, t.co);
+- a Telegram link that is not in `data/telegram.json` (a made-up post), or a post time that does not match;
+- a dead link (404/410 or a host that does not resolve). Sites that block bots (401/403/429) only warn;
+- prediction or advice wording ("will rise", "good entry", "avoid this"...), a time stamp that is not the time of the run;
+- a change to an edition that was already published, more than 2 new editions at once, a rewritten weekly report.
+
+## Set up Google Antigravity (Google AI Pro, personal account)
+Remote Agents and Automations are rolling out to Google AI Pro and Ultra personal accounts (https://antigravity.google/docs/remote-agents).
+1. In Antigravity, connect GitHub (OAuth) and attach the repository `nongbirb/crypto-watch`.
+2. Setup script of the environment (runs in each new conversation): nothing is required beyond `git`, `node` 20 or newer and `python3`. If the image lacks Node:
+   `curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs`.
+3. Settings → Models → **Enable AI credit overages: Off**, so a run waits for quota instead of using paid credits.
+4. Create three Automations with the prompts below. Automations start up to 15 minutes after the set time.
+   The docs do not say which timezone the schedule uses: after the first run, check its start time and move the schedule if it ran 9 hours off
+   (08:00 JST = 23:00 UTC the day before, 20:00 JST = 11:00 UTC, 08:40 JST = 23:40 UTC).
+5. Run each Automation once by hand and check the `ai gate` run in the Actions tab turns green and the site shows the new edition.
+
+### Automation 1: News, morning (daily 08:00 JST)
+```
+Repository nongbirb/crypto-watch. Write the morning (am) News edition.
+Follow NARRATIVE.md exactly, from section 0 to section 4:
+- start with: git fetch origin main && git checkout -B ai/update origin/main && node scripts/ai_context.mjs --slot am
+- use only numbers from ai_context.json or pages you opened; cite Telegram posts by their t.me link and copy their "at"
+- write English first, then natural Thai following docs/thai_style.md
+- run node scripts/check_ai.mjs --base origin/main --links until it prints "OK check_ai", and python3 scripts/validate.py thai
+- commit only narrative.json and push with: git push -f origin ai/update  (never push to main)
+- 5 minutes later confirm the live site shows the new edition id; if not, report that the ai gate failed.
+End with a 3-line summary: edition id, top 3 stories, any warning.
+```
+
+### Automation 2: News, evening (daily 20:00 JST)
+Same as Automation 1 with `pm` instead of `am` ("Write the evening (pm) News edition", `--slot pm`).
+
+### Automation 3: Daily analysis (daily 08:40 JST)
+```
+Repository nongbirb/crypto-watch. Do the daily judgment update.
+Follow update_judgment.md exactly, steps 0 to 5:
+- start with: git fetch origin main && git checkout -B ai/update origin/main && node scripts/ai_context.mjs --slot judgment
+- for every coin in tokens.json update judgment.json (English and Thai), sentiment from news, funding, open interest and Fear & Greed only (no X)
+- update calendar.json with verified dates for the next 60 days
+- if today is Monday, also build the weekly report (the "Weekly report v1" section)
+- run node scripts/check_ai.mjs --base origin/main --links until it prints "OK check_ai", and python3 scripts/validate.py thai
+- commit only judgment.json, calendar.json (and a new reports/ file on Monday) and push with: git push -f origin ai/update  (never main)
+- 5 minutes later confirm the live judgment.json shows your "updated"; if not, report that the ai gate failed.
+End with a 3-line summary.
+```
+
+Run the news edition first: both routines push to `ai/update` with `-f`, so two runs at the same time would overwrite each other. 08:00 and 08:40 keep them apart.
+
+## Check a run without publishing
+Actions → **ai gate** → Run workflow → branch `ai/update` (or any branch), **dry run** ticked: all checks run, nothing is published.
+
+## If a run fails or quota runs out
+- Nothing broken reaches the site: the gate publishes only checked files. The News page marks an edition overdue 45 minutes after its slot.
+- Run the Automation again by hand, or let any other agent (a Claude Code scheduled task, a person) follow the same instructions: the gate works the same for all of them.
+- A missed slot gets one `special` catch-up edition with its real time (NARRATIVE.md, "Recovery and freshness").

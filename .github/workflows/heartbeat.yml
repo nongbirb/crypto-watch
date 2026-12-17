@@ -63,7 +63,8 @@ jobs:
             # (it drops Lighter data older than 3 h); a run takes up to 40 min, so it is dispatched when none started in 110 min.
             # v110: bridges.yml (set for every 3 h) ran only when dispatched by hand (the Data status page showed it 6 h old): 170 min.
             # xcheck.yml (number cross-check, every 6 h): 340 min.
-            for wm in screener.yml:170 news.yml:170 flows.yml:110 interop.yml:110 liqhist.yml:90 lt_liq.yml:110 bridges.yml:170 xcheck.yml:340; do
+            # v114: telegram.yml (news channel previews for the AI routines, every 30 min): 50 min.
+            for wm in screener.yml:170 news.yml:170 flows.yml:110 interop.yml:110 liqhist.yml:90 lt_liq.yml:110 bridges.yml:170 xcheck.yml:340 telegram.yml:50; do
               w=${wm%%:*}; m=${wm##*:}; since=$(date -u -d "-$m min" +%FT%TZ)
               n=$(gh run list -w "$w" -L 20 --json createdAt -q "[.[] | select(.createdAt > \"$since\")] | length") || n=0
               if [ "${n:-0}" -gt 0 ]; then echo "$(date -u +%FT%TZ) $w ran in the last $m min, skip"; else gh workflow run "$w" && echo "$(date -u +%FT%TZ) dispatched $w" || echo "::warning::dispatch $w failed"; fi

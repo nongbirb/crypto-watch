@@ -1,0 +1,97 @@
+name: ai gate
+# v114: the morning/evening AI routines (docs/antigravity.md) push their work to the ai/update branch, never to main.
+# This job copies only the files they may change onto the latest main, checks them (scripts/check_ai.mjs: shape, sources,
+# Telegram links, wording, dead links; Thai style; the pages render in EN/TH on desktop/phone) and publishes them.
+# A failed check publishes nothing: the run turns red and GitHub emails the person whose push started it.
+# A push straight to main that touches these files is checked too (job "watch"), so a mistake there is at least reported.
+on:
+  push:
+    branches: ['ai/update', main]
+    paths: [judgment.json, narrative.json, calendar.json, sources_tiers.json, 'reports/**']
+  workflow_dispatch:
+    inputs:
+      branch: { description: 'Branch to take the AI files from', default: 'ai/update' }
+      dry_run: { description: 'Check only, publish nothing', type: boolean, default: true }
+permissions: { contents: write, actions: write }
+concurrency:
+  group: ai-gate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.ref == 'refs/heads/ai/update' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Take the AI files from ai/update
+        id: take
+        run: |
+          BR="${{ github.event.inputs.branch || 'ai/update' }}"
+          git fetch -q origin "$BR"
+          SRC=$(git rev-parse FETCH_HEAD); BASE=$(git merge-base HEAD "$SRC")
+          ok=""; skip=""
+          for f in $(git diff --name-only "$BASE" "$SRC"); do
+            case "$f" in
+              judgment.json|narrative.json|calendar.json|sources_tiers.json|reports/index.json|reports/weekly-v1-*.json) ok="$ok $f";;
+              *) skip="$skip $f";;
+            esac
+          done
+          [ -n "$skip" ] && echo "::warning::Ignored on $BR (the AI routines may change only judgment, narrative, calendar, sources_tiers and add weekly reports):$skip"
+          if [ -z "$ok" ]; then echo "Nothing new on $BR since main." | tee -a "$GITHUB_STEP_SUMMARY"; echo "files=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          for f in $ok; do
+            mkdir -p "$(dirname "$f")"
+            git show "$SRC:$f" > "$f" || { echo "::error::$f was deleted on ai/update; the routines never delete files"; exit 1; }
+          done
+          echo "files=$ok" >> "$GITHUB_OUTPUT"; echo "src=$SRC" >> "$GITHUB_OUTPUT"
+          echo "### Files from $BR ${SRC:0:7}" >> "$GITHUB_STEP_SUMMARY"; for f in $ok; do echo "- \`$f\`" >> "$GITHUB_STEP_SUMMARY"; done
+      - name: Check content (shape, sources, Telegram links, wording, dead links)
+        if: steps.take.outputs.files != ''
+        run: |
+          set -o pipefail
+          node scripts/check_ai.mjs --base HEAD --links | tee check.txt
+          { echo '### check_ai'; echo '```'; tail -60 check.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Thai style (warnings only)
+        if: steps.take.outputs.files != ''
+        run: python3 scripts/validate.py thai | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Pages render (EN/TH, desktop/phone)
+        if: steps.take.outputs.files != ''
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          python3 -m http.server 8787 >/dev/null 2>&1 &
+          sleep 1
+          node tests/ai-pages-ui.mjs
+          node tests/narrative-freshness.mjs
+          case " ${{ steps.take.outputs.files }} " in *" reports/"*) node tests/weekly.mjs;; esac
+      - name: Publish to main
+        if: steps.take.outputs.files != '' && github.event.inputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          F="${{ steps.take.outputs.files }}"; SRC="${{ steps.take.outputs.src }}"
+          git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $F
+          git diff --cached --quiet && { echo "Same as main, nothing to publish."; exit 0; }
+          git commit -q -m "AI update:$(for f in $F; do printf ' %s' "${f%.json}"; done) (ai/update ${SRC:0:7})"
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs && git push -q && break; sleep $((i * 5)); [ "$i" = 4 ] && exit 1; done
+          echo "Published $(git rev-parse --short HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          # a push made with the workflow token starts no other workflow, so start the news archive by hand
+          case " $F " in *" narrative.json "*) gh workflow run narrative-archive.yml && echo "news archive started";; esac
+
+  watch:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Check what was pushed straight to main
+        run: |
+          BEFORE="${{ github.event.before }}"
+          git cat-file -e "$BEFORE" 2>/dev/null || BEFORE=HEAD~1
+          echo "::warning::These files were pushed straight to main; the AI routines should push to ai/update so they are checked before going live."
+          node scripts/check_ai.mjs --base "$BEFORE" --links

@@ -1,4 +1,4 @@
-/* X Narrative: twice-daily market narrative editions from narrative.json (see NARRATIVE.md).
+/* News (formerly X Narrative): twice-daily market narrative editions from narrative.json (see NARRATIVE.md).
    v44 layout: hero + main/rail on desktop; collapsed story cards; sticky edition+jump on mobile. */
 Object.assign(I18N.en, {
   narrative: 'News', nTop: 'What matters today', nRising: 'Rising', nFading: 'Fading', nNarr: 'Narratives',
@@ -112,8 +112,10 @@ function nSentBody(e) {
     NX.fw = setInterval(() => { if (S.fng) { clearInterval(NX.fw); if (S.route === 'narrative') pNarrative(true); } }, 500);
     setTimeout(() => clearInterval(NX.fw), 30000);
   }
-  const note = nL(e.sentiment.note);
-  return nGauge(e.sentiment.score, e.sentiment.prev) + (note ? `<div class="nmood"><p class="nmood-line">${esc(note)}</p></div>` : '');
+  const s = e.sentiment; // v114: optional (it was the X mood); without it an old edition shows its note only, or a dash
+  if (!s || !Number.isFinite(+s.score)) { const n0 = s && nL(s.note); return n0 ? `<div class="nmood"><p class="nmood-line">${esc(n0)}</p></div>` : '<p class="mut">—</p>'; }
+  const note = nL(s.note);
+  return nGauge(s.score, s.prev) + (note ? `<div class="nmood"><p class="nmood-line">${esc(note)}</p></div>` : '');
 }
 
 function nDiff(e, pe) {
@@ -205,7 +207,7 @@ function nPaint() {
     const coin = el.dataset.npx, t = +el.dataset.t, a = nPxAt(coin, t), b = NXP.mark[coin], k = coin.startsWith('k') && coin !== coin.toUpperCase() ? 1000 : 1, i = el.querySelector('i');
     if (a && b) {
       const c = (b / a - 1) * 100; el.classList.remove('wait'); i.className = c >= 0 ? 'up' : 'dn'; i.textContent = nPct(c);
-      el.title = (el.dataset.since === 'start' ? XL('Since this story began', 'ตั้งแต่เรื่องนี้เริ่ม') : el.dataset.ex === '1' ? XL('Since the first X post of this story', 'ตั้งแต่โพสต์แรกของข่าวนี้บน X') : XL('Since this edition came out', 'ตั้งแต่ฉบับนี้ออก')) + ` (${jstFull(t)}): ${nUsd(a / k)} → ${nUsd(b / k)}`;
+      el.title = (el.dataset.since === 'start' ? XL('Since this story began', 'ตั้งแต่เรื่องนี้เริ่ม') : el.dataset.ex === '1' ? XL('Since the first source post of this story', 'ตั้งแต่แหล่งข่าวแรกที่รายงานเรื่องนี้') : XL('Since this edition came out', 'ตั้งแต่ฉบับนี้ออก')) + ` (${jstFull(t)}): ${nUsd(a / k)} → ${nUsd(b / k)}`;
     } else if (NXP.fail[coin] > Date.now() || NXP.mfail) { el.classList.add('wait'); i.textContent = '–'; el.title = XL('Price not available', 'ยังดึงราคาไม่ได้'); }
   });
   $$('[data-npa]').forEach((el) => { const coin = el.dataset.npa, a = nPxAt(coin, +el.dataset.t), k = coin.startsWith('k') && coin !== coin.toUpperCase() ? 1000 : 1; if (a) el.textContent = el.dataset.sym + ' ' + nUsd(a / k); });
@@ -223,7 +225,7 @@ function nTrack(x, e, sec, i) {
   if (!coins.length && sec === 'macro' && NXP.U && NXP.U.has('BTC')) coins = [{ sym: 'BTC', by: 'proxy' }];
   if (coins.length && Number.isFinite(tm.t)) {
     out.chips = `<div class="npxs">${coins.map((c) => nChip(c, tm.t, tm.exact)).join('')}</div>`;
-    out.note = `<p class="npx-note">${esc(tm.exact ? XL('Price move since the first X post of this story', 'ราคาขยับตั้งแต่โพสต์แรกของข่าวนี้บน X') : XL('Price move since this edition came out', 'ราคาขยับตั้งแต่ฉบับนี้ออก'))} (${esc(jstFull(tm.t))})${coins.some((c) => c.by === 'proxy') ? esc(XL(' · no coin named: BTC stands for the market', ' · ไม่ได้ระบุเหรียญ ใช้ BTC แทนตลาด')) : coins.some((c) => c.by === 'text') ? esc(XL(' · coins picked from the text', ' · เหรียญเลือกจากเนื้อข่าว')) : ''}</p>`;
+    out.note = `<p class="npx-note">${esc(tm.exact ? XL('Price move since the first source post of this story', 'ราคาขยับตั้งแต่แหล่งข่าวแรกที่รายงานเรื่องนี้') : XL('Price move since this edition came out', 'ราคาขยับตั้งแต่ฉบับนี้ออก'))} (${esc(jstFull(tm.t))})${coins.some((c) => c.by === 'proxy') ? esc(XL(' · no coin named: BTC stands for the market', ' · ไม่ได้ระบุเหรียญ ใช้ BTC แทนตลาด')) : coins.some((c) => c.by === 'text') ? esc(XL(' · coins picked from the text', ' · เหรียญเลือกจากเนื้อข่าว')) : ''}</p>`;
   }
   const Th = nThr(), ei = Th.idx.get(e.id), th = ei == null ? null : Th.T.of(ei, NXC.KINDS[sec], i);
   if (!th || th.hits.length < 2) return out;
@@ -269,7 +271,7 @@ function pNarrative(soft) {
   if (!NX.d && !NX.err) { m.innerHTML = pageHead(T('narrative')) + `<p class="mut">${esc(T('wLoading'))}</p>`; nLoad(); return; }
   if (NX.err) { m.innerHTML = pageHead(T('narrative')) + `<div class="empty empty-cat"><img class="cat-quiet" src="icons/favicon.png" alt="" width="40" height="40" decoding="async"><p class="err">${esc(T('nLoadErr'))}</p></div>`; return; }
   const eds = NX.d.editions || [], e = eds[NX.sel] || eds[0], pe = eds[NX.sel + 1];
-  const F = NX.filter || 'all';
+  const F = NX.filter === 'posts' && !(e.posts || []).length ? 'all' : NX.filter || 'all';
   // v92: keep open cards and timelines open when the page re-renders (new archive, prices, a reload)
   const keep = NX._shown === e.id ? { open: $$('.nit.open[data-nkey]').map((x) => x.dataset.nkey), thr: $$('.nthr-list:not([hidden])').map((x) => x.closest('[data-nkey]').dataset.nkey), more: $$('.nrest:not([hidden])').map((x) => x.closest('[data-nsec]').dataset.nsec) } : null;
   NX._shown = e.id; NXP.need = {};
@@ -279,7 +281,7 @@ function pNarrative(soft) {
   const jumps = [
     ['all', 'nJumpAll'], ['rising', 'nJumpRising'], ['fading', 'nJumpFading'],
     ['macro', 'nJumpMacro'], ['concerns', 'nJumpConc'], ['catalysts', 'nJumpCat'], ['posts', 'nJumpPosts']
-  ];
+  ].filter(([k]) => k !== 'posts' || (e.posts || []).length); // v114: mentions and posts are optional (they came from X)
   const jump = `<div class="njump" role="tablist">${jumps.map(([k, t]) =>
     `<button type="button" data-njump="${k}" aria-pressed="${F === k}">${esc(T(t))}</button>`).join('')}</div>`;
   const sw = `<select id="nEd" class="nsel" aria-label="${esc(T('nEd'))}">${eds.map((x, i) =>
@@ -289,7 +291,7 @@ function pNarrative(soft) {
   const topOl = (Array.isArray(tops) ? tops : []).map((l) => `<li>${esc(l)}</li>`).join('');
 
   const pm = pe && pe.mentions ? Object.fromEntries((pe.mentions.items || []).map((i) => [i.sym, i.n])) : {};
-  const ment = e.mentions.items.map((i) => {
+  const ment = ((e.mentions && e.mentions.items) || []).map((i) => {
     const pv = e.mentions.comparison === 'explicit' ? i.prev : pm[i.sym] ?? i.prev, c = Number.isFinite(i.n) && Number.isFinite(pv) && pv > 0 ? (i.n / pv - 1) * 100 : null;
     return `<div class="nment"><b>${esc(i.sym)}</b><span class="mut">${Number.isFinite(i.n) ? i.n.toLocaleString() : '–'}</span><span class="${c == null ? 'mut' : c >= 0 ? 'up' : 'dn'}">${c == null ? '–' : (c >= 0 ? '+' : '') + c.toFixed(0) + '%'}</span></div>`;
   }).join('');
@@ -297,8 +299,8 @@ function pNarrative(soft) {
     `<div class="ncat"><span class="mono">${esc(nCatDay(c))}</span><span>${esc(nL(c.title))}${c.at ? `<small class="sub" style="display:block">${esc(jstFull(c.at))}</small>` : ''}</span></div>`).join('');
   const wl = (a, cls) => a.map((x) =>
     `<div class="nwl"><div><b>${esc(x.sym)}</b><small>${esc(nL(x.why))}</small></div><span class="${cls} num">${esc(x.chg)}</span></div>`).join('');
-  const posts = e.posts.map((p) =>
-    `<a class="npost" href="${esc(p.u)}" target="_blank" rel="noopener"><div>${nTier(p.tier)}<b>@${esc(p.h)}</b> <small class="mut">♥ ${p.likes} · ${esc(relT(p.at))}</small></div><p>${esc(p.t)}</p></a>`).join('');
+  const posts = (e.posts || []).map((p) => { const tg = /^https:\/\/t\.me\//.test(p.u || ''), meta = [Number.isFinite(+p.likes) && p.likes != null ? `♥ ${(+p.likes).toLocaleString('en-US')}` : '', !Number.isFinite(+p.likes) && Number.isFinite(+p.views) && p.views != null ? `${(+p.views).toLocaleString('en-US')} ${XL('views', 'วิว')}` : '', relT(p.at)].filter(Boolean).join(' · ');
+    return `<a class="npost" href="${esc(p.u)}" target="_blank" rel="noopener"><div>${nTier(p.tier)}<b>${tg ? esc(p.n || p.h) : '@' + esc(p.h)}</b>${tg ? ` <small class="mut">Telegram</small>` : ''} <small class="mut">${esc(meta)}</small></div><p>${esc(p.t)}</p></a>`; }).join('');
 
   m.innerHTML = pageHead(T('narrative')) + `
   <div class="npage">
@@ -306,7 +308,7 @@ function pNarrative(soft) {
       ${sw}
       ${jump}
     </div>
-    <p class="mut nmeta">${esc(jstFull(e.generated_at))}</p><p class="mut npx-legend">${esc(XL('% next to a coin: how far it moved from the story\'s first X post to now (Hyperliquid perp price).', '% ข้างชื่อเหรียญ = ราคาขยับไปเท่าไหร่ตั้งแต่โพสต์แรกของข่าวบน X จนถึงตอนนี้ (ราคา perp บน Hyperliquid)'))}</p><div id="nFresh">${!NX.sel ? nFreshness(e) : ''}</div>
+    <p class="mut nmeta">${esc(jstFull(e.generated_at))}</p><p class="mut npx-legend">${esc(XL('% next to a coin: how far it moved from the story\'s first source post to now (Hyperliquid perp price).', '% ข้างชื่อเหรียญ = ราคาขยับไปเท่าไหร่ตั้งแต่แหล่งข่าวแรกที่รายงานเรื่องนี้จนถึงตอนนี้ (ราคา perp บน Hyperliquid)'))}</p><div id="nFresh">${!NX.sel ? nFreshness(e) : ''}</div>
 
     <div class="nhero">
       <section class="nhero-top card">
@@ -332,10 +334,10 @@ function pNarrative(soft) {
         <section class="card ncard nsec" data-nsec="macro"${show('macro')}><h3>${esc(T('nMacro'))}</h3>${e.macro.map((x, i) => nStory(x, 'item', e, 'macro', i)).join('')}</section>
         <section class="card ncard nsec" data-nsec="concerns"${show('concerns')}><h3>${esc(T('nConc'))}</h3>${e.concerns.map((x, i) => nStory(x, 'item', e, 'concerns', i)).join('')}</section>
         <section class="card ncard nsec" data-nsec="catalysts"${showMainCat()}><h3>${esc(T('nCat'))}</h3>${cats}</section>
-        <section class="card ncard nsec" data-nsec="posts"${show('posts')}><h3>${esc(T('nPosts'))}</h3>${posts}</section>
+        ${posts ? `<section class="card ncard nsec" data-nsec="posts"${show('posts')}><h3>${esc(T('nPosts'))}</h3>${posts}</section>` : ''}
       </div>
       <aside class="nrail">
-        <section class="card ncard"><h3>${esc(T('nMent'))}</h3>${ment}</section>
+        ${ment ? `<section class="card ncard"><h3>${esc(T('nMent'))}</h3>${ment}</section>` : ''}
         <section class="card ncard nsec" data-nsec="catalysts"${(F === 'all' ? '' : ' hidden')}><h3>${esc(T('nCat'))}</h3>${cats}</section>
         <section class="card ncard"><h3>${esc(T('nWin'))}</h3>${e.winners.length ? wl(e.winners, 'up') : `<p class="mut sm">${esc(XL('No positive price mover independently verified for this edition.', 'ฉบับนี้ยังไม่มีเหรียญฝั่งบวกที่ยืนยันตัวเลขได้'))}</p>`}</section>
         <section class="card ncard"><h3>${esc(T('nLose'))}</h3>${wl(e.losers, 'dn')}</section>

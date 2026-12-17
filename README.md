@@ -99,7 +99,7 @@ flowchart LR
 | Prices and market caps | CoinGecko, Binance public data |
 | Macro | FRED, US Treasury, BLS, BEA, Federal Reserve, ECB, BoJ, Japan MoF, CFTC |
 | Sentiment and odds | Polymarket, alternative.me Fear & Greed |
-| News | Public RSS feeds, ranked by `sources_tiers.json` |
+| News | Public RSS feeds, ranked by `sources_tiers.json`; public Telegram channel previews (official exchange and news-desk channels) |
 
 All of them are free public endpoints. None needs an account or a key.
 
@@ -173,7 +173,7 @@ How each feature is calculated, and what it can't do, is written up in `docs/`:
 - **Smart Money:** [Smart Money](docs/smart-money-v2-p2.md)
 - **Macro and on-chain:** [Big Picture](docs/bigpicture.md) · [Market health](docs/market-health-p6.md) · [Rotation](docs/rotation.md) · [DeFi map](docs/defimap.md) · [Delta-neutral](docs/delta.md) · [Monad bridges](docs/bridges.md)
 - **Track record:** [Proof layer](docs/proof-layer-p1.md) · [Setup card](docs/setup-card-p3.md)
-- **Events and news:** [Events](docs/events-v1.md) · [News tracking](docs/news-tracking.md)
+- **Events and news:** [Events](docs/events-v1.md) · [News tracking](docs/news-tracking.md) · [Morning and evening AI updates](docs/antigravity.md)
 
 ## Known limitations
 

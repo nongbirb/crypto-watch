@@ -19,12 +19,13 @@
   }
   const tms = (s) => { const t = Date.parse(s || ''); return Number.isFinite(t) ? t : null; };
 
-  /** When the item's news came out: { t, exact } — the earliest X source post inside the edition's window (a day of slack before it),
-      else the edition's publication time (exact: false). */
+  /** When the item's news came out: { t, exact } — the earliest timed source inside the edition's window (a day of slack before it),
+      else the edition's publication time (exact: false). A source is timed by its X status id, or (v114) by its own `at`
+      (Telegram posts and articles carry the time copied from data/telegram.json or the article). */
   function itemTime(x, ed) {
     const gen = tms(ed && ed.generated_at) ?? tms(ed && ed.window && ed.window.to), from = tms(ed && ed.window && ed.window.from);
     const lo = (from ?? (gen != null ? gen - 12 * H : -Infinity)) - 24 * H, hi = (gen ?? Infinity) + H;
-    const ts = (x && Array.isArray(x.src) ? x.src : []).map((s) => snowTime(s && s.u)).filter((t) => t != null && t >= lo && t <= hi);
+    const ts = (x && Array.isArray(x.src) ? x.src : []).map((s) => snowTime(s && s.u) ?? (s && s.at ? tms(s.at) : null)).filter((t) => t != null && t >= lo && t <= hi);
     return ts.length ? { t: Math.min(...ts), exact: true } : { t: gen, exact: false };
   }
 
