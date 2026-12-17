@@ -22,22 +22,21 @@ const inView = (r, pad = 0) => r.bottom > -pad && r.top < innerHeight + pad && r
 /* ---------- route order, so a page change knows which way it moved ---------- */
 const moIdx = (r) => { const L = (typeof NAV !== 'undefined' ? NAV : []).concat(typeof MORE !== 'undefined' ? MORE : []); const i = L.indexOf(r); return i < 0 ? 99 : i; };
 
-/* ---------- 1) page change (route() calls moNav) ---------- */
+/* ---------- 1) page change (route() calls moNav): the old page fades out where it is, the new page fades in rising 8px, as one piece ---------- */
 function moNav(fn) {
   if (!MO_ON) return fn();
   const prev = MO.last, cur = typeof S !== 'undefined' ? S.route + (S.route === 'onchain' ? '/' + (S.sub || '') : '') : '';
-  MO.dir = prev == null ? 0 : Math.sign(moIdx(String(cur).split('/')[0]) - moIdx(String(prev).split('/')[0])) || (cur !== prev ? 1 : 0);
-  MO.last = cur; moOpen('nav', 3200); moBar.start();
-  if (!document.startViewTransition || prev == null || prev === cur) { fn(); return; }
-  const h = document.documentElement; h.dataset.moDir = MO.dir < 0 ? 'back' : 'fwd'; h.classList.add('mo-nav');
+  MO.last = cur; MO.navT = moNow(); moOpen('nav', 3200); moBar.start();
+  const whole = () => { const f = document.querySelector('#main>*'); if (f) f.animate([{ opacity: 0, transform: 'translate3d(0,8px,0)' }, { opacity: 1, transform: 'none' }], { duration: 440, easing: EASE }); };
+  if (!document.startViewTransition || prev == null || prev === cur) { fn(); if (prev !== cur) whole(); return; }
+  const h = document.documentElement; h.classList.add('mo-nav');
   try { const vt = document.startViewTransition(fn); vt.finished.finally(() => h.classList.remove('mo-nav')); }
-  catch (e) { h.classList.remove('mo-nav'); fn(); }
+  catch (e) { h.classList.remove('mo-nav'); fn(); whole(); }
 }
-function moOpen(mode, ms, dir = 0) { MO.mode = mode; MO.win = moNow() + ms; if (mode !== 'nav') MO.dir = dir; else MO.seen = []; }
+function moOpen(mode, ms) { MO.mode = mode; MO.win = moNow() + ms; }
 
-/* ---------- 2) entrance: collect what was added to #main, then animate it in one batch ---------- */
+/* ---------- 2) what is added to #main after that: content that arrives later fades in where it lands; below the fold rises in on scroll ---------- */
 const BLOCK = '.page-h,.card,.sec,section,.chips,.tabs,.lvtabs,.seg,.tbl-wrap,.dh,.what,.dmeta,.dlinks,.jstats>*,.bz-k,.wl-row,.jrow,.smhl,.empty,.hcard,.ncard,.n-item,.ev-card,.pcard,.ln-card,.kv>div,.lkv>div,.nhero,.bp-light,.gauge,.hm-gauge';
-const ROWS = 'tbody>tr,.wl-row,.jrow,.smft-r,.bz-row,.ro-row,.n-item,li.nitem';
 const NUMSEL = '.num,b,strong,.v,.big,.big2';
 let moQ = [], moQT = 0;
 function moQueue(nodes) { moQ.push(...nodes); if (!moQT) moQT = requestAnimationFrame(() => { moQT = 0; const q = moQ; moQ = []; moRun(q); }); }
@@ -47,38 +46,30 @@ function moRun(added) {
   const blocks = [];
   for (const n of added) { if (!n.isConnected || n.nodeType !== 1 || !m.contains(n)) continue;
     if (n.matches(BLOCK)) blocks.push(n); n.querySelectorAll(BLOCK).forEach((e) => blocks.push(e)); }
-  // keep the outermost new blocks; skip what already animated, what is inside an animated block, and (for in-page switches) what did not change
   const set = new Set(blocks), top = [];
   for (const b of blocks) { if (MO.done.has(b)) continue; let p = b.parentElement, inner = false; while (p && p !== m) { if (set.has(p) && !MO.done.has(p)) { inner = true; break; } p = p.parentElement; }
     if (inner) continue; if (MO.mode !== 'nav' && MO.sig && MO.sig.has(moSig(b))) continue; top.push(b); }
   if (!top.length) return;
-  const rects = top.map((b) => b.getBoundingClientRect());
   const vis = [], below = [];
-  top.forEach((b, i) => { const r = rects[i]; if (!r.width && !r.height) return; if (inView(r)) vis.push([b, r]); else if (r.top >= innerHeight) below.push(b); });
-  vis.sort((a, b) => (a[1].top - b[1].top) || (a[1].left - b[1].left));
-  // a page that re-renders once its data arrives: what lands where something already animated just fades in place (no second cascade)
-  if (MO.mode === 'nav') { const sy = scrollY, again = (b, r) => (MO.seen || []).some((s) => s.c === b.className && Math.abs(s.t - (r.top + sy)) < 6 && Math.abs(s.l - r.left) < 6);
-    for (let i = vis.length - 1; i >= 0; i--) { const [b, r] = vis[i]; if (again(b, r)) { vis.splice(i, 1); MO.done.add(b); b.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' }); moInner(b, 0); } }
-    vis.forEach(([b, r]) => (MO.seen = MO.seen || []).push({ c: b.className, t: r.top + sy, l: r.left })); }
-  const side = MO.mode === 'tab' && MO.dir;
-  vis.slice(0, 26).forEach(([b], i) => moIn(b, Math.min(i, 14) * (MO.mode === 'nav' ? 55 : 35), side));
-  vis.slice(26).forEach(([b]) => moIn(b, 14 * 55, side));
+  top.forEach((b) => { const r = b.getBoundingClientRect(); if (!r.width && !r.height) return; if (inView(r)) vis.push([b, r]); else if (r.top >= innerHeight) below.push(b); });
+  vis.sort((x, y) => (x[1].top - y[1].top) || (x[1].left - y[1].left));
+  if (MO.mode === 'nav') {
+    const first = moNow() - (MO.navT || 0) < 250; // the page's first render rides on the whole-page fade
+    vis.forEach(([b], i) => { MO.done.add(b); if (!first) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: Math.min(i, 6) * 30, easing: 'ease-out', fill: 'backwards' }); moInner(b, first ? 120 : 0); });
+  } else vis.slice(0, 20).forEach(([b], i) => moIn(b, Math.min(i, 8) * 30));
   below.slice(0, 60).forEach(moWatch);
 }
-function moIn(b, delay, side) {
+function moIn(b, delay) {
   MO.done.add(b);
-  const big = b.offsetHeight > 360, dy = big ? 18 : 26, from = side ? `translate3d(${side * 36}px,0,0)` : `translate3d(0,${dy}px,0) scale(${big ? 0.995 : 0.985})`;
-  b.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }], { duration: side ? 520 : 760, delay, easing: EASE, fill: 'backwards' });
+  b.animate([{ opacity: 0, transform: 'translate3d(0,10px,0)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay, easing: EASE, fill: 'backwards' });
   moInner(b, delay);
 }
 function moInner(b, delay) {
-  // rows ripple, numbers count up, lines draw, bars grow
-  const rows = [...b.querySelectorAll(ROWS)].filter((r) => { const q = r.getBoundingClientRect(); return inView(q); }).slice(0, 18);
-  rows.forEach((r, i) => { MO.done.add(r); r.animate([{ opacity: 0, transform: 'translate3d(0,10px,0)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: delay + 90 + i * 28, easing: EASE, fill: 'backwards' }); });
+  // numbers count up, lines draw, bars grow
   moCount(b, delay + 120); moDraw(b, delay + 80); moBars(b, delay + 140);
 }
 /* below the fold: hide, then rise in when scrolled to (falls back to visible) */
-const moIO = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; moIO.unobserve(e.target); const b = e.target; b.classList.remove('mo-hid'); MO.done.delete(b); moIn(b, 0, 0); }), { rootMargin: '0px 0px -6% 0px', threshold: 0.04 }) : null;
+const moIO = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; moIO.unobserve(e.target); const b = e.target; b.classList.remove('mo-hid'); MO.done.delete(b); moIn(b, 0); }), { rootMargin: '0px 0px -6% 0px', threshold: 0.04 }) : null;
 function moWatch(b) {
   if (!moIO || MO.done.has(b)) return; MO.done.add(b); b.classList.add('mo-hid'); moIO.observe(b);
   setTimeout(() => { if (b.classList.contains('mo-hid') && b.isConnected) { const r = b.getBoundingClientRect(); if (!inView(r)) return; moIO.unobserve(b); b.classList.remove('mo-hid'); } }, 1500);
@@ -201,8 +192,7 @@ function moSlide() {
     const open = moNow() < MO.win, add = [];
     for (const r of ms) {
       if (r.type === 'childList') { if (open) r.addedNodes.forEach((n) => { if (n.nodeType === 1) add.push(n); });
-        const t = r.target; if (t.nodeType === 1 && t.matches && t.matches('[data-px],[data-ch]')) moRoll(t); }
-      else if (r.type === 'characterData') { const t = r.target.parentElement; if (t && t.matches('[data-px],[data-ch]')) moRoll(t); }
+      }
     }
     if (add.length) moQueue(add);
     if (!m.querySelector('.sk')) moBar.done();
@@ -210,22 +200,111 @@ function moSlide() {
   // first paint
   MO.win = moNow() + 3200; MO.mode = 'nav'; moBar.start(); requestAnimationFrame(() => { if (m.firstElementChild) moQueue([m.firstElementChild]); if (!m.querySelector('.sk')) moBar.done(); });
 })();
-function moRoll(el) {
-  const t = moNow(), l = MO.roll.get(el) || 0; if (t - l < 900) return; MO.roll.set(el, t);
-  if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
-  el.animate([{ transform: 'translate3d(0,.42em,0)', opacity: 0.25, filter: 'blur(2px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 420, easing: EASE });
+/* live numbers (app.js tick calls moNum): each digit rolls up or down to its new value, like an odometer.
+   The element's text stays the plain number (a hidden copy), the rolling digits are drawn by CSS and hidden from screen readers. */
+function moNum(el, s) {
+  if (!MO_ON) { el.textContent = s; return; }
+  const old = el.querySelector(':scope>.od-v') ? el.dataset.odv : el.textContent;
+  if (old === s && el.querySelector(':scope>.od-v')) return;
+  el.dataset.odv = s;
+  const a = [...(old || '')], b = [...s], esc2 = (c) => c.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  el.innerHTML = `<span class="od-sr">${esc2(s)}</span><span class="od-v" aria-hidden="true">${b.map((c, i) => { const o = a[a.length - (b.length - i)];
+    return /\d/.test(c) ? `<i class="od-d" data-d="${c}" style="--n:${/\d/.test(o || '') ? o : c}"></i>` : `<i class="od-c" data-c="${esc2(c)}"></i>`; }).join('')}</span>`;
+  el.offsetWidth; // start from the old digits, then roll to the new ones
+  el.querySelectorAll('.od-d').forEach((d) => d.style.setProperty('--n', d.dataset.d));
 }
 
-/* ---------- 4) in-page switches: tabs slide in from the side you moved to; other clicks animate only what changed ---------- */
+/* ---------- 4) in-page clicks: only what changed animates (fade + 10px rise); a box that grows or shrinks (read more,
+   show all, show less) animates its height; a chart timeframe switch cross-fades from the old chart to the new one ---------- */
+const MO_BOX = '.nit,[data-nstory],.card,section,.sec,.ln-card,li';
 document.addEventListener('click', (e) => {
   if (!MO_ON || e.button) return; const m = document.getElementById('main'); if (!m || !m.contains(e.target)) return;
   const c = e.target.closest('button,a[href^="#"],[role=tab],summary,[data-sel],[data-tab]'); if (!c || c.closest('details>summary') === c) return;
   if (c.tagName === 'A' && c.getAttribute('href').startsWith('#/')) return; // a page change: route() handles it
-  MO.sig = new Set([...m.querySelectorAll(BLOCK)].map(moSig));
-  const tab = c.closest('[role=tab],.tab,.lvtab,[data-tab]');
-  let dir = 0; if (tab && tab.parentElement) { const sib = [...tab.parentElement.children], cur = sib.findIndex((x) => x.getAttribute('aria-selected') === 'true' || x.getAttribute('aria-pressed') === 'true' || x.classList.contains('on')); dir = Math.sign(sib.indexOf(tab) - cur); }
-  moOpen(tab ? 'tab' : 'pick', 1400, dir);
+  MO.sig = new Set([...m.querySelectorAll(BLOCK)].map(moSig)); moOpen('pick', 1400);
+  if (c.matches('[data-ptf],[data-pall]')) moMorphStart(); else if (c.matches('[data-tf]')) moChartSnap();
+  const box = c.closest(MO_BOX); if (!box) return; const h0 = box.offsetHeight;
+  requestAnimationFrame(() => { if (!box.isConnected) return; const h1 = box.offsetHeight; if (Math.abs(h1 - h0) < 6) return;
+    box.style.overflow = 'clip'; const an = box.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: Math.min(620, 300 + Math.abs(h1 - h0) * 0.3), easing: EASE });
+    const fin = () => { box.style.overflow = ''; }; an.onfinish = fin; an.oncancel = fin;
+    if (h1 > h0) { const top = box.getBoundingClientRect().top + h0; [...box.querySelectorAll('*')].filter((x) => { const r = x.getBoundingClientRect(); return r.height && r.top >= top - 2 && x.parentElement && x.parentElement.getBoundingClientRect().top < top - 2; }).slice(0, 12)
+      .forEach((x, i) => x.animate([{ opacity: 0, transform: 'translate3d(0,8px,0)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: 40 + i * 25, easing: EASE, fill: 'backwards' })); } });
 }, true);
+/* chart: freeze a picture of the old chart over the new one, then cross-fade once the new chart has drawn */
+/* v106: timeframe change on the coin chart. The old candles rearrange themselves into the new ones:
+   several old candles merge into one (bigger timeframe), one old candle splits into several (smaller timeframe), and candles outside the old view fade in. */
+function moMorphStart() {
+  const w = document.getElementById('pcw'), api = w && w._moApi, g0 = api && api.geo();
+  if (MO.morph) moMorphEnd(MO.morph);
+  if (!g0 || !g0.bars.length) return moChartSnap();
+  MO.morph = { g0, t: moNow(), snap: moChartSnap(true) };
+  setTimeout(() => { const m = MO.morph; if (m && !m.run && moNow() - m.t >= 3900) moMorphEnd(m); }, 4000);
+}
+function moMorphEnd(m) { if (MO.morph === m) MO.morph = null; if (m.api) m.api.show(true); if (m.cv) m.cv.remove(); if (m.snap) m.snap.remove(); m.dead = true; }
+function moChartBorn(wrap) {
+  const m = MO.morph; if (!m || m.api || !MO_ON || moNow() - m.t > 4000) return;
+  m.api = wrap._moApi; m.wrap = wrap; m.api.show(false); wrap._moOnReady = () => moMorph(m);
+  setTimeout(() => { if (!m.run && !m.dead) moMorphEnd(m); }, 1500);
+}
+function moRGB(s) {
+  const t = document.createElement('i'); t.style.color = s; document.body.appendChild(t); const v = getComputedStyle(t).color; t.remove();
+  const a = (v.match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number); return [a[0], a[1], a[2], a[3] == null ? 1 : a[3]];
+}
+function moMorph(m) {
+  if (m.dead) return; const g1 = m.api.geo(), g0 = m.g0; if (!g1 || !g1.bars.length) return moMorphEnd(m); m.run = true;
+  const dx = g0.left - g1.left, dy = g0.top - g1.top, w0 = Math.max(1, g0.bs * 0.8), w1 = Math.max(1, g1.bs * 0.8), UP = moRGB(g1.upc), DN = moRGB(g1.dnc);
+  const used = new Set(), O = g0.bars.map((b) => ({ ...b, x: b.x + dx, o: b.o + dy, c: b.c + dy, h: b.h + dy, l: b.l + dy }));
+  const anim = g1.bars.map((b) => {
+    const to = { x: b.x, w: w1, o: b.o, c: b.c, h: b.h, l: b.l, col: b.up ? UP : DN, a: 1 };
+    let kids = O.filter((o) => o.t >= b.t && o.t < b.t + g1.dt), from;
+    if (kids.length) { // bigger timeframe: the old candles inside this one merge
+      kids.forEach((o) => used.add(o)); const f = kids[0], z = kids[kids.length - 1];
+      from = { x: (f.x + z.x) / 2, w: z.x - f.x + w0, o: f.o, c: z.c, h: Math.min(...kids.map((o) => o.h)), l: Math.max(...kids.map((o) => o.l)), col: z.c <= f.o ? UP : DN, a: 1 };
+    } else { const p = O.find((o) => b.t >= o.t && b.t < o.t + g0.dt); // smaller timeframe: this candle comes out of the old one that held it
+      if (p) { used.add(p); const fr = (b.t - p.t) / g0.dt + g1.dt / g0.dt / 2; from = { x: p.x + (fr - 0.5) * w0, w: Math.max(1, w0 * g1.dt / g0.dt), o: p.o, c: p.c, h: p.h, l: p.l, col: p.up ? UP : DN, a: 1 }; }
+      else { const mid = (b.o + b.c) / 2; from = { ...to, o: mid, c: mid, h: mid, l: mid, a: 0 }; } // outside the old view: grows in place
+    }
+    return { from, to };
+  });
+  O.filter((o) => !used.has(o)).forEach((o) => { const s = { x: o.x, w: w0, o: o.o, c: o.c, h: o.h, l: o.l, col: o.up ? UP : DN, a: 1 }; anim.push({ from: s, to: { ...s, a: 0 } }); });
+  const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; m.cv = cv; cv.className = 'mo-morph';
+  cv.width = Math.round(g1.width * dpr); cv.height = Math.round(g1.height * dpr);
+  const wr = m.wrap.getBoundingClientRect(); // inside the chart, under its legend and labels
+  Object.assign(cv.style, { left: g1.left - wr.left - scrollX + 'px', top: g1.top - wr.top - scrollY + 'px', width: g1.width + 'px', height: g1.height + 'px' }); m.wrap.appendChild(cv);
+  if (m.snap) { const s = m.snap; m.snap = null; s.animate([{ opacity: getComputedStyle(s).opacity }, { opacity: 0 }], { duration: 340, easing: 'ease-out', fill: 'forwards' }).onfinish = () => s.remove(); }
+  const g = cv.getContext('2d'), D = 720, SPREAD = 140, t0 = moNow(), L = (a, b, p) => a + (b - a) * p;
+  const ez = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  const frame = () => {
+    if (m.dead) return; const now = moNow() - t0; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, g1.width, g1.height);
+    for (const { from: f, to: t } of anim) {
+      const p = ez(Math.min(1, Math.max(0, (now - SPREAD * Math.min(1, Math.max(0, t.x / g1.width))) / D))), a = L(f.a, t.a, p); if (a <= 0.01) continue;
+      const x = L(f.x, t.x, p), bw = L(f.w, t.w, p), o = L(f.o, t.o, p), c = L(f.c, t.c, p), h = L(f.h, t.h, p), l = L(f.l, t.l, p), col = f.col.map((v, i) => L(v, t.col[i], p));
+      g.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${col[3] * a})`;
+      g.fillRect(Math.round(x) - 0.5, Math.min(h, l), 1, Math.max(1, Math.abs(l - h))); g.fillRect(x - bw / 2, Math.min(o, c), bw, Math.max(1, Math.abs(c - o)));
+    }
+    if (now < D + SPREAD) return requestAnimationFrame(frame);
+    m.api.show(true); requestAnimationFrame(() => moMorphEnd(m));
+  };
+  frame();
+}
+function moChartSnap(keep) {
+  const w = document.getElementById('pcw') || (document.getElementById('ch1') || {}).parentElement; if (!w) return;
+  const r = w.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const g = cv.getContext('2d'); let n = 0;
+  w.querySelectorAll('canvas').forEach((s) => { const q = s.getBoundingClientRect(); if (!q.width) return; try { g.drawImage(s, (q.left - r.left) * dpr, (q.top - r.top) * dpr, q.width * dpr, q.height * dpr); n++; } catch (err) {} });
+  if (!n) return null;
+  cv.className = 'mo-snap'; Object.assign(cv.style, { left: r.left + scrollX + 'px', top: r.top + scrollY + 'px', width: r.width + 'px', height: r.height + 'px' });
+  document.body.appendChild(cv); const bars0 = w.dataset.pcBars + '|' + w.dataset.pcTf;
+  cv.animate([{ opacity: 1 }, { opacity: keep ? 0.85 : 0.55 }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
+  if (keep) return cv;
+  const t0 = moNow();
+  const wait = () => { const nw = document.getElementById('pcw'), ready = nw && nw !== w ? nw.dataset.pcBars : nw && (nw.dataset.pcBars + '|' + nw.dataset.pcTf) !== bars0;
+    if (!ready && moNow() - t0 < 4000) return setTimeout(wait, 60);
+    if (nw) nw.animate([{ opacity: 0, transform: 'scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: EASE });
+    cv.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 360, easing: 'ease-out', fill: 'forwards' }).onfinish = () => cv.remove(); };
+  setTimeout(wait, 60);
+}
 
 /* ---------- 5) the sliding pill in the side menu and the phone tab bar ---------- */
 function moPill(nav, sel, cls) {

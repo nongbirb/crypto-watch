@@ -1998,13 +1998,11 @@ details[open]>:not(summary){animation:dIn .24s cubic-bezier(.2,.8,.2,1)}
 .mo-nav #main{view-transition-name:pg}.mo-nav .mo-spill{view-transition-name:spill}.mo-nav .mo-tpill{view-transition-name:tpill}
 .mo-theme #main,.mo-theme .mo-spill,.mo-theme .mo-tpill{view-transition-name:none}
 ::view-transition-group(pg){animation:none}
-::view-transition-old(pg){animation:moOut .34s cubic-bezier(.4,0,.9,.6) both}
-[data-mo-dir=back]::view-transition-old(pg){animation-name:moOutB}
-::view-transition-new(pg){animation:moFade .3s ease-out both}
+::view-transition-old(pg){animation:moOut .12s ease-in both}
+::view-transition-new(pg){animation:moIn .48s cubic-bezier(.16,1,.3,1) .12s both}
 ::view-transition-group(spill),::view-transition-group(tpill){animation-duration:.62s;animation-timing-function:linear(0, .009, .035 2.1%, .141 4.4%, .723 12.9%, .938 16.7%, 1.017 19.8%, 1.051 22.9%, 1.058 26.4%, 1.042 31.3%, 1.007 41.1%, .994 49.4%, 1.001 74%, 1)}
-@keyframes moOut{to{opacity:0;transform:translate3d(-36px,0,0) scale(.98);filter:blur(4px)}}
-@keyframes moOutB{to{opacity:0;transform:translate3d(36px,0,0) scale(.98);filter:blur(4px)}}
-@keyframes moFade{from{opacity:0}}
+@keyframes moOut{to{opacity:0}}
+@keyframes moIn{from{opacity:0;transform:translate3d(0,8px,0)}}
 /* loading placeholders shimmer instead of blinking */
 .sk{background:linear-gradient(100deg,var(--sf2) 30%,color-mix(in srgb,var(--sf2) 50%,var(--bg)) 50%,var(--sf2) 70%) var(--sf2);background-size:220% 100%;animation:moShim 1.6s linear infinite}
 @keyframes moShim{from{background-position:130% 0}to{background-position:-90% 0}}
@@ -2020,3 +2018,12 @@ details[open]>:not(summary){animation:dIn .24s cubic-bezier(.2,.8,.2,1)}
 /* toast springs up */
 .mo-on .toast{transform:translate(-50%,18px) scale(.96);transition:opacity .3s ease,transform .6s linear(0, .009, .035 2.1%, .141 4.4%, .723 12.9%, .938 16.7%, 1.017 19.8%, 1.051 22.9%, 1.058 26.4%, 1.042 31.3%, 1.007 41.1%, .994 49.4%, 1.001 74%, 1)}.mo-on .toast.show{transform:translate(-50%,0) scale(1)}
 @media (prefers-reduced-motion:reduce){#moBar,.mo-spill,.mo-tpill{display:none}.sk{animation:none}}
+/* v106 live numbers: each digit rolls to its new value (motion.js moNum); the plain number stays in the text for copy and screen readers */
+.od-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.od-v{display:inline-flex;font-variant-numeric:tabular-nums;white-space:nowrap}
+.od-d,.od-c{display:inline-block;position:relative;font-style:normal;line-height:1.15}
+.od-d{clip-path:inset(0)}
+.od-c::after{content:attr(data-c)}
+.od-d::after{content:attr(data-d);visibility:hidden}
+.od-d::before{content:'0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9';white-space:pre;position:absolute;left:0;right:0;top:0;text-align:center;line-height:1.15;transform:translate3d(0,calc(var(--n) * -1.15em),0);transition:transform .75s cubic-bezier(.16,1,.3,1)}
+.mo-snap{position:absolute;z-index:5;pointer-events:none}.mo-morph{position:absolute;z-index:1;pointer-events:none}
