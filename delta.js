@@ -9,7 +9,7 @@ const DDAY = 864e5;
 function dnLoad() { if (DN.req) return DN.req; return (DN.req = getJSON('data/funding.json?t=' + Math.floor(Date.now() / 6e5)).then((d) => { DN.d = d; DN.err = ''; }).catch((e) => { DN.err = e.message; DN.req = null; })); }
 // live funding and mark from Hyperliquid (30 s cache); the file's values when it fails
 async function dnLive() { if (DN.live && Date.now() - DN.liveAt < 30e3) return; try { const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'metaAndAssetCtxs' }) }); if (!r.ok) throw new Error(r.status);
-  const [m, c] = await r.json(), o = {}; m.universe.forEach((u, i) => { o[u.name] = { rate: +c[i].funding, mark: +c[i].markPx, oi: +c[i].openInterest * +c[i].markPx }; }); DN.live = o; DN.liveAt = Date.now(); } catch (e) { /* keep the file's */ } }
+  const [m, c] = await r.json(), o = {}; m.universe.forEach((u, i) => { o[u.name] = { rate: +c[i].funding, mark: +c[i].markPx, oi: +c[i].openInterest * +c[i].markPx / 2 /* v108: HL counts both sides */ }; }); DN.live = o; DN.liveAt = Date.now(); } catch (e) { /* keep the file's */ } }
 /* ---------- maths (= scripts/funding-lib.mjs) ---------- */
 const dnRolling = (D, w, n, to) => { const xs = D.filter((x) => x[0] >= to - n * DDAY && x[0] < to && x[2] >= 24), out = []; for (let i = w - 1; i < xs.length; i++) { if (xs[i][0] - xs[i - w + 1][0] !== (w - 1) * DDAY) continue; let s = 0; for (let j = i - w + 1; j <= i; j++) s += xs[j][1]; out.push(s); } return out; };
 const dnPctl = (a, p) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), k = (s.length - 1) * p, lo = Math.floor(k), hi = Math.ceil(k); return s[lo] + (s[hi] - s[lo]) * (k - lo); };

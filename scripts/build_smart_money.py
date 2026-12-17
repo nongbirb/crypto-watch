@@ -155,7 +155,8 @@ def main():
             x = ctx[i]; m = float(x.get('markPx') or 0)
             if m > 0: MARKS[a['name']] = m
             if a['name'] in TRACK:
-                oi = float(x.get('openInterest') or 0); MK[a['name']] = {'oiUsd': round(oi * m), 'funding': float(x.get('funding') or 0), 'mark': m}
+                oi = float(x.get('openInterest') or 0); MK[a['name']] = {'oiUsd': round(oi * m / 2),  # v108: Hyperliquid's openInterest counts both sides
+                     'funding': float(x.get('funding') or 0), 'mark': m}
         MK_AT = L.iso(now_utc())
     except Exception as e: print('market ctx failed', e)
     print('states ok', sum(1 for v in ST.values() if v), 'failed', sum(1 for v in ST.values() if not v), '429s', N429[0], 'weight used', LIM.used)

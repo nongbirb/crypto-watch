@@ -82,7 +82,21 @@ def hl_funding(coin, since):
 def hl_ctx():
     r = get(HLI, {'type': 'metaAndAssetCtxs'})
     if r is None: return None
-    meta, ctx = r; return {a['name']: float(ctx[i]['openInterest']) * float(ctx[i]['markPx']) for i, a in enumerate(meta['universe']) if i < len(ctx)}
+    # Hyperliquid reports open interest on both sides (longs + shorts); every other venue counts one side, so it is halved (v108)
+    meta, ctx = r; return {a['name']: float(ctx[i]['openInterest']) * float(ctx[i]['markPx']) / 2 for i, a in enumerate(meta['universe']) if i < len(ctx)}
+def hl_one_side(o, daily):
+    """v108: files written before carry Hyperliquid's two-sided figure; halve it once and mark the file"""
+    if not o or o.get('hlOneSide'): return o
+    if daily:
+        for row in o.get('days', {}).values():
+            for v in row.values():
+                h = v[3] if isinstance(v, list) and len(v) > 3 else None
+                if isinstance(h, list) and len(h) > 3 and isinstance(h[3], (int, float)): h[3] = round(h[3] / 2)
+    else:
+        for row in o.get('hours', {}).values():
+            for v in row.values():
+                if isinstance(v, list) and len(v) > 1 and isinstance(v[1], (int, float)): v[1] = round(v[1] / 2)
+    o['hlOneSide'] = True; return o
 def cg_daily(cid):
     """{day: [close, mc_MUSD]}: the 00:00 UTC point of day D is the close of D - 1 (audit M2); the intraday 'now' point is skipped."""
     r = get(f'{CG}/coins/{cid}/market_chart?vs_currency=usd&days={DAYS}&interval=daily')
@@ -115,7 +129,7 @@ def main(now=None, src=None):
     tok = json.load(open(os.path.join(ROOT, 'tokens.json')))['tokens']
     years, scratch, failed = {}, {}, []
     def year(y):
-        if y not in years: years[y] = load(os.path.join(DIR, f'daily-{y}.json')) or {'year': y, 'cols': ['px', 'mc', 'okx', 'hyperliquid'], 'venueCols': ['f', 'fx', 'n', 'oi', 'oiHourUtc'],
+        if y not in years: years[y] = hl_one_side(load(os.path.join(DIR, f'daily-{y}.json')), True) or {'year': y, 'hlOneSide': True, 'cols': ['px', 'mc', 'okx', 'hyperliquid'], 'venueCols': ['f', 'fx', 'n', 'oi', 'oiHourUtc'],
             'units': {'f': 'ppm of notional per 8h', 'fx': 'f - 100 (the venue default, 0.01 % per 8h)', 'oi': 'kUSD', 'mc': 'MUSD', 'oiHourUtc': '0-24, 24 = the 00:00 reading that closes the day'}, 'days': {}}
         return years[y]
     def final(d): return bool(year(int(d[:4])).get('final', {}).get(d))
@@ -123,7 +137,7 @@ def main(now=None, src=None):
         if final(d): return scratch.setdefault(d, {})
         Y = year(int(d[:4])); Y.setdefault('pending', {}).setdefault(d, iso); return Y['days'].setdefault(d, {})
     def fail(what): failed.append(what); print('fetch failed:', what)
-    rp = os.path.join(DIR, 'recent.json'); R = load(rp) or {'v': 1, 'unit': 'kUSD', 'hours': {}}
+    rp = os.path.join(DIR, 'recent.json'); R = hl_one_side(load(rp), False) or {'v': 1, 'unit': 'kUSD', 'hours': {}, 'hlOneSide': True}
     today = day_of(nms); hl = S['hl_ctx']()
     if hl is None: fail('hyperliquid metaAndAssetCtxs')
     stats = {}

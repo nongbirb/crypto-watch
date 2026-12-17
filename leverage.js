@@ -67,7 +67,7 @@ async function vHyper(coin) {
   const fh = await getJSON('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'fundingHistory', coin, startTime: Date.now() - 20 * 864e5 }) }).catch(() => []);
   // hourly funding -> 8h equivalent; downsample to 8h buckets
   const b = fh.map((y) => ({ t: +y.time, r: +y.fundingRate * 8 }));
-  return { venue: 'hyperliquid', pair: coin, mark: +x.markPx, index: +x.oraclePx, f8: +x.funding * 8, fh: b, oiHist: [], oiUsd: +x.openInterest * +x.markPx, ls: [], vol: +x.dayNtlVlm, svol: null, ih: 1, next: +x.funding, maxLev: +m.universe[i].maxLeverage || null, mm: +m.universe[i].maxLeverage ? 1 / (2 * m.universe[i].maxLeverage) : null };
+  return { venue: 'hyperliquid', pair: coin, mark: +x.markPx, index: +x.oraclePx, f8: +x.funding * 8, fh: b, oiHist: [], oiUsd: +x.openInterest * +x.markPx / 2 /* v108: HL counts both sides */, ls: [], vol: +x.dayNtlVlm, svol: null, ih: 1, next: +x.funding, maxLev: +m.universe[i].maxLeverage || null, mm: +m.universe[i].maxLeverage ? 1 / (2 * m.universe[i].maxLeverage) : null };
 }
 async function vBitget(p) {
   const B = 'https://api.bitget.com/api/v2/mix/market', P = 'productType=USDT-FUTURES';
@@ -131,7 +131,13 @@ function levHist() {
   if (LEVH.req && Date.now() - LEVH.at < 6e5) return LEVH.req;
   const y = new Date().getUTCFullYear(), q = '?t=' + Math.floor(Date.now() / 6e5); LEVH.at = Date.now();
   return (LEVH.req = Promise.allSettled([getJSON(`data/lev/daily-${y - 1}.json${q}`), getJSON(`data/lev/daily-${y}.json${q}`), getJSON('data/lev/recent.json' + q)]).then(([a, b, r]) => {
-    LEVH.files = [a, b].filter((x) => x.status === 'fulfilled').map((x) => x.value); LEVH.recent = r.status === 'fulfilled' ? r.value : null; return LEVH; }));
+    LEVH.files = [a, b].filter((x) => x.status === 'fulfilled').map((x) => levHl1(x.value, true)); LEVH.recent = r.status === 'fulfilled' ? levHl1(r.value, false) : null; return LEVH; }));
+}
+/* v108: files written before carry Hyperliquid's two-sided open interest (longs + shorts); halve it until the builder has converted them */
+function levHl1(o, daily) { if (!o || o.hlOneSide) return o;
+  if (daily) Object.values(o.days || {}).forEach((row) => Object.values(row).forEach((v) => { const h = Array.isArray(v) && v[3]; if (Array.isArray(h) && typeof h[3] === 'number') h[3] = Math.round(h[3] / 2); }));
+  else Object.values(o.hours || {}).forEach((row) => Object.values(row).forEach((v) => { if (Array.isArray(v) && typeof v[1] === 'number') v[1] = Math.round(v[1] / 2); }));
+  o.hlOneSide = true; return o;
 }
 /* recorded hourly OI of a venue that has no history in the browser (OKX: CORS-blocked; Hyperliquid: no endpoint), as [{t, usd}] */
 function recOi(sym, venue) { const R = LEVH.recent, i = venue === 'okx' ? 0 : venue === 'hyperliquid' ? 1 : -1; if (!R || !R.hours || i < 0) return [];
