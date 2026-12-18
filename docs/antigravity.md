@@ -31,7 +31,13 @@ What `scripts/check_ai.mjs` refuses:
 - a Telegram link that is not in `data/telegram.json` (a made-up post), or a post time that does not match;
 - a dead link (404/410 or a host that does not resolve). Sites that block bots (401/403/429) only warn;
 - prediction or advice wording ("will rise", "good entry", "avoid this"...), a time stamp that is not the time of the run;
-- a change to an edition that was already published, more than 2 new editions at once, a rewritten weekly report.
+- a change to an edition that was already published, more than 2 new editions at once, a rewritten weekly report;
+- (v117) an edition thinner than Grok's: fewer than 5 narratives, 2 macro, 5 concerns or 5 catalysts, short bodies, fewer than 60 links,
+  no on-chain story, no computed `sentiment`;
+- (v117) a refreshed coin without support and resistance prices in `watch` and `verdict_note`, with prices in `what`, a short `take` or
+  `sentiment_note`, no funding figure or no on-chain fact; a `market_note` that is not 5 lines;
+- (v117) an unlock without `utc`, with a JST `time` that is not `utc` + 9 h, a note whose "HH:MM UTC" does not match, a general calendar link,
+  no `vs_vol`, or an `impact` that breaks the rule in update_judgment.md.
 
 ## Set up Google Antigravity (Google AI Pro, personal account)
 Remote Agents and Automations are rolling out to Google AI Pro and Ultra personal accounts (https://antigravity.google/docs/remote-agents).
@@ -52,6 +58,8 @@ Follow NARRATIVE.md exactly, from section 0 to section 4:
 - use only numbers from ai_context.json or pages you opened; cite Telegram posts by their t.me link and copy their "at"
 - open every page you cite and use only what it says, never a search snippet; if a page will not open, find a second source or leave the fact out
 - no price-prediction/forecast articles, no new x.com links, and never say news caused a move unless the source says so (then write "per <source>")
+- depth (NARRATIVE.md "Depth"): 6-8 narratives, 6-9 concerns, 2-4 macro, 8+ catalysts, 5-10 Telegram posts, 70+ links, full bodies with figures,
+  one "On-chain & positioning" narrative from ai_context.onchain, and "sentiment" copied from ai_context.sentiment
 - write English first, then natural Thai following docs/thai_style.md
 - run git fetch origin main, then node scripts/check_ai.mjs --base origin/main --links until it prints "OK check_ai", and python3 scripts/validate.py thai
 - commit only narrative.json and push with: git push -f origin ai/update  (never push to main)
@@ -67,11 +75,14 @@ Same as Automation 1 with `pm` instead of `am` ("Write the evening (pm) News edi
 Repository nongbirb/crypto-watch. Do the daily judgment update.
 Follow update_judgment.md exactly, steps 0 to 5:
 - start with: git fetch origin main && git checkout -B ai/update origin/main && node scripts/ai_context.mjs --slot judgment
-- for every coin in tokens.json update judgment.json (English and Thai), sentiment from news, funding, open interest and Fear & Greed only (no X)
+- for every coin in tokens.json update judgment.json (English and Thai), sentiment from news, funding, open interest, Fear & Greed and ai_context onchain (no X)
+- never change "what" (it describes the coin; no prices). watch line 1 = supports, line 2 = resistances, copied from ai_context levels with their dates;
+  verdict_note names the nearest support and resistance; take 300-700 chars; sentiment_note 220-600 chars with funding and an on-chain fact; market_note 5 lines
 - funding is the 24 h average in ai_context.json: about +0.0013%/hr (11% APR) is Hyperliquid's default and means neutral
 - news per coin: published in the last 48 h, opened and read by you (never a search snippet), no price-prediction/forecast articles, no x.com links
 - never say news drove, boosted or triggered a move unless the cited article says so (then write "per <source>"); state the news and the move as two facts
-- update calendar.json with verified dates for the next 60 days
+- update calendar.json with verified dates for the next 60 days. Unlocks: utc = the source's UTC time, date/time = JST (UTC+9), link the token's own
+  DefiLlama page or the project, value_usd/supply_pct/vs_vol from that page, impact by the rule in update_judgment.md
 - if today is Monday, also build the weekly report (the "Weekly report v1" section)
 - run git fetch origin main, then node scripts/check_ai.mjs --base origin/main --links until it prints "OK check_ai", and python3 scripts/validate.py thai
 - commit only judgment.json, calendar.json (and a new reports/ file on Monday) and push with: git push -f origin ai/update  (never main)

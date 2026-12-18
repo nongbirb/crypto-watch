@@ -5,8 +5,10 @@
    am / pm  (News edition, NARRATIVE.md): the window (am: previous 20:00 → 08:00 JST, pm: 08:00 → 20:00 JST), price moves over that
             window for the most traded Hyperliquid perps (winner/loser candidates with the "chg" text ready to paste), Fear & Greed,
             Telegram posts and RSS news inside the window, the next 8 days of the calendar, and the previous edition's story ids.
+            v117: also a mood score (80% Fear & Greed + 20% funding) and on-chain / positioning facts (top traders, liquidation clusters).
    judgment (Daily analysis, update_judgment.md): per tracked coin the price, 24h/7d moves, funding, open interest, the Technical
-            setup state as the site shows it (from the track-record ledger), recent Telegram posts and RSS news that name it.
+            setup state as the site shows it (from the track-record ledger), recent Telegram posts and RSS news that name it,
+            v117: support/resistance levels from closed daily candles and on-chain / positioning facts.
    Keyless public sources only: Hyperliquid info API, alternative.me, and files in this repo. */
 import fs from 'node:fs';
 
@@ -51,6 +53,80 @@ const news = read('news.json', { tokens: {} });
 const inWin = (t, slack = 2 * H) => { const x = Date.parse(t); return x >= W.from - slack && x <= NOW; };
 const post = (p) => ({ u: p.u, ch: p.ch, tier: p.tier, at: p.at, t: p.t.length > 420 ? p.t.slice(0, 420) + '…' : p.t, links: p.links });
 
+
+/* v117: on-chain and positioning data the routines may quote (no X needed). Built by Actions into files in this repo.
+   smart_money.json: Hyperliquid top traders (top 500 by 30-day PnL) and the 24 h change of the frozen top-300 panel;
+   data/hlliq.json: where open Hyperliquid positions would be liquidated; positioning.json: OKX spot taker buy/sell,
+   token holder concentration and exchange net flows (Coin Metrics Community). Every figure carries the page to cite. */
+const SITE = 'https://nongbirb.github.io/crypto-watch/';
+const SM = read('smart_money.json', {}), LQ = read('data/hlliq.json', {}), POS = read('positioning.json', {});
+const usd = (x) => (x == null || !Number.isFinite(+x) ? null : Math.abs(x) >= 1e9 ? `$${(x / 1e9).toFixed(2)}B` : Math.abs(x) >= 1e6 ? `$${(x / 1e6).toFixed(1)}M` : Math.abs(x) >= 1e3 ? `$${(x / 1e3).toFixed(0)}K` : `$${Math.round(x)}`);
+const pxFmt = (x) => (x >= 1000 ? Math.round(x) : x >= 1 ? +x.toFixed(x >= 100 ? 1 : x >= 10 ? 2 : 3) : +x.toPrecision(4));
+const signed = (x) => `${x >= 0 ? '+' : '−'}${usd(Math.abs(x))}`;
+function onchainFor(s) {
+  const o = {}, c = (SM.coins || {})[s], f = (((SM.flows || {}).h24 || {}).coins || {})[s], l = (LQ.coins || {})[s];
+  if (c) o.top_traders = { traders: c.traders, long: c.long, short: c.short, long_pct_of_size: c.longPctNtl, net_usd: c.net, avg_leverage: c.avgLev,
+    text: `${c.traders} of Hyperliquid's top-500 traders by 30-day PnL hold ${s}: ${c.long} long, ${c.short} short. Longs are ${c.longPctNtl}% of their position size (net ${signed(c.net)})`,
+    at: SM.snapshotAt || SM.updated, src: { n: 'Hyperliquid top traders (crypto-watch Smart money)', u: SITE + '#/smart', tier: 'T2' } };
+  if (f && Number.isFinite(f.net)) o.top_trader_flow_24h = { net_usd: f.net, longs_change_usd: f.dL, shorts_change_usd: f.dS,
+    text: `Over 24 h the panel of 300 profitable Hyperliquid traders changed ${s} longs by ${signed(f.dL)} and shorts by ${signed(f.dS)} (net ${signed(f.net)}, ${f.net >= 0 ? 'toward long' : 'toward short'})`,
+    from: SM.flows.h24.from, to: SM.flows.h24.to, src: { n: 'Hyperliquid top-trader panel (crypto-watch Smart money)', u: SITE + '#/smart', tier: 'T2' } };
+  if (l && l.mark) {
+    const big = (a) => (a || []).filter((z) => Math.abs(z[0]) <= 25 && z[1] >= 1e6).sort((p, q) => q[1] - p[1]).slice(0, 2)
+      .map((z) => { const px = pxFmt(l.mark * (1 + z[0] / 100)); return { px, pct: z[0], usd: z[1], text: `${usd(z[1])} of positions would be liquidated near $${px.toLocaleString("en-US")} (${z[0] > 0 ? '+' : ''}${z[0]}%)` }; });
+    o.liquidation_clusters = { longs_below: big(l.L), shorts_above: big(l.S), coverage_pct: l.cov, at: LQ.updated,
+      note: 'Positions of the largest Hyperliquid accounts only (coverage_pct of open interest). A cluster is where those positions would be force-closed, not a prediction.',
+      src: { n: 'Hyperliquid positions (crypto-watch liquidation map)', u: SITE + '#/smart', tier: 'T2' } };
+  }
+  const sp = ((POS.spot || {})[s] || {}).okx;
+  if (sp && sp.buy + sp.sell > 0) o.spot_taker_24h = { buy_usd: sp.buy, sell_usd: sp.sell, buy_pct: r((sp.buy / (sp.buy + sp.sell)) * 100, 1),
+    text: `OKX spot ${sp.pair}: taker buys ${usd(sp.buy)} vs sells ${usd(sp.sell)} over 24 h`, src: { n: 'OKX spot trades (crypto-watch)', u: SITE + '#/onchain', tier: 'T2' } };
+  const n = (POS.native || {})[s] || {};
+  if (n.exflow && Number.isFinite(n.exflow.netUsd)) o.exchange_netflow = { day: n.exflow.day, net_usd: n.exflow.netUsd, prelim: !!n.exflow.prelim,
+    text: `Exchange net flow on ${n.exflow.day}: ${signed(n.exflow.netUsd)} (${n.exflow.netUsd >= 0 ? 'more sent to' : 'more withdrawn from'} exchanges${n.exflow.prelim ? ', preliminary' : ''}, per ${n.exflow.src})`,
+    src: { n: n.exflow.src, u: n.exflow.url, tier: 'T2' } };
+  if (n.stake) o.staking = { staked_pct: n.stake.pct, src: { n: n.stake.src, u: n.stake.url, tier: 'T2' } };
+  const h = (POS.onchain || {})[s];
+  if (h) o.holders = { chain: h.chain, holders: h.holders, top10_pct: h.top10, src: { n: h.source, u: SITE + '#/onchain', tier: 'T2' } };
+  return Object.keys(o).length ? o : null;
+}
+/* support / resistance from closed daily candles: the last closed day's low and high, swing lows/highs (lowest/highest of 3 days
+   either side) over the last 120 days, and the 120-day low/high, nearest first. The routine quotes them in watch and verdict_note. */
+function levelsFrom(d, mark) {
+  const k = (d || []).filter((x) => x.T < NOW).map((x) => ({ t: x.t, h: +x.h, l: +x.l, c: +x.c })).slice(-120);
+  if (k.length < 10 || !mark) return null;
+  const lbl = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const last = k[k.length - 1], sup = [], res = [];
+  const add = (px, label) => (px < mark ? sup : res).push({ px, label });
+  add(last.l, `${lbl(last.t)} low (last closed day)`); add(last.h, `${lbl(last.t)} high (last closed day)`);
+  for (let i = 3; i < k.length - 1; i++) {
+    const w = k.slice(i - 3, Math.min(k.length, i + 4));
+    if (k[i].l <= Math.min(...w.map((x) => x.l))) add(k[i].l, `${lbl(k[i].t)} low`);
+    if (k[i].h >= Math.max(...w.map((x) => x.h))) add(k[i].h, `${lbl(k[i].t)} high`);
+  }
+  const lo = k.reduce((a, x) => (x.l < a.l ? x : a)), hi = k.reduce((a, x) => (x.h > a.h ? x : a));
+  add(lo.l, `${k.length}-day low (${lbl(lo.t)})`); add(hi.h, `${k.length}-day high (${lbl(hi.t)})`);
+  const pick = (a, below) => { const out = []; for (const x of a.sort((p, q) => (below ? q.px - p.px : p.px - q.px))) if (!out.some((y) => Math.abs(y.px / x.px - 1) < 0.012)) out.push(x);
+    return out.slice(0, 4).map((x) => ({ px: pxFmt(x.px), label: x.label, dist_pct: r((x.px / mark - 1) * 100, 1) })); };
+  return { mark: pxFmt(mark), support: pick(sup, true), resistance: pick(res, false),
+    basis: 'Hyperliquid perp, closed UTC daily candles, last 120 days. Quote as "~$1,351 (Dec 17 low)". The 50/200-day averages are in daily.' };
+}
+/* a market mood score for the News edition without X: 80% Fear & Greed + 20% funding tilt of BTC/ETH/SOL (24 h settled average vs the 0.00125%/hr default) */
+async function moodScore(fngNow, fngPrev) {
+  if (!Number.isFinite(fngNow)) return null;
+  const tilts = [];
+  for (const c of ['BTC', 'ETH', 'SOL']) {
+    try { const h = await HL({ type: 'fundingHistory', coin: c, startTime: NOW - 24 * H }); const v = h.map((e) => +e.fundingRate).filter(Number.isFinite); if (v.length >= 6) tilts.push(v.reduce((a, b) => a + b, 0) / v.length); } catch (e) { /* skip */ }
+  }
+  if (!tilts.length) return null;
+  const avg = tilts.reduce((a, b) => a + b, 0) / tilts.length, fsc = Math.max(0, Math.min(100, 50 + ((avg - 0.0000125) / 0.0000125) * 50));
+  const fr = r(avg * 100, 4);
+  return { score: Math.round(0.8 * fngNow + 0.2 * fsc), prev: Number.isFinite(fngPrev) ? Math.round(0.8 * fngPrev + 0.2 * fsc) : null, fear_greed: fngNow, funding_avg_hr_pct: fr, funding_score: Math.round(fsc),
+    basis: { en: `80% Crypto Fear & Greed (${fngNow}) and 20% the 24 h average funding of BTC, ETH and SOL on Hyperliquid (${fr}%/hr, 0.00125%/hr is neutral)`,
+      th: `คิดจาก Fear & Greed ${fngNow} (น้ำหนัก 80%) และ funding เฉลี่ย 24 ชม. ของ BTC ETH SOL บน Hyperliquid ${fr}%/ชม. (น้ำหนัก 20% โดย 0.00125%/ชม. คือระดับกลาง)` },
+    how: 'Copy score, prev and basis into the edition\'s "sentiment" exactly, and write sentiment.note (en/th) from them (NARRATIVE.md section 3).' };
+}
+
 const out = { slot: SLOT, generated: isoJ(NOW), now_jst: jst(NOW),
   rules: 'Every number you write must come from this file or from a page you opened. Funding: quote fundingHrPct/fundingApr (the 24 h settled average) and use funding.read for what it means; never call one hour "crowded". Cite Telegram posts by their u (and copy at into the source). T3 posts need a T1/T2 source or an article for the same claim. Never invent a link.',
   fear_greed: fng, telegram_channels: tg.channels.map((c) => ({ h: c.h, tier: c.tier, ok: c.ok, last: c.last })) };
@@ -67,6 +143,13 @@ if (SLOT !== 'judgment') {
   const seen = new Set();
   out.news = Object.entries(news.tokens || {}).flatMap(([s, a]) => (Array.isArray(a) ? a : []).filter((n) => n.date && inWin(n.date)).map((n) => ({ sym: s, title: n.title, source: n.source, url: n.url, date: n.date })))
     .filter((n) => !seen.has(n.url) && seen.add(n.url)).sort((a, b) => b.date.localeCompare(a.date));
+  out.sentiment = await moodScore(fng && fng[0] ? fng[0].value : null, fng && fng[1] ? fng[1].value : null);
+  const big = [...new Set(['BTC', 'ETH', 'SOL', 'HYPE', ...tokens])];
+  out.onchain = { note: 'On-chain and positioning facts for the "On-chain & positioning" narrative (NARRATIVE.md). Quote a text as written and cite its src.',
+    coins: Object.fromEntries(big.map((s) => [s, onchainFor(s)]).filter((x) => x[1])),
+    top_trader_flows_24h: Object.entries(((SM.flows || {}).h24 || {}).coins || {}).filter(([, v]) => Number.isFinite(v.net)).sort((a, b) => Math.abs(b[1].net) - Math.abs(a[1].net)).slice(0, 8)
+      .map(([c, v]) => ({ sym: c, net_usd: v.net, text: `${c}: net ${signed(v.net)} ${v.net >= 0 ? 'toward long' : 'toward short'} (panel of 300 profitable Hyperliquid traders, 24 h)` })),
+    src_top_traders: { n: 'Hyperliquid top traders (crypto-watch Smart money)', u: SITE + '#/smart', tier: 'T2' } };
   const nar = read('narrative.json', { editions: [] }), pe = nar.editions[0];
   out.previous_edition = pe ? { id: pe.id, generated_at: pe.generated_at, top: pe.top && pe.top.en,
     stories: ['narratives', 'macro', 'concerns'].flatMap((sec) => (pe[sec] || []).map((x) => ({ sec, story: x.story || null, title: x.title && x.title.en, dir: x.dir, momentum: x.momentum, syms: x.syms }))) } : null;
@@ -101,6 +184,8 @@ if (SLOT !== 'judgment') {
       price: x ? { mark: x.mark, chg24: r((x.mark / x.prevDay - 1) * 100), chg7d: c7 ? r((x.mark / c7 - 1) * 100) : null, fundingHrPct: f.hrPct, fundingApr: f.apr, funding: f, oiUsd: Math.round(x.oiUsd), vol24: Math.round(x.vol24), src: 'Hyperliquid perp' } : null,
       setup: v ? { code: v.to, label: LBL[v.to], th: LBL_TH[v.to], since: v.t, ledger_checked: ledUpd, note: 'The site\'s Technical setup state after the last daily close (data/ledger records each change). Write verdict_note from it with the label, never the code.' } : null,
       daily: closed.length ? { last_close: closed[closed.length - 1], ma50: r(sma(closed, 50), 6), ma200: r(sma(closed, 200), 6), rsi14: r(rsi(closed), 1), closes: closed.length, src: 'Hyperliquid perp, closed UTC daily candles (the site may use another exchange; levels can differ slightly)' } : null,
+      levels: x ? levelsFrom(d, x.mark) : null,
+      onchain: onchainFor(s),
       news: ((news.tokens || {})[s] || []).filter((n) => n.date && Date.parse(n.date) >= NOW - 48 * H).slice(0, 10),
       telegram: mine,
     }];

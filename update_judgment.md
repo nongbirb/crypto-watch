@@ -15,7 +15,9 @@ Write each `verdict_note` from the state after that close (this routine runs aft
    ```
    Per tracked coin `ai_context.json` holds the Hyperliquid price, 24 h and 7 d moves, funding (the 24 h average of settled hourly rates, with `funding.read`), open interest, the site's Technical setup
    state (`setup.label` / `setup.th`, from the track-record ledger), the 50/200-day averages and RSI from closed daily candles, and the RSS news and
-   Telegram posts that name it. **Every number you write comes from this file or from a page you opened. Never from memory.**
+   Telegram posts that name it. Since v117 it also holds **`levels`** (support below and resistance above the price, from closed daily candles, each with
+   its date label) and **`onchain`** (Hyperliquid top traders and their 24 h flow, liquidation clusters, OKX spot taker buys/sells, exchange net flows,
+   staking, holder concentration), each with the `src` to cite. **Every number you write comes from this file or from a page you opened. Never from memory.**
 1. For each token in `tokens.json`, gather news from the last 24–48 h: `ai_context.tokens[SYM].news` and `.telegram`, the project's blog or docs,
    CoinDesk / The Block / Decrypt / Cointelegraph, and Google News RSS (`https://news.google.com/rss/search?q=<name>+when:2d&hl=en-US&gl=US&ceid=US:en`).
    Open every article you use and cite the publisher's URL, never a news.google.com link. A T3 Telegram post (BWEnews, WatcherGuru) is a lead only:
@@ -31,6 +33,20 @@ Write each `verdict_note` from the state after that close (this routine runs aft
    - `tokens.SYM`: what, trend, sentiment (Bullish|Neutral|Bearish|Mixed), sentiment_note, risk (Medium|High|Very high), news[{title,source,url}] (3–5 items, real URLs only,
      each published in the last 48 h; for a quiet coin keep an older item from the previous file rather than add an old article),
      bull[], bear[], watch[], take, verdict_note
+   - **Depth (v117, the gate refuses less; it is the level Grok wrote at, plus on-chain data):**
+     - **`what` and `th.what` stay as they are.** They say what the coin is and what it is used for. Never put prices, % moves, OI, funding, RSI or averages in them.
+       Change them only when the project itself changes (a rename, a new role), in plain words.
+     - **`watch`: at least 3 lines.** Line 1 the supports, line 2 the resistances, both copied from `ai_context.tokens[SYM].levels` with their labels, nearest first:
+       "~$1,355 (Dec 17 low), then ~$1,304 (Dec 16 low) and ~$1,243 (Dec 5 low)" / "~$1,508 (Dec 17 high), then ~$1,537 and ~$1,603". Line 3 (and more) the dated
+       events or on-chain markers to watch (an upgrade date, an unlock, a liquidation cluster "~$15.2M of shorts would be liquidated near ~$1,686").
+     - **`verdict_note`** names the setup label, the close against the 50/200-day averages, and the nearest support and resistance prices.
+     - **`take`: 300–700 characters.** Setup label, the move, where it sits against the averages and RSI, the main news fact, the levels in focus. End with "Not financial advice."
+     - **`sentiment_note`: 220–600 characters.** The tone of the news flow, the 24 h average funding (`price.funding.hrPct` and its `read`), the change in open interest,
+       Fear & Greed, and one fact from `onchain` (for example "149 of the top-500 traders hold ETH, 117 of them short").
+     - **On-chain:** at least one line of `sentiment_note`, `bull` or `bear` quotes an `onchain` fact (top traders, their 24 h flow, liquidation clusters, exchange or ETF flows,
+       staking). Copy its `text` and name the source ("per Hyperliquid top-trader data", "per Coin Metrics").
+     - **`bull`, `bear`: at least 3 lines each**, each a sourced fact with its number. Thai lists have the same number of lines as the English.
+     - **`market_note`: exactly 5 lines** (the 5 topics above), each a full sentence with its figures, in English and in Thai.
    - **`sentiment` and `sentiment_note` (no X):** judge the sentiment from what can be measured: the coin's news flow (tone of the last 24–48 h of articles and official posts),
      funding and open interest from `ai_context.tokens[SYM].price` (funding is a 24 h average: read `price.funding.read`; about +0.0013%/hr ≈ 11% APR is Hyperliquid's
      default and means neutral, not "long appetite"), and the market-wide Fear & Greed. `sentiment_note` is 1–2 short sentences that name that evidence,
@@ -53,7 +69,7 @@ Write each `verdict_note` from the state after that close (this routine runs aft
    git fetch origin main                                   # check_ai compares with GitHub: a stale origin/main fails
    node scripts/check_ai.mjs --base origin/main --links   # must end "OK check_ai". Fix every FAIL line, read every WARN line
    #   it fails on: files other than judgment/calendar changed, a stale origin/main, prediction articles, X links, guessed causes,
-   #   coin news older than 7 days. A WARN "answered 403" means the checker could not open the page: the claim it backs needs a second source
+   #   coin news older than 7 days, and (v117) the "Depth" rules in step 2 and the unlock rules (time zone, link, impact). A WARN "answered 403" means the checker could not open the page: the claim it backs needs a second source
    python3 scripts/validate.py thai                        # rewrite any WARN item, read the 3 spot-check lines
    git add judgment.json calendar.json && git commit -m "Daily analysis: <date>" && git push -f origin ai/update
    ```
@@ -107,5 +123,16 @@ Airdrops: calendar_auto.json no longer has an airdrop list (airdrops.io blocks a
 listings and HODLer Airdrops). Add claim, snapshot, deadline and TGE dates for well-known projects yourself, each from the project's own blog, docs or
 announcement page, or an exchange announcement (Binance, OKX, Bybit, Coinbase). Do not cite airdrops.io or other aggregators that block bots: the gate
 cannot open them. Check calendar_auto.json first so a Binance listing is not added twice.
-Add `type:'unlock'` events with value_usd, supply_pct (% of circulating), vs_vol (value ÷ 24h volume from screener.json `vol`), impact (high if ≥5% supply or ≥$40M),
-JST date/time, th_title/th_note, url. Airdrops: `type:'airdrop'`, kind snapshot|claim|deadline|tge, url. Keep only well-known projects; skip testnet "est. allocation" spam.
+Add `type:'unlock'` events with value_usd, supply_pct (% of circulating float), vs_vol (value ÷ 24h volume: screener.json `vol`, or the 24 h volume on the page you cite),
+impact, JST date/time plus `utc`, th_title/th_note, url. Airdrops: `type:'airdrop'`, kind snapshot|claim|deadline|tge, url. Keep only well-known projects; skip testnet "est. allocation" spam.
+
+**Unlock rules (v117, the gate refuses an event that breaks them):**
+- **Time zone.** DefiLlama, Tokenomist and most trackers give UTC. Write the source's time in `utc` (`"2026-12-20T02:31Z"`), then `date` and `time` in JST = UTC + 9 hours
+  (02:31 UTC Dec 20 → `date` 2026-12-20, `time` "11:31"; 20:00 UTC Dec 19 → `date` 2026-12-20, `time` "05:00": the date can change). In `note` write both:
+  "at 02:31 UTC (11:31 JST)". Never copy a UTC time into `time`.
+- **Link the token's own page**, never a general calendar: `https://defillama.com/unlocks/<token>` (as listed on defillama.com/unlocks), the project's docs or announcement.
+  `https://defillama.com/unlocks` or `/calendar` alone fails.
+- **Read the amounts on that page**: the allocation(s), tokens, USD value and % of float for that date. If the page shows several allocations at the same time, add them up.
+  If the page shows no event at that date, leave the event out.
+- **impact** follows one rule: **high** = ≥$40M, or ≥5% of float and ≥$10M. **medium** = ≥$5M, or ≥2% of float and ≥$1M, or vs_vol ≥ 1. **low** = everything else.
+  A 30% unlock worth $600K of a coin nobody trades is `low` (or `medium` if it is more than a day's volume), not `high`.

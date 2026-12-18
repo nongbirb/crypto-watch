@@ -18,7 +18,8 @@ node scripts/ai_context.mjs --slot am        # or pm. Writes ai_context.json (ne
 ```
 `ai_context.json` holds the window, Fear & Greed, price moves over the window for the most traded Hyperliquid perps (with the `chg` text
 ready to paste), the Telegram posts and RSS news inside the window, the next 8 days of the calendar, and the previous edition's stories
-and story ids. **Every number you write comes from this file or from a page you opened. Never from memory.**
+and story ids. Since v117 also **`sentiment`** (the mood score to copy, see section 3) and **`onchain`** (Hyperliquid top traders and their
+24 h flows, liquidation clusters, OKX spot taker buys/sells, exchange net flows, staking), each fact with ready text and the `src` to cite. **Every number you write comes from this file or from a page you opened. Never from memory.**
 
 ## 1. Gather (free, no keys)
 1. **Read `ai_context.json` first.** It is the base of the edition.
@@ -37,7 +38,9 @@ and story ids. **Every number you write comes from this file or from a page you 
    Farside or SoSoValue for ETF flows, project blogs and docs.
    - If two sources disagree, use the primary source's figure.
    - If you cannot verify a claim, drop it, or keep it in `concerns` with `"confirmed": false`.
-5. **Prices and moves:** take them from `ai_context.moves` (Hyperliquid). `winners` / `losers` come from `moves.winners` / `moves.losers`
+5. **On-chain and flows** (this replaces the whale posts Grok read on X): `ai_context.onchain`, plus Farside or SoSoValue for ETF flows,
+   and on-chain desks that publish on their own sites or Telegram (Lookonchain, Arkham, Whale Alert pages). Quote the `text` as written and cite its `src`.
+6. **Prices and moves:** take them from `ai_context.moves` (Hyperliquid). `winners` / `losers` come from `moves.winners` / `moves.losers`
    (coins with at least $20M of 24 h volume): paste the row's `text` as `chg`. Leave a list empty rather than use a move you did not measure.
 
 ## 2. Source rules
@@ -70,12 +73,31 @@ and story ids. **Every number you write comes from this file or from a page you 
   "posts":     [{"h": "the_block_crypto", "n": "The Block", "tier": "T1|T2", "u": "https://t.me/...", "at": "ISO", "views": 0, "t": "short quote"}]   // optional
 } ] }
 // Src = {"n": "display name", "u": "url", "tier": "T1|T2|T3", "at": "ISO (optional; required for Telegram posts)"}
-// Not written any more (they came from X; the page hides them when absent): "sentiment", "mentions". See docs/grok-x-mode.md.
+// "sentiment" is back since v117, computed (ai_context.sentiment), not read from X: {"score": 0-100, "prev": 0-100, "basis": {en,th}, "note": {en,th}}
+// Not written any more (it came from X; the page hides it when absent): "mentions". See docs/grok-x-mode.md.
 ```
-- **At least 2 narratives.** `momentum` is `null`: there is no measured score without X. `dir` (rising/fading) stays editorial, with evidence in `body`.
-- **Posts (optional):** up to 5 notable T1/T2 Telegram posts from the window, copied from `ai_context.telegram` (`h` = channel, `n` = channel name,
+- **Depth (v117, the gate refuses less).** This is the level Grok's editions reached on 2026-12-12..16, without the X parts:
+  | Section | Count | Body (English) |
+  |---|---|---|
+  | `top` | 3 lines | each 300–600 characters, with figures and sources named |
+  | `narratives` | **6–8** (gate: at least 5) | 550–900 characters each (gate: each ≥300, average ≥550) |
+  | `macro` | 2–4 (gate: at least 2) | 400–800 (gate: each ≥250, average ≥420) |
+  | `concerns` | **6–9** (gate: at least 5) | 400–700 (gate: each ≥200, average ≥420) |
+  | `catalysts` | 8–20 (gate: at least 5) | dated, from the calendar and sources |
+  | `posts` | 5–10 T1/T2 Telegram posts | |
+  | links | **70+ different URLs** in the edition (gate: at least 60) | |
+  A body gives the figures, who said or published them, and the dates: what happened, the numbers, what is scheduled next.
+  The Thai body carries the same facts (gate: at least 40% of the English length in characters).
+- **On-chain & positioning narrative (required).** One narrative (or concern) built from `ai_context.onchain`: what Hyperliquid's top traders hold
+  and how the panel moved in 24 h, the biggest liquidation clusters near BTC/ETH, exchange net flows, ETF flows (Farside/SoSoValue). Cite each `src`.
+  Keep the story id `onchain-positioning` while it continues.
+- `momentum` is `null`: there is no measured score without X. `dir` (rising/fading) stays editorial, with evidence in `body`.
+- **Posts:** 5–10 notable T1/T2 Telegram posts from the window (a warning below 3), copied from `ai_context.telegram` (`h` = channel, `n` = channel name,
   `views` and `at` as in the file, `t` = a short quote or paraphrase in English).
-- **Sentiment:** the page shows the live Fear & Greed on the newest edition, so leave `sentiment` out.
+- **Sentiment (v117, required):** copy `ai_context.sentiment` into the edition as
+  `"sentiment": {"score": <score>, "prev": <prev>, "basis": {en, th} (as given), "note": {en, th}}`. `note` is one or two sentences from the same
+  numbers ("Extreme Fear: Fear & Greed 10 and funding just under neutral at 0.0010%/hr"). The newest edition shows the live Fear & Greed;
+  older editions show this score, so the archive keeps a gauge without X.
 - **Diff:** the page compares narrative titles (EN) with the previous edition, so keep a narrative's `title.en` while the story continues.
 - **Tracking:**
   - `story`: a short, stable kebab-case id. **Reuse the id from `ai_context.previous_edition.stories` while the story continues, even if you rename the title.**
