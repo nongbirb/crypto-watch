@@ -1,6 +1,6 @@
 {
   "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
-  "updated": "2026-12-17T15:07:09Z",
+  "updated": "2026-12-18T00:04:49Z",
   "events": [
     {
       "date": "2026-11-19",
@@ -573,6 +573,49 @@
       "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"
     },
     {
+      "date": "2026-12-18",
+      "time": null,
+      "type": "other",
+      "tokens": [
+        "HYPE"
+      ],
+      "impact": "low",
+      "title": "REX-Osprey HYPE + Staking ETF SEC registration effective date",
+      "th_title": "วันมีผลทะเบียน SEC ของ REX-Osprey HYPE + Staking ETF",
+      "note": "Per Coinranking citing SEC Nov 19 filing amendment, Dec 18, 2026 is the scheduled registration effective date for the 21-fund batch including REX-Osprey HYPE + Staking ETF (registration milestone, not trading launch date).",
+      "th_note": "ตามรายงาน Coinranking จากเอกสารยื่นแก้ไข SEC วันที่ 19 พ.ย. ระบุวันที่ 18 ธ.ค. 2026 เป็นวันมีผลของการจดทะเบียนกองทุนชุด 21 กองทุน รวมถึง REX-Osprey HYPE + Staking ETF (ยังไม่ใช่วันเริ่มเทรด)",
+      "url": "https://coinranking.com/news/hyperliquids-hype-staking-etf-sets-december-18-registration-date",
+      "src": "Coinranking / SEC"
+    },
+    {
+      "date": "2026-12-20",
+      "time": "13:10",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "high",
+      "value_usd": 1840000,
+      "supply_pct": 5.03,
+      "title": "LISTA cliff unlock (~$1.84M, 5.03% of float)",
+      "th_title": "ปลดล็อก LISTA (~$1.84M, 5.03% ของหมุนเวียน)",
+      "note": "DefiLlama cliff unlock: ~5.03% of circulating float (~$1.84M) scheduled for Dec 20, 2026 at 13:10 UTC.",
+      "th_note": "ข้อมูล DefiLlama: ปลดล็อกแบบ cliff ประมาณ 5.03% ของหมุนเวียน (ราว $1.84M) วันที่ 20 ธ.ค. 2026 เวลา 13:10 UTC",
+      "url": "https://defillama.com/unlocks",
+      "src": "DefiLlama"
+    },
+    {
+      "date": "2026-12-21",
+      "time": null,
+      "type": "other",
+      "tokens": [],
+      "impact": "medium",
+      "title": "ICE Futures U.S. allows USDC as crypto futures margin",
+      "th_title": "ICE Futures U.S. เริ่มรับ USDC เป็นหลักประกันฟิวเจอร์สคริปโต",
+      "note": "ICE Futures U.S. Rule 5.03(j) amendment takes effect Dec 21, 2026, allowing USDC with a 2% haircut as customer margin for cryptocurrency futures.",
+      "th_note": "การแก้ไขกฎ Rule 5.03(j) ของ ICE Futures U.S. มีผล 21 ธ.ค. 2026 อนุญาตให้ใช้ USDC (haircut 2%) เป็นหลักประกันฟิวเจอร์สคริปโตได้",
+      "url": "https://www.securitiesfinancetimes.com/securitieslendingnews/industryarticle.php?article_id=229214",
+      "src": "Securities Finance Times / ICE"
+    },
+    {
       "date": "2026-12-23",
       "time": "22:30",
       "type": "macro",
@@ -597,6 +640,21 @@
       "note": "Revised DAO vote (Dec 17–24) covers the January 2027 technical upgrade ending DeFi support; Scroll advised users to move assets to Ethereum before Jan 1.",
       "th_note": "โหวตฉบับปรับปรุง (17 ถึง 24 ธ.ค.) ตัดสินการอัปเกรดเดือน ม.ค. 2027 ที่จะยุติการรองรับ DeFi ทาง Scroll แนะนำให้โอนสินทรัพย์กลับ Ethereum ก่อน 1 ม.ค.",
       "url": "https://www.tokenpost.com/news/technology/77235"
+    },
+    {
+      "date": "2026-12-27",
+      "time": null,
+      "type": "upgrade",
+      "tokens": [
+        "ETH"
+      ],
+      "impact": "low",
+      "title": "EigenLayer ELIP-18 withdrawal & key rotation upgrade on mainnet",
+      "th_title": "อัปเกรด EigenLayer ELIP-18 บน mainnet เพิ่มความคล่องตัวการถอน",
+      "note": "Per The Block (Dec 17), Eigen Labs queued ELIP-18 for mainnet activation on Dec 27, 2026 to ease validator key rotation and un-delegated ETH withdrawals (1.69M ETH in withdrawal queue).",
+      "th_note": "ตามรายงาน The Block (17 ธ.ค.) Eigen Labs ตั้งคิวเปิดใช้ ELIP-18 บน mainnet วันที่ 27 ธ.ค. 2026 เพื่อช่วยให้หมุนกุญแจ validator และถอน ETH ที่ไม่ถูก delegate ได้สะดวกขึ้น (มีคิวรอถอน 1.69M ETH)",
+      "url": "https://www.theblock.co/news/markets/2026-12-17-eigen-labs-proposes-ending-token-inflation-scaling-back-crypto-operations-focus-on-ai-455974",
+      "src": "The Block"
     },
     {
       "date": "2026-12-27",
@@ -707,6 +765,21 @@
       "src": "The Straits Times"
     },
     {
+      "date": "2027-01-15",
+      "time": "09:00",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "high",
+      "value_usd": 5390000,
+      "supply_pct": 23.43,
+      "title": "SIGN cliff unlock (~$5.39M, 23.43% of float)",
+      "th_title": "ปลดล็อก SIGN (~$5.39M, 23.43% ของหมุนเวียน)",
+      "note": "DefiLlama cliff unlock: ~23.43% of circulating float (~$5.39M) scheduled for Jan 15, 2027 at 09:00 UTC.",
+      "th_note": "ข้อมูล DefiLlama: ปลดล็อกแบบ cliff ประมาณ 23.43% ของหมุนเวียน (ราว $5.39M) วันที่ 15 ม.ค. 2027 เวลา 09:00 UTC",
+      "url": "https://defillama.com/unlocks",
+      "src": "DefiLlama"
+    },
+    {
       "date": "2027-01-18",
       "time": "02:25",
       "type": "unlock",
@@ -721,6 +794,34 @@
       "vs_vol": 6.21,
       "url": "https://defillama.com/unlocks/ondo-finance",
       "src": "DefiLlama"
+    },
+    {
+      "date": "2027-01-18",
+      "time": null,
+      "type": "macro",
+      "tokens": [],
+      "impact": "high",
+      "title": "US GENIUS Act stablecoin law takes effect",
+      "th_title": "กฎหมาย stablecoin สหรัฐฯ GENIUS Act มีผลบังคับใช้",
+      "note": "Effective date of the US GENIUS Act stablecoin regulatory framework (Jan 18, 2027), following finalized FDIC and OCC implementation rules in Dec 2026.",
+      "th_note": "วันมีผลบังคับใช้ของกฎหมายกำกับ stablecoin สหรัฐฯ GENIUS Act (18 ม.ค. 2027) หลัง FDIC และ OCC ออกกฎเกณฑ์ปฏิบัติขั้นสุดท้ายในเดือน ธ.ค. 2026",
+      "url": "https://bankingjournal.aba.com/2026/12/fdic-finalizes-its-genius-act-implementation-framework/",
+      "src": "ABA Banking Journal"
+    },
+    {
+      "date": "2027-01-19",
+      "time": null,
+      "type": "other",
+      "tokens": [
+        "BTC"
+      ],
+      "impact": "low",
+      "title": "Coinbase target for 100% PQ single-use BTC custody addresses",
+      "th_title": "เป้า Coinbase ย้าย BTC ทั้งหมดสู่แอดเดรสใช้ครั้งเดียวกันควอนตัม",
+      "note": "Coinbase's stated Jan 19, 2027 target to store 100% of custodial BTC in single-use post-quantum-hardened addresses with automated rotation.",
+      "th_note": "เป้าหมายวันที่ 19 ม.ค. 2027 ของ Coinbase ในการเก็บ BTC ที่ดูแล 100% บนแอดเดรสแบบใช้ครั้งเดียวเพื่อลดความเสี่ยงควอนตัม",
+      "url": "https://www.coinbase.com/blog/coinbases-product-readiness-for-post-quantum-and-other-cryptography-updates",
+      "src": "Coinbase"
     },
     {
       "date": "2027-01-22",
@@ -786,6 +887,21 @@
       "url": "https://www.coindesk.com/markets/2026/12/03/live-updates-bitcoin-nosedives-below-usd53-000-as-quantum-fears-grip-crypto"
     },
     {
+      "date": "2027-02-01",
+      "time": null,
+      "type": "other",
+      "tokens": [
+        "ETH"
+      ],
+      "impact": "low",
+      "title": "EigenLayer target to cut EIGEN inflation to zero (ELIP-21)",
+      "th_title": "เป้า EigenLayer หยุดเงินเฟ้อโทเคน EIGEN (ELIP-21)",
+      "note": "Per The Block (Dec 17), Eigen Labs proposed ELIP-21 targeting Feb 1, 2027 to reduce EIGEN token inflation to zero and burn ~60M EIGEN.",
+      "th_note": "ตามรายงาน The Block (17 ธ.ค.) Eigen Labs เสนอ ELIP-21 ตั้งเป้าวันที่ 1 ก.พ. 2027 ลดเงินเฟ้อ EIGEN เหลือศูนย์และเผาโทเคนราว 60M EIGEN",
+      "url": "https://www.theblock.co/news/markets/2026-12-17-eigen-labs-proposes-ending-token-inflation-scaling-back-crypto-operations-focus-on-ai-455974",
+      "src": "The Block"
+    },
+    {
       "date": "2027-02-04",
       "time": "21:00",
       "type": "macro",
@@ -825,6 +941,21 @@
       "src": "Cryptonews.net"
     },
     {
+      "date": "2027-02-05",
+      "time": "09:00",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "high",
+      "value_usd": 631000,
+      "supply_pct": 38.61,
+      "title": "RNBW cliff unlock (~$631K, 38.61% of float)",
+      "th_title": "ปลดล็อก RNBW (~$631K, 38.61% ของหมุนเวียน)",
+      "note": "DefiLlama cliff unlock: ~38.61% of circulating float (~$631K) scheduled for Feb 5, 2027 at 09:00 UTC.",
+      "th_note": "ข้อมูล DefiLlama: ปลดล็อกแบบ cliff ประมาณ 38.61% ของหมุนเวียน (ราว $631K) วันที่ 5 ก.พ. 2027 เวลา 09:00 UTC",
+      "url": "https://defillama.com/unlocks",
+      "src": "DefiLlama"
+    },
+    {
       "date": "2027-02-07",
       "time": null,
       "type": "macro",
@@ -836,6 +967,21 @@
       "th_note": "ตามประกาศทางการของ ECB (29 ต.ค. 2026) Christine Lagarde จะพ้นจากตำแหน่งประธาน ECB ในวันที่ 7 ก.พ. 2027 หลังการประชุมดอกเบี้ยวันที่ 4 ก.พ.",
       "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261029~abbb6dc64b.en.html",
       "src": "ECB"
+    },
+    {
+      "date": "2027-02-10",
+      "time": "20:37",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "high",
+      "value_usd": 614000,
+      "supply_pct": 8.4,
+      "title": "LAYER cliff unlock (~$614K, 8.40% of float)",
+      "th_title": "ปลดล็อก LAYER (~$614K, 8.40% ของหมุนเวียน)",
+      "note": "DefiLlama cliff unlock: ~8.40% of circulating float (~$614K) scheduled for Feb 10, 2027 at 20:37 UTC.",
+      "th_note": "ข้อมูล DefiLlama: ปลดล็อกแบบ cliff ประมาณ 8.40% ของหมุนเวียน (ราว $614K) วันที่ 10 ก.พ. 2027 เวลา 20:37 UTC",
+      "url": "https://defillama.com/unlocks",
+      "src": "DefiLlama"
     }
   ]
 }
