@@ -1,5 +1,5 @@
 {
-  "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
+  "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional); utc = the source's time in UTC (ISO, required for unlocks with a time; JST = UTC+9). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
   "updated": "2026-12-18T00:04:49Z",
   "events": [
     {
@@ -589,18 +589,19 @@
     },
     {
       "date": "2026-12-20",
-      "time": "13:10",
+      "time": "11:31",
       "type": "unlock",
       "tokens": [],
-      "impact": "high",
-      "value_usd": 1840000,
-      "supply_pct": 5.03,
-      "title": "LISTA cliff unlock (~$1.84M, 5.03% of float)",
-      "th_title": "ปลดล็อก LISTA (~$1.84M, 5.03% ของหมุนเวียน)",
-      "note": "DefiLlama cliff unlock: ~5.03% of circulating float (~$1.84M) scheduled for Dec 20, 2026 at 13:10 UTC.",
-      "th_note": "ข้อมูล DefiLlama: ปลดล็อกแบบ cliff ประมาณ 5.03% ของหมุนเวียน (ราว $1.84M) วันที่ 20 ธ.ค. 2026 เวลา 13:10 UTC",
-      "url": "https://defillama.com/unlocks",
-      "src": "DefiLlama"
+      "impact": "low",
+      "value_usd": 288000,
+      "supply_pct": 0.73,
+      "title": "LISTA unlock: 3.13M LISTA to the DAO treasury (~$288K)",
+      "th_title": "ปลดล็อก LISTA 3.13M เหรียญเข้าคลัง DAO (~$288K)",
+      "note": "DefiLlama lists one December unlock: a 3.13M LISTA cliff to the DAO Treasury at 02:31 UTC Dec 20 (11:31 JST), about $288K or 0.73% of float, about 0.09x the ~$3.2M 24h volume.",
+      "th_note": "DefiLlama ระบุปลดล็อก cliff 3.13M LISTA เข้าคลัง DAO เวลา 02:31 UTC วันที่ 20 ธ.ค. (11:31 JST) มูลค่าราว $288K หรือ 0.73% ของเหรียญหมุนเวียน เล็กมากเทียบวอลุ่มวันละ ~$3.2M",
+      "url": "https://defillama.com/unlocks/lista-dao",
+      "utc": "2026-12-20T02:31Z",
+      "vs_vol": 0.09
     },
     {
       "date": "2026-12-21",
@@ -769,15 +770,16 @@
       "time": "09:00",
       "type": "unlock",
       "tokens": [],
-      "impact": "high",
-      "value_usd": 5390000,
-      "supply_pct": 23.43,
-      "title": "SIGN cliff unlock (~$5.39M, 23.43% of float)",
-      "th_title": "ปลดล็อก SIGN (~$5.39M, 23.43% ของหมุนเวียน)",
-      "note": "DefiLlama cliff unlock: ~23.43% of circulating float (~$5.39M) scheduled for Jan 15, 2027 at 09:00 UTC.",
-      "th_note": "ข้อมูล DefiLlama: ปลดล็อกแบบ cliff ประมาณ 23.43% ของหมุนเวียน (ราว $5.39M) วันที่ 15 ม.ค. 2027 เวลา 09:00 UTC",
-      "url": "https://defillama.com/unlocks",
-      "src": "DefiLlama"
+      "impact": "medium",
+      "value_usd": 5420000,
+      "supply_pct": 23.45,
+      "title": "SIGN unlock: 666.67M SIGN for backers and early team (~$5.4M, 2.0x vol)",
+      "th_title": "ปลดล็อก SIGN 666.67M เหรียญ ของนักลงทุนและทีมยุคแรก (~$5.4M, 2 เท่าของวอลุ่มวัน)",
+      "note": "Cliff at 00:00 UTC Jan 15 (09:00 JST): 500M SIGN for backers and 166.67M for early team members, about $5.42M or 23.45% of float, about 2.0x the ~$2.7M 24h volume (DefiLlama).",
+      "th_note": "ปลดล็อกแบบ cliff เวลา 00:00 UTC วันที่ 15 ม.ค. (09:00 JST) นักลงทุน 500M SIGN และทีมยุคแรก 166.67M รวมราว $5.42M หรือ 23.45% ของเหรียญหมุนเวียน ราว 2 เท่าของวอลุ่ม 24 ชม. (~$2.7M) ตาม DefiLlama",
+      "url": "https://defillama.com/unlocks/sign",
+      "utc": "2027-01-15T00:00Z",
+      "vs_vol": 2.0
     },
     {
       "date": "2027-01-18",
@@ -945,15 +947,16 @@
       "time": "09:00",
       "type": "unlock",
       "tokens": [],
-      "impact": "high",
-      "value_usd": 631000,
+      "impact": "medium",
+      "value_usd": 627000,
       "supply_pct": 38.61,
-      "title": "RNBW cliff unlock (~$631K, 38.61% of float)",
-      "th_title": "ปลดล็อก RNBW (~$631K, 38.61% ของหมุนเวียน)",
-      "note": "DefiLlama cliff unlock: ~38.61% of circulating float (~$631K) scheduled for Feb 5, 2027 at 09:00 UTC.",
-      "th_note": "ข้อมูล DefiLlama: ปลดล็อกแบบ cliff ประมาณ 38.61% ของหมุนเวียน (ราว $631K) วันที่ 5 ก.พ. 2027 เวลา 09:00 UTC",
-      "url": "https://defillama.com/unlocks",
-      "src": "DefiLlama"
+      "title": "RNBW unlock: 69.5M RNBW for team and investors (~$627K, 17x vol)",
+      "th_title": "ปลดล็อก RNBW 69.5M เหรียญ ของทีมและนักลงทุน (~$627K, 17 เท่าของวอลุ่มวัน)",
+      "note": "Cliff at 00:00 UTC Feb 5 (09:00 JST): 30.5M RNBW for the team and 39M for investors, about $627K but 38.61% of float and about 17x the ~$37K 24h volume (DefiLlama).",
+      "th_note": "ปลดล็อกแบบ cliff เวลา 00:00 UTC วันที่ 5 ก.พ. (09:00 JST) ทีม 30.5M และนักลงทุน 39M RNBW มูลค่าราว $627K แต่คิดเป็น 38.61% ของเหรียญหมุนเวียน และราว 17 เท่าของวอลุ่ม 24 ชม. (~$37K) ตาม DefiLlama",
+      "url": "https://defillama.com/unlocks/rainbow",
+      "utc": "2027-02-05T00:00Z",
+      "vs_vol": 17.0
     },
     {
       "date": "2027-02-07",
@@ -973,15 +976,16 @@
       "time": "20:37",
       "type": "unlock",
       "tokens": [],
-      "impact": "high",
-      "value_usd": 614000,
-      "supply_pct": 8.4,
-      "title": "LAYER cliff unlock (~$614K, 8.40% of float)",
-      "th_title": "ปลดล็อก LAYER (~$614K, 8.40% ของหมุนเวียน)",
-      "note": "DefiLlama cliff unlock: ~8.40% of circulating float (~$614K) scheduled for Feb 10, 2027 at 20:37 UTC.",
-      "th_note": "ข้อมูล DefiLlama: ปลดล็อกแบบ cliff ประมาณ 8.40% ของหมุนเวียน (ราว $614K) วันที่ 10 ก.พ. 2027 เวลา 20:37 UTC",
-      "url": "https://defillama.com/unlocks",
-      "src": "DefiLlama"
+      "impact": "low",
+      "value_usd": 892000,
+      "supply_pct": 12.87,
+      "title": "LAYER unlock: 27M LAYER for community and foundation (~$892K)",
+      "th_title": "ปลดล็อก LAYER 27M เหรียญ ของชุมชนและมูลนิธิ (~$892K)",
+      "note": "Cliff at 11:37 UTC Feb 10 (20:37 JST): 17.64M LAYER for community and ecosystem and 9.38M for the foundation, about $892K or 12.87% of float, about 0.11x the ~$7.9M 24h volume (DefiLlama).",
+      "th_note": "ปลดล็อกแบบ cliff เวลา 11:37 UTC วันที่ 10 ก.พ. (20:37 JST) ชุมชนและระบบนิเวศ 17.64M และมูลนิธิ 9.38M LAYER รวมราว $892K หรือ 12.87% ของเหรียญหมุนเวียน ราว 0.11 เท่าของวอลุ่ม 24 ชม. (~$7.9M) ตาม DefiLlama",
+      "url": "https://defillama.com/unlocks/solayer",
+      "utc": "2027-02-10T11:37Z",
+      "vs_vol": 0.11
     }
   ]
 }

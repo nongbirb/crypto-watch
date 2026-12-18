@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* v114: checks the files the AI routines write (judgment.json, narrative.json, calendar.json, weekly reports) before they go live.
+/* v114 (v117: depth rules, levels, on-chain, calendar times): checks the files the AI routines write (judgment.json, narrative.json, calendar.json, weekly reports) before they go live.
    Run by the agent before it pushes, and by .github/workflows/ai-gate.yml before it copies the files onto main (docs/antigravity.md).
 
    node scripts/check_ai.mjs [--base <git ref>] [--links]
@@ -47,6 +47,12 @@ const wording = (s, where) => { for (const r of BANNED) if (r.test(s)) err(`${wh
 const CAUSAL = /\b(drove|drives|driving|boosted|boosting|fuel(l)?ed|fuel(l)?ing|sparked|triggered|powered|propelled)\b[^.;]{0,60}?(\b(bounce|rally|rebound|surge|jump|gain|rise|sell-?off|slide|drop|decline|move)s?\b|[+−-]\d+(\.\d+)?%)/i;
 const OLD_TEXT = new Set(); // judgment lines already published: only new text is held to the newer rules
 const causal = (s, where) => { if (OLD_TEXT.has(s) || /\b(per|according to) ([A-Z]|[a-z0-9-]+\.[a-z]{2,})/.test(s || '')) return; const m = CAUSAL.exec(s || ''); if (m) err(`${where}: says what caused a price move ("${m[0].slice(0, 70)}"). State the news and the move as separate facts, unless the cited article makes that link (then say so: "per crypto.news")`); };
+/* v117 quality floor (Grok's depth without X): measured on Grok's editions of 2026-12-12..16 and the first Google runs */
+const ONCHAIN = /\b(top[- ]?(500|300)?[- ]?(\w+ )?traders?|profitable (\w+ )?traders|smart money|liquidat\w*|whales?|exchange (net )?(in|out)?flows?|net ?flows?|on-?chain|staking (queue|exit|entry)|staked|holders?|ETF (net )?(in|out)?flows?)\b/i;
+const PRICE = /(?:~|≈)?\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?![\d.,]*\d)\s?([KkMmBb]\b|million|billion|bn|mn)?/g;
+const prices = (s) => [...String(s || '').matchAll(PRICE)].filter((m) => !m[3] || /^k$/i.test(m[3])).map((m) => +(m[1].replace(/,/g, '') + (m[2] || '')) * (m[3] ? 1000 : 1)); // "$43.7K" is a price, "$14.3M" an amount
+const MARK = {}; // current mark per coin, to tell support (below) from resistance (above)
+for (const [f, k] of [['smart_money.json', 'market'], ['data/hlliq.json', 'coins']]) { try { for (const [c, v] of Object.entries(read(f)[k] || {})) if (+v.mark > 0 && !MARK[c]) MARK[c] = +v.mark; } catch (e) { /* optional */ } }
 const thaiPunct = (s, where) => { if (/[;—]/.test(s)) warn(`${where}: Thai text has ";" or "—" (docs/thai_style.md)`); };
 
 /* ---------- judgment.json ---------- */
@@ -60,6 +66,11 @@ function checkJudgment() {
   else { j.market_note.split('\n').forEach((l, i) => wording(l, `market_note line ${i + 1}`)); thaiPunct(j.th.market_note, 'th.market_note'); }
   const oldUrls = new Set(b ? Object.values(b.tokens || {}).flatMap((t) => (t.news || []).map((n) => n.url)) : []);
   if (b) for (const t of Object.values(b.tokens || {})) for (const k of ['sentiment_note', 'take', 'verdict_note', 'bull', 'bear', 'watch']) [].concat(t[k] || []).forEach((x) => OLD_TEXT.add(x));
+  if (b && j.market_note !== b.market_note && str(j.market_note)) { // v117: five topic lines, like Grok's notes
+    const en = j.market_note.split('\n').filter((l) => l.trim()), th = String((j.th || {}).market_note || '').split('\n').filter((l) => l.trim());
+    if (en.length !== 5 || th.length !== 5) err(`market_note needs exactly 5 lines in English and Thai (market, top news, standout coins, setups, what to watch); has ${en.length} / ${th.length}`);
+    en.forEach((l, i) => { if (l.length < 50) err(`market_note line ${i + 1} is too thin (${l.length} chars, at least 50): "${l.slice(0, 60)}"`); });
+  }
   for (const s of syms) {
     const t = (j.tokens || {})[s], w = `judgment.tokens.${s}`;
     if (!t) { err(`${w} missing (every coin in tokens.json needs an entry)`); continue; }
@@ -89,9 +100,36 @@ function checkJudgment() {
       }
     });
     if (t.x != null && typeof t.x !== 'object') err(`${w}.x must be an object or absent`);
+    depth(t, (b && b.tokens || {})[s], s, w);
   }
   for (const s of Object.keys(j.tokens || {})) if (!syms.includes(s)) warn(`judgment.tokens.${s} is not in tokens.json`);
   (j.glossary || []).forEach((g, i) => { if (!str(g.term) || !str(g.def) || !g.th || !str(g.th.term) || !str(g.th.def)) err(`judgment.glossary[${i}] needs term, def and th`); });
+}
+
+/* v117: a coin refreshed in this run (take or verdict_note changed) must reach Grok's depth: price levels, on-chain facts, full notes.
+   "what" is background about the coin and never carries today's prices. */
+function depth(t, o, s, w) {
+  const th = t.th || {}, ot = (o && o.th) || {};
+  const STATS = /\$\s?\d|\d(\.\d+)?\s?%|\b(24 ?h|7 ?d|RSI\d*|MA ?50|MA ?200|open interest|OI|funding|perp volume)\b/i;
+  if (!o || t.what !== o.what) if (STATS.test(t.what || '')) err(`${w}.what holds market numbers ("${String(t.what).slice(0, 70)}"). "what" says what the coin is and does; keep the previous text (prices go in sentiment_note, take and verdict_note)`);
+  if (!o || th.what !== ot.what) if (/\$\s?\d|\d\s?%|RSI|MA ?50/.test(th.what || '')) err(`${w}.th.what holds market numbers: keep the previous Thai "what"`);
+  if (o && t.take === o.take && t.verdict_note === o.verdict_note) return; // not refreshed in this run
+  for (const k of ['bull', 'bear', 'watch']) {
+    if ((t[k] || []).length < 3) err(`${w}.${k} needs at least 3 lines, has ${(t[k] || []).length}`);
+    if (Array.isArray(th[k]) && Array.isArray(t[k]) && th[k].length !== t[k].length) err(`${w}.th.${k} has ${th[k].length} lines, English has ${t[k].length}`);
+  }
+  const wl = (t.watch || []).filter((l) => prices(l).length);
+  if (wl.length < 2) err(`${w}.watch needs at least 2 lines with price levels (support and resistance from ai_context levels, e.g. "~$1,351 (Dec 17 low), then ~$1,304 and ~$1,243"); has ${wl.length}`);
+  const m = MARK[s], px = (t.watch || []).flatMap(prices);
+  if (m && wl.length) {
+    if (!px.some((p) => p < m) || !px.some((p) => p > m)) err(`${w}.watch needs a support level below and a resistance level above the price (~$${m}); found ${px.join(', ')}`);
+    const odd = px.filter((p) => p < m * 0.4 || p > m * 2.5); if (odd.length) err(`${w}.watch has levels far from the price ~$${m}: ${odd.join(', ')}. Copy levels from ai_context.tokens.${s}.levels`);
+  }
+  if (!prices(t.verdict_note).length) err(`${w}.verdict_note needs the nearest support and resistance prices, as Grok wrote them ("~$1,351 below, ~$1,423 overhead")`);
+  if (String(t.sentiment_note || '').length < 220) err(`${w}.sentiment_note is ${String(t.sentiment_note || '').length} chars (at least 220): name the news tone, the 24 h funding, open interest, Fear & Greed and a top-trader or flow fact`);
+  else if (!/funding/i.test(t.sentiment_note)) err(`${w}.sentiment_note must quote the 24 h average funding from ai_context`);
+  if (String(t.take || '').length < 300) err(`${w}.take is ${String(t.take || '').length} chars (at least 300): setup state, the move, the averages and RSI, the main news, the levels in focus`);
+  if (![t.sentiment_note, t.take, ...(t.bull || []), ...(t.bear || [])].some((x) => ONCHAIN.test(x || ''))) err(`${w}: no on-chain or positioning fact. Add one from ai_context.tokens.${s}.onchain (top traders, their 24 h flow, liquidation clusters, exchange flows, staking or ETF flows) to sentiment_note, bull or bear`);
 }
 
 /* ---------- narrative.json ---------- */
@@ -151,6 +189,7 @@ function checkEdition(e, w) {
   });
   if (e.sentiment != null) {
     const s = e.sentiment;
+    if (s.prev != null && !(Number.isFinite(s.prev) && s.prev >= 0 && s.prev <= 100)) err(`${w}.sentiment.prev must be 0-100`);
     if (s.score != null && !(Number.isFinite(s.score) && s.score >= 0 && s.score <= 100)) err(`${w}.sentiment.score must be 0-100`);
     if (s.note != null && !enTh(s.note)) err(`${w}.sentiment.note needs en and th`);
   }
@@ -161,6 +200,25 @@ function checkEdition(e, w) {
     if (tgLink(p.u)) { const q = TG.get(p.u); if (!q) err(`${pw} ${p.u} is not in data/telegram.json`); else if (Math.abs(Date.parse(q.at) - Date.parse(p.at)) > 120e3) err(`${pw}.at is not the post time ${q.at}`); }
   });
   (e.highlights || []).forEach((h, i) => { if (!str(h.en) || !str(h.th)) err(`${w}.highlights[${i}] needs en and th`); });
+  editionDepth(e, w);
+}
+/* v117: Grok's editions had 6-7 narratives, 5-9 concerns, ~650-character stories and 80-95 links. A new edition must come close. */
+function editionDepth(e, w) {
+  const need = (k, n) => { const a = e[k] || []; if (a.length < n) err(`${w}.${k} has ${a.length}, needs at least ${n} (NARRATIVE.md "Depth")`); };
+  need('narratives', 5); need('macro', 2); need('concerns', 5); need('catalysts', 5);
+  const len = (k, min, avg) => { const L = (e[k] || []).map((x) => String((x.body || {}).en || '').length);
+    L.forEach((n, i) => { if (n < min) err(`${w}.${k}[${i}] body is ${n} chars, needs at least ${min}: give the figures, who said it and why it matters`); });
+    const a = L.length ? Math.round(L.reduce((p, q) => p + q, 0) / L.length) : 0; if (L.length && a < avg) err(`${w}.${k} bodies average ${a} chars, need ${avg} or more (Grok's averaged ${avg + 80}+)`); };
+  len('narratives', 300, 550); len('macro', 250, 420); len('concerns', 200, 420);
+  ['narratives', 'macro', 'concerns'].forEach((k) => (e[k] || []).forEach((x, i) => { const en = String((x.body || {}).en || '').length, th = String((x.body || {}).th || '').length; if (en && th < en * 0.4) err(`${w}.${k}[${i}].body.th is much shorter than the English (${th} vs ${en}): write the same facts in Thai`); }));
+  ((e.top || {}).en || []).forEach((l, i) => { if (String(l).length < 200) err(`${w}.top.en[${i}] is ${String(l).length} chars, needs at least 200`); });
+  const links = new Set(JSON.stringify(e).match(/https:\/\/[^"\s]+/g) || []);
+  if (links.size < 60) err(`${w} cites ${links.size} different links, needs at least 60 (Grok's editions had 80-95)`);
+  const flowText = [...(e.narratives || []), ...(e.concerns || []), ...(e.macro || [])].some((x) => ONCHAIN.test(`${(x.title || {}).en} ${(x.body || {}).en}`));
+  if (!flowText) err(`${w}: no on-chain or positioning story. Add the "On-chain & positioning" narrative from ai_context.onchain (top traders, liquidation clusters, exchange and ETF flows)`);
+  const s = e.sentiment;
+  if (!s || !Number.isFinite(s.score) || !enTh(s.note) || !enTh(s.basis)) err(`${w}.sentiment needs score, prev, basis and note (en/th): copy score/prev/basis from ai_context.sentiment`);
+  if ((e.posts || []).length < 3) warn(`${w}.posts has ${(e.posts || []).length}: add 3-10 notable T1/T2 Telegram posts from the window when there are any`);
 }
 function checkNarrative() {
   const d = read('narrative.json'), b = atBase('narrative.json');
@@ -191,7 +249,7 @@ function checkNarrative() {
 /* ---------- calendar.json ---------- */
 function checkCalendar() {
   const c = read('calendar.json'), b = atBase('calendar.json');
-  const old = new Set(b ? b.events.map((e) => e.url) : []);
+  const old = new Set(b ? b.events.map((e) => e.url) : []), oldEv = new Set(b ? b.events.map((e) => JSON.stringify(e)) : []);
   const TYPES = ['unlock', 'macro', 'listing', 'upgrade', 'exchange', 'airdrop', 'other'];
   if (!Array.isArray(c.events)) { err('calendar.events must be a list'); return; }
   c.events.forEach((e, i) => {
@@ -203,7 +261,31 @@ function checkCalendar() {
     if (!https(e.url)) err(`${w}: needs an https url to the primary source`);
     else if (!old.has(e.url)) newUrls.set(e.url, w);
     if (day(e.date) && Date.parse(e.date) < NOW - 31 * 24 * H) warn(`${w}: older than 30 days, drop it`);
+    if (!oldEv.has(JSON.stringify(e))) calEvent(e, w); // v117: new or edited events only
   });
+}
+
+/* v117: unlock times in JST with the UTC source time beside them, a link to the token's own page, size vs volume, impact by one rule */
+const GENERIC = /^https:\/\/(www\.)?(defillama\.com\/(unlocks|calendar|unlocks\/calendar)|tokenomist\.ai|cryptorank\.io\/token-unlock|token\.unlocks\.app)\/?([?#].*)?$/;
+const impactOf = (e) => { const v = +e.value_usd || 0, p = +e.supply_pct || 0, x = +e.vs_vol || 0;
+  return v >= 40e6 || (p >= 5 && v >= 10e6) ? 'high' : v >= 5e6 || (p >= 2 && v >= 1e6) || x >= 1 ? 'medium' : 'low'; };
+function calEvent(e, w) {
+  if (https(e.url) && GENERIC.test(e.url)) err(`${w}: ${e.url} is a general calendar page. Link the token's own page (e.g. https://defillama.com/unlocks/<token>) or the project's announcement`);
+  const hm = (t) => new Date(t).toISOString().slice(11, 16);
+  if (e.utc != null) {
+    if (!iso(e.utc) || !/Z$/.test(e.utc)) err(`${w}: utc must be an ISO time in UTC like 2026-12-20T02:31Z`);
+    else { const j = new Date(Date.parse(e.utc) + 9 * H).toISOString(); if (e.date !== j.slice(0, 10) || (e.time != null && e.time !== j.slice(11, 16))) err(`${w}: date/time ${e.date} ${e.time || ''} JST does not match utc ${e.utc} (JST = UTC+9: ${j.slice(0, 10)} ${j.slice(11, 16)})`); }
+  }
+  for (const [k, txt] of [['note', e.note], ['th_note', e.th_note]]) for (const m of String(txt || '').matchAll(/(\d\d):(\d\d)\s?(UTC|JST)/g)) {
+    const t = `${m[1]}:${m[2]}`;
+    if (m[3] === 'JST' && e.time != null && t !== e.time) err(`${w}: ${k} says ${t} JST but time is ${e.time}`);
+    if (m[3] === 'UTC' && e.utc && t !== hm(e.utc)) err(`${w}: ${k} says ${t} UTC but utc is ${e.utc}`);
+    if (m[3] === 'UTC' && !e.utc && e.time === t) err(`${w}: ${k} gives ${t} UTC and time is also ${t}: time is JST (UTC+9). Add utc and convert`);
+  }
+  if (e.type !== 'unlock') return;
+  for (const k of ['value_usd', 'supply_pct', 'vs_vol']) if (!Number.isFinite(e[k])) err(`${w}: unlock needs ${k} (vs_vol = value ÷ 24 h volume)`);
+  if (e.time != null && e.utc == null) err(`${w}: an unlock with a time needs utc (the source's UTC time) so the JST time can be checked`);
+  if (Number.isFinite(e.value_usd) && Number.isFinite(e.supply_pct) && e.impact !== impactOf(e)) err(`${w}: impact should be ${impactOf(e)}, not ${e.impact} (high: ≥$40M, or ≥5% of float and ≥$10M; medium: ≥$5M, or ≥2% and ≥$1M, or ≥1x daily volume; else low)`);
 }
 
 /* ---------- weekly reports: existing files never change ---------- */
