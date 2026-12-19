@@ -1,30 +1,7 @@
 {
   "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
-  "updated": "2026-12-18T00:04:49Z",
+  "updated": "2026-12-19T00:10:32Z",
   "events": [
-    {
-      "date": "2026-11-19",
-      "time": "04:00",
-      "type": "macro",
-      "tokens": [],
-      "impact": "medium",
-      "title": "Fed minutes (Oct 27–28 FOMC meeting)",
-      "th_title": "บันทึกการประชุม Fed (FOMC 27–28 ต.ค.)",
-      "note": "Released 2:00 pm ET Nov 18, three weeks after the meeting. Markets price a December hike, so any hint on the pace of tightening matters.",
-      "th_note": "ออก 14:00 น. ET วันที่ 18 พ.ย. ครบ 3 สัปดาห์หลังประชุม ตลาดให้น้ำหนักว่า Fed จะขึ้นดอกเบี้ยใน ธ.ค. เลยต้องดูว่ามีใบ้เรื่องความเร็วในการคุมเข้มไหม",
-      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
-    },
-    {
-      "date": "2026-11-19",
-      "type": "other",
-      "tokens": [],
-      "impact": "medium",
-      "title": "Anthropic IPO: shares start trading on Nasdaq (ANT)",
-      "th_title": "IPO Anthropic: หุ้น ANT เริ่มเทรดบน Nasdaq",
-      "note": "Pricing planned Nov 18 (US), range $70–78. Some traders link part of the recent crypto selling to cash raised for the deal; that link is a market view, not a measured flow.",
-      "th_note": "จะกำหนดราคา 18 พ.ย. (เวลาสหรัฐฯ) ช่วงราคา $70–78 บางคนมองว่าแรงขายคริปโตช่วงนี้ส่วนหนึ่งมาจากคนเตรียมเงินไปจอง แต่เป็นแค่มุมมองตลาด ยังไม่มีตัวเลข flow ยืนยัน",
-      "url": "https://www.anthropic.com/news/roadshow-launch"
-    },
     {
       "date": "2026-11-20",
       "time": "01:02",
@@ -568,8 +545,8 @@
       "impact": "medium",
       "title": "Bank of Japan rate decision",
       "th_title": "BoJ ประกาศดอกเบี้ย",
-      "note": "Policy meeting Dec 17–18; the statement comes out after the meeting ends on Dec 18, with no fixed time. Kyodo and TokenPost report the BoJ plans to raise its rate from 1.25% to 1.5%.",
-      "th_note": "ประชุม 17–18 ธ.ค. ประกาศผลหลังประชุมจบวันที่ 18 ไม่มีเวลาตายตัว Kyodo กับ TokenPost รายงานว่า BoJ เตรียมขึ้นดอกเบี้ยจาก 1.25% เป็น 1.5%",
+      "note": "BoJ raised its benchmark rate by 25 bps to 1.5% on Dec 18 (a 31-year high since 1995) and signaled further hikes remain possible (per Cointelegraph).",
+      "th_note": "BoJ ปรับขึ้นดอกเบี้ยนโยบาย 0.25% สู่ 1.5% เมื่อ 18 ธ.ค. สูงสุดในรอบ 31 ปีนับแต่ปี 1995 และส่งสัญญาณว่าอาจปรับขึ้นได้อีก (ตาม Cointelegraph)",
       "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"
     },
     {
@@ -614,6 +591,64 @@
       "th_note": "การแก้ไขกฎ Rule 5.03(j) ของ ICE Futures U.S. มีผล 21 ธ.ค. 2026 อนุญาตให้ใช้ USDC (haircut 2%) เป็นหลักประกันฟิวเจอร์สคริปโตได้",
       "url": "https://www.securitiesfinancetimes.com/securitieslendingnews/industryarticle.php?article_id=229214",
       "src": "Securities Finance Times / ICE"
+    },
+    {
+      "date": "2026-12-21",
+      "time": null,
+      "type": "upgrade",
+      "tokens": [
+        "ETH"
+      ],
+      "impact": "medium",
+      "title": "Ethereum Hegota devnet-1 target & NIST PQ scheme decision",
+      "th_title": "เป้าเปิด devnet-1 อัปเกรด Hegota และเลือกมาตรฐานควอนตัม NIST ของ Ethereum",
+      "note": "Ethereum core devs targeted Monday Dec 21 to launch Hegota devnet-1, with a decision on NIST-standardized post-quantum schemes scheduled for Dec 21-22 (per The Block).",
+      "th_note": "ทีมนักพัฒนาหลัก Ethereum ตั้งเป้าเปิด devnet-1 ของ Hegota วันที่ 21 ธ.ค. และกำหนดตัดสินใจเลือกมาตรฐาน post-quantum ของ NIST ช่วง 21 ถึง 22 ธ.ค. (ตาม The Block)",
+      "url": "https://www.theblock.co/news/ecosystems/2026-12-18-ethereum-developers-dump-20-hegota-proposals-prioritize-post-quantum-security-456159",
+      "src": "The Block"
+    },
+    {
+      "date": "2026-12-21",
+      "time": null,
+      "type": "exchange",
+      "tokens": [],
+      "impact": "low",
+      "title": "Binance launches 4 USDC-settled equity and metal perpetuals",
+      "th_title": "Binance เปิดเทรดฟิวเจอร์ส perp 4 คู่ใหม่ (ทองคำ เงิน SanDisk SOXL) ชำระราคาด้วย USDC",
+      "note": "Binance launches USDC-settled perpetual contracts for gold, silver, SanDisk (SNDK) and Direxion Daily Semiconductor Bull 3X (SOXL) starting Dec 21 (per The Block).",
+      "th_note": "Binance เปิดสัญญา perp ชำระราคาด้วย USDC สำหรับทองคำ เงิน หุ้น SanDisk (SNDK) และ SOXL ตั้งแต่วันที่ 21 ธ.ค. (ตาม The Block)",
+      "url": "https://www.theblock.co/news/markets/2026-12-18-binance-adding-usdc-settled-perpetuals-chip-stocks-precious-metals-456186",
+      "src": "The Block"
+    },
+    {
+      "date": "2026-12-22",
+      "time": "11:30",
+      "type": "exchange",
+      "tokens": [
+        "MON"
+      ],
+      "impact": "low",
+      "title": "Unit Protocol suspends MON deposits on Hyperliquid bridge",
+      "th_title": "Unit Protocol ระงับการฝาก MON ผ่านบริดจ์ Hyperliquid",
+      "note": "Unit Protocol plans to halt MON deposits via Guardian at 21:30 ET Dec 21 (02:30 UTC / 11:30 JST Dec 22); withdrawals remain open until Jan 28 ET (per TokenPost).",
+      "th_note": "Unit Protocol เตรียมระงับการฝาก MON ผ่าน Guardian เวลา 02:30 UTC วันที่ 22 ธ.ค. (11:30 JST) โดยยังเปิดให้ถอนได้ถึง 28 ม.ค. เวลา ET (ตาม TokenPost)",
+      "url": "https://www.tokenpost.com/news/technology/78319",
+      "src": "TokenPost"
+    },
+    {
+      "date": "2026-12-22",
+      "time": "18:30",
+      "type": "exchange",
+      "tokens": [
+        "HYPE"
+      ],
+      "impact": "low",
+      "title": "Hyperliquid validators vote on delisting APEX perp",
+      "th_title": "ผู้ตรวจสอบบน Hyperliquid โหวตถอดสัญญา APEX perp",
+      "note": "Hyperliquid scheduled a validator vote on delisting APEX around 09:30 UTC (18:30 JST) on Dec 22 (per Hyperliquid Announcements).",
+      "th_note": "Hyperliquid นัดโหวตผู้ตรวจสอบเพื่อถอดคู่เทรด APEX เวลาประมาณ 09:30 UTC (18:30 JST) วันที่ 22 ธ.ค.",
+      "url": "https://t.me/hyperliquid_announcements/611",
+      "src": "Hyperliquid Announcements"
     },
     {
       "date": "2026-12-23",
@@ -670,6 +705,21 @@
       "url": "https://cryptoticker.io/en/lighter-lit-cftc-licence-application-november/"
     },
     {
+      "date": "2026-12-29",
+      "time": "23:00",
+      "type": "upgrade",
+      "tokens": [
+        "ETH"
+      ],
+      "impact": "medium",
+      "title": "Ethereum ACDE call targeting Hegota full spec freeze",
+      "th_title": "ประชุม Ethereum ACDE ตั้งเป้าล็อกสเปกอัปเกรด Hegota",
+      "note": "Core developers tentatively set the Dec 29 ACDE call (14:00 UTC / 23:00 JST) as the deadline to freeze Hegota's full technical specification (per The Block).",
+      "th_note": "ทีมพัฒนาหลักวางกำหนดประชุม ACDE วันที่ 29 ธ.ค. (14:00 UTC / 23:00 JST) เป็นเป้าสรุปสเปกอัปเกรด Hegota ฉบับสมบูรณ์ (ตาม The Block)",
+      "url": "https://www.theblock.co/news/ecosystems/2026-12-18-ethereum-developers-dump-20-hegota-proposals-prioritize-post-quantum-security-456159",
+      "src": "The Block"
+    },
+    {
       "date": "2026-12-31",
       "time": "04:00",
       "type": "macro",
@@ -721,6 +771,21 @@
       "note": "USTR proposed new tariffs on 14 economies, including up to 20% on China, 18% on Thailand and 15% on Japan and the EU. Written comments are due Jan 5, 2027 and hearings start Jan 25.",
       "th_note": "USTR เสนอภาษีใหม่กับ 14 เขตเศรษฐกิจ จีนสูงสุด 20% ไทย 18% ญี่ปุ่นกับ EU 15% ส่งความเห็นได้ถึง 5 ม.ค. 2027 และเริ่มไต่สวน 25 ม.ค.",
       "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/november/ustr-makes-determinations-and-proposes-actions-14-section-301-investigations-relating-structural"
+    },
+    {
+      "date": "2027-01-06",
+      "time": null,
+      "type": "other",
+      "tokens": [
+        "ETH"
+      ],
+      "impact": "medium",
+      "title": "Bullish $4.2B Equiniti acquisition expected to close",
+      "th_title": "ดีล Bullish เข้าซื้อ Equiniti มูลค่า $4.2B คาดปิดดีล",
+      "note": "Bullish's $4.2B acquisition of share-registry firm Equiniti is expected to close Jan 6, 2027, supporting their SEC no-actioned Digital Share Bridge (per Cointelegraph).",
+      "th_note": "ดีลเข้าซื้อกิจการ Equiniti มูลค่า $4.2B ของ Bullish คาดว่าจะปิดดีลวันที่ 6 ม.ค. 2027 เพื่อรองรับระบบ Digital Share Bridge ที่ได้รับ SEC no-action relief (ตาม Cointelegraph)",
+      "url": "https://cointelegraph.com/news/sec-staff-grants-relief-bullish-equiniti-stock-tokenization",
+      "src": "Cointelegraph"
     },
     {
       "date": "2027-01-08",
@@ -874,6 +939,21 @@
       "src": "BEA"
     },
     {
+      "date": "2027-01-29",
+      "time": "11:30",
+      "type": "exchange",
+      "tokens": [
+        "MON"
+      ],
+      "impact": "low",
+      "title": "Unit Protocol closes MON withdrawals on Hyperliquid bridge",
+      "th_title": "Unit Protocol ปิดการถอน MON บนบริดจ์ Hyperliquid",
+      "note": "Final deadline to withdraw MON from Hyperliquid via Unit Protocol before Guardian stops withdrawals at 21:30 ET Jan 28 / 02:30 UTC Jan 29 (per TokenPost).",
+      "th_note": "วันสิ้นสุดการถอน MON ออกจาก Hyperliquid ผ่าน Unit Protocol ก่อนระบบปิดถอนเวลา 02:30 UTC วันที่ 29 ม.ค. (11:30 JST) (ตาม TokenPost)",
+      "url": "https://www.tokenpost.com/news/technology/78319",
+      "src": "TokenPost"
+    },
+    {
       "date": "2027-01-31",
       "type": "upgrade",
       "tokens": [
@@ -885,6 +965,21 @@
       "note": "Matt Corallo and other Bitcoin Core developers said they intend to draft proposals by end of January 2027 for a post-quantum signature scheme, its integration into Bitcoin Script and at least one new output type. Adoption depends on public review and users.",
       "th_note": "Matt Corallo กับทีม Bitcoin Core บอกว่าจะร่างข้อเสนอให้เสร็จภายในปลาย ม.ค. 2027 มีทั้งลายเซ็นแบบ post-quantum การเชื่อมเข้ากับ Bitcoin Script และ output type ใหม่อย่างน้อยหนึ่งแบบ จะใช้จริงหรือไม่ต้องผ่านการรีวิวสาธารณะและให้ผู้ใช้ตัดสิน",
       "url": "https://www.coindesk.com/markets/2026/12/03/live-updates-bitcoin-nosedives-below-usd53-000-as-quantum-fears-grip-crypto"
+    },
+    {
+      "date": "2027-01-31",
+      "time": null,
+      "type": "other",
+      "tokens": [
+        "MON"
+      ],
+      "impact": "low",
+      "title": "Perpl recovery site & Discord close (final withdrawal deadline)",
+      "th_title": "เว็บ recovery และ Discord ของ Perpl ปิดให้บริการ (กำหนดถอนเงินวันสุดท้าย)",
+      "note": "Perpl permanently shuts down its recovery withdrawal page and Discord on Jan 31, 2027 after disabling its main app on Jan 3 (per CryptoNews.net).",
+      "th_note": "Perpl ปิดหน้าเว็บถอนเงินสำรองและ Discord ถาวรวันที่ 31 ม.ค. 2027 หลังปิดหน้าแอปหลักเมื่อ 3 ม.ค. (ตาม CryptoNews.net)",
+      "url": "https://cryptonews.net/news/market/33917123/",
+      "src": "CryptoNews.net"
     },
     {
       "date": "2027-02-01",
