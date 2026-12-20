@@ -1,36 +1,7 @@
 {
   "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
-  "updated": "2026-12-19T00:10:32Z",
+  "updated": "2026-12-20T00:15:43Z",
   "events": [
-    {
-      "date": "2026-11-20",
-      "time": "01:02",
-      "type": "unlock",
-      "tokens": [
-        "ZRO"
-      ],
-      "impact": "high",
-      "title": "ZRO unlock: 23.6M ZRO (~$45M)",
-      "th_title": "ปลดล็อก ZRO: 23.6M ZRO (~$45M)",
-      "note": "Core contributors and strategic partners. 5.9% of circulating supply.",
-      "th_note": "ทีมหลักและพันธมิตร คิดเป็น 5.9% ของเหรียญหมุนเวียน",
-      "value_usd": 45000000.0,
-      "supply_pct": 5.9,
-      "url": "https://cryptolunar.com/token-unlocks-november-2026/",
-      "vs_vol": 0.64
-    },
-    {
-      "date": "2026-11-20",
-      "type": "airdrop",
-      "kind": "claim",
-      "tokens": [],
-      "impact": "low",
-      "title": "Fables points claim & PROLOGUE redemption closes",
-      "th_title": "ปิดเคลมพอยต์ Fables และแลก PROLOGUE",
-      "url": "https://airdrops.io/calendar/",
-      "time": "09:00",
-      "th_note": "ปิดเคลมพอยต์ Fables และแลก PROLOGUE — เคลมให้ทันก่อนปิด"
-    },
     {
       "date": "2026-11-23",
       "time": "01:17",
@@ -566,6 +537,21 @@
     },
     {
       "date": "2026-12-20",
+      "time": "11:31",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "high",
+      "value_usd": 17210000,
+      "supply_pct": 3.6,
+      "title": "ZRO cliff unlock: 23.63M ZRO (~$17.2M, 3.60% of float)",
+      "th_title": "ปลดล็อก ZRO 23.63M เหรียญ (~$17.2M, 3.60% ของหมุนเวียน)",
+      "note": "DefiLlama cliff unlock at 02:31 UTC (11:31 JST): 10.63M Core Contributors and 13.0M Strategic Partners (~3.60% of circulating supply).",
+      "th_note": "ปลดล็อกแบบ cliff เวลา 02:31 UTC (11:31 JST) แบ่งเป็นทีม Core Contributors 10.63M และ Strategic Partners 13.0M ราว 3.60% ของอุปทานหมุนเวียน",
+      "url": "https://defillama.com/unlocks/layerzero",
+      "src": "DefiLlama"
+    },
+    {
+      "date": "2026-12-20",
       "time": "13:10",
       "type": "unlock",
       "tokens": [],
@@ -582,15 +568,15 @@
     {
       "date": "2026-12-21",
       "time": null,
-      "type": "other",
+      "type": "exchange",
       "tokens": [],
-      "impact": "medium",
-      "title": "ICE Futures U.S. allows USDC as crypto futures margin",
-      "th_title": "ICE Futures U.S. เริ่มรับ USDC เป็นหลักประกันฟิวเจอร์สคริปโต",
-      "note": "ICE Futures U.S. Rule 5.03(j) amendment takes effect Dec 21, 2026, allowing USDC with a 2% haircut as customer margin for cryptocurrency futures.",
-      "th_note": "การแก้ไขกฎ Rule 5.03(j) ของ ICE Futures U.S. มีผล 21 ธ.ค. 2026 อนุญาตให้ใช้ USDC (haircut 2%) เป็นหลักประกันฟิวเจอร์สคริปโตได้",
-      "url": "https://www.securitiesfinancetimes.com/securitieslendingnews/industryarticle.php?article_id=229214",
-      "src": "Securities Finance Times / ICE"
+      "impact": "low",
+      "title": "Binance launches 4 USDC-settled equity and metal perpetuals",
+      "th_title": "Binance เปิดเทรดฟิวเจอร์ส perp 4 คู่ใหม่ (ทองคำ เงิน SanDisk SOXL) ชำระราคาด้วย USDC",
+      "note": "Binance launches USDC-settled perpetual contracts for gold, silver, SanDisk (SNDK) and Direxion Daily Semiconductor Bull 3X (SOXL) starting Dec 21 (per The Block).",
+      "th_note": "Binance เปิดสัญญา perp ชำระราคาด้วย USDC สำหรับทองคำ เงิน หุ้น SanDisk (SNDK) และ SOXL ตั้งแต่วันที่ 21 ธ.ค. (ตาม The Block)",
+      "url": "https://www.theblock.co/news/markets/2026-12-18-binance-adding-usdc-settled-perpetuals-chip-stocks-precious-metals-456186",
+      "src": "The Block"
     },
     {
       "date": "2026-12-21",
@@ -610,15 +596,15 @@
     {
       "date": "2026-12-21",
       "time": null,
-      "type": "exchange",
+      "type": "other",
       "tokens": [],
-      "impact": "low",
-      "title": "Binance launches 4 USDC-settled equity and metal perpetuals",
-      "th_title": "Binance เปิดเทรดฟิวเจอร์ส perp 4 คู่ใหม่ (ทองคำ เงิน SanDisk SOXL) ชำระราคาด้วย USDC",
-      "note": "Binance launches USDC-settled perpetual contracts for gold, silver, SanDisk (SNDK) and Direxion Daily Semiconductor Bull 3X (SOXL) starting Dec 21 (per The Block).",
-      "th_note": "Binance เปิดสัญญา perp ชำระราคาด้วย USDC สำหรับทองคำ เงิน หุ้น SanDisk (SNDK) และ SOXL ตั้งแต่วันที่ 21 ธ.ค. (ตาม The Block)",
-      "url": "https://www.theblock.co/news/markets/2026-12-18-binance-adding-usdc-settled-perpetuals-chip-stocks-precious-metals-456186",
-      "src": "The Block"
+      "impact": "medium",
+      "title": "ICE Futures U.S. allows USDC as crypto futures margin",
+      "th_title": "ICE Futures U.S. เริ่มรับ USDC เป็นหลักประกันฟิวเจอร์สคริปโต",
+      "note": "ICE Futures U.S. Rule 5.03(j) amendment takes effect Dec 21, 2026, allowing USDC with a 2% haircut as customer margin for cryptocurrency futures.",
+      "th_note": "การแก้ไขกฎ Rule 5.03(j) ของ ICE Futures U.S. มีผล 21 ธ.ค. 2026 อนุญาตให้ใช้ USDC (haircut 2%) เป็นหลักประกันฟิวเจอร์สคริปโตได้",
+      "url": "https://www.securitiesfinancetimes.com/securitieslendingnews/industryarticle.php?article_id=229214",
+      "src": "Securities Finance Times / ICE"
     },
     {
       "date": "2026-12-22",
@@ -652,6 +638,22 @@
     },
     {
       "date": "2026-12-23",
+      "time": "11:46",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "high",
+      "value_usd": 27990000,
+      "supply_pct": 1.25,
+      "vs_vol": 0.95,
+      "title": "TON (GRAM) cliff unlock: 36.58M GRAM (~$28.0M, 1.25% of float)",
+      "th_title": "ปลดล็อก TON (GRAM) 36.58M เหรียญ (~$28.0M, 1.25% ของหมุนเวียน)",
+      "note": "DefiLlama cliff unlock for TON Believers Fund at 02:46 UTC (11:46 JST), ~0.95x 24h volume ($29.39M).",
+      "th_note": "ปลดล็อกแบบ cliff ให้ TON Believers Fund เวลา 02:46 UTC (11:46 JST) มูลค่าราว 0.95 เท่าของวอลุ่ม 24 ชม.",
+      "url": "https://defillama.com/unlocks/ton",
+      "src": "DefiLlama"
+    },
+    {
+      "date": "2026-12-23",
       "time": "22:30",
       "type": "macro",
       "tokens": [],
@@ -675,6 +677,36 @@
       "note": "Revised DAO vote (Dec 17–24) covers the January 2027 technical upgrade ending DeFi support; Scroll advised users to move assets to Ethereum before Jan 1.",
       "th_note": "โหวตฉบับปรับปรุง (17 ถึง 24 ธ.ค.) ตัดสินการอัปเกรดเดือน ม.ค. 2027 ที่จะยุติการรองรับ DeFi ทาง Scroll แนะนำให้โอนสินทรัพย์กลับ Ethereum ก่อน 1 ม.ค.",
       "url": "https://www.tokenpost.com/news/technology/77235"
+    },
+    {
+      "date": "2026-12-25",
+      "time": "17:00",
+      "type": "other",
+      "tokens": [
+        "BTC",
+        "ETH"
+      ],
+      "impact": "high",
+      "title": "Deribit year-end BTC (~$9.9B) & ETH (~$1.33B) options expiry",
+      "th_title": "ออปชัน BTC (~$9.9B) และ ETH (~$1.33B) หมดอายุปลายปีบน Deribit",
+      "note": "Annual settlement on Deribit at 08:00 UTC (17:00 JST) covers ~$9.9B in BTC options and ~$1.33B in ETH contracts.",
+      "th_note": "สัญญารายปีหมดอายุบน Deribit เวลา 08:00 UTC (17:00 JST) มูลค่า BTC ราว $9.9B และ ETH ราว $1.33B",
+      "url": "https://www.tokenpost.com/news/investing/78909"
+    },
+    {
+      "date": "2026-12-25",
+      "time": "22:15",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 2260000,
+      "supply_pct": 1.78,
+      "title": "XPL (Plasma) cliff unlock: 88.89M XPL (~$2.26M, 1.78% of float)",
+      "th_title": "ปลดล็อก XPL (Plasma) 88.89M เหรียญ (~$2.26M, 1.78% ของหมุนเวียน)",
+      "note": "DefiLlama cliff unlock for Ecosystem & Growth at 13:15 UTC (22:15 JST), part of Dec 25 tranche releases.",
+      "th_note": "ปลดล็อกแบบ cliff ส่วน Ecosystem & Growth เวลา 13:15 UTC (22:15 JST)",
+      "url": "https://defillama.com/unlocks/plasma",
+      "src": "DefiLlama"
     },
     {
       "date": "2026-12-27",
@@ -830,6 +862,22 @@
       "src": "The Straits Times"
     },
     {
+      "date": "2027-01-11",
+      "time": "18:43",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 18700000,
+      "supply_pct": 1.97,
+      "vs_vol": 0.24,
+      "title": "PUMP cliff unlock: 6.875B PUMP (~$18.7M, 1.97% of float)",
+      "th_title": "ปลดล็อก PUMP 6.875B เหรียญ (~$18.7M, 1.97% ของหมุนเวียน)",
+      "note": "DefiLlama cliff unlock at 09:43 UTC (18:43 JST): 4.167B Team ($11.33M) and 2.708B Existing Investors ($7.37M).",
+      "th_note": "ปลดล็อกแบบ cliff เวลา 09:43 UTC (18:43 JST) แบ่งเป็นทีม 4.167B เหรียญ และนักลงทุนเดิม 2.708B เหรียญ",
+      "url": "https://defillama.com/unlocks/pump",
+      "src": "DefiLlama"
+    },
+    {
       "date": "2027-01-15",
       "time": "09:00",
       "type": "unlock",
@@ -919,11 +967,11 @@
         "ETH"
       ],
       "impact": "medium",
-      "title": "Ethereum Glamsterdam mainnet (indicative target)",
-      "th_title": "Glamsterdam ขึ้น mainnet ของ Ethereum (เป้าคร่าว ๆ)",
-      "note": "Developers kept Jan 26, 2027 as the indicative mainnet date on the Dec 10 consensus-layer call (ACDC #193); the date can still move.",
-      "th_note": "ทีม dev ยังยึด 26 ม.ค. 2027 เป็นวันขึ้น mainnet แบบคร่าว ๆ ตามที่คุยใน call ACDC #193 วันที่ 10 ธ.ค. วันจริงยังเลื่อนได้",
-      "url": "https://etherworld.co/ethereum-protocol-update-acdc-193/"
+      "title": "Ethereum Glamsterdam mainnet upgrade (epoch 505,600)",
+      "th_title": "อัปเกรด Glamsterdam บน mainnet ของ Ethereum (epoch 505,600)",
+      "note": "Consensus spec v1.7.0 sets Glamsterdam mainnet activation for Jan 26, 2027 at epoch 505,600, raising default gas limit toward 200M per block.",
+      "th_note": "สเปก consensus v1.7.0 กำหนดเปิดใช้งาน Glamsterdam บน mainnet วันที่ 26 ม.ค. 2027 ที่ epoch 505,600 พร้อมเพิ่มเพดาน gas ต่อบล็อกสู่ 200M",
+      "url": "https://www.tokenpost.com/news/technology/78934"
     },
     {
       "date": "2027-01-28",
@@ -1077,6 +1125,18 @@
       "th_note": "ข้อมูล DefiLlama: ปลดล็อกแบบ cliff ประมาณ 8.40% ของหมุนเวียน (ราว $614K) วันที่ 10 ก.พ. 2027 เวลา 20:37 UTC",
       "url": "https://defillama.com/unlocks",
       "src": "DefiLlama"
+    },
+    {
+      "date": "2027-02-18",
+      "time": "04:00",
+      "type": "macro",
+      "tokens": [],
+      "impact": "high",
+      "title": "FOMC minutes (Jan 26-27 meeting)",
+      "th_title": "รายงานการประชุม FOMC (รอบวันที่ 26-27 ม.ค.)",
+      "note": "Federal Reserve releases minutes three weeks after the Jan 26-27 FOMC decision, at 14:00 EST (04:00 JST Feb 18).",
+      "th_note": "Fed เผยแพร่รายงานการประชุม 3 สัปดาห์หลังรอบตัดสินใจ 26-27 ม.ค. เวลา 14:00 EST (04:00 JST วันที่ 18 ก.พ.)",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
     }
   ]
 }
