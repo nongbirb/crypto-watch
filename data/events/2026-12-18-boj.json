@@ -502,11 +502,17 @@
    "weekly": false
   },
   "dollar": {
-   "status": "unavailable",
-   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: HTTP 403",
+   "status": "waiting",
+   "before": {
+    "d": "2026-12-11",
+    "v": 125.1602
+   },
+   "latest": "2026-12-11",
    "src": "Federal Reserve H.10 via FRED",
    "url": "https://fred.stlouisfed.org/series/DTWEXBGS",
-   "fetched_at": "2026-12-21T05:44:17.659Z"
+   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS&cosd=2026-11-26",
+   "fetched_at": "2026-12-21T07:45:34.068Z",
+   "weekly": false
   },
   "usdjpy": {
    "status": "ok",
@@ -577,28 +583,28 @@
    "weekly": false
   },
   "oil": {
-   "status": "unavailable",
-   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: HTTP 403",
+   "status": "waiting",
+   "before": {
+    "d": "2026-12-15",
+    "v": 77.73
+   },
+   "latest": "2026-12-15",
    "src": "US EIA via FRED",
    "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
-   "fetched_at": "2026-12-21T05:44:17.659Z"
+   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO&cosd=2026-11-26",
+   "fetched_at": "2026-12-21T07:45:34.068Z",
+   "weekly": false
   },
   "gold": {
    "status": "unavailable",
    "reason": "No free official daily gold price with reuse terms (LBMA series left FRED)."
   },
   "fedbs": {
-   "status": "waiting",
-   "before": {
-    "d": "2026-12-16",
-    "v": 6749679
-   },
-   "latest": "2026-12-16",
+   "status": "unavailable",
+   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: HTTP 403",
    "src": "Federal Reserve H.4.1 via FRED (weekly, Wednesday level)",
    "url": "https://fred.stlouisfed.org/series/WALCL",
-   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WALCL&cosd=2026-11-26",
-   "fetched_at": "2026-12-17T22:40:06.884Z",
-   "weekly": true
+   "fetched_at": "2026-12-21T07:45:34.068Z"
   },
   "stables": {
    "status": "ok",
@@ -618,5 +624,5 @@
    "weekly": false
   }
  },
- "scored_at": "2026-12-21T05:44:17.659Z"
+ "scored_at": "2026-12-21T07:45:34.068Z"
 }
