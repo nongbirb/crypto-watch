@@ -577,34 +577,22 @@
    "weekly": false
   },
   "oil": {
-   "status": "waiting",
-   "before": {
-    "d": "2026-12-15",
-    "v": 77.73
-   },
-   "latest": "2026-12-15",
+   "status": "unavailable",
+   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: HTTP 403",
    "src": "US EIA via FRED",
    "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
-   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO&cosd=2026-11-26",
-   "fetched_at": "2026-12-21T12:38:19.486Z",
-   "weekly": false
+   "fetched_at": "2026-12-21T13:38:49.062Z"
   },
   "gold": {
    "status": "unavailable",
    "reason": "No free official daily gold price with reuse terms (LBMA series left FRED)."
   },
   "fedbs": {
-   "status": "waiting",
-   "before": {
-    "d": "2026-12-16",
-    "v": 6749679
-   },
-   "latest": "2026-12-16",
+   "status": "unavailable",
+   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: HTTP 403",
    "src": "Federal Reserve H.4.1 via FRED (weekly, Wednesday level)",
    "url": "https://fred.stlouisfed.org/series/WALCL",
-   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WALCL&cosd=2026-11-26",
-   "fetched_at": "2026-12-21T08:46:06.165Z",
-   "weekly": true
+   "fetched_at": "2026-12-21T13:38:49.062Z"
   },
   "stables": {
    "status": "ok",
@@ -624,5 +612,5 @@
    "weekly": false
   }
  },
- "scored_at": "2026-12-21T12:38:19.486Z"
+ "scored_at": "2026-12-21T13:38:49.062Z"
 }
