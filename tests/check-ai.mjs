@@ -15,6 +15,7 @@ const TG = { updated: at(0), channels: [], posts: [
   { ch: 'the_block_crypto', id: 101, u: 'https://t.me/the_block_crypto/101', at: at(90), tier: 'T2', t: 'Spot bitcoin ETFs saw outflows', links: [] },
   { ch: 'WatcherGuru', id: 202, u: 'https://t.me/WatcherGuru/202', at: at(60), tier: 'T3', t: 'JUST IN: ...', links: [] }] };
 fs.writeFileSync(path.join(T, 'data/telegram.json'), JSON.stringify(TG));
+fs.writeFileSync(path.join(T, 'data/hacks.json'), JSON.stringify({ incidents: [{ date: '2026-12-17', name: 'EVAA Protocol', usd: 1171793, chains: ['TON'] }] }));
 { // the test adds its own 2026-12-17-pm edition: drop real editions from that time on, so the test does not depend on today's data
   const f = path.join(T, 'narrative.json'), n = JSON.parse(fs.readFileSync(f, 'utf8'));
   n.editions = n.editions.filter((e) => Date.parse(e.generated_at) < Date.parse('2026-12-17T08:00:00+09:00')); fs.writeFileSync(f, JSON.stringify(n)); }
@@ -52,6 +53,15 @@ fail('prediction wording', (() => { const e = good(); e.narratives[0].body.en = 
 fail('only one narrative', { ...good(), narratives: [story(1)] }, /at least 2 stories/);
 fail('a stale generated_at', { ...good(), generated_at: '2026-12-16T20:05:00+09:00' }, /not the time of this run/);
 fail('Thai top lines missing', (() => { const e = good(); e.top.th = ['ก']; return e; })(), /top needs 3 lines/);
+// v117: five top lines, and the hacks section
+pass('five top lines', (() => { const e = good(); e.top = { en: ['a', 'b', 'c', 'd', 'e'], th: ['ก', 'ข', 'ค', 'ง', 'จ'], src: [tg] }; return e; })());
+const hack = (o) => ({ ...story(9), dir: undefined, momentum: undefined, project: 'EVAA', chain: 'TON', date: '2026-12-17', usd: 1171793, llama: 'EVAA Protocol', ...o });
+pass('a hack that matches DefiLlama', { ...good(), hacks: [hack()] });
+fail('a hack amount that is not DefiLlama\'s', { ...good(), hacks: [hack({ usd: 2500000 })] }, /is not DefiLlama's 1171793/);
+fail('a made-up DefiLlama name', { ...good(), hacks: [hack({ llama: 'EVAA Finance' })] }, /is not in data\/hacks\.json/);
+pass('a hack not on DefiLlama yet, with a T2 source', { ...good(), hacks: [hack({ llama: undefined, usd: 4970000 })] });
+fail('a hack not on DefiLlama, with only a T3 source', { ...good(), hacks: [hack({ llama: undefined, src: [S('https://example.com/a', 'T3', 'Blog')] })] }, /T3 source needs a T1 or T2|needs a T1 or T2 source for the amount/);
+fail('a hack with no date', { ...good(), hacks: [hack({ date: 'yesterday' })] }, /needs project and date/);
 fail('a published edition changed', good(), /was changed after it was published/, (n) => { n.editions[1].top.en[0] += ' (edited)'; });
 fail('three new editions at once', good(), /new editions at once/, (n) => { n.editions.splice(1, 0, { ...good(), id: '2026-12-17-special' }, { ...good(), id: '2026-12-17-special-2' }); n.editions = n.editions.slice(0, 14); });
 // v115: sources the routines cannot check, prediction pieces, and cause-and-effect guesses

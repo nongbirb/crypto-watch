@@ -567,6 +567,17 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .nsrc a:hover,.nsrc-more:hover{border-color:var(--ac);color:var(--ac)}
 .nsrc a.nsrc-x{display:none}.nsrc.show a.nsrc-x{display:inline-flex}.nsrc.show .nsrc-more{display:none}
 .tier{font-size:12px;font-weight:700;border-radius:3px;padding:1px 4px;color:var(--on-c);margin-right:2px}.tier.T1{background:var(--up)}.tier.T2{background:var(--ac)}.tier.T3{background:var(--tx3)}
+/* v117 hacks section */
+.nhk-stat{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;font-size:13px;color:var(--tx2);padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.nhk-stat b{font-size:15px;font-weight:650;color:var(--tx)}.nhk-stat b.dn{color:var(--dn)}.nhk-stat b.up{color:var(--up)}.nhk-dot{color:var(--tx3)}
+.nhk-wk{margin-left:auto;font-size:12px;color:var(--tx3)}.nhk-bars{display:inline-flex;align-items:flex-end;gap:3px;height:16px;align-self:center}.nhk-bars i{display:block;width:6px;border-radius:2px;background:var(--dn);opacity:.7}
+.nhk-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:5px 0 6px;font-size:13px;color:var(--tx3)}.nhk-meta b{font-size:14px;font-weight:650}
+.nhk-none{margin:0 0 4px}
+.nhk-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit;font-size:14px}.nhk-none+.nhk-row{border-top:0}
+.nhk-row:hover b:first-child{color:var(--ac)}
+.nhk-n,.nhk-r{display:flex;flex-direction:column;gap:2px;min-width:0}.nhk-r{align-items:flex-end;flex:none}.nhk-n small,.nhk-r small{font-size:12px;line-height:1.4}
+.nhk-ours{color:var(--warn,#c98a00);font-weight:600}
+.nhk-src{font-size:12px;margin:10px 0 0}
 .nmore{display:block;width:100%;margin-top:8px;padding:8px;border-radius:8px;border:1px dashed var(--line);font-size:13px;font-weight:600;color:var(--tx2);text-align:center}
 .nmore:hover{border-color:var(--ac);color:var(--ac);background:var(--ac-sf)}
 .nment{display:grid;grid-template-columns:1fr auto 52px;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.nment:first-of-type{border-top:0;padding-top:0}.nment span:last-child{text-align:right}

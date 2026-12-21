@@ -67,9 +67,19 @@ if (SLOT !== 'judgment') {
   const seen = new Set();
   out.news = Object.entries(news.tokens || {}).flatMap(([s, a]) => (Array.isArray(a) ? a : []).filter((n) => n.date && inWin(n.date)).map((n) => ({ sym: s, title: n.title, source: n.source, url: n.url, date: n.date })))
     .filter((n) => !seen.has(n.url) && seen.add(n.url)).sort((a, b) => b.date.localeCompare(a.date));
+  /* v117: the wider wire (data/wire.json, built every 3 h): headlines from desks and Google News with duplicate reports already
+     merged into one story. Only stories still running inside the window, best first. A Google News link (gn) is a pointer, not a
+     source: open it or search the publisher site for the title, and cite the publisher's own article URL. */
+  const wire = read('data/wire.json', { clusters: [] });
+  out.wire = (wire.clusters || []).filter((c) => inWin(c.last)).slice(0, 60).map((c) => ({ id: c.id, title: c.title, publishers: c.n, cats: c.cats, syms: c.syms,
+    first: c.at, last: c.last, reports: c.items.slice(0, 4).map((i) => (i.gn ? { t: i.t, src: i.src, site: i.site || null, at: i.at, gn: i.u } : { t: i.t, src: i.src, u: i.u, at: i.at })) }));
+  /* v117: the hack list (data/hacks.json, DefiLlama). Amounts in a hacks story must match this list or the cited article. */
+  const hk = read('data/hacks.json', null);
+  out.hacks = hk ? { source: hk.source, summary: hk.summary, recent: (hk.incidents || []).filter((i) => Date.parse(i.date + 'T23:59:59Z') >= W.from - 72 * H).slice(0, 12),
+    note: 'recent = incidents dated in the last 3 days before the window ends. usd is DefiLlama\'s figure; returned_usd null means unknown, not zero.' } : null;
   const nar = read('narrative.json', { editions: [] }), pe = nar.editions[0];
   out.previous_edition = pe ? { id: pe.id, generated_at: pe.generated_at, top: pe.top && pe.top.en,
-    stories: ['narratives', 'macro', 'concerns'].flatMap((sec) => (pe[sec] || []).map((x) => ({ sec, story: x.story || null, title: x.title && x.title.en, dir: x.dir, momentum: x.momentum, syms: x.syms }))) } : null;
+    stories: ['narratives', 'macro', 'hacks', 'concerns'].flatMap((sec) => (pe[sec] || []).map((x) => ({ sec, story: x.story || null, title: x.title && x.title.en, dir: x.dir, momentum: x.momentum, syms: x.syms }))) } : null;
 } else {
   const led = fs.readdirSync('data/ledger').filter((f) => /^\d{4}-\d\d\.json$/.test(f)).sort().flatMap((f) => read('data/ledger/' + f).entries || []);
   const LBL = { Long: 'Uptrend setup', Wait: 'Mixed', Avoid: 'Downtrend', Insufficient: 'Insufficient data' };

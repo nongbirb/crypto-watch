@@ -17,8 +17,9 @@ git fetch origin main && git checkout -B ai/update origin/main     # always star
 node scripts/ai_context.mjs --slot am        # or pm. Writes ai_context.json (never commit it)
 ```
 `ai_context.json` holds the window, Fear & Greed, price moves over the window for the most traded Hyperliquid perps (with the `chg` text
-ready to paste), the Telegram posts and RSS news inside the window, the next 8 days of the calendar, and the previous edition's stories
-and story ids. **Every number you write comes from this file or from a page you opened. Never from memory.**
+ready to paste), the Telegram posts and RSS news inside the window, the **wire** (up to 60 headline stories still running in the window, with
+duplicate reports from several outlets already merged into one story), the **hack list** (DefiLlama, last 30 days), the next 8 days of the
+calendar, and the previous edition's stories and story ids. **Every number you write comes from this file or from a page you opened. Never from memory.**
 
 ## 1. Gather (free, no keys)
 1. **Read `ai_context.json` first.** It is the base of the edition.
@@ -33,11 +34,22 @@ and story ids. **Every number you write comes from this file or from a page you 
    Open each article you use and cite **the publisher's URL**, never the news.google.com link.
    **Read the page itself, never a search snippet or a headline.** A fact goes in only if you saw it on the page you cite. If that page will not open
    (403, "Just a moment…", a paywall), the fact needs a second source that opens, or it stays out.
-4. **Primary sources** for any market number not in `ai_context.json`: Fed, BLS, BEA, US Treasury, SEC, company IR, exchange announcement pages,
+4. **The wire** (`ai_context.wire`, from `data/wire.json`, refreshed every 3 h): the wider list to pick stories from, best first.
+   - Each entry is **one story**. `reports` are the same story from different outlets, `publishers` is how many outlets ran it,
+     `cats` is a rough topic tag (hack, reg, exchange, etf, macro) from keywords: check it, it can be wrong.
+   - **Merge duplicates.** Two reports of the same event are one item in the edition, written from all of them together, with up to
+     **3 sources** (the best ones: T1 first, then the desks that broke or added to it). Never write the same event twice in one edition,
+     not even in two different sections.
+   - A report with `gn` is a Google News pointer, not a source: open it (or search the publisher's site for the title) and cite the publisher's
+     own article URL. A report with `u` is the publisher's URL already.
+   - Many outlets is a signal, not proof. The rules of step 3 still apply: read the page you cite.
+5. **Hacks** (`ai_context.hacks`, from `data/hacks.json`, DefiLlama): `summary` is the last 30 days, `recent` the incidents of the last 3 days.
+   Use it with the wire's `hack` stories for the `hacks` section (schema below).
+6. **Primary sources** for any market number not in `ai_context.json`: Fed, BLS, BEA, US Treasury, SEC, company IR, exchange announcement pages,
    Farside or SoSoValue for ETF flows, project blogs and docs.
    - If two sources disagree, use the primary source's figure.
    - If you cannot verify a claim, drop it, or keep it in `concerns` with `"confirmed": false`.
-5. **Prices and moves:** take them from `ai_context.moves` (Hyperliquid). `winners` / `losers` come from `moves.winners` / `moves.losers`
+7. **Prices and moves:** take them from `ai_context.moves` (Hyperliquid). `winners` / `losers` come from `moves.winners` / `moves.losers`
    (coins with at least $20M of 24 h volume): paste the row's `text` as `chg`. Leave a list empty rather than use a move you did not measure.
 
 ## 2. Source rules
@@ -58,11 +70,13 @@ and story ids. **Every number you write comes from this file or from a page you 
 { "updated": "ISO+09:00", "schema": 1, "editions": [ {
   "id": "2026-11-03-am", "date": "2026-11-03", "slot": "am|pm|special",
   "label": {"en": "...", "th": "..."}, "generated_at": "ISO+09:00", "window": {"from": "...", "to": "..."},   // window from ai_context.window
-  "top": {"en": [3 lines], "th": [3 lines], "src": [Src]},
+  "top": {"en": [5 lines], "th": [5 lines], "src": [Src]},              // the 5 most important things of the window, one line each
   "highlights": [{"en": "...", "th": "...", "link": "#/narrative"}],   // optional: 1-3 short, factual lines for the bell panel
   "narratives": [{"title": {en,th}, "body": {en,th}, "dir": "rising|fading", "momentum": null, "src": [Src],
                   "story": "btc-capitulation", "syms": ["BTC", "ETH"]}],
-  "macro":     [{"title": {en,th}, "body": {en,th}, "src": [Src], "story": "...", "syms": [...]}],
+  "macro":     [{"title": {en,th}, "body": {en,th}, "src": [Src], "story": "...", "syms": [...]}],   // 1-3 items
+  "hacks":     [{"title": {en,th}, "body": {en,th}, "src": [Src], "story": "...", "syms": [...],      // 0-3 items, only when there was one
+                 "project": "EVAA", "chain": "TON", "date": "YYYY-MM-DD", "usd": 1171793, "llama": "EVAA Protocol"}],
   "catalysts": [{"date": "YYYY-MM-DD", "at": "ISO (optional)", "title": {en,th}, "src": [Src]}],
   "winners":   [{"sym": "HYPE", "chg": "+2.3% 08:00 → 20:00 JST (Hyperliquid)", "why": {en,th}, "src": [Src]}],
   "losers":    [ ...same shape as winners ],
@@ -72,6 +86,17 @@ and story ids. **Every number you write comes from this file or from a page you 
 // Src = {"n": "display name", "u": "url", "tier": "T1|T2|T3", "at": "ISO (optional; required for Telegram posts)"}
 // Not written any more (they came from X; the page hides them when absent): "sentiment", "mentions". See docs/grok-x-mode.md.
 ```
+- **Size:** `top` has **5 lines** (EN and TH). `macro` has **1-3** items. `hacks` has **0-3** items. Each item cites **1-3 sources**.
+  An edition carries about 20-25 news items in total. Pick by importance, not to fill a quota: a quiet window can have fewer.
+- **Hacks:** an exploit, theft, drain, phishing wave or security incident in the window, biggest or most relevant first.
+  - `project`: the protocol or company hit. `chain`: where. `date`: the day it happened (UTC). `usd`: the loss in USD as a number, or `null` if no source gives one.
+  - `llama`: the incident's `name` exactly as in `ai_context.hacks.recent`, when DefiLlama lists it. Then `usd` must be DefiLlama's figure
+    (the gate checks it), and the body can add a different figure only with "per <source>".
+    Not on DefiLlama yet: leave `llama` out and cite at least one T1/T2 source that gives the amount.
+  - `body`: what happened, how (in plain words: "a bug in how the bridge checked deposits", not jargon), how much, whether funds were frozen or returned,
+    and what users should know (paused deposits, affected chain). Facts only, no blame beyond what sources say.
+  - `syms`: only coins the hack touches directly (the chain it happened on, the token that was drained).
+  - An incident with no loss figure and no T1/T2 source stays out, or goes in `concerns` with `"confirmed": false`.
 - **At least 2 narratives.** `momentum` is `null`: there is no measured score without X. `dir` (rising/fading) stays editorial, with evidence in `body`.
 - **Posts (optional):** up to 5 notable T1/T2 Telegram posts from the window, copied from `ai_context.telegram` (`h` = channel, `n` = channel name,
   `views` and `at` as in the file, `t` = a short quote or paraphrase in English).

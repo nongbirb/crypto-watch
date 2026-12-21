@@ -124,6 +124,20 @@ function story(x, w, { dir = false, conf = false } = {}) {
   if (x.syms != null && !(Array.isArray(x.syms) && x.syms.length <= 3 && x.syms.every((s) => /^[A-Z0-9]{2,12}$/.test(s)))) err(`${w}.syms must be up to 3 tickers`);
   wording(x.title.en, `${w}.title`); wording(x.body.en, `${w}.body`); thaiPunct(x.body.th, `${w}.body.th`);
   srcList(x.src, w);
+  if (Array.isArray(x.src) && x.src.length > 3) warn(`${w} cites ${x.src.length} sources: keep the best 3`);
+}
+/* v117 hacks: the amount must be DefiLlama's when the incident is on its list, otherwise a T1/T2 source must carry it */
+let HACKS = null;
+function hackItem(x, w) {
+  story(x, w);
+  if (!x || !str(x.project) || !day(x.date)) err(`${w} needs project and date (YYYY-MM-DD)`);
+  if (!(x.usd === null || (Number.isFinite(x.usd) && x.usd > 0))) err(`${w}.usd must be a USD number or null`);
+  if (x.llama != null) {
+    if (HACKS === null) { try { HACKS = read('data/hacks.json').incidents || []; } catch (e) { HACKS = []; } }
+    const hit = HACKS.find((i) => i.name.toLowerCase() === String(x.llama).toLowerCase());
+    if (!hit) err(`${w}.llama "${x.llama}" is not in data/hacks.json (copy the name exactly, or leave llama out)`);
+    else if (Number.isFinite(x.usd) && Number.isFinite(hit.usd) && Math.abs(x.usd / hit.usd - 1) > 0.02) err(`${w}.usd ${x.usd} is not DefiLlama's ${hit.usd} for ${hit.name}`);
+  } else if (!(x.src || []).some((s) => s && (s.tier === 'T1' || s.tier === 'T2'))) err(`${w} is not on DefiLlama's list, so it needs a T1 or T2 source for the amount`);
 }
 function checkEdition(e, w) {
   if (!/^\d{4}-\d\d-\d\d-(am|pm|special(-\d+)?)$/.test(e.id || '')) err(`${w}.id must look like 2026-12-17-am`);
@@ -135,12 +149,21 @@ function checkEdition(e, w) {
     if (Date.parse(e.window.from) >= Date.parse(e.window.to)) err(`${w}.window.from must be before window.to`);
   }
   const top = e.top || {};
-  if (!strs(top.en, 3) || !strs(top.th, 3) || top.en.length !== top.th.length) err(`${w}.top needs 3 lines in en and th`);
-  else top.en.forEach((l, i) => wording(l, `${w}.top.en[${i}]`));
+  if (!strs(top.en, 3) || !strs(top.th, 3) || top.en.length !== top.th.length) err(`${w}.top needs 3 lines in en and th (5 since v117)`);
+  else { top.en.forEach((l, i) => wording(l, `${w}.top.en[${i}]`)); if (top.en.length !== 5) warn(`${w}.top has ${top.en.length} lines: write 5`); }
   srcList(top.src, `${w}.top`);
   if (!Array.isArray(e.narratives) || e.narratives.length < 2) err(`${w}.narratives needs at least 2 stories`);
   (e.narratives || []).forEach((x, i) => story(x, `${w}.narratives[${i}]`, { dir: true }));
   (e.macro || []).forEach((x, i) => story(x, `${w}.macro[${i}]`));
+  if (Array.isArray(e.macro) && e.macro.length > 3) warn(`${w}.macro has ${e.macro.length} items: keep the 3 that matter most`);
+  if (e.hacks != null && !Array.isArray(e.hacks)) err(`${w}.hacks must be a list (or left out)`);
+  (Array.isArray(e.hacks) ? e.hacks : []).forEach((x, i) => hackItem(x, `${w}.hacks[${i}]`));
+  if (Array.isArray(e.hacks) && e.hacks.length > 3) warn(`${w}.hacks has ${e.hacks.length} items: keep the 3 that matter most`);
+  // the same article behind two stories usually means one event written twice (NARRATIVE.md: merge duplicates)
+  const by = new Map();
+  for (const sec of ['narratives', 'macro', 'hacks', 'concerns']) (Array.isArray(e[sec]) ? e[sec] : []).forEach((x, i) => (x && Array.isArray(x.src) ? x.src : []).forEach((s) => {
+    if (!s || !s.u || tgLink(s.u)) return; const k = `${sec}[${i}]`; const o = by.get(s.u); if (o && o !== k) warn(`${w}: ${o} and ${k} cite the same article ${s.u.slice(0, 70)}: if it is one event, merge them`); else by.set(s.u, k);
+  }));
   (e.concerns || []).forEach((x, i) => story(x, `${w}.concerns[${i}]`, { conf: true }));
   for (const k of ['macro', 'concerns', 'catalysts', 'winners', 'losers']) if (!Array.isArray(e[k])) err(`${w}.${k} must be a list (it may be empty)`);
   (e.catalysts || []).forEach((c, i) => { if (!day(c.date) || !enTh(c.title)) err(`${w}.catalysts[${i}] needs date and title en/th`); if (c.at != null && !iso(c.at)) err(`${w}.catalysts[${i}].at must be ISO`); srcList(c.src, `${w}.catalysts[${i}]`); });
@@ -183,8 +206,8 @@ function checkNarrative() {
   // story ids: a continuing story keeps its id (NARRATIVE.md "Tracking")
   if (fresh.length && b && b.editions[0]) {
     const prevIds = new Map(), cur = fresh[0];
-    for (const sec of ['narratives', 'macro', 'concerns']) for (const x of b.editions[0][sec] || []) if (x.story) prevIds.set(x.title.en, x.story);
-    for (const sec of ['narratives', 'macro', 'concerns']) for (const x of cur[sec] || []) if (x.title && prevIds.has(x.title.en) && x.story && x.story !== prevIds.get(x.title.en)) warn(`"${x.title.en}" kept its title but changed story id ${prevIds.get(x.title.en)} -> ${x.story}`);
+    for (const sec of ['narratives', 'macro', 'hacks', 'concerns']) for (const x of b.editions[0][sec] || []) if (x.story) prevIds.set(x.title.en, x.story);
+    for (const sec of ['narratives', 'macro', 'hacks', 'concerns']) for (const x of cur[sec] || []) if (x.title && prevIds.has(x.title.en) && x.story && x.story !== prevIds.get(x.title.en)) warn(`"${x.title.en}" kept its title but changed story id ${prevIds.get(x.title.en)} -> ${x.story}`);
   }
 }
 
