@@ -1,6 +1,6 @@
 {
   "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
-  "updated": "2026-12-20T00:15:43Z",
+  "updated": "2026-12-21T00:18:00Z",
   "events": [
     {
       "date": "2026-11-23",
@@ -680,6 +680,18 @@
     },
     {
       "date": "2026-12-25",
+      "type": "macro",
+      "tokens": [],
+      "impact": "low",
+      "title": "US stock markets closed for Christmas Day (early 1 PM ET close Dec 24)",
+      "th_title": "ตลาดหุ้นสหรัฐฯ ปิดวันคริสต์มาส (24 ธ.ค. ปิดเร็ว 13:00 ET)",
+      "note": "NYSE closes early at 1:00 PM ET on Thursday, Dec 24 (03:00 JST Dec 25) and is closed all day Friday, Dec 25. Crypto spot and perp markets continue trading.",
+      "th_note": "NYSE ปิดเร็ว 13:00 ET วันพฤหัสที่ 24 ธ.ค. (03:00 JST 25 ธ.ค.) และปิดทำการทั้งวันศุกร์ที่ 25 ธ.ค. ส่วนตลาดคริปโตเทรดปกติ",
+      "url": "https://www.nyse.com/trade/hours-calendars",
+      "src": "NYSE"
+    },
+    {
+      "date": "2026-12-25",
       "time": "17:00",
       "type": "other",
       "tokens": [
@@ -752,6 +764,21 @@
       "src": "The Block"
     },
     {
+      "date": "2026-12-30",
+      "time": "10:00",
+      "type": "other",
+      "tokens": [
+        "BTC"
+      ],
+      "impact": "low",
+      "title": "Metaplanet adjourned shareholder vote on ¥55.6B capital reduction",
+      "th_title": "ประชุมผู้ถือหุ้น Metaplanet โหวตลดทุน ¥55.6B (เลื่อนจาก 18 ธ.ค.)",
+      "note": "Online-only extraordinary general meeting at 10:00 JST after the Dec 18 session fell 371,104 voting rights short of quorum (30.61% vs 33.33%). Advance voting closes Dec 29 at 18:00 JST.",
+      "th_note": "ประชุมวิสามัญแบบออนไลน์เวลา 10:00 JST หลังรอบ 18 ธ.ค. ขาดองค์ประชุมไป 371,104 สิทธิ์ (30.61% จากเกณฑ์หนึ่งในสาม) ปิดลงคะแนนล่วงหน้า 29 ธ.ค. 18:00 JST",
+      "url": "https://crypto.news/metaplanet-capital-reduction-vote-delayed-december-30/",
+      "src": "crypto.news"
+    },
+    {
       "date": "2026-12-31",
       "time": "04:00",
       "type": "macro",
@@ -763,6 +790,48 @@
       "th_note": "เปิดเผยรายงานการประชุม FOMC รอบ 8-9 ธ.ค. ที่ขึ้นดอกเบี้ย 0.25% สู่กรอบ 4.00%-4.25% (เวลา 14:00 ET วันที่ 30 ธ.ค. / 04:00 น. JST วันที่ 31 ธ.ค.)",
       "url": "https://www.federalreserve.gov/newsevents/2026-december.htm",
       "src": "Federal Reserve"
+    },
+    {
+      "date": "2027-01-01",
+      "type": "macro",
+      "tokens": [],
+      "impact": "low",
+      "title": "US stock markets closed for New Year's Day",
+      "th_title": "ตลาดหุ้นสหรัฐฯ ปิดวันขึ้นปีใหม่",
+      "note": "NYSE is closed Friday, Jan 1, 2027 for New Year's Day. Crypto spot and perpetual markets stay open.",
+      "th_note": "ตลาดหุ้นสหรัฐฯ NYSE ปิดทำการวันศุกร์ที่ 1 ม.ค. 2027 เนื่องในวันขึ้นปีใหม่ ส่วนตลาดคริปโตเทรดตามปกติ",
+      "url": "https://www.nyse.com/trade/hours-calendars",
+      "src": "NYSE"
+    },
+    {
+      "date": "2027-01-01",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 22400000,
+      "supply_pct": 2.32,
+      "vs_vol": 0.18,
+      "title": "WLD linear unlock: 89.06M WLD (~$22.4M, 2.32% of mcap)",
+      "th_title": "ปลดล็อก WLD แบบ linear: 89.06M เหรียญ (~$22.4M, 2.32% ของมาร์เก็ตแคป)",
+      "note": "Monthly linear vesting release (DefiLlama/Datawallet) for Investors and Initial Development Team (~0.18x 24h volume).",
+      "th_note": "ปลดล็อกรายเดือนแบบ linear สำหรับนักลงทุนและทีมพัฒนาชุดแรก (~0.18 เท่าของวอลุ่ม 24 ชม.)",
+      "url": "https://www.datawallet.com/token-unlock-calendar",
+      "src": "Datawallet / DefiLlama"
+    },
+    {
+      "date": "2027-01-01",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "high",
+      "value_usd": 21200000,
+      "supply_pct": 7.6,
+      "vs_vol": 0.37,
+      "title": "TRUMP linear unlock: 28.01M TRUMP (~$21.2M, 7.60% of mcap)",
+      "th_title": "ปลดล็อก TRUMP แบบ linear: 28.01M เหรียญ (~$21.2M, 7.60% ของมาร์เก็ตแคป)",
+      "note": "Monthly linear release for Creators & CIC Digital tranches totaling 7.60% of market cap (~0.37x 24h volume).",
+      "th_note": "ปลดล็อกรายเดือนแบบ linear ส่วน Creators & CIC Digital คิดเป็น 7.60% ของมาร์เก็ตแคป (~0.37 เท่าของวอลุ่ม 24 ชม.)",
+      "url": "https://www.datawallet.com/token-unlock-calendar",
+      "src": "Datawallet / DefiLlama"
     },
     {
       "date": "2027-01-01",
@@ -818,6 +887,18 @@
       "th_note": "ดีลเข้าซื้อกิจการ Equiniti มูลค่า $4.2B ของ Bullish คาดว่าจะปิดดีลวันที่ 6 ม.ค. 2027 เพื่อรองรับระบบ Digital Share Bridge ที่ได้รับ SEC no-action relief (ตาม Cointelegraph)",
       "url": "https://cointelegraph.com/news/sec-staff-grants-relief-bullish-equiniti-stock-tokenization",
       "src": "Cointelegraph"
+    },
+    {
+      "date": "2027-01-07",
+      "type": "exchange",
+      "tokens": [],
+      "impact": "medium",
+      "title": "KuCoin EU sanctions wind-down / Binance exception deadline",
+      "th_title": "เส้นตายยุติธุรกรรมกับ KuCoin ตามมาตรการคว่ำบาตร EU",
+      "note": "Under the EU's 22nd Russia sanctions package, affected European users were advised to withdraw from KuCoin Global before Jan 7, 2027, and Binance's limited relationship-termination exception expires Jan 7.",
+      "th_note": "ภายใต้มาตรการคว่ำบาตรรอบที่ 22 ของ EU ผู้ใช้ยุโรปได้รับแจ้งให้ถอนสินทรัพย์จาก KuCoin Global ก่อน 7 ม.ค. 2027 และข้อยกเว้นชั่วคราวของ Binance สิ้นสุดในวันเดียวกัน",
+      "url": "https://crypto.news/hyperliquid-restricts-kucoin-wallets-eu-sanctions/",
+      "src": "crypto.news"
     },
     {
       "date": "2027-01-08",
@@ -920,6 +1001,18 @@
       "th_note": "วันมีผลบังคับใช้ของกฎหมายกำกับ stablecoin สหรัฐฯ GENIUS Act (18 ม.ค. 2027) หลัง FDIC และ OCC ออกกฎเกณฑ์ปฏิบัติขั้นสุดท้ายในเดือน ธ.ค. 2026",
       "url": "https://bankingjournal.aba.com/2026/12/fdic-finalizes-its-genius-act-implementation-framework/",
       "src": "ABA Banking Journal"
+    },
+    {
+      "date": "2027-01-18",
+      "type": "macro",
+      "tokens": [],
+      "impact": "low",
+      "title": "US stock markets closed for Martin Luther King, Jr. Day",
+      "th_title": "ตลาดหุ้นสหรัฐฯ ปิดวัน Martin Luther King Jr.",
+      "note": "NYSE is closed Monday, Jan 18, 2027 for Martin Luther King, Jr. Day. US spot crypto ETFs pause primary trading while crypto markets trade 24/7.",
+      "th_note": "ตลาดหุ้นสหรัฐฯ NYSE ปิดทำการวันจันทร์ที่ 18 ม.ค. 2027 เนื่องในวัน MLK Day กองทุน ETF สปอตสหรัฐฯ หยุดเทรด 1 วัน",
+      "url": "https://www.nyse.com/trade/hours-calendars",
+      "src": "NYSE"
     },
     {
       "date": "2027-01-19",
@@ -1125,6 +1218,18 @@
       "th_note": "ข้อมูล DefiLlama: ปลดล็อกแบบ cliff ประมาณ 8.40% ของหมุนเวียน (ราว $614K) วันที่ 10 ก.พ. 2027 เวลา 20:37 UTC",
       "url": "https://defillama.com/unlocks",
       "src": "DefiLlama"
+    },
+    {
+      "date": "2027-02-15",
+      "type": "macro",
+      "tokens": [],
+      "impact": "low",
+      "title": "US stock markets closed for Washington's Birthday (Presidents' Day)",
+      "th_title": "ตลาดหุ้นสหรัฐฯ ปิดวัน Presidents' Day",
+      "note": "NYSE is closed Monday, Feb 15, 2027 for Washington's Birthday. US spot crypto ETFs pause while crypto markets remain open.",
+      "th_note": "ตลาดหุ้นสหรัฐฯ NYSE ปิดทำการวันจันทร์ที่ 15 ก.พ. 2027 เนื่องในวัน Presidents' Day กองทุน ETF สปอตสหรัฐฯ หยุดเทรด 1 วัน",
+      "url": "https://www.nyse.com/trade/hours-calendars",
+      "src": "NYSE"
     },
     {
       "date": "2027-02-18",
