@@ -28,7 +28,7 @@ if k == 'thai':  # light guard: warn on known-bad calques in generated Thai (see
     import random; random.seed()
     lines = []
     walk_s = lambda o: [lines.append(o)] if isinstance(o, str) and len(o) > 25 else [walk_s(v) for v in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else [])]
-    walk_s(nar['editions'][0].get('top', {}).get('th', []) + [x.get('body', {}).get('th', '') for x in nar['editions'][0].get('narratives', [])])
+    walk_s(nar['editions'][0].get('top', {}).get('th', []) + [x.get('body', {}).get('th', '') for sec in ('narratives', 'hacks') for x in nar['editions'][0].get(sec, [])])
     print('Spot check (read these 3 lines):'); [print('  -', l) for l in random.sample(lines, min(3, len(lines)))]
     print('OK thai' if not hits else f'WARN thai: {len(hits)} item(s) to rewrite'); sys.exit(0)
 if k in ('ledger', 'verdict_bt'):  # Proof Layer (docs/architect-proof-layer.md §2.2-2.3): schema, size caps, locked ledger fields

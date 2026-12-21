@@ -34,8 +34,9 @@ for (const [name, vp, lang] of [['desktop-en', { width: 1280, height: 900 }, 'en
   // the same page with the X fields removed from the newest edition (what the routines write now) must still render
   await p.evaluate(() => { const e = NX.d.editions[0]; delete e.mentions; delete e.posts; delete e.sentiment; NX.sel = 1; pNarrative(true); NX.sel = 0; pNarrative(true); });
   await p.waitForTimeout(500);
-  const nx = await p.evaluate(() => ({ cards: document.querySelectorAll('.nmain [data-nsec]').length, gauge: document.querySelectorAll('.ngauge').length }));
-  assert.equal(nx.cards, 5, `${name} News without X fields: 5 sections`);
+  const nx = await p.evaluate(() => ({ cards: document.querySelectorAll('.nmain [data-nsec]').length, hacks: !!document.querySelector('.nmain [data-nsec="hacks"]'), gauge: document.querySelectorAll('.ngauge').length }));
+  assert.equal(nx.cards, 5 + (nx.hacks ? 1 : 0), `${name} News without X fields: 5 sections (+ hacks since v117)`);
+  assert.ok(nx.hacks, `${name} News: the hacks section shows (data/hacks.json)`);
   assert.deepEqual(errs, [], `${name}: page errors`);
   console.log('ok', name, syms.length, 'coin pages + News', JSON.stringify(nr));
   await c.close();

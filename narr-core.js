@@ -4,7 +4,7 @@
    - story threads across editions: the bot's optional `story` id, else the same title, else a near-identical title (see docs/news-tracking.md). */
 (function (root) {
   const XEPOCH = 1288834974657, H = 36e5;
-  const KINDS = { narratives: 'n', macro: 'm', concerns: 'c' };
+  const KINDS = { narratives: 'n', macro: 'm', hacks: 'h', concerns: 'c' };
   // Words and acronyms that are also Hyperliquid tickers, or would be read as one.
   const STOP = new Set('GMT UTC JST EST EDT PST ET US UK EU USD USDT USDC CEO CFO CTO ETF ETFS SEC CFTC OCC CPI PCE PPI FED FOMC GDP NFP IPO ATH ATL TVL OI DCA LTH STH AI ZK ME IO CC OM NYT DOJ BOJ ECB RBA PBOC MSCI NISA RSA OTC KYC AML API DEX CEX NFT DAO EVM L1 L2 TBA TBD AM PM Q1 Q2 Q3 Q4 YTD MTD YOY QOQ S1 ID OK'.split(' '));
   // Names written in words. Venue names (Hyperliquid, Binance) are left out: they are usually the place, not the coin.
@@ -78,7 +78,7 @@
       and Jaccard ≥ 0.5) across up to 1 day (2 editions); 6 hours of slack for late editions. Matching stays within one section (narratives, macro or concerns); one item per thread per edition. */
   const GAP_SAME = 78 * H, GAP_FUZZY = 30 * H, SIM = 0.5;
   function threads(eds) {
-    const all = [], map = new Map(), live = { n: [], m: [], c: [] };
+    const all = [], map = new Map(), live = { n: [], m: [], h: [], c: [] };
     for (let ei = eds.length - 1; ei >= 0; ei--) {
       const ed = eds[ei] || {}, age = tms(ed.generated_at) ?? 0;
       for (const [sec, k] of Object.entries(KINDS)) {

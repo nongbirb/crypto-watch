@@ -8,7 +8,9 @@ Object.assign(I18N.en, {
   nTiers: 'T1 official · T2 research / data · T3 community (only when corroborated)', nUnconf: 'unconfirmed', nPrev: 'prev',
   nWindow: 'Window', nLoadErr: 'Could not load narrative.json', nRead: 'Read more', nHide: 'Show less',
   nShowAll: 'Show all', nShowLess: 'Show less',
-  nJumpAll: 'All', nJumpRising: 'Rising', nJumpFading: 'Fading', nJumpMacro: 'Macro', nJumpConc: 'Concerns', nJumpCat: 'Upcoming', nJumpPosts: 'Posts'
+  nJumpAll: 'All', nJumpRising: 'Rising', nJumpFading: 'Fading', nJumpMacro: 'Macro', nJumpConc: 'Concerns', nJumpCat: 'Upcoming', nJumpPosts: 'Posts',
+  nHacks: 'Hacks & security', nJumpHacks: 'Hacks', nHk30: 'Last 30 days', nHkN: 'incidents', nHkLost: 'lost', nHkBack: 'returned',
+  nHkNone: 'No hack in this edition. Latest on DefiLlama:', nHkOurs: 'touches a coin you follow', nHkSrc: 'Source: DefiLlama hack list'
 });
 Object.assign(I18N.th, {
   narrative: 'ข่าว', nTop: 'เรื่องเด่นวันนี้', nRising: 'กำลังมา', nFading: 'กำลังซา', nNarr: 'กระแสตลาด',
@@ -18,7 +20,9 @@ Object.assign(I18N.th, {
   nTiers: 'T1 ทางการ · T2 นักวิจัย/ข้อมูล · T3 ชุมชน (แสดงเมื่อมีแหล่งยืนยัน)', nUnconf: 'ยังไม่ยืนยัน', nPrev: 'ก่อน',
   nWindow: 'ช่วงเวลา', nLoadErr: 'โหลด narrative.json ไม่สำเร็จ', nRead: 'อ่านต่อ', nHide: 'ย่อ',
   nShowAll: 'แสดงทั้งหมด', nShowLess: 'ย่อ',
-  nJumpAll: 'ทั้งหมด', nJumpRising: 'กำลังมา', nJumpFading: 'กำลังซา', nJumpMacro: 'มหภาค', nJumpConc: 'ข้อกังวล', nJumpCat: 'ปฏิทิน', nJumpPosts: 'โพสต์'
+  nJumpAll: 'ทั้งหมด', nJumpRising: 'กำลังมา', nJumpFading: 'กำลังซา', nJumpMacro: 'มหภาค', nJumpConc: 'ข้อกังวล', nJumpCat: 'ปฏิทิน', nJumpPosts: 'โพสต์',
+  nHacks: 'แฮ็กและความปลอดภัย', nJumpHacks: 'แฮ็ก', nHk30: '30 วันล่าสุด', nHkN: 'ครั้ง', nHkLost: 'เสียหาย', nHkBack: 'ได้คืน',
+  nHkNone: 'ฉบับนี้ไม่มีข่าวแฮ็ก รายการล่าสุดจาก DefiLlama:', nHkOurs: 'เกี่ยวกับเหรียญที่ติดตาม', nHkSrc: 'ที่มา: รายการแฮ็กของ DefiLlama'
 });
 ICONS.narrative = '<path d="M4 5h16v11H9l-5 4V5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 9h8M8 12.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>';
 // v59: X Narrative is a main tab in place of Screener; Screener moves to the top of More (#/screener keeps working, it stays in ROUTES).
@@ -28,6 +32,36 @@ if (!NAV.includes('narrative')) { const i = NAV.indexOf('screener'); if (i >= 0)
 if (!MORE.includes('screener') && !NAV.includes('screener')) MORE.unshift('screener');
 
 const NX = { d: null, sel: 0, err: false, filter: 'all', loaded: 0, loading: false };
+/* v117: hacks. data/hacks.json (scripts/build_hacks.py, DefiLlama, every 3 h) gives the 30-day line and, when an edition has no hack
+   story, the latest incidents. Hack stories themselves are written by the news routine (NARRATIVE.md "hacks"). */
+const NXH = { d: null, at: 0, busy: false };
+async function nHacksLoad() {
+  if (NXH.busy || (NXH.at && Date.now() - NXH.at < 10 * 6e4)) return; NXH.busy = true;
+  try { const d = await getJSON('data/hacks.json?t=' + Math.floor(Date.now() / 6e5)); if (d && d.summary && Array.isArray(d.incidents)) { NXH.d = d; if (S.route === 'narrative') pNarrative(true); } }
+  catch (e) { /* the section still shows the edition's own hack stories */ }
+  finally { NXH.at = Date.now(); NXH.busy = false; }
+}
+const nHkUsd = (v) => !Number.isFinite(v) ? '–' : v >= 1e9 ? '$' + (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v / 1e6).toFixed(v >= 1e8 ? 0 : v >= 1e7 ? 1 : 2) + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'K' : '$' + Math.round(v);
+const nDay = (d) => { const t = Date.parse(d + 'T00:00:00Z'); return Number.isFinite(t) ? new Date(t).toLocaleDateString(LANG === 'th' ? 'th-TH' : 'en-US', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : d; };
+function nHackStat() {
+  const s = NXH.d && NXH.d.summary; if (!s) return '';
+  const wk = Array.isArray(s.weeks) ? s.weeks : [], mx = Math.max(1, ...wk.map((w) => w.usd || 0));
+  const bars = wk.length ? `<small class="nhk-wk">${esc(XL('weekly', 'รายสัปดาห์'))}</small><span class="nhk-bars" aria-hidden="true">${wk.map((w) => `<i style="height:${Math.max(8, Math.round((w.usd || 0) / mx * 100))}%" title="${esc(nDay(w.to))}: ${esc(nHkUsd(w.usd))}"></i>`).join('')}</span>` : '';
+  return `<div class="nhk-stat"><span class="mut">${esc(T('nHk30'))}</span><b class="num">${s.n}</b><span>${esc(T('nHkN'))}</span><span class="nhk-dot">·</span><span>${esc(T('nHkLost'))}</span><b class="num dn">${esc(nHkUsd(s.usd))}</b>${s.returned_usd > 0 ? `<span class="nhk-dot">·</span><span>${esc(T('nHkBack'))}</span><b class="num up">${esc(nHkUsd(s.returned_usd))}</b>` : ''}${bars}</div>`;
+}
+function nHackRows(n) {
+  const a = (NXH.d && NXH.d.incidents) || [];
+  return a.slice(0, n).map((i) => { const ours = i.ours || [];
+    return `<a class="nhk-row" href="${esc((NXH.d.source && NXH.d.source.u) || 'https://defillama.com/hacks')}" target="_blank" rel="noopener">
+      <span class="nhk-n"><b>${esc(i.name)}</b><small class="mut">${esc([(i.chains || []).slice(0, 2).join(', '), LANG === 'th' ? i.how_th : i.technique].filter(Boolean).join(' · '))}</small>${ours.length ? `<small class="nhk-ours">⚠ ${esc(ours.join(', '))} · ${esc(T('nHkOurs'))}</small>` : ''}</span>
+      <span class="nhk-r">${Number.isFinite(i.usd) ? `<b class="num dn">${esc(nHkUsd(i.usd))}</b>` : `<b class="mut">${esc(XL('amount n/a', 'ไม่ระบุยอด'))}</b>`}<small class="mut">${esc(nDay(i.date))}</small></span></a>`; }).join('');
+}
+function nHackBlock(e) {
+  const hs = Array.isArray(e.hacks) ? e.hacks : [];
+  const items = hs.map((x, i) => nStory(x, 'item', e, 'hacks', i)).join('');
+  const rows = !hs.length && NXH.d ? `<p class="mut sm nhk-none">${esc(T('nHkNone'))}</p>${nHackRows(3)}` : '';
+  return nHackStat() + items + rows + (NXH.d ? `<p class="mut nhk-src">${esc(T('nHkSrc'))}</p>` : '');
+}
 // Expected 08:00/20:00 JST editions; allow 45 minutes to publish, including the flexible start.
 function nDue(now = Date.now()) {
   const wall = new Date(now + 9 * 36e5 - 45 * 6e4);
@@ -137,8 +171,9 @@ function nStory(x, kind, e, sec, i) {
   const t1 = nHasT1(x.src) ? `<span class="t1mark">T1</span>` : '';
   const unconf = x.confirmed === false ? ` <span class="wtag warn">${esc(T('nUnconf'))}</span>` : '';
   const tr = e ? nTrack(x, e, sec, i) : { chips: '', thr: '', note: '' };
+  const hk = sec === 'hacks' ? `<div class="nhk-meta">${Number.isFinite(x.usd) ? `<b class="num dn">${esc(nHkUsd(x.usd))}</b>` : ''}${[x.project, x.chain, x.date && nDay(x.date)].filter(Boolean).map((v) => `<span>${esc(v)}</span>`).join('')}</div>` : '';
   return `<div class="nit" data-nstory data-nkey="${sec}:${i}">
-    <div class="nmo"><b>${esc(nL(x.title))}${unconf}</b>${score}</div>${bar}${tr.chips}
+    <div class="nmo"><b>${esc(nL(x.title))}${unconf}</b>${score}</div>${bar}${hk}${tr.chips}
     <p class="nprev">${esc(nL(x.body))}</p>${tr.note}${tr.thr}
     <div class="nfoot">${t1}<button type="button" class="nexp" data-nexp>${esc(T('nRead'))}</button>${nSrc(x.src)}</div>
   </div>`;
@@ -267,11 +302,11 @@ async function nLoad() {
 function pNarrative(soft) {
   const m = $('#main');
   if (!soft && NX.d && Date.now() - NX.loaded > 5 * 6e4) nLoad();
-  if (NX.d) { nArc(); nMarket(); }
+  if (NX.d) { nArc(); nMarket(); nHacksLoad(); }
   if (!NX.d && !NX.err) { m.innerHTML = pageHead(T('narrative')) + `<p class="mut">${esc(T('wLoading'))}</p>`; nLoad(); return; }
   if (NX.err) { m.innerHTML = pageHead(T('narrative')) + `<div class="empty empty-cat"><img class="cat-quiet" src="icons/favicon.png" alt="" width="40" height="40" decoding="async"><p class="err">${esc(T('nLoadErr'))}</p></div>`; return; }
   const eds = NX.d.editions || [], e = eds[NX.sel] || eds[0], pe = eds[NX.sel + 1];
-  const F = NX.filter === 'posts' && !(e.posts || []).length ? 'all' : NX.filter || 'all';
+  const F = (NX.filter === 'posts' && !(e.posts || []).length) || (NX.filter === 'hacks' && !(e.hacks || []).length && !NXH.d) ? 'all' : NX.filter || 'all';
   // v92: keep open cards and timelines open when the page re-renders (new archive, prices, a reload)
   const keep = NX._shown === e.id ? { open: $$('.nit.open[data-nkey]').map((x) => x.dataset.nkey), thr: $$('.nthr-list:not([hidden])').map((x) => x.closest('[data-nkey]').dataset.nkey), more: $$('.nrest:not([hidden])').map((x) => x.closest('[data-nsec]').dataset.nsec) } : null;
   NX._shown = e.id; NXP.need = {};
@@ -280,8 +315,8 @@ function pNarrative(soft) {
 
   const jumps = [
     ['all', 'nJumpAll'], ['rising', 'nJumpRising'], ['fading', 'nJumpFading'],
-    ['macro', 'nJumpMacro'], ['concerns', 'nJumpConc'], ['catalysts', 'nJumpCat'], ['posts', 'nJumpPosts']
-  ].filter(([k]) => k !== 'posts' || (e.posts || []).length); // v114: mentions and posts are optional (they came from X)
+    ['macro', 'nJumpMacro'], ['hacks', 'nJumpHacks'], ['concerns', 'nJumpConc'], ['catalysts', 'nJumpCat'], ['posts', 'nJumpPosts']
+  ].filter(([k]) => (k !== 'posts' || (e.posts || []).length) && (k !== 'hacks' || (e.hacks || []).length || NXH.d)); // v114: mentions and posts are optional (they came from X)
   const jump = `<div class="njump" role="tablist">${jumps.map(([k, t]) =>
     `<button type="button" data-njump="${k}" aria-pressed="${F === k}">${esc(T(t))}</button>`).join('')}</div>`;
   const sw = `<select id="nEd" class="nsel" aria-label="${esc(T('nEd'))}">${eds.map((x, i) =>
@@ -332,6 +367,7 @@ function pNarrative(soft) {
         <section class="card ncard nsec" data-nsec="rising"${show('rising')}><h3>${esc(T('nRising'))}</h3>${nNarrBlock(e.narratives, 'rising', e)}</section>
         <section class="card ncard nsec" data-nsec="fading"${show('fading')}><h3>${esc(T('nFading'))}</h3>${nNarrBlock(e.narratives, 'fading', e)}</section>
         <section class="card ncard nsec" data-nsec="macro"${show('macro')}><h3>${esc(T('nMacro'))}</h3>${e.macro.map((x, i) => nStory(x, 'item', e, 'macro', i)).join('')}</section>
+        ${(e.hacks || []).length || NXH.d ? `<section class="card ncard nsec nhk" data-nsec="hacks"${show('hacks')}><h3>${esc(T('nHacks'))}</h3>${nHackBlock(e)}</section>` : ''}
         <section class="card ncard nsec" data-nsec="concerns"${show('concerns')}><h3>${esc(T('nConc'))}</h3>${e.concerns.map((x, i) => nStory(x, 'item', e, 'concerns', i)).join('')}</section>
         <section class="card ncard nsec" data-nsec="catalysts"${showMainCat()}><h3>${esc(T('nCat'))}</h3>${cats}</section>
         ${posts ? `<section class="card ncard nsec" data-nsec="posts"${show('posts')}><h3>${esc(T('nPosts'))}</h3>${posts}</section>` : ''}

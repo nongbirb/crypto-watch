@@ -14,10 +14,17 @@ jobs:
         run: python3 scripts/build_news.py
       - name: Validate
         run: python3 scripts/validate.py news
+      # v117: hack list (DefiLlama) and the wider headline list the AI news edition picks from. A failed source keeps the old file.
+      - name: Hacks
+        continue-on-error: true
+        run: python3 scripts/build_hacks.py
+      - name: Wire
+        continue-on-error: true
+        run: python3 scripts/build_wire.py
       - name: Commit
         run: |
           git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news.json
+          git add news.json data/hacks.json data/wire.json
           git diff --cached --quiet && exit 0
           git commit -m "data: news (Actions)"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1
