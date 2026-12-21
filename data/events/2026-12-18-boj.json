@@ -502,17 +502,11 @@
    "weekly": false
   },
   "dollar": {
-   "status": "waiting",
-   "before": {
-    "d": "2026-12-11",
-    "v": 125.1602
-   },
-   "latest": "2026-12-11",
+   "status": "unavailable",
+   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: HTTP 403",
    "src": "Federal Reserve H.10 via FRED",
    "url": "https://fred.stlouisfed.org/series/DTWEXBGS",
-   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS&cosd=2026-11-26",
-   "fetched_at": "2026-12-21T11:37:58.836Z",
-   "weekly": false
+   "fetched_at": "2026-12-21T12:38:19.486Z"
   },
   "usdjpy": {
    "status": "ok",
@@ -583,11 +577,17 @@
    "weekly": false
   },
   "oil": {
-   "status": "unavailable",
-   "reason": "https://fred.stlouisfed.org/graph/fredgraph.csv: HTTP 403",
+   "status": "waiting",
+   "before": {
+    "d": "2026-12-15",
+    "v": 77.73
+   },
+   "latest": "2026-12-15",
    "src": "US EIA via FRED",
    "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
-   "fetched_at": "2026-12-21T11:37:58.836Z"
+   "data_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO&cosd=2026-11-26",
+   "fetched_at": "2026-12-21T12:38:19.486Z",
+   "weekly": false
   },
   "gold": {
    "status": "unavailable",
@@ -624,5 +624,5 @@
    "weekly": false
   }
  },
- "scored_at": "2026-12-21T11:37:58.836Z"
+ "scored_at": "2026-12-21T12:38:19.486Z"
 }
