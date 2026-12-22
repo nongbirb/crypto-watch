@@ -1,6 +1,6 @@
 {
   "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
-  "updated": "2026-12-21T00:18:00Z",
+  "updated": "2026-12-22T00:18:00Z",
   "events": [
     {
       "date": "2026-11-23",
@@ -608,6 +608,21 @@
     },
     {
       "date": "2026-12-22",
+      "time": null,
+      "type": "upgrade",
+      "tokens": [
+        "ETH"
+      ],
+      "impact": "medium",
+      "title": "Ethereum ACDC call on EIP-8560 attester slashing pause",
+      "th_title": "ประชุม Ethereum ACDC ตัดสินใจพักโทษ slashing ฝั่ง attester (EIP-8560)",
+      "note": "Core developers expect to formally confirm on Dec 22 a temporary pause to conflicting-vote attester slashing starting with Jan 26 Glamsterdam until the future Izar upgrade (per FinanceFeeds and TokenPost).",
+      "th_note": "ทีมนักพัฒนาหลักคาดว่าจะยืนยันอย่างเป็นทางการในวันที่ 22 ธ.ค. เรื่องพักโทษ slashing กรณีโหวตขัดแย้งชั่วคราว โดยเริ่มในอัปเกรด Glamsterdam วันที่ 26 ม.ค. จนกว่าจะถึงอัปเกรด Izar",
+      "url": "https://financefeeds.com/ethereum-plans-to-suspend-validator-slashing-penalties-over-quantum-attack-risks/",
+      "src": "FinanceFeeds"
+    },
+    {
+      "date": "2026-12-22",
       "time": "11:30",
       "type": "exchange",
       "tokens": [
@@ -750,6 +765,22 @@
     },
     {
       "date": "2026-12-29",
+      "time": "17:50",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 3940000,
+      "supply_pct": 2.0,
+      "vs_vol": 0.56,
+      "title": "Falcon Finance (FF) cliff unlock: 75M FF (~$3.94M, 2.0% of float)",
+      "th_title": "ปลดล็อก Falcon Finance (FF): 75M FF (~$3.94M, 2.0% ของหมุนเวียน)",
+      "note": "DefiLlama schedules a 75M FF Ecosystem cliff unlock at 08:50 UTC (17:50 JST) (~0.56x 24h screener volume of $7.09M); other trackers also count insider monthly tranches up to 203M FF.",
+      "th_note": "DefiLlama ระบุปลดล็อกแบบ cliff ส่วน Ecosystem 75M FF เวลา 08:50 UTC (17:50 JST) คิดเป็นราว 0.56 เท่าของวอลุ่ม 24 ชม. ($7.09M) โดยบางเว็บนับรวมงวดทีมและนักลงทุนด้วย",
+      "url": "https://defillama.com/unlocks/falcon-finance",
+      "src": "DefiLlama"
+    },
+    {
+      "date": "2026-12-29",
       "time": "23:00",
       "type": "upgrade",
       "tokens": [
@@ -790,6 +821,20 @@
       "th_note": "เปิดเผยรายงานการประชุม FOMC รอบ 8-9 ธ.ค. ที่ขึ้นดอกเบี้ย 0.25% สู่กรอบ 4.00%-4.25% (เวลา 14:00 ET วันที่ 30 ธ.ค. / 04:00 น. JST วันที่ 31 ธ.ค.)",
       "url": "https://www.federalreserve.gov/newsevents/2026-december.htm",
       "src": "Federal Reserve"
+    },
+    {
+      "date": "2026-12-31",
+      "time": "17:00",
+      "type": "airdrop",
+      "kind": "deadline",
+      "tokens": [],
+      "impact": "low",
+      "title": "StandX DUSD airdrop claim closes",
+      "th_title": "ปิดเคลม airdrop DUSD ของ StandX",
+      "note": "Claim window for StandX's DUSD wind-down distribution closes Dec 31 at 08:00 UTC (17:00 JST); unclaimed allocations are forfeited (per CountDeFi).",
+      "th_note": "หน้าต่างเคลม DUSD จากการปิดตัวของ StandX ปิดวันที่ 31 ธ.ค. เวลา 08:00 UTC (17:00 JST) ส่วนที่ไม่ได้เคลมจะถูกตัดสิทธิ์",
+      "url": "https://www.countdefi.com/blog/standx-dusd-airdrop-tax",
+      "src": "CountDeFi"
     },
     {
       "date": "2027-01-01",
@@ -847,6 +892,22 @@
       "supply_pct": 4.22,
       "vs_vol": 2.41,
       "url": "https://defillama.com/unlocks/xdc-network",
+      "src": "DefiLlama"
+    },
+    {
+      "date": "2027-01-02",
+      "time": "05:42",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 32210000,
+      "supply_pct": 2.43,
+      "vs_vol": 44.07,
+      "title": "MemeCore (M) cliff unlock: 56.12M M (~$32.2M, 2.43% of float)",
+      "th_title": "ปลดล็อก MemeCore (M): 56.12M M (~$32.2M, 2.43% ของหมุนเวียน)",
+      "note": "DefiLlama cliff unlock at 20:42 UTC Jan 1 (05:42 JST Jan 2): Community 24.31M, Foundation 11.67M, Investors 12.5M, and Team 7.64M M (~44x screener 24h volume of $731K).",
+      "th_note": "DefiLlama ระบุปลดล็อกแบบ cliff เวลา 20:42 UTC วันที่ 1 ม.ค. (05:42 JST วันที่ 2 ม.ค.) แบ่งเป็น Community 24.31M, Foundation 11.67M, Investors 12.5M และ Team 7.64M M (~44 เท่าของวอลุ่ม 24 ชม.)",
+      "url": "https://defillama.com/unlocks/memecore",
       "src": "DefiLlama"
     },
     {
@@ -1121,6 +1182,19 @@
       "th_note": "Perpl ปิดหน้าเว็บถอนเงินสำรองและ Discord ถาวรวันที่ 31 ม.ค. 2027 หลังปิดหน้าแอปหลักเมื่อ 3 ม.ค. (ตาม CryptoNews.net)",
       "url": "https://cryptonews.net/news/market/33917123/",
       "src": "CryptoNews.net"
+    },
+    {
+      "date": "2027-01-31",
+      "type": "airdrop",
+      "kind": "deadline",
+      "tokens": [],
+      "impact": "low",
+      "title": "USD.AI Season 2 CHIP airdrop claim closes",
+      "th_title": "ปิดเคลม airdrop CHIP ซีซัน 2 ของ USD.AI",
+      "note": "Arbitrum claim window for 225M CHIP (2.25% of supply, no lockup) runs through Jan 31, 2027; unclaimed tokens are forfeited (per CoinMarketCal on TradingView).",
+      "th_note": "วันสุดท้ายในการเคลม 225M CHIP บน Arbitrum (2.25% ของซัพพลาย ไม่มี lockup) เหรียญที่ไม่ได้เคลมหลังวันที่ 31 ม.ค. 2027 จะถูกริบคืน",
+      "url": "https://www.tradingview.com/news/coinmarketcal:92fbcfa61094b:0-usd-ai-season-2-airdrop-claims-open-on-arbitrum-20-oct-2026-to-31-jan-2027/",
+      "src": "CoinMarketCal / TradingView"
     },
     {
       "date": "2027-02-01",
