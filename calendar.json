@@ -1,24 +1,7 @@
 {
   "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
-  "updated": "2026-12-23T00:15:00Z",
+  "updated": "2026-12-24T00:15:34Z",
   "events": [
-    {
-      "date": "2026-11-24",
-      "time": "14:48",
-      "type": "unlock",
-      "tokens": [
-        "MON"
-      ],
-      "impact": "high",
-      "title": "MON unlock: ~17.1B MON (~$198M)",
-      "th_title": "ปลดล็อก MON: ~17.1B MON (~$198M)",
-      "note": "About 17.1B MON after the one-year lock for team, investors and treasury, worth ~$198M at ~$0.01155 (Nov 23 close), about 11x the ~$17.3M 24h volume. Trackers differ on the exact cliff size (DefiLlama and Tokenomist show ~16.61B).",
-      "th_note": "ราว 17.1B MON ครบล็อก 1 ปีของทีม นักลงทุน และคลัง คิดเป็น ~$198M ที่ราคา ~$0.01155 (ปิด 23 พ.ย.) ใหญ่กว่าวอลุ่ม 24 ชม. (~$17.3M) ราว 11 เท่า ตัวเลขคลิฟแต่ละเว็บไม่ตรงกัน DefiLlama กับ Tokenomist ให้ ~16.61B",
-      "value_usd": 198000000,
-      "supply_pct": 144.6,
-      "url": "https://cryptolunar.com/token-unlocks-november-2026/",
-      "vs_vol": 11.4
-    },
     {
       "date": "2026-11-25",
       "time": "11:46",
@@ -716,9 +699,24 @@
       "impact": "high",
       "title": "LIT team/investor vesting window (reported)",
       "th_title": "หน้าต่างเวสติ้งทีม/นักลงทุน LIT (ตามรายงาน)",
-      "note": "Secondary sources cite vesting starting around Dec 27; confirm size/schedule on official docs when published.",
-      "th_note": "แหล่งรองอ้างว่าเวสติ้งเริ่มราว 27 ธ.ค. ควรยืนยันปริมาณ/ตารางจากเอกสารทางการเมื่อมี",
+      "note": "Secondary sources cite vesting starting around Dec 27, while RootData schedules 13.89M LIT (~$31.25M) for Dec 30 at 01:00 JST; confirm exact schedule on official docs.",
+      "th_note": "แหล่งรองบางแห่งระบุเวสติ้งเริ่มราว 27 ธ.ค. ส่วน RootData ระบุปลดล็อก 13.89M LIT (~$31.25M) วันที่ 30 ธ.ค. เวลา 01:00 JST ควรติดตามประกาศทางการอีกครั้ง",
       "url": "https://cryptoticker.io/en/lighter-lit-cftc-licence-application-november/"
+    },
+    {
+      "date": "2026-12-27",
+      "time": "20:36",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 2800000,
+      "supply_pct": 4.04,
+      "title": "Kinetiq (KNTQ) unlock: 12.9M KNTQ (~$2.8M, ~4.0% of float)",
+      "th_title": "ปลดล็อก Kinetiq (KNTQ): 12.9M KNTQ (~$2.8M, ~4.0% ของหมุนเวียน)",
+      "note": "Confirmed across CryptoLunar and Base Camp at ~12.9M KNTQ (~$2.8M).",
+      "th_note": "ข้อมูลจาก CryptoLunar และ Base Camp ระบุปลดล็อกราว 12.9M KNTQ (มูลค่าประมาณ $2.8M)",
+      "url": "https://cryptolunar.com/token-unlocks/",
+      "src": "CryptoLunar"
     },
     {
       "date": "2026-12-29",
@@ -750,6 +748,24 @@
       "th_note": "ทีมพัฒนาหลักวางกำหนดประชุม ACDE วันที่ 29 ธ.ค. (14:00 UTC / 23:00 JST) เป็นเป้าสรุปสเปกอัปเกรด Hegota ฉบับสมบูรณ์ (ตาม The Block)",
       "url": "https://www.theblock.co/news/ecosystems/2026-12-18-ethereum-developers-dump-20-hegota-proposals-prioritize-post-quantum-security-456159",
       "src": "The Block"
+    },
+    {
+      "date": "2026-12-30",
+      "time": "01:00",
+      "type": "unlock",
+      "tokens": [
+        "LIT"
+      ],
+      "impact": "high",
+      "value_usd": 31250000,
+      "supply_pct": 5.56,
+      "vs_vol": 0.72,
+      "title": "LIT unlock: 13.89M LIT (~$31.25M, ~5.6% of float)",
+      "th_title": "ปลดล็อก LIT: 13.89M LIT (~$31.25M, ~5.6% ของหมุนเวียน)",
+      "note": "RootData schedules 13.89M LIT (~$31.25M, ~0.72x 24h screener volume of $43.56M) at 00:00 UTC+8 (01:00 JST) on Dec 30.",
+      "th_note": "ข้อมูล RootData ระบุปลดล็อก 13.89M LIT มูลค่าราว $31.25M (~0.72 เท่าของวอลุ่ม 24 ชม. $43.56M) วันที่ 30 ธ.ค. เวลา 01:00 JST",
+      "url": "https://www.gate.com/news/detail/lighter-lit-unlocks-1389m-tokens-worth-3125m-on-december-30-26441363",
+      "src": "Gate News / RootData"
     },
     {
       "date": "2026-12-30",
@@ -837,6 +853,18 @@
     },
     {
       "date": "2027-01-01",
+      "type": "macro",
+      "tokens": [],
+      "impact": "medium",
+      "title": "Trump decision deadline on US AI chip export bill (Export Controls Modernization Act)",
+      "th_title": "เส้นตายทรัมป์ตัดสินใจร่างกฎหมายคุมส่งออกชิป AI (Export Controls Modernization Act)",
+      "note": "President Trump has until Jan 1, 2027 to sign or veto Congress's bipartisan AI chip export bill after the US and China extended their broader Busan trade truce by six months to July 10, 2027 on Dec 23.",
+      "th_note": "ประธานาธิบดีทรัมป์มีกำหนดตัดสินใจภายใน 1 ม.ค. 2027 ว่าจะลงนามหรือวีโต้ร่างกฎหมายคุมส่งออกชิป AI หลังสหรัฐฯ และจีนเพิ่งตกลงขยายเวลาพักรบการค้า Busan Agreement ไปถึง 10 ก.ค. 2027 เมื่อ 23 ธ.ค.",
+      "url": "https://startupfortune.com/us-and-china-extend-their-trade-truce-to-july-10-2027-and-chip-stocks-jump/",
+      "src": "Startup Fortune"
+    },
+    {
+      "date": "2027-01-01",
       "time": "19:07",
       "type": "unlock",
       "tokens": [],
@@ -896,6 +924,20 @@
       "src": "PrimeXBT"
     },
     {
+      "date": "2027-01-04",
+      "type": "other",
+      "tokens": [
+        "SOL"
+      ],
+      "impact": "low",
+      "title": "SOL Strategies final HoudiniSwap installment due",
+      "th_title": "ครบกำหนดชำระงวดสุดท้ายดีล HoudiniSwap ของ SOL Strategies",
+      "note": "Final HoudiniSwap acquisition installment due Jan 4, 2027; SOL Strategies sold 70,000 SOL ($4.03M) to cut debt by over $9M while ~208,000 SOL remains pledged against a Kamino loan.",
+      "th_note": "วันครบกำหนดชำระงวดสุดท้ายดีล HoudiniSwap ของ SOL Strategies หลังบริษัทขาย 70,000 SOL ($4.03M) เพื่อลดหนี้กว่า $9M และยังเหลือ ~208,000 SOL ค้ำเงินกู้บน Kamino",
+      "url": "https://www.altcoinbuzz.io/sol-strategies-sells-70-000-sol-to-cut-debt-by-over-9m",
+      "src": "Altcoin Buzz"
+    },
+    {
       "date": "2027-01-05",
       "type": "macro",
       "tokens": [],
@@ -905,6 +947,21 @@
       "note": "USTR proposed new tariffs on 14 economies, including up to 20% on China, 18% on Thailand and 15% on Japan and the EU. Written comments are due Jan 5, 2027 and hearings start Jan 25.",
       "th_note": "USTR เสนอภาษีใหม่กับ 14 เขตเศรษฐกิจ จีนสูงสุด 20% ไทย 18% ญี่ปุ่นกับ EU 15% ส่งความเห็นได้ถึง 5 ม.ค. 2027 และเริ่มไต่สวน 25 ม.ค.",
       "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/november/ustr-makes-determinations-and-proposes-actions-14-section-301-investigations-relating-structural"
+    },
+    {
+      "date": "2027-01-05",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 16900000,
+      "supply_pct": 1.4,
+      "vs_vol": 0.04,
+      "title": "Ethena (ENA) unlock: 189.1M ENA (~$16.9M, 1.4% of float)",
+      "th_title": "ปลดล็อก Ethena (ENA): 189.1M ENA (~$16.9M, 1.4% ของหมุนเวียน)",
+      "note": "TrueHold schedules 189.1M ENA (~1.4% of circulating supply, ~$16.9M at Dec 7 reference price) for Team and contributors.",
+      "th_note": "ข้อมูล TrueHold ระบุปลดล็อก 189.1M ENA (~1.4% ของหมุนเวียน มูลค่าราว $16.9M ที่ราคา 7 ธ.ค.) สำหรับทีมและผู้ร่วมพัฒนา",
+      "url": "https://www.truehold.xyz/unlocks/month/january-2027",
+      "src": "TrueHold"
     },
     {
       "date": "2027-01-06",
@@ -964,18 +1021,6 @@
       "url": "https://www.theblock.co/newsletters/the-daily/2026-12-16-btc-holders-reducing-quantum-exposure-ai-research-impractical-break-bitcoin-cryptography-more-crypto-news-455864"
     },
     {
-      "date": "2027-01-10",
-      "type": "macro",
-      "tokens": [],
-      "impact": "high",
-      "title": "US-China trade truce expiration date",
-      "th_title": "วันหมดอายุข้อตกลงพักรบการค้าสหรัฐฯ-จีน",
-      "note": "Temporary US-China tariff truce from October 2025 expires Jan 10 unless extended. President Trump said Dec 10 it will be extended, and on Dec 17 China's Commerce Ministry said both sides are working toward an extension after the Dec 15 Miami Trump-Xi meeting.",
-      "th_note": "ข้อตกลงพักรบภาษีสหรัฐฯ-จีนจาก ต.ค. 2025 ครบกำหนด 10 ม.ค. 2027 หากไม่ขยายเวลา โดย 17 ธ.ค. กระทรวงพาณิชย์จีนระบุทั้งสองฝ่ายกำลังเดินหน้าขยายเวลาต่อหลังการพบกันของผู้นำเมื่อ 15 ธ.ค.",
-      "url": "https://www.straitstimes.com/asia/east-asia/china-and-us-will-work-to-extend-trade-truce-chinese-ministry-says",
-      "src": "The Straits Times"
-    },
-    {
       "date": "2027-01-11",
       "time": "18:43",
       "type": "unlock",
@@ -1008,6 +1053,21 @@
     },
     {
       "date": "2027-01-15",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 6750000,
+      "supply_pct": 1.6,
+      "vs_vol": 0.04,
+      "title": "Starknet (STRK) unlock: 127.0M STRK (~$6.75M, 1.6% of float)",
+      "th_title": "ปลดล็อก Starknet (STRK): 127.0M STRK (~$6.75M, 1.6% ของหมุนเวียน)",
+      "note": "TrueHold monthly unlock for Team and contributors (127.0M STRK, 1.6% of circulating supply, ~$6.75M at Dec 7 price).",
+      "th_note": "ปลดล็อกรายเดือนส่วนทีมและผู้ร่วมพัฒนา 127.0M STRK (1.6% ของหมุนเวียน ราว $6.75M ที่ราคา 7 ธ.ค.)",
+      "url": "https://www.truehold.xyz/unlocks/month/january-2027",
+      "src": "TrueHold"
+    },
+    {
+      "date": "2027-01-15",
       "time": "09:00",
       "type": "unlock",
       "tokens": [],
@@ -1035,6 +1095,21 @@
       "th_note": "Eclipse หยุดรับเงินฝากเข้า canonical bridge เวลา 12:00 UTC (21:00 JST) วันที่ 15 ม.ค. ตามแผนทยอยปิดตัว Mainnet",
       "url": "https://beincrypto.com/eclipse-mainnet-shutdown-ethereum-layer-2/",
       "src": "BeInCrypto"
+    },
+    {
+      "date": "2027-01-16",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 9720000,
+      "supply_pct": 1.3,
+      "vs_vol": 0.08,
+      "title": "Arbitrum (ARB) unlock: 92.6M ARB (~$9.72M, 1.3% of float)",
+      "th_title": "ปลดล็อก Arbitrum (ARB): 92.6M ARB (~$9.72M, 1.3% ของหมุนเวียน)",
+      "note": "TrueHold monthly unlock for Team and contributors (92.6M ARB, 1.3% of circulating supply, ~$9.72M at Dec 7 price).",
+      "th_note": "ปลดล็อกรายเดือนส่วนทีมและผู้ร่วมพัฒนา 92.6M ARB (1.3% ของหมุนเวียน ราว $9.72M ที่ราคา 7 ธ.ค.)",
+      "url": "https://www.truehold.xyz/unlocks/month/january-2027",
+      "src": "TrueHold"
     },
     {
       "date": "2027-01-18",
@@ -1110,6 +1185,20 @@
       "src": "Coinpaper"
     },
     {
+      "date": "2027-01-21",
+      "type": "macro",
+      "tokens": [
+        "BTC"
+      ],
+      "impact": "low",
+      "title": "China NDRC feedback deadline on expanded crypto mining ban",
+      "th_title": "ปิดรับความเห็นร่างกฎหมายจีนขยายแบนขุดคริปโตถึงการผลิตเครื่องขุด (NDRC)",
+      "note": "China's National Development and Reform Commission (NDRC) closes public comments Jan 21, 2027 on a draft extending its mining ban to rig manufacturing, repairs, software, and mining pools.",
+      "th_note": "คณะกรรมการพัฒนาและปฏิรูปแห่งชาติจีน (NDRC) ปิดรับความเห็น 21 ม.ค. 2027 ต่อร่างกฎขยายคำนิยามห้ามขุดคริปโตครอบคลุมการผลิต ซ่อมแซม และ pool ขุด",
+      "url": "https://cointelegraph.com/news/china-hardware-sales-crypto-mining-ban",
+      "src": "Cointelegraph"
+    },
+    {
       "date": "2027-01-22",
       "type": "macro",
       "tokens": [],
@@ -1173,6 +1262,22 @@
       "th_note": "วันสิ้นสุดการถอน MON ออกจาก Hyperliquid ผ่าน Unit Protocol ก่อนระบบปิดถอนเวลา 02:30 UTC วันที่ 29 ม.ค. (11:30 JST) (ตาม TokenPost)",
       "url": "https://www.tokenpost.com/news/technology/78319",
       "src": "TokenPost"
+    },
+    {
+      "date": "2027-01-29",
+      "time": "17:00",
+      "type": "other",
+      "tokens": [
+        "BTC",
+        "ETH"
+      ],
+      "impact": "medium",
+      "title": "Deribit monthly BTC (~$3.4B) & crypto options expiry",
+      "th_title": "ออปชัน BTC (~$3.4B) และคริปโตรายเดือนหมดอายุบน Deribit",
+      "note": "Monthly Deribit settlement at 08:00 UTC (17:00 JST) on the last Friday of January (~$3.4B in BTC options open interest tracked as of Dec 21).",
+      "th_note": "วันหมดอายุออปชันรายเดือนบน Deribit เวลา 08:00 UTC (17:00 JST) โดยมี open interest ฝั่ง BTC ราว $3.4B ณ วันที่ 21 ธ.ค.",
+      "url": "https://www.coingabbar.com/en/bitcoin-options-expiry-december-25-2026",
+      "src": "CoinGabbar"
     },
     {
       "date": "2027-01-31",
@@ -1271,6 +1376,21 @@
     },
     {
       "date": "2027-02-05",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 19600000,
+      "supply_pct": 1.4,
+      "vs_vol": 0.05,
+      "title": "Ethena (ENA) unlock: 189.1M ENA (~$19.6M, 1.4% of float)",
+      "th_title": "ปลดล็อก Ethena (ENA): 189.1M ENA (~$19.6M, 1.4% ของหมุนเวียน)",
+      "note": "TrueHold monthly unlock for Team and contributors (189.1M ENA, 1.4% of circulating supply, ~$19.6M at Dec 14 price).",
+      "th_note": "ปลดล็อกรายเดือนส่วนทีมและผู้ร่วมพัฒนา 189.1M ENA (1.4% ของหมุนเวียน ราว $19.6M ที่ราคา 14 ธ.ค.)",
+      "url": "https://www.truehold.xyz/unlocks/month/february-2027",
+      "src": "TrueHold"
+    },
+    {
+      "date": "2027-02-05",
       "time": "09:00",
       "type": "unlock",
       "tokens": [],
@@ -1283,6 +1403,21 @@
       "th_note": "ข้อมูล DefiLlama: ปลดล็อกแบบ cliff ประมาณ 38.61% ของหมุนเวียน (ราว $631K) วันที่ 5 ก.พ. 2027 เวลา 09:00 UTC",
       "url": "https://defillama.com/unlocks",
       "src": "DefiLlama"
+    },
+    {
+      "date": "2027-02-06",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "low",
+      "value_usd": 9480000,
+      "supply_pct": 0.37,
+      "vs_vol": 0.06,
+      "title": "Avalanche (AVAX) unlock: 1.67M AVAX (~$9.48M, 0.37% of float)",
+      "th_title": "ปลดล็อก Avalanche (AVAX): 1.67M AVAX (~$9.48M, 0.37% ของหมุนเวียน)",
+      "note": "TrueHold schedules 1.67M AVAX (0.37% of circulating supply, ~$9.48M at Dec 14 price) for Treasury and reserve.",
+      "th_note": "ข้อมูล TrueHold ระบุปลดล็อก 1.67M AVAX (0.37% ของหมุนเวียน ราว $9.48M ที่ราคา 14 ธ.ค.) สำหรับคลังและสำรอง",
+      "url": "https://www.truehold.xyz/unlocks/month/february-2027",
+      "src": "TrueHold"
     },
     {
       "date": "2027-02-07",
@@ -1326,6 +1461,21 @@
     },
     {
       "date": "2027-02-15",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 4920000,
+      "supply_pct": 1.6,
+      "vs_vol": 0.03,
+      "title": "Starknet (STRK) unlock: 127.0M STRK (~$4.92M, 1.6% of float)",
+      "th_title": "ปลดล็อก Starknet (STRK): 127.0M STRK (~$4.92M, 1.6% ของหมุนเวียน)",
+      "note": "TrueHold monthly unlock for Team and contributors (127.0M STRK, 1.6% of circulating supply, ~$4.92M at Dec 14 price).",
+      "th_note": "ปลดล็อกรายเดือนส่วนทีมและผู้ร่วมพัฒนา 127.0M STRK (1.6% ของหมุนเวียน ราว $4.92M ที่ราคา 14 ธ.ค.)",
+      "url": "https://www.truehold.xyz/unlocks/month/february-2027",
+      "src": "TrueHold"
+    },
+    {
+      "date": "2027-02-15",
       "time": "21:00",
       "type": "exchange",
       "tokens": [
@@ -1340,6 +1490,21 @@
       "src": "BeInCrypto"
     },
     {
+      "date": "2027-02-16",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 9400000,
+      "supply_pct": 1.3,
+      "vs_vol": 0.08,
+      "title": "Arbitrum (ARB) unlock: 92.6M ARB (~$9.40M, 1.3% of float)",
+      "th_title": "ปลดล็อก Arbitrum (ARB): 92.6M ARB (~$9.40M, 1.3% ของหมุนเวียน)",
+      "note": "TrueHold monthly unlock for Team and contributors (92.6M ARB, 1.3% of circulating supply, ~$9.40M at Dec 14 price).",
+      "th_note": "ปลดล็อกรายเดือนส่วนทีมและผู้ร่วมพัฒนา 92.6M ARB (1.3% ของหมุนเวียน ราว $9.40M ที่ราคา 14 ธ.ค.)",
+      "url": "https://www.truehold.xyz/unlocks/month/february-2027",
+      "src": "TrueHold"
+    },
+    {
       "date": "2027-02-18",
       "time": "04:00",
       "type": "macro",
@@ -1350,6 +1515,21 @@
       "note": "Federal Reserve releases minutes three weeks after the Jan 26-27 FOMC decision, at 14:00 EST (04:00 JST Feb 18).",
       "th_note": "Fed เผยแพร่รายงานการประชุม 3 สัปดาห์หลังรอบตัดสินใจ 26-27 ม.ค. เวลา 14:00 EST (04:00 JST วันที่ 18 ก.พ.)",
       "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    },
+    {
+      "date": "2027-02-20",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 8090000,
+      "supply_pct": 1.9,
+      "vs_vol": 0.2,
+      "title": "LayerZero (ZRO) unlock: 12.7M ZRO (~$8.09M, 1.9% of float)",
+      "th_title": "ปลดล็อก LayerZero (ZRO): 12.7M ZRO (~$8.09M, 1.9% ของหมุนเวียน)",
+      "note": "TrueHold monthly unlock for Investors (12.7M ZRO, 1.9% of circulating supply, ~$8.09M at Dec 14 price).",
+      "th_note": "ปลดล็อกรายเดือนส่วนนักลงทุน 12.7M ZRO (1.9% ของหมุนเวียน ราว $8.09M ที่ราคา 14 ธ.ค.)",
+      "url": "https://www.truehold.xyz/unlocks/month/february-2027",
+      "src": "TrueHold"
     }
   ]
 }
