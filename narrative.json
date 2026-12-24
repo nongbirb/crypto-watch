@@ -1,7 +1,1011 @@
 {
-  "updated": "2026-12-24T20:08:56+09:00",
+  "updated": "2026-12-25T08:10:44+09:00",
   "schema": 1,
   "editions": [
+    {
+      "id": "2026-12-25-am",
+      "date": "2026-12-25",
+      "slot": "am",
+      "label": {
+        "en": "Overnight / US session",
+        "th": "ฉบับเช้า: ช่วงตลาดสหรัฐฯ"
+      },
+      "generated_at": "2026-12-25T08:10:44+09:00",
+      "window": {
+        "from": "2026-12-24T20:00:00+09:00",
+        "to": "2026-12-25T08:00:00+09:00"
+      },
+      "top": {
+        "en": [
+          "Overnight on Hyperliquid (20:00 → 08:00 JST): BTC +1.9% to $49,153, SOL +1.3% to $61.105, HYPE +0.6% to $70.025 and ETH −0.4% to $1,560.5. Top $20M+ volume gainers were ZEC (+7.6% to $806.22), PUMP (+4.3% to $0.003118), XRP (+3.3% to $0.8113) and XMR (+3.1% to $386.23), with ETH the only $20M+ coin lower. Fear & Greed stayed at 13 (Extreme Fear, eighth straight day). Around $9.5B–$10B of BTC options expire on Deribit at 17:00 JST Dec. 25.",
+          "ETF shake-up: 21Shares will close six US crypto ETFs (TXXH, TXXS, TXXD, TTOP, TXBC, TCAN; last trade Jan. 4) and ProShares will shut BETE and BETH (halt before Jan. 6 open), citing product reviews. The Block reported US spot BTC ETFs lost $6.45B and ETH ETFs lost $1.8B in 2026, while XRP ($1.76B total) and SOL (~$1.4B) led altcoin funds, HYPE reached $265M and Grayscale's ZCSH hit $200M.",
+          "Macro: One day after the US and China confirmed a six-month extension of their trade truce to July 10, 2027, President Trump told NBC News he will sign Congress's bipartisan AI chip export-controls bill. Beijing warned of \"resolute countermeasures,\" and Reuters reported China is weighing rare-earth export curbs including a possible outright ban. Gold rose 0.5% to $3,641.19/oz as the dollar dipped 0.2%, while Brent fell 0.7% to $90.02/bbl; FedWatch priced an 85% chance of a 25 bps Fed hike in January.",
+          "Security wave: Butter Network Router V3 losses neared $3.2M across EVM chains and Tron (~$372K USDT on Tron), per Blockaid; Binance Wallet blacklisted the contract and urged users to revoke approvals. Onyx halted its bridge after an exploit targeting over 6B XCN, saying it blocked 99.85% (~$29,200 reached Ethereum, per BlockBeats via KuCoin). Gunzilla Games paused Off The Grid and GUNZ after a cyberattack (no fund loss indicated), and WalletConnect disclosed unauthorized internal access on Dec. 21–22 affecting some personal data.",
+          "Protocol & industry: Aave activated dynamic borrow caps (AIP-563) on Ethereum Core, capping borrowing bursts near $15M per asset every 30 minutes and trimming USDC and USDT caps by ~$511M by early Dec. 24. Separately, The Block/Binance Intelligence said quantum-exposed BTC supply dropped from 36.0% to 27.8% in December, Hyperliquid added HyperEVM to its post-quantum testnet example, and the Bank of Japan completed wholesale blockchain settlement tests with major banks."
+        ],
+        "th": [
+          "ช่วงค่ำถึงเช้าบน Hyperliquid (20:00 → 08:00 น. JST) BTC +1.9% ที่ $49,153 SOL +1.3% ที่ $61.105 HYPE +0.6% ที่ $70.025 ส่วน ETH −0.4% ที่ $1,560.5 เหรียญวอลุ่ม 24 ชม. เกิน $20M ที่ขึ้นแรงสุดคือ ZEC (+7.6% ที่ $806.22) PUMP (+4.3% ที่ $0.003118) XRP (+3.3% ที่ $0.8113) และ XMR (+3.1% ที่ $386.23) โดยมี ETH ตัวเดียวที่ติดลบ Fear & Greed ยังอยู่ที่ 13 (Extreme Fear วันที่ 8 ติด) เย็นนี้ 25 ธ.ค. เวลา 17:00 น. JST มีออปชัน BTC บน Deribit หมดอายุราว $9.5B–$10B",
+          "ฝั่ง ETF มีทั้งข่าวปิดกองและเงินไหลเข้า altcoin 21Shares เตรียมปิด ETF คริปโตสหรัฐฯ 6 กอง (TXXH, TXXS, TXXD, TTOP, TXBC, TCAN เทรดวันสุดท้าย 4 ม.ค.) ส่วน ProShares ปิด BETE และ BETH (หยุดเทรดก่อนตลาดเปิด 6 ม.ค.) โดยอ้างการทบทวนผลิตภัณฑ์ ด้าน The Block เผยว่าปี 2026 ETF BTC spot ไหลออกสุทธิ $6.45B และ ETF ETH ไหลออก $1.8B แต่กอง XRP ($1.76B สะสม) กับ SOL (ราว $1.4B) นำกลุ่ม altcoin ขณะที่กอง HYPE ทำยอด $265M และ ZCSH ของ Grayscale แตะ $200M",
+          "มหภาค หลังสหรัฐฯ กับจีนยืนยันต่อเวลาพักรบการค้า 6 เดือนถึง 10 ก.ค. 2027 เพียงวันเดียว Trump บอก NBC News ว่าจะเซ็นร่างกฎหมายคุมส่งออกชิป AI ที่ผ่านสภาแล้ว จีนเตือนจะตอบโต้เด็ดขาด และ Reuters รายงานว่าจีนกำลังพิจารณาจำกัดหรือห้ามส่งออกแร่หายากไปสหรัฐฯ ส่วนทอง spot +0.5% มาที่ $3,641.19/oz หลังดอลลาร์อ่อน 0.2% น้ำมัน Brent −0.7% ที่ $90.02/bbl และ FedWatch ให้โอกาส 85% ที่ Fed จะขึ้นดอกเบี้ย 0.25% เดือน ม.ค.",
+          "ข่าวความปลอดภัยเดือดทั้งคืน เหตุเจาะ Router V3 ของ Butter Network ความเสียหายขยับใกล้ $3.2M ข้ามเชน EVM และ Tron (บน Tron ราว $372K ส่วนใหญ่เป็น USDT ตามรายงาน Blockaid) ด้าน Binance Wallet แบล็กลิสต์สัญญาและเตือนให้ revoke approval ส่วน Onyx หยุด bridge หลังโดนโจมตีเล็ง XCN กว่า 6B เหรียญ โดยระบุว่ากันไว้ได้ 99.85% (หลุดไป Ethereum ราว $29,200 ตาม BlockBeats ผ่าน KuCoin) ขณะที่ Gunzilla Games หยุด Off The Grid และเชน GUNZ ชั่วคราวหลังโดนโจมตีไซเบอร์ (ยังไม่พบเงินหาย) และ WalletConnect เผยถูกเจาะระบบภายใน 21–22 ธ.ค. กระทบข้อมูลส่วนตัวบางส่วน",
+          "ฝั่งโปรโตคอลและสถาบัน Aave เปิดใช้เพดานกู้แบบไดนามิก (AIP-563) บน Ethereum Core จำกัดการกู้พุ่งแรงราว $15M ต่อสินทรัพย์ทุก 30 นาที และหั่นเพดาน USDC กับ USDT ลงราว $511M ณ เช้า 24 ธ.ค. อีกด้าน รายงานของ The Block ที่ Binance สนับสนุนระบุว่าสัดส่วน BTC ในที่อยู่ที่เสี่ยงควอนตัมลดจาก 36.0% เหลือ 27.8% ในเดือน ธ.ค. Hyperliquid เพิ่ม HyperEVM ในตัวอย่าง testnet post-quantum และธนาคารกลางญี่ปุ่น (BOJ) ทดสอบชำระราคาบล็อกเชนกับธนาคารใหญ่เสร็จแล้ว"
+        ],
+        "src": [
+          {
+            "n": "Hyperliquid (BTC 1h candles, public API)",
+            "u": "https://app.hyperliquid.xyz/trade/BTC",
+            "tier": "T1"
+          },
+          {
+            "n": "The Block (altcoin ETF flows 2026)",
+            "u": "https://www.theblock.co/news/markets/2026-12-24-xrp-sol-dominate-altcoin-etf-flows-2026-zec-hype-emerge-new-contenders-448117",
+            "tier": "T2",
+            "at": "2026-12-24T17:01:00Z"
+          },
+          {
+            "n": "Cryptopolitan (21Shares and ProShares close 8 ETFs)",
+            "u": "https://www.cryptopolitan.com/21shares-proshares-pull-eight-crypto-etf-us/",
+            "tier": "T2"
+          },
+          {
+            "n": "The Guardian (Trump to sign AI chip export bill)",
+            "u": "https://www.theguardian.com/us-news/2026/dec/24/trump-china-chip-crackdown-cuba-military",
+            "tier": "T2",
+            "at": "2026-12-24T21:41:00Z"
+          },
+          {
+            "n": "Unchained (Butter Network exploit over $3M)",
+            "u": "https://unchainedcrypto.com/butter-network-tells-users-to-revoke-router-approvals-after-exploit-put-at-over-3-million/",
+            "tier": "T2",
+            "at": "2026-12-24T15:00:00Z"
+          },
+          {
+            "n": "TokenPost (Onyx halts bridge after >6B XCN exploit)",
+            "u": "https://www.tokenpost.com/news/technology/81988",
+            "tier": "T2",
+            "at": "2026-12-24T15:52:00Z"
+          },
+          {
+            "n": "Unchained (Aave dynamic borrow caps AIP-563)",
+            "u": "https://unchainedcrypto.com/aave-caps-borrowing-bursts-at-15-million-per-asset-after-binance-hackers-rapid-draw/",
+            "tier": "T2",
+            "at": "2026-12-24T10:00:00Z"
+          }
+        ]
+      },
+      "highlights": [
+        {
+          "en": "BTC +1.9% to $49,153 and ZEC +7.6% to $806.22 on Hyperliquid (20:00 → 08:00 JST); Deribit ~$9.5B–$10B BTC options expire at 17:00 JST.",
+          "th": "BTC +1.9% ที่ $49,153 และ ZEC +7.6% ที่ $806.22 บน Hyperliquid (20:00 → 08:00 น. JST) ออปชัน BTC บน Deribit ราว $9.5B–$10B หมดอายุ 17:00 น. JST",
+          "link": "#/narrative"
+        },
+        {
+          "en": "21Shares and ProShares to close eight US crypto ETFs in Jan. 2027; Trump says he will sign the AI chip export bill.",
+          "th": "21Shares และ ProShares ปิด ETF คริปโตสหรัฐฯ 8 กองเดือน ม.ค. 2027 ส่วน Trump ระบุจะเซ็นกฎหมายคุมส่งออกชิป AI",
+          "link": "#/narrative"
+        },
+        {
+          "en": "Butter Network losses near $3.2M; Onyx blocks 99.85% of >6B XCN exploit; Gunzilla pauses GUNZ; WalletConnect discloses data breach.",
+          "th": "Butter Network เสียหายใกล้ $3.2M Onyx กันเหตุเจาะ XCN กว่า 6B ได้ 99.85% Gunzilla พักเชน GUNZ และ WalletConnect แจ้งข้อมูลรั่วบางส่วน",
+          "link": "#/narrative"
+        }
+      ],
+      "narratives": [
+        {
+          "title": {
+            "en": "Capitulation or deep value?",
+            "th": "ยอมแพ้แล้ว หรือของถูกจริง?"
+          },
+          "body": {
+            "en": "Prices edged higher across most liquid Hyperliquid perps overnight (20:00 → 08:00 JST): BTC rose 1.9% to $49,153, SOL 1.3% to $61.105 and HYPE 0.6% to $70.025, while ETH slipped 0.4% to $1,560.5 as the sole $20M+ 24h-volume decliner. ZEC led major movers (+7.6% to $806.22, $440M vol), followed by PUMP (+4.3%), XRP (+3.3%) and XMR (+3.1%). Fear & Greed held at 13 (Extreme Fear, Dec. 24), its eighth straight day in Extreme Fear after bottoming at 8 on Dec. 17. Attention turns to Deribit's Christmas BTC options expiry at 08:00 UTC (17:00 JST) on Dec. 25, estimated by QCP at around $10B (~44% of open interest). RedStone co-founder Marcin Kazmierczak warned thin holiday liquidity could amplify swings, noting Christmas Day exchange inflows averaged 47% below normal over five years, BTC futures open interest sat near $36B and Deribit max pain near $62,000, while DeFi lenders liquidated ~$760M in the December crash with virtually no bad debt (PrimeXBT citing crypto.news).",
+            "th": "ตลาด perp บน Hyperliquid ช่วง 20:00 → 08:00 น. JST ส่วนใหญ่ขยับขึ้นต่อ BTC +1.9% มาที่ $49,153 SOL +1.3% ที่ $61.105 HYPE +0.6% ที่ $70.025 ส่วน ETH ติดลบตัวเดียวในกลุ่มวอลุ่มเกิน $20M (−0.4% ที่ $1,560.5) ตัวนำคือ ZEC (+7.6% ที่ $806.22 วอลุ่ม $440M) ตามด้วย PUMP (+4.3%) XRP (+3.3%) และ XMR (+3.1%) ด้าน Fear & Greed วันที่ 24 ธ.ค. ยังอยู่ที่ 13 (Extreme Fear) ติดกันเป็นวันที่ 8 หลังลงต่ำสุดที่ 8 เมื่อ 17 ธ.ค. ตลาดกำลังจับตาออปชัน BTC บน Deribit ที่จะหมดอายุ 25 ธ.ค. เวลา 17:00 น. JST โดย QCP ประเมินมูลค่าราว $10B (ประมาณ 44% ของ OI) ด้าน Marcin Kazmierczak ผู้ร่วมก่อตั้ง RedStone เตือนว่าสภาพคล่องช่วงวันหยุดที่บางอาจทำให้แกว่งแรง โดยสถิติ 5 ปีพบเงินไหลเข้ากระดานวันคริสต์มาสต่ำกว่าปกติ 47% ขณะที่ OI ฟิวเจอร์ส BTC อยู่ที่ราว $36B และ max pain ของ Deribit อยู่แถว $62,000 ส่วนฝั่ง DeFi lending โดน liquidation ช่วงร่วงเดือน ธ.ค. ราว $760M แต่แทบไม่มีหนี้เสีย (PrimeXBT อ้าง crypto.news)"
+          },
+          "dir": "fading",
+          "momentum": null,
+          "src": [
+            {
+              "n": "Hyperliquid (BTC 1h candles)",
+              "u": "https://app.hyperliquid.xyz/trade/BTC",
+              "tier": "T1"
+            },
+            {
+              "n": "PrimeXBT / crypto.news (Christmas options expiry & OI)",
+              "u": "https://primexbt.com/news/bitcoins-42000-level-is-in-focus-ahead-of-a-christmas-day-options-expiry/",
+              "tier": "T2"
+            }
+          ],
+          "story": "btc-capitulation",
+          "syms": [
+            "BTC",
+            "ETH",
+            "SOL"
+          ]
+        },
+        {
+          "title": {
+            "en": "21Shares and ProShares to close eight US crypto ETFs as altcoin funds lead 2026 inflows",
+            "th": "21Shares และ ProShares ปิด 8 ETF คริปโตสหรัฐฯ ขณะกอง altcoin นำเงินไหลเข้าปี 2026"
+          },
+          "body": {
+            "en": "US crypto ETF issuers are trimming smaller products even as select altcoin funds draw inflows. 21Shares said on Dec. 23 it will close six US ETFs after a routine lineup review: TXXH (2x Long HYPE), TXXS (2x Long Sui), TXXD (2x Long Dogecoin), TTOP (FTSE Crypto 10 Index), TXBC (FTSE Crypto 10 ex-BTC) and TCAN (Canton Network). Last trading is Jan. 4, 2027, with automatic cash liquidation at NAV on Jan. 8. Separately, ProShares is closing BETE and BETH (futures-based BTC and ETH funds) among 11 total fund closures announced Dec. 9, halting exchange trading before the Jan. 6 open with cash payouts around Jan. 20 (Cryptopolitan, Wu Blockchain). Meanwhile, The Block reported US spot BTC ETFs logged $6.45B in net outflows in 2026 (vs. ~$21.4B inflow in 2025) and spot ETH ETFs lost $1.8B (vs. $9.67B inflow). By contrast, five spot XRP ETFs totaled $1.76B in cumulative inflows (~$615M in 2026), seven SOL funds reached ~$1.4B, three HYPE funds drew $265M since May/June, and Grayscale's solo spot ZEC fund (ZCSH, launched Aug. 25) hit $200M (~$51M per month adjusted, ahead of XRP's ~$29M, SOL's ~$18M and HYPE's ~$14M per fund).",
+            "th": "ผู้ออก ETF คริปโตสหรัฐฯ เริ่มตัดกองขนาดเล็ก แม้บางกอง altcoin ยังรับเงินเข้าได้ดี 21Shares แจ้งเมื่อ 23 ธ.ค. ว่าจะปิด 6 กองหลังทบทวนผลิตภัณฑ์ ได้แก่ TXXH (2x Long HYPE) TXXS (2x Long Sui) TXXD (2x Long Dogecoin) TTOP (FTSE Crypto 10) TXBC (FTSE Crypto 10 ex-BTC) และ TCAN (Canton Network) เทรดวันสุดท้าย 4 ม.ค. 2027 และจ่ายเงินสดตาม NAV วันที่ 8 ม.ค. ด้าน ProShares ปิด BETE และ BETH (กองฟิวเจอร์ส BTC และ ETH ซึ่งเป็นส่วนหนึ่งของการปิดรวม 11 กองที่ประกาศ 9 ธ.ค.) โดยหยุดเทรดก่อนเปิดตลาด 6 ม.ค. และจ่ายเงินสดราว 20 ม.ค. (Cryptopolitan, Wu Blockchain) ขณะเดียวกัน The Block รายงานว่าปี 2026 ETF BTC spot สหรัฐฯ ไหลออกสุทธิ $6.45B (เทียบปี 2025 เข้าเกือบ $21.4B) และ ETH ไหลออก $1.8B (เทียบเข้า $9.67B) แต่ฝั่ง altcoin ยังบวก กอง XRP 5 กองสะสม $1.76B (ปี 2026 ราว $615M) กอง SOL 7 กองราว $1.4B กอง HYPE 3 กองรับเข้า $265M หลังเปิดช่วง พ.ค.–มิ.ย. ส่วน ZCSH ของ Grayscale ที่เปิด 25 ส.ค. แตะ $200M หรือเฉลี่ยราว $51M ต่อเดือน นำหน้า XRP (~$29M) SOL (~$18M) และ HYPE (~$14M) ต่อกอง"
+          },
+          "dir": "rising",
+          "momentum": null,
+          "src": [
+            {
+              "n": "The Block (XRP, SOL, ZEC, HYPE ETF flows 2026)",
+              "u": "https://www.theblock.co/news/markets/2026-12-24-xrp-sol-dominate-altcoin-etf-flows-2026-zec-hype-emerge-new-contenders-448117",
+              "tier": "T2",
+              "at": "2026-12-24T17:01:00Z"
+            },
+            {
+              "n": "Cryptopolitan (21Shares and ProShares close 8 ETFs)",
+              "u": "https://www.cryptopolitan.com/21shares-proshares-pull-eight-crypto-etf-us/",
+              "tier": "T2"
+            },
+            {
+              "n": "Wu Blockchain on Telegram (ETF closures)",
+              "u": "https://t.me/wublockchainenglish/27261",
+              "tier": "T2",
+              "at": "2026-12-24T15:12:19Z"
+            }
+          ],
+          "story": "btc-etf-flows",
+          "syms": [
+            "XRP",
+            "SOL",
+            "HYPE"
+          ]
+        },
+        {
+          "title": {
+            "en": "Crypto's post-quantum response",
+            "th": "วงการคริปโตรับมือภัย quantum"
+          },
+          "body": {
+            "en": "A Binance-commissioned report published by The Block Research found the share of BTC supply in quantum-exposed addresses fell from 36.0% on Dec. 1 to 27.8% on Dec. 21, mostly as exchanges moved reserves off reused addresses. Binance moved ~506,400 BTC to fresh addresses with hidden public keys, committed at least $10M to open-source post-quantum work and targets moving all eligible cold wallets to single-use addresses by end-March 2027. Coinbase plans to cover all its BTC by Jan. 19, 2027 and 85% of assets by Feb. 28. The report noted today's largest quantum computer has ~1,200 qubits, far below Google's estimate of under 500,000 needed to break keys. For 2027, Ethereum targets its Hegotá transaction format in Q1, BNB Chain plans a public testnet in January, Solana aims for backup keys by March 31 and Bitcoin developers aim to propose a signature scheme by late January. Separately, Hyperliquid updated its GitHub slh-auth-example to add HyperEVM transaction support for dual ECDSA plus SLH-DSA-SHA2-128s signatures via eth_sendRawTransaction2 (testnet only; no mainnet date set, and Hyperliquid's Q1 2027 target covers its technical proposal).",
+            "th": "รายงานของ The Block Research ที่ Binance สนับสนุนระบุว่าสัดส่วน BTC ในที่อยู่ที่เปิดเผย public key (เสี่ยงควอนตัม) ลดจาก 36.0% วันที่ 1 ธ.ค. เหลือ 27.8% วันที่ 21 ธ.ค. ส่วนใหญ่เพราะกระดานย้ายเหรียญออกจากที่อยู่เดิมที่เคยใช้ซ้ำ Binance ย้าย BTC ราว 506,400 เหรียญไปที่อยู่ใหม่ ตั้งกองทุนอย่างน้อย $10M หนุนนักพัฒนา และตั้งเป้าให้ cold wallet ที่เข้าเงื่อนไขใช้ที่อยู่ครั้งเดียวทั้งหมดภายในสิ้น มี.ค. 2027 ส่วน Coinbase ตั้งเป้าคุ้มครอง BTC ทั้งหมดภายใน 19 ม.ค. 2027 และ 85% ของสินทรัพย์ภายใน 28 ก.พ. รายงานชี้ว่าคอมพิวเตอร์ควอนตัมใหญ่สุดตอนนี้มีราว 1,200 qubit ห่างจากที่ Google ประเมินไว้ว่าต้องใช้ไม่เกิน 500,000 qubit สำหรับแผนปี 2027 Ethereum เล็งใส่รูปแบบธุรกรรมใหม่ใน Hegotá ช่วง Q1 BNB Chain ทดสอบ testnet สาธารณะเดือน ม.ค. Solana ตั้งเป้าเปิดลงทะเบียนคีย์สำรอง 31 มี.ค. และทีมพัฒนา Bitcoin ตั้งเป้าเสนอลายเซ็นใหม่ปลาย ม.ค. อีกด้าน Hyperliquid อัปเดตตัวอย่างโค้ด slh-auth-example บน GitHub เพิ่มรองรับธุรกรรม HyperEVM ด้วยลายเซ็นคู่ ECDSA กับ SLH-DSA-SHA2-128s ผ่าน eth_sendRawTransaction2 (ยังอยู่แค่ testnet ยังไม่ประกาศวันขึ้น mainnet)"
+          },
+          "dir": "rising",
+          "momentum": null,
+          "src": [
+            {
+              "n": "The Block Research (post-quantum report, Binance-commissioned)",
+              "u": "https://www.theblock.co/research/intelligence/crypto-industry-preparing-for-quantum-era-456700",
+              "tier": "T2",
+              "at": "2026-12-24T17:35:00Z"
+            },
+            {
+              "n": "CryptoRank / TheNewsCrypto (Hyperliquid HyperEVM PQ testnet)",
+              "u": "https://cryptorank.io/news/feed/befcf-hyperliquid-adds-hyperevm-support-to-post-quantum-signature-testnet-example",
+              "tier": "T2",
+              "at": "2026-12-24T21:23:13Z"
+            },
+            {
+              "n": "KuCoin / Odaily (Hyperliquid SLH-DSA HyperEVM update)",
+              "u": "https://www.kucoin.com/news/flash/hyperliquid-adds-hyperevm-transaction-support-to-post-quantum-slh-dsa-testnet",
+              "tier": "T2"
+            }
+          ],
+          "story": "crypto-post-quantum",
+          "syms": [
+            "BTC",
+            "HYPE",
+            "ETH"
+          ]
+        },
+        {
+          "title": {
+            "en": "Aave activates dynamic borrow caps on Ethereum Core",
+            "th": "Aave เปิดใช้เพดานกู้แบบไดนามิกบน Ethereum Core แล้ว"
+          },
+          "body": {
+            "en": "Aave switched on AIP-563 (LlamaGuard Caps) on Aave V3 Ethereum Core at 18:46 UTC on Dec. 23 after unanimous governance approval (~386,248 votes for, zero against, per Unchained). Built by LlamaRisk after hackers using funds from the Oct. 29 Binance breach borrowed $44.6M of WETH in about three minutes (and an April 18 rsETH exploit drew $123M of WETH), the limiter keeps each asset's borrow cap just above existing debt: a 10% buffer with a ~$600K floor and ~$15M ceiling. Once used up, the cap can refill at most once every 30 minutes (up to 12 times per 36 hours; GHO is excluded). By early Dec. 24 (3:10 a.m. ET), the USDC cap dropped from ~2.65B to ~2.35B and USDT from ~2.2B to ~1.99B, a ~$511M combined cut (reaching ~$524M by 11:55 UTC, per Cryptopolitan). LlamaRisk noted a rate limit \"does not prevent, detect, or fully contain an exploit,\" though IpakSystems estimated it would have slowed the October WETH draw.",
+            "th": "Aave เปิดใช้ AIP-563 (LlamaGuard Caps) บนตลาดหลัก Aave V3 Ethereum Core เมื่อ 23 ธ.ค. เวลา 18:46 UTC หลังผ่านโหวตแบบเอกฉันท์ (~386,248 เสียงเห็นด้วย ไม่มีคัดค้าน ตามรายงาน Unchained) ระบบที่ LlamaRisk พัฒนาขึ้นนี้มาหลังเหตุแฮ็กเกอร์ที่ใช้เงินจากเหตุเจาะ Binance เมื่อ 29 ต.ค. กู้ WETH ออกไป $44.6M ในราว 3 นาที (และเหตุเจาะ rsETH เมื่อ 18 เม.ย. กู้ไป $123M) โดยปรับเพดานกู้ให้อยู่เหนือยอดหนี้จริงเพียง 10% (ขั้นต่ำราว $600K สูงสุดราว $15M ต่อสินทรัพย์) เมื่อเต็มแล้วจะขยายได้ไม่เกิน 1 ครั้งทุก 30 นาที (สูงสุด 12 ครั้งต่อ 36 ชม. ไม่รวม GHO) ณ เช้า 24 ธ.ค. (03:10 น. ET) เพดาน USDC ลดจาก ~2.65B เหลือ ~2.35B และ USDT จาก ~2.2B เหลือ ~1.99B รวมลดราว $511M (และขยับเป็นราว $524M ตอน 11:55 UTC ตาม Cryptopolitan) ทั้งนี้ LlamaRisk ย้ำว่าการจำกัดความเร็วไม่ได้ป้องกัน ตรวจจับ หรือหยุดเหตุเจาะได้ทั้งหมด แค่ช่วยยื้อเวลาให้ทีมฉุกเฉินตอบสนองทัน"
+          },
+          "dir": "rising",
+          "momentum": null,
+          "src": [
+            {
+              "n": "Unchained (Aave dynamic borrow caps)",
+              "u": "https://unchainedcrypto.com/aave-caps-borrowing-bursts-at-15-million-per-asset-after-binance-hackers-rapid-draw/",
+              "tier": "T2",
+              "at": "2026-12-24T10:00:00Z"
+            },
+            {
+              "n": "Cryptopolitan (Aave trims $511M from USDC, USDT caps)",
+              "u": "https://www.cryptopolitan.com/aave-borrow-limiter-511m-usdc-usdt-caps/",
+              "tier": "T2"
+            }
+          ],
+          "story": "aave-dynamic-borrow-caps",
+          "syms": [
+            "AAVE",
+            "ETH"
+          ]
+        },
+        {
+          "title": {
+            "en": "BOJ completes wholesale blockchain settlement tests; Asia advances stablecoin rules",
+            "th": "BOJ ทดสอบชำระราคาบล็อกเชนกับแบงก์ใหญ่เสร็จ ด้านเอเชียเดินหน้ากฎ stablecoin"
+          },
+          "body": {
+            "en": "In its Dec. 24 Progress of DLT Linked Sandbox report, the Bank of Japan said it completed wholesale blockchain settlement trials with MUFG, Mizuho, SMBC, Nomura Securities, Nomura Research Institute and BOOSTRY. Tests used simulated tokenized central bank money and hashlock contracts for cross-border stock transfers and interbank settlements. The BOJ is weighing two models without yet picking one: issuing tokenized central bank money on a dedicated ledger, or linking its existing BOJ-NET RTGS system directly to external DLT platforms (its retail CBDC pilot remains separate). Separately, The Block reported that industry experts view Asia's 2026 regulatory progress as a step toward broader institutional adoption, pointing to Hong Kong issuing its first stablecoin licenses in April, Singapore consulting on Payment Services Act amendments and South Korea releasing a draft crypto regulatory framework.",
+            "th": "ธนาคารกลางญี่ปุ่น (BOJ) เผยรายงาน Progress of DLT Linked Sandbox วันที่ 24 ธ.ค. ระบุว่าทดสอบระบบชำระราคาแบบ wholesale บนบล็อกเชนร่วมกับ MUFG, Mizuho, SMBC, Nomura Securities, NRI และ BOOSTRY เสร็จแล้ว โดยจำลองเงินธนาคารกลางแบบโทเคนและใช้สัญญา hashlock ทดสอบการชำระราคาหุ้นข้ามแดนและโอนระหว่างธนาคาร ตอนนี้ BOJ ชั่งน้ำหนัก 2 แนวทางแต่ยังไม่ตัดสินใจ คือสร้าง ledger เฉพาะสำหรับเงินธนาคารกลางแบบโทเคน หรือเชื่อมระบบ BOJ-NET RTGS เดิมเข้ากับแพลตฟอร์ม DLT ภายนอก (แยกจากโครงการทดลอง CBDC ภาคประชาชน) อีกด้าน The Block รายงานว่าผู้เชี่ยวชาญในวงการมองกฎเกณฑ์เอเชียปี 2026 ชัดขึ้นจนช่วยให้สถาบันกล้าขยับมากขึ้น ทั้งฮ่องกงที่ออกใบอนุญาต stablecoin ชุดแรกเมื่อ เม.ย. สิงคโปร์ที่เปิดรับฟังความเห็นแก้กฎหมายการชำระเงิน และเกาหลีใต้ที่เผยร่างกรอบกำกับคริปโต"
+          },
+          "dir": "rising",
+          "momentum": null,
+          "src": [
+            {
+              "n": "crypto.news (Bank of Japan DLT settlement tests)",
+              "u": "https://crypto.news/bank-of-japan-blockchain-settlement-tokenized-central-bank-money/",
+              "tier": "T2",
+              "at": "2026-12-24T11:24:00Z"
+            },
+            {
+              "n": "The Block (Asia crypto regulation in 2026)",
+              "u": "https://www.theblock.co/news/regulation/2026-12-24-asias-crypto-regulation-enters-new-phase-of-maturity-in-2026-as-stablecoins-take-center-stage-455121",
+              "tier": "T2",
+              "at": "2026-12-24T14:01:00Z"
+            },
+            {
+              "n": "The Block on Telegram (Asia crypto regulation)",
+              "u": "https://t.me/the_block_crypto/37054",
+              "tier": "T2",
+              "at": "2026-12-24T14:02:34Z"
+            }
+          ],
+          "story": "boj-dlt-settlement-asia-reg"
+        },
+        {
+          "title": {
+            "en": "2026 in crypto data: tokenized assets and prediction markets expand",
+            "th": "สรุปข้อมูลคริปโตปี 2026 สินทรัพย์โทเคนและ prediction market โตสวนตลาด"
+          },
+          "body": {
+            "en": "The Block's year-in-data review highlighted diverging trends in 2026. Tokenized stocks topped $4B by November (roughly 5x the start of the year), tokenized commodities nearly doubled to $7.2B—led by Argentina's Justoken energy token JMWH (+$2.4B, about two-thirds of growth) and gold tokens (+$1.1B, +31%)—tokenized PE/VC more than tripled from $640M to $2.07B, and tokenized ETFs grew more than fourfold to $766M. On Hyperliquid, HIP-3 builder-deployed perps grew from ~2% of daily volume in January to nearly half by July, with >$20B of Nvidia perps traded in mid-November. Stablecoin supply passed $300B in May before dipping to ~$280B by November (USDT ~62%, Circle ~25%), while transfers topped $90T over the prior year. Prediction market Kalshi hit a record $124.6B in November volume (~83% share vs. Polymarket). Among corporate treasuries, Strategy reached 855,000 BTC (>$64B cost, ~$75K avg) and Bitmine exceeded 6.11M ETH (5% of circulating supply) by Dec. 20.",
+            "th": "สรุปข้อมูลปี 2026 ของ The Block ชี้ว่าหลายเซกเตอร์โตชัดสวนทางราคาเหรียญ หุ้นโทเคนทะลุ $4B ในเดือน พ.ย. (ราว 5 เท่าของต้นปี) สินค้าโภคภัณฑ์โทเคนโตเกือบเท่าตัวแตะ $7.2B นำโดยโทเคนพลังงาน JMWH ของ Justoken จากอาร์เจนตินา (+$2.4B ราวสองในสามของการเติบโต) และโทเคนทอง (+$1.1B, +31%) ส่วน PE/VC โทเคนโตกว่า 3 เท่าจาก $640M เป็น $2.07B และ ETF โทเคนโตกว่า 4 เท่าแตะ $766M ด้าน Hyperliquid ตลาด perp ที่สร้างผ่าน HIP-3 โตจาก ~2% ของวอลุ่มรายวันต้นปีมาเป็นเกือบครึ่งหนึ่งในเดือน ก.ค. โดยมีวอลุ่ม perp Nvidia เกิน $20B ช่วงกลาง พ.ย. ฝั่ง stablecoin ซัพพลายเคยทะลุ $300B เดือน พ.ค. ก่อนลดลงแถว $280B เดือน พ.ย. (USDT ~62% Circle ~25%) แต่มูลค่าโอนย้อนหลัง 1 ปีทะลุ $90T ส่วน prediction market Kalshi ทำสถิติวอลุ่ม พ.ย. ที่ $124.6B (ครองส่วนแบ่งราว 83%) ด้านบริษัทคลังคริปโต Strategy ถือแตะ 855,000 BTC (ต้นทุนเฉลี่ย ~$75K) และ Bitmine เกิน 6.11M ETH (5% ของซัพพลายหมุนเวียน) ณ 20 ธ.ค."
+          },
+          "dir": "rising",
+          "momentum": null,
+          "src": [
+            {
+              "n": "The Block (5 charts that show how crypto changed in 2026)",
+              "u": "https://www.theblock.co/news/markets/2026-12-24-the-year-in-data-5-charts-that-show-how-crypto-changed-in-2026-447672",
+              "tier": "T2",
+              "at": "2026-12-24T20:01:00Z"
+            },
+            {
+              "n": "The Block (Tokenization Briefing: JMWH & tokenized assets)",
+              "u": "https://www.theblock.co/newsletters/tokenization-briefing/2026-12-24-one-token-third-of-tokenized-commodities-456598",
+              "tier": "T2",
+              "at": "2026-12-24T17:00:00Z"
+            },
+            {
+              "n": "The Block on Telegram (year in data)",
+              "u": "https://t.me/the_block_crypto/37058",
+              "tier": "T2",
+              "at": "2026-12-24T20:01:48Z"
+            }
+          ],
+          "story": "crypto-2026-data-tokenization",
+          "syms": [
+            "BTC",
+            "ETH",
+            "HYPE"
+          ]
+        }
+      ],
+      "macro": [
+        {
+          "title": {
+            "en": "Trump says he will sign AI chip export bill; Beijing warns of countermeasures",
+            "th": "Trump ประกาศจะเซ็นกฎหมายคุมส่งออกชิป AI จีนเตือนตอบโต้เด็ดขาด"
+          },
+          "body": {
+            "en": "One day after Washington announced a six-month extension of the US-China Busan trade truce to July 10, 2027—which China's Ministry of Commerce confirmed Thursday—President Donald Trump told NBC News he will sign Congress's unanimously passed bill tightening AI chip and chipmaking-equipment export controls on China. \"I think it's a bill that can cause lots of problems, but I'm going to sign it,\" Trump said, adding \"I'm not going to do a veto.\" The bill gives Congress more oversight of advanced chip exports, requires chip tracking to curb smuggling and presses US allies including Japan and the Netherlands to tighten equipment sales, following scrutiny of Nvidia's dealings with China. China's embassy in Washington warned Beijing will respond with \"resolute countermeasures,\" and Reuters reported Wednesday that Beijing is considering broad rare-earth export restrictions, including a possible outright ban. A senior US official said the bill is separate from the trade truce, which does not cover export controls.",
+            "th": "เพียงวันเดียวหลังสหรัฐฯ ประกาศต่อเวลาพักรบการค้าปูซานกับจีนอีก 6 เดือนไปถึง 10 ก.ค. 2027 (กระทรวงพาณิชย์จีนยืนยันวันพฤหัสฯ) ล่าสุด Trump ให้สัมภาษณ์ NBC News ว่าจะเซ็นร่างกฎหมายคุมเข้มการส่งออกชิป AI และเครื่องผลิตชิปไปจีนที่สภาคองเกรสผ่านแบบเอกฉันท์ โดยยอมรับว่าร่างนี้อาจสร้างปัญหาเยอะแต่จะไม่วีโต้ กฎหมายฉบับนี้เพิ่มอำนาจสภาในการคุมส่งออกชิปขั้นสูง บังคับติดตามชิปเพื่อกันการลักลอบ และกดดันพันธมิตรอย่างญี่ปุ่นและเนเธอร์แลนด์ให้คุมการขายอุปกรณ์เพิ่ม หลังมีประเด็นอื้อฉาวเรื่องดีลจีนของ Nvidia ฝั่งสถานทูตจีนประจำวอชิงตันเตือนว่าจะใช้มาตรการตอบโต้เด็ดขาด และ Reuters รายงานเมื่อวันพุธว่าจีนกำลังพิจารณาคุมเข้มการส่งออกแร่หายาก รวมถึงอาจห้ามส่งออกทั้งหมด ส่วนเจ้าหน้าที่สหรัฐฯ ระบุว่าร่างกฎหมายนี้แยกจากข้อตกลงพักรบการค้าซึ่งไม่ครอบคลุมมาตรการคุมส่งออก"
+          },
+          "src": [
+            {
+              "n": "The Guardian (Trump to sign AI chip export crackdown)",
+              "u": "https://www.theguardian.com/us-news/2026/dec/24/trump-china-chip-crackdown-cuba-military",
+              "tier": "T2",
+              "at": "2026-12-24T21:41:00Z"
+            },
+            {
+              "n": "Arab News / Reuters (Trump chip bill, Beijing warning)",
+              "u": "https://www.arabnews.com/world/trump-to-sign-bill-restricting-chinas-access-to-ai-chips-beijing-warns-of-countermeasures-3017718",
+              "tier": "T2"
+            },
+            {
+              "n": "PBS NewsHour / AP (trade truce & chip export bill)",
+              "u": "https://www.pbs.org/newshour/politics/trump-says-hell-sign-chips-export-bill-after-announcing-extension-of-trade-truce-with-china",
+              "tier": "T2",
+              "at": "2026-12-24T19:51:00Z"
+            }
+          ],
+          "story": "us-china-trade-truce",
+          "syms": [
+            "BTC"
+          ]
+        },
+        {
+          "title": {
+            "en": "Gold rises on softer dollar while oil slips; traders price 85% odds of Jan. Fed hike",
+            "th": "ทองขยับขึ้นตามดอลลาร์อ่อน แต่น้ำมันร่วง ตลาดให้โอกาส Fed ขึ้นดอกเบี้ย ม.ค. 85%"
+          },
+          "body": {
+            "en": "Spot gold rose 0.5% to $3,641.19/oz on Dec. 24 (13:17 GMT) and February US gold futures gained 1.1% to $3,656.50 as the US dollar index eased 0.2%, per Reuters. Even so, gold remained down 0.5% for the week—on track for a third straight weekly drop—down nearly 35% from its late-January record of $5,594.82 and over 15% in 2026. Silver rose 1.2% to $42.52/oz, platinum +2.4% to $1,383.56 and palladium +1.3% to $936.14. Traders priced an 85% chance of a 25 bps Fed hike in January and ~63% for another in March (CME FedWatch via Reuters). Meanwhile, Brent crude fell 0.7% to $90.02/bbl and WTI fell 1.2% to $80.26/bbl after both dropped over 3% Wednesday. Cointelegraph reported BTC climbed 5.9% Thursday to $49,756 (15:12 UTC) as Iran tensions eased and the US-China trade truce extended, while remaining down ~43% YTD.",
+            "th": "ทอง spot วันที่ 24 ธ.ค. ขยับขึ้น 0.5% ที่ $3,641.19/oz (13:17 GMT) และฟิวเจอร์สทองสหรัฐฯ เดือน ก.พ. +1.1% ที่ $3,656.50 ตามดัชนีดอลลาร์ที่อ่อนลง 0.2% (Reuters) แต่ทองยังติดลบ 0.5% ในสัปดาห์นี้ จ่อลงเป็นสัปดาห์ที่ 3 ติด ร่วงเกือบ 35% จากจุดสูงสุดปลาย ม.ค. ที่ $5,594.82 และลงกว่า 15% นับแต่ต้นปี ส่วนโลหะอื่น เงิน +1.2% ที่ $42.52/oz แพลทินัม +2.4% ที่ $1,383.56 แพลเลเดียม +1.3% ที่ $936.14 ตลาดยังให้โอกาส 85% ที่ Fed จะขึ้นดอกเบี้ย 0.25% เดือน ม.ค. และราว 63% ในเดือน มี.ค. (CME FedWatch ผ่าน Reuters) ด้านน้ำมัน Brent −0.7% ที่ $90.02/bbl และ WTI −1.2% ที่ $80.26/bbl หลังร่วงกว่า 3% เมื่อวันพุธ ขณะที่ Cointelegraph รายงานว่า BTC ขยับขึ้น 5.9% วันพฤหัสฯ มาที่ $49,756 (15:12 UTC) หลังความตึงเครียดกับอิหร่านผ่อนลงและการต่อเวลาพักรบการค้าสหรัฐฯ-จีน แต่ยังติดลบราว 43% ตั้งแต่ต้นปี"
+          },
+          "src": [
+            {
+              "n": "Kitco / Reuters (gold, dollar, FedWatch)",
+              "u": "https://www.kitco.com/news/off-the-wire/2026-12-24/gold-heads-third-straight-weekly-loss-fed-rate-hike-concerns",
+              "tier": "T2"
+            },
+            {
+              "n": "Cointelegraph (oil, BTC near $50K, holiday risks)",
+              "u": "https://cointelegraph.com/markets/bitcoin-nears-50k-as-global-tensions-ease-but-christmas-rally-faces-risks",
+              "tier": "T2",
+              "at": "2026-12-24T16:26:00Z"
+            }
+          ],
+          "story": "gold-oil-fed-hike-bets",
+          "syms": [
+            "BTC"
+          ]
+        }
+      ],
+      "hacks": [
+        {
+          "title": {
+            "en": "Butter Network exploit nears $3.2M after reaching Tron; Binance Wallet flags approvals",
+            "th": "เหตุเจาะ Butter Network เสียหายใกล้ $3.2M หลังลามไป Tron ด้าน Binance Wallet เตือน revoke"
+          },
+          "body": {
+            "en": "Losses from the exploit of Butter Network's legacy Router V3 contract climbed toward $3.2M on Dec. 24 after spreading to Tron, security firm Blockaid reported. Blockaid's first alert put losses at ~$2.8M on Ethereum, BNB Chain, Arbitrum and Base, followed by ~$372K (mostly USDT) across three transactions on Tron. Separate, partly overlapping counts put the total above $3M across five chains including Polygon (Defimon) and ~$3.05M across six chains including Optimism from 2,507 wallets (Unchained, main attacker only). Attackers used old token approvals to pull funds straight from user wallets. Butter told anyone who ever approved 0xEE030ec6F4307411607E55aCD08e628Ae6655B86 (separate address on Tron) to revoke it on every chain immediately, without confirming a cause or repayment plan. On-chain records showed the deployer began restricting router calls before Butter's post, with no pulls observed by Unchained between 9:16 and 9:32 a.m. ET. Binance Wallet blacklisted the contract and said its initial scan found no keyless-wallet losses, warning users against fake recovery agents.",
+            "th": "ความเสียหายจากเหตุเจาะสัญญาเก่า Router V3 ของ Butter Network ขยับใกล้ $3.2M เมื่อ 24 ธ.ค. หลังลามไปยังเครือข่าย Tron โดย Blockaid แจ้งรอบแรกราว $2.8M บน Ethereum, BNB Chain, Arbitrum และ Base แล้วตามด้วยอีกราว $372K (ส่วนใหญ่เป็น USDT) จาก 3 ธุรกรรมบน Tron ส่วนยอดนับอื่นที่ทับซ้อนบางส่วนประเมินเกิน $3M ข้าม 5 เชนรวม Polygon (Defimon) และราว $3.05M จาก 2,507 กระเป๋าข้าม 6 เชนรวม Optimism (Unchained นับเฉพาะผู้โจมตีหลัก) คนร้ายอาศัยสิทธิ์ token approval เก่าดึงเหรียญออกจากกระเป๋าผู้ใช้ตรง ๆ Butter เตือนให้ใครก็ตามที่เคย approve สัญญา 0xEE030ec6F4307411607E55aCD08e628Ae6655B86 (Tron ใช้คนละที่อยู่) รีบ revoke ทุกเชนทันที แต่ยังไม่ยืนยันสาเหตุหรือแผนชดเชย ข้อมูล on-chain ชี้ว่า deployer เริ่มจำกัดการเรียกสัญญาแล้ว และ Unchained ไม่พบการดึงเงินเพิ่มช่วง 09:16–09:32 น. ET ด้าน Binance Wallet แบล็กลิสต์สัญญาดังกล่าว ยืนยันสแกนเบื้องต้นไม่พบความเสียหายใน keyless wallet และเตือนระวังมิจฉาชีพแอบอ้างช่วยกู้เงิน"
+          },
+          "src": [
+            {
+              "n": "Unchained (Butter Network Router V3 exploit)",
+              "u": "https://unchainedcrypto.com/butter-network-tells-users-to-revoke-router-approvals-after-exploit-put-at-over-3-million/",
+              "tier": "T2",
+              "at": "2026-12-24T15:00:00Z"
+            },
+            {
+              "n": "crypto.news (Binance Wallet advisory on Butter Network)",
+              "u": "https://crypto.news/binance-wallet-butter-network-router-v3-exploit/",
+              "tier": "T2",
+              "at": "2026-12-24T20:27:33Z"
+            },
+            {
+              "n": "Cointelegraph on Telegram (Blockaid alert)",
+              "u": "https://t.me/cointelegraph/74096",
+              "tier": "T2",
+              "at": "2026-12-24T13:22:32Z"
+            }
+          ],
+          "story": "butter-network-router-exploit",
+          "project": "Butter Network",
+          "chain": "Ethereum, BNB Chain, Arbitrum, Base, Polygon, Optimism, Tron",
+          "date": "2026-12-24",
+          "usd": 3200000
+        },
+        {
+          "title": {
+            "en": "Onyx halts bridge after exploit involving >6B XCN; says 99.85% blocked",
+            "th": "Onyx หยุด bridge หลังโดนโจมตีเล็ง XCN กว่า 6B เผยกันออกได้ 99.85%"
+          },
+          "body": {
+            "en": "Onyx halted its cross-chain bridge and staking withdrawals on Dec. 24 after an exploit involving more than 6 billion XCN (earlier media reports flagged suspected exposure up to $17M, per Bloomingbit). Onyx said its bridge safeguards and validator coordination prevented 99.85% of affected tokens from leaving and pledged to fully reimburse confirmed losses tied to the 0.15% that reached Ethereum. According to a BlockBeats report carried by KuCoin, about 9.975M XCN and 4,987.5 USDC (~$29,200 total) reached Ethereum, 160.7M XCN remained in the attacker's address as validators worked on targeted freezes, and the incident began at 12:06 UTC before bridge withdrawals paused at 13:13 UTC. Preliminary findings pointed to an unknown validator-software bug possibly tied to an NFT royalty mechanism inherited from Hedera Token Service, affecting 11 contracts. The Onyx network remains operational, though public RPC, bridge transfers and staking withdrawals stay paused until audited upgrades finish. Upbit and Bithumb temporarily suspended XCN deposits and withdrawals and warned of volatility.",
+            "th": "Onyx สั่งหยุด cross-chain bridge และการถอน staking เมื่อ 24 ธ.ค. หลังเกิดเหตุเจาะที่กระทบ XCN กว่า 6 พันล้านเหรียญ (รายงานข่าวช่วงแรกประเมินความเสี่ยงที่อาจเกิดขึ้นสูงสุดราว $17M ตาม Bloomingbit) แต่ Onyx ระบุว่าระบบป้องกันของ bridge และการประสานงานกับ validator กันเหรียญไม่ให้ออกไปได้ถึง 99.85% และสัญญาจะชดเชยความเสียหายที่ยืนยันได้ทั้งหมดสำหรับส่วน 0.15% ที่หลุดไป Ethereum ตามรายงาน BlockBeats ผ่าน KuCoin มี XCN ราว 9.975M และ USDC 4,987.5 (รวมราว $29,200) ที่ออกไปถึง Ethereum ขณะที่ 160.7M XCN ยังค้างในกระเป๋าคนร้ายระหว่างรอ validator อายัด เหตุเริ่ม 12:06 UTC ก่อนพักถอน bridge ตอน 13:13 UTC ผลสอบเบื้องต้นชี้ไปที่ช่องโหว่ในซอฟต์แวร์ validator ที่อาจมาจากกลไกค่า royalty ของ NFT ซึ่งสืบทอดจาก Hedera Token Service โดยกระทบ 11 สัญญา ตัวเชนยังทำงานปกติแต่ RPC สาธารณะ การโอนข้ามเชน และการถอน staking ยังถูกปิดจนกว่าอัปเกรดจะผ่าน audit ด้าน Upbit และ Bithumb ระงับฝากถอน XCN ชั่วคราวพร้อมเตือนความผันผวน"
+          },
+          "src": [
+            {
+              "n": "TokenPost (Onyx halts bridge, >6B XCN)",
+              "u": "https://www.tokenpost.com/news/technology/81988",
+              "tier": "T2",
+              "at": "2026-12-24T15:52:00Z"
+            },
+            {
+              "n": "Bloomingbit (Onyx blocks 99.85%; Upbit & Bithumb halt)",
+              "u": "https://en.bloomingbit.io/feed/news/127306",
+              "tier": "T2"
+            },
+            {
+              "n": "KuCoin / BlockBeats (Onyx breach breakdown)",
+              "u": "https://www.kucoin.com/news/flash/onyx-protocol-blocks-99-85-of-stolen-xcn-in-security-breach",
+              "tier": "T2"
+            }
+          ],
+          "story": "onyx-xcn-bridge-exploit",
+          "project": "Onyx",
+          "chain": "Onyx, Ethereum",
+          "date": "2026-12-24",
+          "usd": 29200
+        },
+        {
+          "title": {
+            "en": "Gunzilla Games pauses GUNZ chain and Off The Grid after cyberattack",
+            "th": "Gunzilla Games หยุดเชน GUNZ และเกม Off The Grid ชั่วคราวหลังโดนโจมตีไซเบอร์"
+          },
+          "body": {
+            "en": "Gunzilla Games temporarily suspended its GUNZ blockchain, GUNZ testnet and multiplayer shooter Off The Grid on Dec. 24 after reporting an ongoing cyberattack. As a precaution, the studio paused all ecosystem services while security teams investigated, saying it saw no indication that user funds, corporate funds, treasury assets or personal data had been compromised. Gunzilla did not say how the attack started or which systems were targeted, and no loss amount was reported. It planned a phased restart beginning within six hours of its notice, bringing each service back once security checks clear.",
+            "th": "Gunzilla Games ประกาศหยุดให้บริการชั่วคราวทั้งหมดเมื่อ 24 ธ.ค. ทั้งเชน GUNZ, testnet ของ GUNZ และเกม Off The Grid หลังพบการโจมตีไซเบอร์ที่กำลังเกิดอยู่ ทางสตูดิโอหยุดระบบไว้ชั่วคราวเพื่อให้ทีมความปลอดภัยตรวจสอบ โดยยังไม่พบสัญญาณว่าเงินผู้ใช้ เงินบริษัท คลังสินทรัพย์ หรือข้อมูลส่วนตัวถูกเจาะ ยังไม่มีการเปิดเผยช่องทางโจมตี ระบบที่โดน หรือตัวเลขความเสียหาย และวางแผนทยอยเปิดระบบกลับภายใน 6 ชม. หลังผ่านการเช็กความปลอดภัยทีละส่วน"
+          },
+          "src": [
+            {
+              "n": "crypto.news (Gunzilla pauses Off The Grid and GUNZ)",
+              "u": "https://crypto.news/gunzilla-off-the-grid-gunz-cyberattack/",
+              "tier": "T2",
+              "at": "2026-12-24T15:00:00Z"
+            },
+            {
+              "n": "TokenPost (Gunzilla pauses GUNZ chain)",
+              "u": "https://www.tokenpost.com/news/technology/81919",
+              "tier": "T2",
+              "at": "2026-12-24T14:16:00Z"
+            }
+          ],
+          "story": "gunzilla-gunz-cyberattack",
+          "project": "Gunzilla Games",
+          "chain": "GUNZ",
+          "date": "2026-12-24",
+          "usd": null
+        }
+      ],
+      "concerns": [
+        {
+          "title": {
+            "en": "WalletConnect discloses internal breach exposing some personal data",
+            "th": "WalletConnect เผยถูกเจาะระบบภายใน ข้อมูลส่วนตัวผู้ใช้บางส่วนหลุด"
+          },
+          "body": {
+            "en": "WalletConnect disclosed on Dec. 24 that an unauthorized third party accessed some internal systems on Dec. 21 and 22, exposing personal information of some WalletConnect Pay users as well as contact details and project IDs for some WalletConnect and Reown console customers, developers and partners. WalletConnect said it blocked the access, is notifying affected parties and sees no evidence that wallet connections or transactions were affected; the network remains operational.",
+            "th": "WalletConnect แจ้งเมื่อ 24 ธ.ค. ว่ามีบุคคลภายนอกเข้าถึงระบบภายในบางส่วนโดยไม่ได้รับอนุญาตวันที่ 21–22 ธ.ค. ทำให้ข้อมูลส่วนตัวผู้ใช้ WalletConnect Pay บางส่วน รวมถึงข้อมูลติดต่อและ project ID ของลูกค้า นักพัฒนา และพาร์ตเนอร์บนคอนโซล WalletConnect กับ Reown หลุดออกไป ทางทีมบล็อกการเข้าถึงและกำลังแจ้งผู้ได้รับผลกระทบ พร้อมระบุว่าไม่พบหลักฐานว่าการเชื่อมต่อกระเป๋าหรือธุรกรรมถูกกระทบ และเครือข่ายยังทำงานตามปกติ"
+          },
+          "src": [
+            {
+              "n": "TokenPost (WalletConnect unauthorized access)",
+              "u": "https://www.tokenpost.com/news/technology/82060",
+              "tier": "T2",
+              "at": "2026-12-24T20:43:00Z"
+            },
+            {
+              "n": "WatcherGuru on Telegram (WalletConnect breach)",
+              "u": "https://t.me/WatcherGuru/16965",
+              "tier": "T3",
+              "at": "2026-12-24T20:01:49Z"
+            }
+          ],
+          "confirmed": true,
+          "story": "walletconnect-internal-breach"
+        },
+        {
+          "title": {
+            "en": "UK crypto users face Dec. 31 tax-residency declaration deadline under CARF",
+            "th": "ผู้ใช้คริปโตในอังกฤษต้องยืนยันข้อมูลภาษีภายใน 31 ธ.ค. ตามกฎ CARF"
+          },
+          "body": {
+            "en": "UK crypto exchanges have until Dec. 31 to collect valid tax-residency declarations (address, country of tax residence and tax ID) from users who held accounts on Jan. 1, 2026, closing a 12-month HMRC transition under the Crypto-Asset Reporting Framework (CARF). HMRC has not ordered a blanket account freeze, but guidance encourages providers to collect declarations before processing further sales, swaps or withdrawals to avoid penalties of up to £300 per reportable user. Customers who deliberately fail to comply can also face fines up to £300. Providers must report 2026 transactions by May 31, 2027.",
+            "th": "กระดานคริปโตในสหราชอาณาจักรมีเส้นตาย 31 ธ.ค. นี้ในการเก็บคำรับรองถิ่นที่อยู่ทางภาษี (ที่อยู่ ประเทศที่เสียภาษี และเลขประจำตัวผู้เสียภาษี) จากลูกค้าที่เปิดบัญชีก่อน 1 ม.ค. 2026 เพื่อปิดช่วงผ่อนผัน 12 เดือนของ HMRC ภายใต้กรอบ CARF แม้ HMRC จะไม่ได้สั่งแช่แข็งบัญชีทั้งหมด แต่แนะนำให้กระดานเก็บข้อมูลให้ครบก่อนทำธุรกรรมขาย swap หรือถอนเงิน เพื่อเลี่ยงค่าปรับสูงสุด £300 ต่อผู้ใช้ที่เข้าเกณฑ์รายงาน (ลูกค้าที่ไม่ส่งข้อมูลก็อาจโดนปรับสูงสุด £300 เช่นกัน) โดยกระดานต้องส่งรายงานธุรกรรมปี 2026 ภายใน 31 พ.ค. 2027"
+          },
+          "src": [
+            {
+              "n": "PrimeXBT / CryptoSlate (UK Dec. 31 CARF deadline)",
+              "u": "https://primexbt.com/news/uk-bitcoin-holders-could-face-exchange-delays-as-dec-31-tax-declaration-deadline/",
+              "tier": "T2"
+            }
+          ],
+          "confirmed": true,
+          "story": "uk-carf-tax-deadline",
+          "syms": [
+            "BTC"
+          ]
+        },
+        {
+          "title": {
+            "en": "Bitdeer's 2025 profit swings to $179.2M loss under US GAAP switch",
+            "th": "Bitdeer พลิกจากกำไร $65.6M เป็นขาดทุน $179.2M หลังเปลี่ยนมาใช้บัญชี US GAAP"
+          },
+          "body": {
+            "en": "Bitcoin miner Bitdeer's voluntary switch from IFRS to US GAAP swung its 2025 net result from a $65.6M profit to a $179.2M loss—a $244.8M shift—per its Dec. 23 Form 6-K reported by CryptoSlate. The change stemmed mainly from removing a $284.3M liability-revaluation gain on conversion rights attached to convertible notes issued in late 2024 and 2025 (offset by ~$39.5M in interest, debt-retirement and other adjustments). Bitdeer generated ~$396M from self-mining out of $620.3M in 2025 revenue, posting $57.6M in gross profit, $153.9M in R&D expense and a $180M group operating loss.",
+            "th": "บริษัทขุด Bitcoin อย่าง Bitdeer เปลี่ยนมาตรฐานบัญชีจาก IFRS มาเป็น US GAAP ทำให้ผลประกอบการปี 2025 พลิกจากกำไร $65.6M เป็นขาดทุน $179.2M (ต่างกัน $244.8M) ตามแบบฟอร์ม 6-K วันที่ 23 ธ.ค. ที่ CryptoSlate รายงาน สาเหตุหลักคือการตัดกำไรทางบัญชี $284.3M จากการตีมูลค่าสิทธิแปลงหนี้เป็นหุ้นของหุ้นกู้แปลงสภาพออก (หักกลบด้วยรายการปรับปรุงอื่นราว $39.5M) ทั้งนี้ปี 2025 บริษัทมีรายได้รวม $620.3M มาจากการขุดเองราว $396M กำไรขั้นต้น $57.6M ค่าวิจัยและพัฒนา $153.9M และขาดทุนจากการดำเนินงานทั้งกลุ่ม $180M"
+          },
+          "src": [
+            {
+              "n": "CryptoSlate (Bitdeer US GAAP restatement)",
+              "u": "https://cryptoslate.com/bitcoin-miner-bitdeers-66-million-profit-turns-into-a-179-million-loss-under-us-accounting-rules/",
+              "tier": "T2",
+              "at": "2026-12-24T21:30:14Z"
+            }
+          ],
+          "confirmed": true,
+          "story": "bitdeer-gaap-accounting-loss",
+          "syms": [
+            "BTC"
+          ]
+        },
+        {
+          "title": {
+            "en": "Report: UAE-backed investors also exited 49% stake in Trump family's proposed crypto bank",
+            "th": "สื่อเผยนักลงทุนสาย UAE ถอนหุ้น 49% จากโฮลดิ้งธนาคารคริปโตตระกูล Trump ด้วย"
+          },
+          "body": {
+            "en": "Emirati investors backed by UAE national security adviser Sheikh Tahnoon bin Zayed Al Nahyan have also given up their 49% stake in the holding company for the Trump family's proposed crypto bank, an anonymous source told CNBC. That extends Wednesday's reported donation of their 49% stake in World Liberty Financial to a US charitable trust overseen by former Sen. Tom Harkin. World Liberty Financial, the White House and the UAE embassy did not immediately comment to CNBC, so the banking-stake exit remains unconfirmed by official statements. Incoming Senate Permanent Subcommittee on Investigations chair Sen. Richard Blumenthal set a Jan. 4 deadline for WLFI to hand over records.",
+            "th": "แหล่งข่าวไม่เปิดเผยนามบอก CNBC ว่านักลงทุนเอมิเรตส์ที่หนุนโดย Sheikh Tahnoon bin Zayed Al Nahyan ที่ปรึกษาความมั่นคงแห่งชาติ UAE ได้ถอนหุ้น 49% ออกจากบริษัทโฮลดิ้งที่ถือโครงการธนาคารคริปโตของตระกูล Trump เพิ่มเติมจากที่สื่อรายงานเมื่อวันพุธว่าบริจาคหุ้น 49% ใน World Liberty Financial เข้ากองทรัสต์การกุศลสหรัฐฯ ที่อดีต ส.ว. Tom Harkin ดูแล ล่าสุด WLFI ทำเนียบขาว และสถานทูต UAE ยังไม่ตอบคำขอความเห็น CNBC ทำให้ข่าวส่วนธนาคารยังไม่ได้รับการยืนยันอย่างเป็นทางการ ด้าน ส.ว. Richard Blumenthal ขีดเส้นตาย 4 ม.ค. ให้ WLFI ส่งมอบเอกสารตรวจสอบ"
+          },
+          "src": [
+            {
+              "n": "PrimeXBT / CNBC (UAE investors exit proposed crypto bank)",
+              "u": "https://primexbt.com/news/uae-backed-investors-give-up-49-stake-in-trump-familys-proposed-crypto-bank-sour/",
+              "tier": "T2"
+            }
+          ],
+          "confirmed": false,
+          "story": "wlfi-uae-bank-stake-exit"
+        },
+        {
+          "title": {
+            "en": "South Korean court sentences Queenbee Coin operator to six years",
+            "th": "ศาลเกาหลีใต้จำคุกผู้ดูแล Queenbee Coin 6 ปี คดีปั่นราคาฉ้อโกงราว $22M"
+          },
+          "body": {
+            "en": "The Seoul Southern District Court sentenced the main operator of Queenbee Coin (QBZ) to six years in prison on Dec. 24 over a 2020–2021 price-manipulation and fraud scheme involving 30 billion won (~$22M) and roughly 13,000 investors on Bithumb. The company's CEO received three years and a crypto broker received two years for obstruction (acquitted of fraud). All three remain on bail pending appeal. The court criticized Bithumb's oversight as inadequate at the time but declined to order asset forfeiture, citing difficulties linking assets to individual offenses.",
+            "th": "ศาลเขตโซลใต้สั่งจำคุกผู้ดูแลหลักของเหรียญ Queenbee Coin (QBZ) เป็นเวลา 6 ปี เมื่อ 24 ธ.ค. จากคดีปั่นราคาและฉ้อโกงช่วงปี 2020–2021 มูลค่าความเสียหาย 30 พันล้านวอน (ราว $22M) กระทบนักลงทุนประมาณ 13,000 รายบนกระดาน Bithumb ส่วน CEO ได้รับโทษ 3 ปี และนายหน้าได้โทษ 2 ปีข้อหาขัดขวางการทำงาน (พ้นข้อหาฉ้อโกง) โดยทั้งสามคนยังได้ประกันตัวระหว่างรออุทธรณ์ ศาลวิจารณ์ว่าระบบกำกับดูแลของ Bithumb ในขณะนั้นไม่เพียงพอ แต่ไม่สั่งริบทรัพย์เพราะเชื่อมโยงสินทรัพย์กับความผิดแต่ละกรณีได้ยาก"
+          },
+          "src": [
+            {
+              "n": "crypto.news (Queenbee Coin 6-year sentence)",
+              "u": "https://crypto.news/queenbee-coin-operator-six-years-prison-crypto-fraud/",
+              "tier": "T2",
+              "at": "2026-12-24T09:23:00Z"
+            },
+            {
+              "n": "TokenPost (QueenBee Coin sentence)",
+              "u": "https://www.tokenpost.com/news/regulation/81720",
+              "tier": "T2",
+              "at": "2026-12-24T06:33:00Z"
+            }
+          ],
+          "confirmed": true,
+          "story": "queenbee-coin-fraud-sentence"
+        },
+        {
+          "title": {
+            "en": "Bitcoin difficulty projected to drop ~5.54% around Dec. 26",
+            "th": "คาดค่าความยากขุด Bitcoin ลดลงราว 5.54% ช่วง 26 ธ.ค."
+          },
+          "body": {
+            "en": "Mining data provider Simple Mining projected at 10:07 UTC Dec. 24 that Bitcoin's difficulty could drop 5.54% around Dec. 26—from 134.68 trillion to ~127.22 trillion, with 368 blocks remaining—which would lift expected block subsidies per unit of hashpower by 5.86% (fixed 3.125 BTC subsidy; ~14% above pre-Dec. 12 levels after the prior 7.18% cut). Daily mining revenue stood at $22.42/PH/s (down 20.8% over 30 days), with average fees of 0.0219 BTC per block. Faster block times before the adjustment could narrow the cut.",
+            "th": "Simple Mining ประเมินเมื่อ 24 ธ.ค. เวลา 10:07 UTC ว่าค่าความยาก (difficulty) การขุด Bitcoin อาจลดลง 5.54% ช่วง 26 ธ.ค. จาก 134.68 ล้านล้าน เหลือราว 127.22 ล้านล้าน (เหลืออีก 368 บล็อก) ซึ่งจะทำให้กำลังขุดเท่าเดิมมีโอกาสได้เหรียญรางวัล (3.125 BTC ต่อบล็อก) เพิ่มขึ้น 5.86% หรือราว 14% สูงกว่าก่อนรอบลด 7.18% เมื่อ 12 ธ.ค. ทั้งนี้รายได้การขุดรายวันอยู่ที่ $22.42/PH/s (ลด 20.8% ใน 30 วัน) และค่า fee เฉลี่ย 0.0219 BTC ต่อบล็อก ตัวเลขปรับจริงอาจเปลี่ยนได้หากบล็อกถูกขุดเร็วขึ้น"
+          },
+          "src": [
+            {
+              "n": "CryptoSlate (Bitcoin difficulty cut Dec. 26)",
+              "u": "https://cryptoslate.com/bitcoin-miners-could-earn-nearly-6-more-btc-on-the-same-power-bill/",
+              "tier": "T2",
+              "at": "2026-12-24T14:40:00Z"
+            },
+            {
+              "n": "KuCoin (Simple Mining Dec. 26 forecast)",
+              "u": "https://www.kucoin.com/news/flash/bitcoin-miners-could-earn-6-more-btc-if-difficulty-drops-on-dec-26",
+              "tier": "T2"
+            }
+          ],
+          "confirmed": true,
+          "story": "bitcoin-difficulty-cut-dec26",
+          "syms": [
+            "BTC"
+          ]
+        },
+        {
+          "title": {
+            "en": "Variational pushes VAR token launch to Jan. 20, 2027 on Arc",
+            "th": "Variational เลื่อนเปิดเหรียญ VAR เป็น 20 ม.ค. 2027 บนเชน Arc"
+          },
+          "body": {
+            "en": "On-chain derivatives protocol Variational postponed its VAR token launch from Q4 2026 to Jan. 20, 2027 on Arc, per PANews citing project materials. Total supply is 1 billion tokens, with 32% allocated as a points-based airdrop (minimum 1 point) that unlocks 100% at launch. Users must register and sign terms by Jan. 7 at 08:00 CST (09:00 JST) to receive tokens on launch day; the final points round distributes Jan. 15, late registrants by Feb. 27 receive tokens March 1, and unclaimed tokens will be burned March 4.",
+            "th": "โปรโตคอลอนุพันธ์บนเชน Variational เลื่อนเปิดตัวเหรียญ VAR จาก Q4 2026 ไปเป็น 20 ม.ค. 2027 บนเชน Arc ตามรายงาน PANews ที่อ้างข้อมูลโปรเจกต์ ซัพพลายทั้งหมด 1 พันล้านเหรียญ แบ่ง 32% ทำ airdrop ตามแต้มสะสม (ขั้นต่ำ 1 แต้ม) และ unlock 100% วันเปิดตัว ผู้ใช้ต้องลงทะเบียนและเซ็นเงื่อนไขภายใน 7 ม.ค. เวลา 09:00 น. JST เพื่อรับเหรียญวันแรก ส่วนแต้มรอบสุดท้ายแจก 15 ม.ค. ใครลงทะเบียนย้อนหลังก่อน 27 ก.พ. จะได้เหรียญ 1 มี.ค. และเหรียญที่ไม่มีคนเคลมจะถูกเผาทิ้ง 4 มี.ค."
+          },
+          "src": [
+            {
+              "n": "PANews (Variational VAR TGE Jan. 20 on Arc)",
+              "u": "https://www.panewslab.com/zh-hant/articles/01a2aa47-97d4-7616-9fed-90eefd25d3d7",
+              "tier": "T2"
+            },
+            {
+              "n": "BWEnews on Telegram (VAR TGE)",
+              "u": "https://t.me/BWEnews/16717",
+              "tier": "T3",
+              "at": "2026-12-24T22:25:19Z"
+            }
+          ],
+          "confirmed": true,
+          "story": "variational-var-tge-delay"
+        }
+      ],
+      "catalysts": [
+        {
+          "date": "2026-12-25",
+          "title": {
+            "en": "US stock markets closed for Christmas Day",
+            "th": "ตลาดหุ้นสหรัฐฯ ปิดวันคริสต์มาส"
+          },
+          "src": [
+            {
+              "n": "NYSE (trading calendar)",
+              "u": "https://www.nyse.com/trade/hours-calendars",
+              "tier": "T1"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-25",
+          "at": "2026-12-25T17:00:00+09:00",
+          "title": {
+            "en": "Deribit Christmas BTC options expiry (~$9.5B–$10B, ~44% of OI; max pain ~$62K per RedStone)",
+            "th": "ออปชัน BTC บน Deribit หมดอายุ (~$9.5B–$10B ราว 44% ของ OI max pain ~$62K ตาม RedStone)"
+          },
+          "src": [
+            {
+              "n": "PrimeXBT / crypto.news (Christmas options expiry)",
+              "u": "https://primexbt.com/news/bitcoins-42000-level-is-in-focus-ahead-of-a-christmas-day-options-expiry/",
+              "tier": "T2"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-25",
+          "title": {
+            "en": "MON unlock: 492.71M MON (~$4.42M)",
+            "th": "MON unlock 492.71M MON (ราว $4.42M)"
+          },
+          "src": [
+            {
+              "n": "DefiLlama (Monad unlocks)",
+              "u": "https://defillama.com/unlocks/monad",
+              "tier": "T2"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-25",
+          "at": "2026-12-25T22:15:00+09:00",
+          "title": {
+            "en": "XPL (Plasma) cliff unlock: 88.89M XPL (~$2.26M, 1.78% of float)",
+            "th": "XPL (Plasma) cliff unlock 88.89M XPL (ราว $2.26M คิดเป็น 1.78% ของ float)"
+          },
+          "src": [
+            {
+              "n": "DefiLlama (Plasma unlocks)",
+              "u": "https://defillama.com/unlocks/plasma",
+              "tier": "T2"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-26",
+          "title": {
+            "en": "Projected Bitcoin mining difficulty adjustment (−5.54% est., Simple Mining)",
+            "th": "คาดรอบปรับค่าความยากขุด Bitcoin (ประมาณ −5.54% ตาม Simple Mining)"
+          },
+          "src": [
+            {
+              "n": "CryptoSlate (difficulty adjustment)",
+              "u": "https://cryptoslate.com/bitcoin-miners-could-earn-nearly-6-more-btc-on-the-same-power-bill/",
+              "tier": "T2",
+              "at": "2026-12-24T14:40:00Z"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-27",
+          "title": {
+            "en": "Kinetiq (KNTQ) unlock: 12.92M KNTQ (~$2.49M, 3.43% of float)",
+            "th": "Kinetiq (KNTQ) unlock 12.92M KNTQ (ราว $2.49M คิดเป็น 3.43% ของ float)"
+          },
+          "src": [
+            {
+              "n": "DefiLlama (Kinetiq unlocks)",
+              "u": "https://defillama.com/unlocks/kinetiq",
+              "tier": "T2"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "title": {
+            "en": "Volatility Shares XRP ETF (XRPI) 1-for-10 reverse stock split effective",
+            "th": "Volatility Shares XRP ETF (XRPI) รวมพาร์ reverse split 10 เป็น 1"
+          },
+          "src": [
+            {
+              "n": "Nasdaq Trader (ECA #2026-993)",
+              "u": "https://www.nasdaqtrader.com/TraderNews.aspx?id=ECA2026-993",
+              "tier": "T1"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "at": "2026-12-29T23:00:00+09:00",
+          "title": {
+            "en": "Ethereum ACDE call targeting Hegotá full spec freeze",
+            "th": "ประชุม ACDE ของ Ethereum ตั้งเป้าสรุปสเปก Hegotá"
+          },
+          "src": [
+            {
+              "n": "The Block (Ethereum Hegotá spec freeze)",
+              "u": "https://www.theblock.co/news/ecosystems/2026-12-18-ethereum-developers-dump-20-hegota-proposals-prioritize-post-quantum-security-456159",
+              "tier": "T2"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "at": "2026-12-30T01:00:00+09:00",
+          "title": {
+            "en": "LIT unlock: 13.89M LIT (~$31.25M, ~5.6% of float)",
+            "th": "LIT unlock 13.89M LIT (ราว $31.25M ประมาณ 5.6% ของ float)"
+          },
+          "src": [
+            {
+              "n": "Gate News (Lighter LIT unlock Dec. 30)",
+              "u": "https://www.gate.com/news/detail/lighter-lit-unlocks-1389m-tokens-worth-3125m-on-december-30-26441363",
+              "tier": "T2"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-31",
+          "at": "2026-12-31T04:00:00+09:00",
+          "title": {
+            "en": "FOMC minutes (Dec. 8–9 meeting)",
+            "th": "รายงานการประชุม FOMC (รอบ 8–9 ธ.ค.)"
+          },
+          "src": [
+            {
+              "n": "Federal Reserve (December 2026 calendar)",
+              "u": "https://www.federalreserve.gov/newsevents/2026-december.htm",
+              "tier": "T1"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-31",
+          "title": {
+            "en": "UK HMRC CARF tax-residency declaration deadline for existing crypto accounts",
+            "th": "เส้นตาย HMRC อังกฤษเก็บข้อมูลภาษีผู้ใช้คริปโตตามกฎ CARF"
+          },
+          "src": [
+            {
+              "n": "PrimeXBT / CryptoSlate (UK CARF deadline)",
+              "u": "https://primexbt.com/news/uk-bitcoin-holders-could-face-exchange-delays-as-dec-31-tax-declaration-deadline/",
+              "tier": "T2"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-04",
+          "title": {
+            "en": "Final trading day for six closing 21Shares US crypto ETFs (liquidated Jan. 8)",
+            "th": "วันเทรดสุดท้ายของ ETF คริปโต 21Shares 6 กอง (ปิดชำระ 8 ม.ค.)"
+          },
+          "src": [
+            {
+              "n": "Cryptopolitan (21Shares closures)",
+              "u": "https://www.cryptopolitan.com/21shares-proshares-pull-eight-crypto-etf-us/",
+              "tier": "T2"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-06",
+          "title": {
+            "en": "ProShares halts BETE and BETH before market open (cash payout ~Jan. 20)",
+            "th": "ProShares หยุดเทรด BETE และ BETH ก่อนเปิดตลาด (จ่ายเงินสดราว 20 ม.ค.)"
+          },
+          "src": [
+            {
+              "n": "Altcoin Buzz (ProShares BETE/BETH closures)",
+              "u": "https://www.altcoinbuzz.io/21shares-proshares-close-us-crypto-etfs",
+              "tier": "T2"
+            }
+          ]
+        }
+      ],
+      "winners": [
+        {
+          "sym": "ZEC",
+          "chg": "+7.6% 20:00 → 08:00 JST (Hyperliquid)",
+          "why": {
+            "en": "Led $20M+ 24h-volume movers on Hyperliquid, climbing to $806.22 ($440M vol). Same day, The Block reported Grayscale's ZCSH ETF reached $200M in net inflows (~$51M/month adjusted).",
+            "th": "นำกลุ่มเหรียญวอลุ่ม 24 ชม. เกิน $20M บน Hyperliquid มาที่ $806.22 (วอลุ่ม $440M) วันเดียวกัน The Block รายงานว่ากอง ETF ZCSH ของ Grayscale มีเงินไหลเข้าสะสมแตะ $200M (เฉลี่ยราว $51M/เดือน)"
+          },
+          "src": [
+            {
+              "n": "Hyperliquid (ZEC 1h candles)",
+              "u": "https://app.hyperliquid.xyz/trade/ZEC",
+              "tier": "T1"
+            },
+            {
+              "n": "The Block (altcoin ETF flows)",
+              "u": "https://www.theblock.co/news/markets/2026-12-24-xrp-sol-dominate-altcoin-etf-flows-2026-zec-hype-emerge-new-contenders-448117",
+              "tier": "T2",
+              "at": "2026-12-24T17:01:00Z"
+            }
+          ]
+        },
+        {
+          "sym": "PUMP",
+          "chg": "+4.3% 20:00 → 08:00 JST (Hyperliquid)",
+          "why": {
+            "en": "Rose to $0.003118 ($47M 24h vol). No single PUMP headline verified in this window.",
+            "th": "ขยับขึ้นที่ $0.003118 (วอลุ่ม 24 ชม. $47M) ยังไม่พบข่าวเฉพาะของ PUMP ที่ยืนยันได้ในช่วงนี้"
+          },
+          "src": [
+            {
+              "n": "Hyperliquid (PUMP 1h candles)",
+              "u": "https://app.hyperliquid.xyz/trade/PUMP",
+              "tier": "T1"
+            }
+          ]
+        },
+        {
+          "sym": "XRP",
+          "chg": "+3.3% 20:00 → 08:00 JST (Hyperliquid)",
+          "why": {
+            "en": "Climbed to $0.8113 ($53M 24h vol). Same day, The Block noted spot XRP ETFs hit $1.76B in cumulative inflows (~$615M in 2026), and Nasdaq posted a Dec. 29 1-for-10 reverse split for XRPI.",
+            "th": "ขึ้นที่ $0.8113 (วอลุ่ม 24 ชม. $53M) วันเดียวกัน The Block ระบุกอง ETF XRP spot รับเงินเข้าสะสม $1.76B (ปี 2026 ราว $615M) และ Nasdaq แจ้ง reverse split 10 เป็น 1 ของกอง XRPI มีผล 29 ธ.ค."
+          },
+          "src": [
+            {
+              "n": "Hyperliquid (XRP 1h candles)",
+              "u": "https://app.hyperliquid.xyz/trade/XRP",
+              "tier": "T1"
+            },
+            {
+              "n": "The Block (altcoin ETF flows)",
+              "u": "https://www.theblock.co/news/markets/2026-12-24-xrp-sol-dominate-altcoin-etf-flows-2026-zec-hype-emerge-new-contenders-448117",
+              "tier": "T2",
+              "at": "2026-12-24T17:01:00Z"
+            }
+          ]
+        },
+        {
+          "sym": "XMR",
+          "chg": "+3.1% 20:00 → 08:00 JST (Hyperliquid)",
+          "why": {
+            "en": "Edged up to $386.23 ($21.9M 24h vol). No single XMR headline verified in this window.",
+            "th": "ขยับขึ้นมาที่ $386.23 (วอลุ่ม 24 ชม. $21.9M) ยังไม่พบข่าวเฉพาะของ XMR ที่ยืนยันได้ในช่วงนี้"
+          },
+          "src": [
+            {
+              "n": "Hyperliquid (XMR 1h candles)",
+              "u": "https://app.hyperliquid.xyz/trade/XMR",
+              "tier": "T1"
+            }
+          ]
+        },
+        {
+          "sym": "BTC",
+          "chg": "+1.9% 20:00 → 08:00 JST (Hyperliquid)",
+          "why": {
+            "en": "Advanced to $49,153 ($2.68B 24h vol) ahead of Deribit's Dec. 25 options expiry. Cointelegraph linked Thursday's move toward $50K to easing Iran tensions and the extended US-China trade truce.",
+            "th": "ขึ้นมาที่ $49,153 (วอลุ่ม 24 ชม. $2.68B) ก่อนออปชัน Deribit หมดอายุ 25 ธ.ค. ด้าน Cointelegraph รายงานว่าราคาที่ขยับใกล้ $50K มาพร้อมความตึงเครียดอิหร่านที่ผ่อนลงและการต่อเวลาพักรบการค้าสหรัฐฯ-จีน"
+          },
+          "src": [
+            {
+              "n": "Hyperliquid (BTC 1h candles)",
+              "u": "https://app.hyperliquid.xyz/trade/BTC",
+              "tier": "T1"
+            },
+            {
+              "n": "Cointelegraph (BTC nears $50K)",
+              "u": "https://cointelegraph.com/markets/bitcoin-nears-50k-as-global-tensions-ease-but-christmas-rally-faces-risks",
+              "tier": "T2",
+              "at": "2026-12-24T16:26:00Z"
+            }
+          ]
+        },
+        {
+          "sym": "SOL",
+          "chg": "+1.3% 20:00 → 08:00 JST (Hyperliquid)",
+          "why": {
+            "en": "Gained to $61.105 ($144M 24h vol). Same day, The Block noted seven spot Solana ETFs have totaled ~$1.4B in cumulative net inflows.",
+            "th": "ขยับขึ้นมาที่ $61.105 (วอลุ่ม 24 ชม. $144M) วันเดียวกัน The Block ระบุว่ากอง ETF Solana spot ทั้ง 7 กองมีเงินไหลเข้าสะสมราว $1.4B"
+          },
+          "src": [
+            {
+              "n": "Hyperliquid (SOL 1h candles)",
+              "u": "https://app.hyperliquid.xyz/trade/SOL",
+              "tier": "T1"
+            },
+            {
+              "n": "The Block (altcoin ETF flows)",
+              "u": "https://www.theblock.co/news/markets/2026-12-24-xrp-sol-dominate-altcoin-etf-flows-2026-zec-hype-emerge-new-contenders-448117",
+              "tier": "T2",
+              "at": "2026-12-24T17:01:00Z"
+            }
+          ]
+        }
+      ],
+      "losers": [
+        {
+          "sym": "ETH",
+          "chg": "−0.4% 20:00 → 08:00 JST (Hyperliquid)",
+          "why": {
+            "en": "Slipped to $1,560.5 ($719M 24h vol), the only $20M+ coin lower overnight. Separately, The Block reported US spot Ether ETFs lost $1.8B in 2026, and ProShares plans to close futures ETFs BETE and BETH.",
+            "th": "ย่อลงมาที่ $1,560.5 (วอลุ่ม 24 ชม. $719M) เป็นเหรียญกลุ่มวอลุ่มเกิน $20M ตัวเดียวที่ติดลบ อีกด้าน The Block รายงานว่า ETF Ether spot สหรัฐฯ ไหลออก $1.8B ในปี 2026 และ ProShares เตรียมปิดกองฟิวเจอร์ส BETE กับ BETH"
+          },
+          "src": [
+            {
+              "n": "Hyperliquid (ETH 1h candles)",
+              "u": "https://app.hyperliquid.xyz/trade/ETH",
+              "tier": "T1"
+            },
+            {
+              "n": "The Block (altcoin ETF flows)",
+              "u": "https://www.theblock.co/news/markets/2026-12-24-xrp-sol-dominate-altcoin-etf-flows-2026-zec-hype-emerge-new-contenders-448117",
+              "tier": "T2",
+              "at": "2026-12-24T17:01:00Z"
+            }
+          ]
+        }
+      ],
+      "posts": [
+        {
+          "h": "the_block_crypto",
+          "n": "The Block",
+          "tier": "T2",
+          "u": "https://t.me/the_block_crypto/37058",
+          "at": "2026-12-24T20:01:48Z",
+          "views": 206,
+          "t": "The year in data: 5 charts that show how crypto changed in 2026"
+        },
+        {
+          "h": "the_block_crypto",
+          "n": "The Block",
+          "tier": "T2",
+          "u": "https://t.me/the_block_crypto/37057",
+          "at": "2026-12-24T17:43:37Z",
+          "views": 352,
+          "t": "Binance-commissioned research: How the crypto industry is preparing for the quantum era"
+        },
+        {
+          "h": "the_block_crypto",
+          "n": "The Block",
+          "tier": "T2",
+          "u": "https://t.me/the_block_crypto/37055",
+          "at": "2026-12-24T17:01:15Z",
+          "views": 378,
+          "t": "XRP and SOL dominate altcoin ETF flows in 2026 as ZEC, HYPE emerge as new contenders"
+        },
+        {
+          "h": "wublockchainenglish",
+          "n": "Wu Blockchain",
+          "tier": "T2",
+          "u": "https://t.me/wublockchainenglish/27261",
+          "at": "2026-12-24T15:12:19Z",
+          "views": 1190,
+          "t": "21Shares and ProShares to close eight US crypto ETFs in early January 2027"
+        },
+        {
+          "h": "cointelegraph",
+          "n": "Cointelegraph",
+          "tier": "T2",
+          "u": "https://t.me/cointelegraph/74096",
+          "at": "2026-12-24T13:22:32Z",
+          "views": 5590,
+          "t": "Blockaid detects ongoing Butter Network exploit, with losses reaching approximately $2.8 million from 179 wallets."
+        }
+      ]
+    },
     {
       "id": "2026-12-24-pm",
       "date": "2026-12-24",
@@ -11963,1475 +12967,6 @@
           "at": "2026-12-16T19:23:41Z",
           "views": 587,
           "t": "Robinhood seeks OCC national trust bank charter to provide crypto custody"
-        }
-      ]
-    },
-    {
-      "id": "2026-12-16-pm",
-      "date": "2026-12-16",
-      "slot": "pm",
-      "label": {
-        "en": "Asia & Europe day",
-        "th": "ฉบับค่ำ: ช่วงเอเชีย & ยุโรป"
-      },
-      "generated_at": "2026-12-16T20:07:47+09:00",
-      "window": {
-        "from": "2026-12-16T08:00:00+09:00",
-        "to": "2026-12-16T20:00:00+09:00"
-      },
-      "top": {
-        "en": [
-          "BTC slipped about 3% during the Asia and Europe day and ended below $44K. It opened at $45,046 at 08:00 JST, dipped to about $44.1K around 09:00 JST, then climbed to a window high of $45,216 around 13:00 JST. It faded through the afternoon, dropped to a low of $43,334 at 18:15 JST and ended at $43,710 (−3.0%). ETH fell from $1,402.9 to $1,367.3 (−2.5%), with a low of $1,350.5 at 18:15 JST. EmberCN said a large ETH lending whale on Aave was liquidated of another 11,878 ETH (about $16.1M) around 18:30 JST, and put its liquidation price near $1,348.",
-          "US spot bitcoin ETFs lost $250.8M on Tuesday, Dec 15, the fourth straight day of outflows, led by IBIT (−$140.7M) and FBTC (−$111.4M), while ether ETFs took in $14M (Farside). Crypto News Australia put the four-day outflow at $777.8M. CryptoQuant said bitcoin exchanges saw 21,909 BTC of net outflows over seven days, the largest in a year, while open interest hit a one-year low. Lookonchain said a whale deposited 6,245 BTC (about $281.6M) to Binance over 14 hours, and Trump Media deposited another 150 BTC.",
-          "HYPE was the bright spot, rising 2.3% to $64.05 while most of our tokens fell. crypto.news said wallets linked to Arthur Hayes bought about $4.52M of HYPE and US spot Hyperliquid ETFs took in about $741K on Tuesday. US stock futures rebounded before the open, with Nasdaq 100 futures up 1.2% (Barron's), and Reuters said Goldman Sachs moved its call for the Fed's final hike to January. In Tokyo the Nikkei fell as much as 2.4% early but closed only 0.3% lower. HYPE (+2.3%) led our nine tokens and NEAR (−3.3%) was the weakest."
-        ],
-        "th": [
-          "BTC ลงราว 3% ช่วงเอเชียและยุโรป ปิดช่วงต่ำกว่า $44K เปิดที่ $45,046 ตอน 08:00 น. ย่อลงมาแถว $44.1K ราว 09:00 น. แล้วขึ้นไป high ของช่วงที่ $45,216 ราว 13:00 น. ช่วงบ่ายเริ่มไหลลง ลงไป low $43,334 ตอน 18:15 น. แล้วปิดที่ $43,710 (−3.0%) ETH ลงจาก $1,402.9 เหลือ $1,367.3 (−2.5%) low $1,350.5 ตอน 18:15 น. EmberCN บอกว่า whale สายกู้ ETH รายใหญ่บน Aave โดน liquidation เพิ่มอีก 11,878 ETH (ราว $16.1M) ราว 18:30 น. และราคา liquidation ตอนนี้อยู่แถว $1,348",
-          "ETF bitcoin แบบ spot ของสหรัฐฯ โดนถอนเงิน $250.8M เมื่อวันอังคารที่ 15 ธ.ค. เป็นวันที่ 4 ติดกัน ส่วนใหญ่มาจาก IBIT (−$140.7M) กับ FBTC (−$111.4M) ขณะที่ ETF ether มีเงินไหลเข้า $14M (Farside) Crypto News Australia รวมยอดไหลออก 4 วันได้ $777.8M CryptoQuant บอกว่าใน 7 วันมี BTC ไหลออกจากกระดานเทรดสุทธิ 21,909 BTC มากสุดในรอบปี ส่วน OI ลงไปต่ำสุดในรอบปี Lookonchain เจอ whale ฝาก 6,245 BTC (ราว $281.6M) เข้า Binance ใน 14 ชม. และ Trump Media ฝากเพิ่มอีก 150 BTC",
-          "HYPE เป็นตัวที่เด่นขึ้นมา บวก 2.3% ไปที่ $64.05 ขณะที่เหรียญส่วนใหญ่ในลิสต์เราลง crypto.news บอกว่า wallet ที่โยงกับ Arthur Hayes ซื้อ HYPE ไปราว $4.52M และ ETF Hyperliquid แบบ spot ของสหรัฐฯ มีเงินไหลเข้าในวันอังคารราว $741K หุ้นสหรัฐฯ ฝั่ง futures เด้งขึ้นก่อนเปิดตลาด Nasdaq 100 futures +1.2% (Barron's) ส่วน Reuters รายงานว่า Goldman Sachs เลื่อนคาดการณ์ขึ้นดอกเบี้ยครั้งสุดท้ายของ Fed มาเป็นเดือน ม.ค. ฝั่งโตเกียว Nikkei เคยลงถึง 2.4% ช่วงเช้า แต่ปิดลบแค่ 0.3% ใน 9 เหรียญที่เราดู HYPE แรงสุด +2.3% ส่วน NEAR อ่อนสุด −3.3%"
-        ],
-        "src": [
-          {
-            "n": "Hyperliquid",
-            "u": "https://app.hyperliquid.xyz/trade/BTC",
-            "tier": "T1"
-          },
-          {
-            "n": "Hyperliquid",
-            "u": "https://app.hyperliquid.xyz/trade/ETH",
-            "tier": "T1"
-          },
-          {
-            "n": "EmberCN (ETH lending whale liquidated again)",
-            "u": "https://x.com/EmberCN/status/2133147752234401880",
-            "tier": "T2"
-          },
-          {
-            "n": "Farside Investors (BTC ETF flow Dec 15)",
-            "u": "https://x.com/FarsideUK/status/2133064655740211251",
-            "tier": "T2"
-          },
-          {
-            "n": "Farside Investors (ETH ETF flow Dec 15)",
-            "u": "https://x.com/FarsideUK/status/2133064586299379858",
-            "tier": "T2"
-          },
-          {
-            "n": "Crypto News Australia (ETF outflows, 10x Research)",
-            "u": "https://cryptonews.com.au/news/bitcoin-falls-below-us44000-as-etf-outflows-and-rate-concerns-mount-135851/",
-            "tier": "T2"
-          },
-          {
-            "n": "CryptoQuant (exchange net outflows, OI one-year low)",
-            "u": "https://x.com/cryptoquant_com/status/2133131654541787139",
-            "tier": "T2"
-          },
-          {
-            "n": "Lookonchain (whale deposits 6,245 BTC to Binance)",
-            "u": "https://x.com/lookonchain/status/2133009861508276261",
-            "tier": "T2"
-          },
-          {
-            "n": "Lookonchain (Trump Media deposits BTC to Binance)",
-            "u": "https://x.com/lookonchain/status/2133008096893263989",
-            "tier": "T2"
-          },
-          {
-            "n": "Hyperliquid",
-            "u": "https://app.hyperliquid.xyz/trade/HYPE",
-            "tier": "T1"
-          },
-          {
-            "n": "crypto.news (HYPE, whale buying and ETF inflows)",
-            "u": "https://crypto.news/hyperliquid-price-jumps-5-as-whale-buying-and-etf-inflows-return/",
-            "tier": "T2"
-          },
-          {
-            "n": "Barron's (stock futures rebound)",
-            "u": "https://www.barrons.com/livecoverage/stock-market-news-today-121626",
-            "tier": "T2"
-          },
-          {
-            "n": "Reuters via Investing.com (Goldman moves hike call to January)",
-            "u": "https://www.investing.com/news/economy-news/goldman-sachs-shifts-fed-rate-hike-forecast-january-after-williams-remarks-5088892",
-            "tier": "T2"
-          },
-          {
-            "n": "Nikkei Indexes (daily data)",
-            "u": "https://indexes.nikkei.co.jp/en/nkave/archives/data?list=daily",
-            "tier": "T1"
-          },
-          {
-            "n": "Hyperliquid",
-            "u": "https://app.hyperliquid.xyz/trade/NEAR",
-            "tier": "T1"
-          }
-        ]
-      },
-      "highlights": [
-        {
-          "en": "BTC fell 3.0% to $43,710, low $43,334 at 18:15 JST. ETH −2.5% to $1,367.3.",
-          "th": "BTC ลง 3.0% เหลือ $43,710 low $43,334 ตอน 18:15 น. ETH −2.5% เหลือ $1,367.3",
-          "link": "#/narrative"
-        },
-        {
-          "en": "Spot BTC ETFs lost $250.8M on Dec 15, the fourth straight day of outflows. CryptoQuant: exchange OI at a one-year low.",
-          "th": "ETF BTC โดนถอน $250.8M วันที่ 15 ธ.ค. ไหลออกวันที่ 4 ติดกัน CryptoQuant บอกว่า OI บนกระดานเทรดต่ำสุดในรอบปี",
-          "link": "#/narrative"
-        },
-        {
-          "en": "HYPE +2.3% to $64.05, strongest of our nine tokens. US stock futures rebounded before the open.",
-          "th": "HYPE +2.3% ไปที่ $64.05 แรงสุดใน 9 เหรียญที่เราดู futures หุ้นสหรัฐฯ เด้งขึ้นก่อนเปิดตลาด",
-          "link": "#/narrative"
-        }
-      ],
-      "sentiment": {
-        "score": 4,
-        "prev": 5,
-        "label": {
-          "en": "Extreme Fear",
-          "th": "กลัวสุดขีด"
-        },
-        "note": {
-          "en": "Still extreme fear, and a bit heavier than overnight. BTC lost the $44K area in the evening and ended near $43.7K, and the fourth straight day of spot ETF outflows kept the mood gloomy. On-chain watchers flagged coins moving to exchanges: a whale sent 6,245 BTC to Binance, Trump Media added to its Binance deposits, and Galaxy Digital moved 36,000 ETH to OKX and Bybit. HYPE was the one bright spot, up about 2% while BTC fell, and posts pointed to Hayes buying and ETF inflows. Talk was quieter in Asia and Europe hours: bitcoin posts fell about 20% from the US session, liquidation talk fell 37% and CPI/PPI talk 63%. Filtered out: new accounts posting templated daily briefings, AI-style market digests, a repeated unverified 'cold wallet firmware exploit' claim, and replies that pose as support and ask users to DM a 'claim'. Editorial reading of selected posts, not a population-wide sentiment measurement.",
-          "th": "บรรยากาศยังกลัวสุดขีด และหนักกว่าเมื่อคืนนิดหน่อย BTC หลุดโซน $44K ช่วงค่ำ ปิดแถว $43.7K และ ETF แบบ spot โดนถอนเงินวันที่ 4 ติดกัน คนเลยยังหดหู่ สายดู onchain จับตาเหรียญที่ย้ายเข้ากระดานเทรด มี whale ส่ง 6,245 BTC เข้า Binance Trump Media ฝาก BTC เข้า Binance เพิ่ม และ Galaxy Digital ย้าย 36,000 ETH ไป OKX กับ Bybit ตัวที่พอมีสีสันคือ HYPE ที่บวกได้ราว 2% ตอน BTC ลง โพสต์พูดถึงการซื้อของ Hayes และเงินไหลเข้า ETF ช่วงเอเชียกับยุโรปคนคุยกันน้อยลง โพสต์เรื่อง Bitcoin ลดลงราว 20% จากช่วงตลาดสหรัฐฯ เรื่อง liquidation ลดลง 37% และเรื่อง CPI/PPI ลดลง 63% ที่เราคัดออก: บัญชีใหม่ที่โพสต์สรุปรายวันแบบเทมเพลต บทสรุปตลาดสไตล์ AI โพสต์อ้างเรื่อง \"firmware cold wallet โดนเจาะ\" ที่ไม่มีการยืนยันและลงซ้ำ และ reply ที่แอบอ้างเป็นฝ่าย support ให้คน DM ไป \"เคลม\" อันนี้เป็นการอ่านโพสต์ที่เราคัดมา ไม่ใช่การวัด sentiment ของทั้งตลาด"
-        },
-        "src": [
-          {
-            "n": "Hyperliquid",
-            "u": "https://app.hyperliquid.xyz/trade/BTC",
-            "tier": "T1"
-          },
-          {
-            "n": "Farside Investors (BTC ETF flow Dec 15)",
-            "u": "https://x.com/FarsideUK/status/2133064655740211251",
-            "tier": "T2"
-          },
-          {
-            "n": "Lookonchain (whale deposits 6,245 BTC to Binance)",
-            "u": "https://x.com/lookonchain/status/2133009861508276261",
-            "tier": "T2"
-          },
-          {
-            "n": "Lookonchain (Trump Media deposits BTC to Binance)",
-            "u": "https://x.com/lookonchain/status/2133008096893263989",
-            "tier": "T2"
-          },
-          {
-            "n": "Lookonchain (Galaxy Digital deposits 36,000 ETH)",
-            "u": "https://x.com/lookonchain/status/2133068685292294627",
-            "tier": "T2"
-          },
-          {
-            "n": "crypto.news (HYPE, whale buying and ETF inflows)",
-            "u": "https://crypto.news/hyperliquid-price-jumps-5-as-whale-buying-and-etf-inflows-return/",
-            "tier": "T2"
-          },
-          {
-            "n": "X post counts (approx.)",
-            "u": "https://x.com/search?q=bitcoin&f=live",
-            "tier": "T2"
-          }
-        ]
-      },
-      "narratives": [
-        {
-          "title": {
-            "en": "Capitulation or deep value?",
-            "th": "ยอมแพ้แล้ว หรือของถูกจริง?"
-          },
-          "body": {
-            "en": "BTC opened at $45,046 at 08:00 JST, dipped to about $44,130 around 09:00 JST, then climbed to a window high of $45,216 around 13:00 JST. It slipped back to about $44,000 at 16:00 JST, dropped to a low of $43,334 at 18:15 JST and ended at $43,710 at 20:00 JST (−3.0%). ETH fell from $1,402.9 to $1,367.3 (−2.5%), low $1,350.5 at 18:15 JST (Hyperliquid). TokenPost put BTC at $43,658 at 09:29 UTC (18:29 JST) and said support was near the $40,832 cycle-low area. Crypto News Australia cited 10x Research's downside target of $39,000 to $41,000. CryptoQuant said exchanges saw 21,909 BTC of net outflows over seven days, the largest in a year, with Dec 15 alone making up 47%, while open interest hit a one-year low. Lookonchain said a whale deposited 6,245 BTC (about $281.6M) to Binance over 14 hours, Trump Media deposited another 150 BTC (about $6.67M), bringing its Binance deposits to 750 BTC, and nine wallets that may belong to one whale swapped 516 BTC (about $23M) for ETH via THORChain. EmberCN said a large ETH lending whale on Aave lost another 11,878 ETH (about $16.1M) to liquidation around 18:30 JST, 221,000 ETH (about $300M) since Dec 5, and still has 102,900 ETH as collateral with a liquidation price near $1,348. Lookonchain also said Galaxy Digital deposited 36,000 ETH (about $50.3M) into OKX and Bybit, and a Genesis creditor deposited 9,950 ETH (about $14M) into Coinbase Prime.",
-            "th": "BTC เปิดที่ $45,046 ตอน 08:00 น. ย่อลงมาแถว $44,130 ราว 09:00 น. แล้วขึ้นไป high ของช่วงที่ $45,216 ราว 13:00 น. จากนั้นไหลกลับลงมาแถว $44,000 ตอน 16:00 น. ลงไป low $43,334 ตอน 18:15 น. และปิดที่ $43,710 ตอน 20:00 น. (−3.0%) ETH ลงจาก $1,402.9 เหลือ $1,367.3 (−2.5%) low $1,350.5 ตอน 18:15 น. (Hyperliquid) TokenPost บอกว่า BTC อยู่ที่ $43,658 ตอน 18:29 น. และแนวรับอยู่แถว low ของรอบที่ $40,832 ส่วน Crypto News Australia อ้างเป้าขาลงของ 10x Research ที่ $39,000 ถึง $41,000 CryptoQuant บอกว่าใน 7 วันมี BTC ไหลออกจากกระดานเทรดสุทธิ 21,909 BTC มากสุดในรอบปี แค่วันที่ 15 ธ.ค. วันเดียวก็คิดเป็น 47% และ OI ลงไปต่ำสุดในรอบปี Lookonchain เจอ whale ฝาก 6,245 BTC (ราว $281.6M) เข้า Binance ใน 14 ชม. Trump Media ฝากเพิ่มอีก 150 BTC (ราว $6.67M) รวมที่ฝากเข้า Binance เป็น 750 BTC และมี 9 wallet ที่อาจเป็นของ whale รายเดียวกัน สลับ BTC 516 เหรียญ (ราว $23M) เป็น ETH ผ่าน THORChain EmberCN บอกว่า whale สายกู้ ETH รายใหญ่บน Aave โดน liquidation เพิ่มอีก 11,878 ETH (ราว $16.1M) ราว 18:30 น. รวมตั้งแต่ 5 ธ.ค. เป็น 221,000 ETH (ราว $300M) ตอนนี้ยังมี ETH ค้ำอยู่ 102,900 เหรียญ ราคา liquidation แถว $1,348 Lookonchain ยังเจอ Galaxy Digital ฝาก 36,000 ETH (ราว $50.3M) เข้า OKX กับ Bybit และเจ้าหนี้รายใหญ่ของ Genesis ฝาก 9,950 ETH (ราว $14M) เข้า Coinbase Prime"
-          },
-          "dir": "rising",
-          "momentum": null,
-          "src": [
-            {
-              "n": "Hyperliquid",
-              "u": "https://app.hyperliquid.xyz/trade/BTC",
-              "tier": "T1"
-            },
-            {
-              "n": "Hyperliquid",
-              "u": "https://app.hyperliquid.xyz/trade/ETH",
-              "tier": "T1"
-            },
-            {
-              "n": "TokenPost (BTC below $45K, four days of ETF outflows)",
-              "u": "https://www.tokenpost.com/news/investing/76505",
-              "tier": "T2"
-            },
-            {
-              "n": "Crypto News Australia (ETF outflows, 10x Research)",
-              "u": "https://cryptonews.com.au/news/bitcoin-falls-below-us44000-as-etf-outflows-and-rate-concerns-mount-135851/",
-              "tier": "T2"
-            },
-            {
-              "n": "CryptoQuant (exchange net outflows, OI one-year low)",
-              "u": "https://x.com/cryptoquant_com/status/2133131654541787139",
-              "tier": "T2"
-            },
-            {
-              "n": "Lookonchain (whale deposits 6,245 BTC to Binance)",
-              "u": "https://x.com/lookonchain/status/2133009861508276261",
-              "tier": "T2"
-            },
-            {
-              "n": "Lookonchain (Trump Media deposits BTC to Binance)",
-              "u": "https://x.com/lookonchain/status/2133008096893263989",
-              "tier": "T2"
-            },
-            {
-              "n": "Lookonchain (whale swaps BTC for ETH)",
-              "u": "https://x.com/lookonchain/status/2133028186044907954",
-              "tier": "T2"
-            },
-            {
-              "n": "EmberCN (ETH lending whale liquidated again)",
-              "u": "https://x.com/EmberCN/status/2133147752234401880",
-              "tier": "T2"
-            },
-            {
-              "n": "Lookonchain (Galaxy Digital deposits 36,000 ETH)",
-              "u": "https://x.com/lookonchain/status/2133068685292294627",
-              "tier": "T2"
-            },
-            {
-              "n": "Lookonchain (Genesis creditor deposits 9,950 ETH)",
-              "u": "https://x.com/lookonchain/status/2133094510842568767",
-              "tier": "T2"
-            }
-          ],
-          "story": "btc-capitulation",
-          "syms": [
-            "BTC",
-            "ETH"
-          ]
-        },
-        {
-          "title": {
-            "en": "Spot BTC ETFs snap outflow streak",
-            "th": "ETF BTC จบสถิติเงินไหลออก"
-          },
-          "body": {
-            "en": "Farside's table now shows Tuesday, Dec 15: US spot bitcoin ETFs lost $250.8M, the fourth straight day of outflows. IBIT lost $140.7M and FBTC $111.4M, while VanEck's HODL took in $1.3M. Spot ether ETFs took in $14M, all of it into BlackRock's ETHA. Wu Blockchain, citing SoSoValue, also put the bitcoin outflow at about $251M and called it the fourth straight day. Crypto News Australia said the four-day outflow totals $777.8M, wiping out 96% of the $809.3M that came in over the three sessions before. The title stays the same as earlier editions, but the streak it referred to has ended.",
-            "th": "ตารางของ Farside ลงตัวเลขวันอังคารที่ 15 ธ.ค. แล้ว ETF bitcoin แบบ spot ของสหรัฐฯ โดนถอนเงิน $250.8M เป็นวันที่ 4 ติดกัน IBIT โดนถอน $140.7M FBTC $111.4M ส่วน HODL ของ VanEck มีเงินเข้า $1.3M ฝั่ง ETF ether มีเงินไหลเข้า $14M เข้า ETHA ของ BlackRock ทั้งหมด Wu Blockchain อ้างข้อมูล SoSoValue ว่ายอดไหลออกของ bitcoin ราว $251M และเป็นวันที่ 4 ติดกันเหมือนกัน Crypto News Australia บอกว่ายอดไหลออก 4 วันรวม $777.8M ลบเงินที่ไหลเข้าในช่วง 3 วันก่อนหน้า $809.3M ไปแล้ว 96% ชื่อหัวข้อยังใช้ตามฉบับก่อน ๆ แต่สถิติเงินไหลออกที่เคยจบไปแล้วกลับมาอีก"
-          },
-          "dir": "rising",
-          "momentum": null,
-          "src": [
-            {
-              "n": "Farside Investors (BTC ETF flow Dec 15)",
-              "u": "https://x.com/FarsideUK/status/2133064655740211251",
-              "tier": "T2"
-            },
-            {
-              "n": "Farside Investors (ETH ETF flow Dec 15)",
-              "u": "https://x.com/FarsideUK/status/2133064586299379858",
-              "tier": "T2"
-            },
-            {
-              "n": "Wu Blockchain (SoSoValue: fourth day of outflows)",
-              "u": "https://x.com/WuBlockchain/status/2133092578979709397",
-              "tier": "T2"
-            },
-            {
-              "n": "Crypto News Australia (ETF outflows, 10x Research)",
-              "u": "https://cryptonews.com.au/news/bitcoin-falls-below-us44000-as-etf-outflows-and-rate-concerns-mount-135851/",
-              "tier": "T2"
-            }
-          ],
-          "story": "btc-etf-flows",
-          "syms": [
-            "BTC",
-            "ETH"
-          ]
-        },
-        {
-          "title": {
-            "en": "Strategy keeps buying, but STRC buybacks dominate",
-            "th": "Strategy ยังซื้อ BTC แต่เงินส่วนใหญ่ไปซื้อ STRC คืน"
-          },
-          "body": {
-            "en": "Strategy said it will keep the STRC (Stretch) dividend rate at 12.00% for January 2027. The debate over its admission that it over-issued STRC continued, with Decrypt replaying its hosts' reaction. Lookonchain said Metaplanet deposited another 8,410 BTC (about $379M) into Coinbase Prime over 18 hours. EmberCN put Metaplanet's transfers to Coinbase Prime since Dec 4 at 18,935 BTC (about $840M), after it dropped its target of holding 100,000 BTC by the end of 2026 and allowed staged sales of about 15% of its holdings. No sale has been confirmed. Lookonchain also said Trump Media deposited another 150 BTC into Binance, bringing its deposits there to 750 BTC (about $35.1M).",
-            "th": "Strategy ประกาศคงอัตราปันผลของ STRC (Stretch) ไว้ที่ 12.00% สำหรับเดือน ม.ค. 2027 เรื่องที่บริษัทยอมรับว่าออก STRC มากเกินไปยังมีคนคุยต่อ Decrypt เอารายการที่พิธีกรพูดถึงเรื่องนี้มาลงซ้ำ Lookonchain บอกว่า Metaplanet ฝาก BTC เพิ่มอีก 8,410 เหรียญ (ราว $379M) เข้า Coinbase Prime ใน 18 ชม. EmberCN รวมยอดที่ Metaplanet โอนไป Coinbase Prime ตั้งแต่ 4 ธ.ค. ได้ 18,935 BTC (ราว $840M) หลังบริษัทยกเลิกเป้าถือ 100,000 BTC ภายในสิ้นปี 2026 และเปิดทางให้ทยอยขายราว 15% ของที่ถืออยู่ แต่ยังไม่มีการยืนยันว่าขายจริง Lookonchain ยังเจอ Trump Media ฝาก BTC เพิ่มอีก 150 เหรียญเข้า Binance รวมเป็น 750 BTC (ราว $35.1M)"
-          },
-          "dir": "fading",
-          "momentum": null,
-          "src": [
-            {
-              "n": "Strategy (STRC dividend rate for January)",
-              "u": "https://x.com/Strategy/status/2133004191211876357",
-              "tier": "T1"
-            },
-            {
-              "n": "Lookonchain (Metaplanet 8,410 BTC to Coinbase Prime)",
-              "u": "https://x.com/lookonchain/status/2133006255308636617",
-              "tier": "T2"
-            },
-            {
-              "n": "EmberCN (Metaplanet transfers to Coinbase Prime)",
-              "u": "https://x.com/EmberCN/status/2133010080606101796",
-              "tier": "T2"
-            },
-            {
-              "n": "Lookonchain (Trump Media deposits BTC to Binance)",
-              "u": "https://x.com/lookonchain/status/2133008096893263989",
-              "tier": "T2"
-            }
-          ],
-          "story": "strategy-btc-buys",
-          "syms": [
-            "BTC"
-          ]
-        },
-        {
-          "title": {
-            "en": "Crypto's post-quantum response",
-            "th": "คริปโตเร่งรับมือ quantum"
-          },
-          "body": {
-            "en": "Vitalik Buterin said Glamsterdam will allow a gas limit about three times higher, which helps Ethereum absorb the larger post-quantum signatures until cheaper schemes arrive. Wu Blockchain reported that the Zcash Foundation released Zebra 8.0.0 ahead of the NU8 upgrade, which adds quantum-resistant transparent transactions and is due at block 3,685,000, estimated for Dec 17. Lookonchain said another miner wallet moved 50 BTC (about $2.23M) to 10 new wallets after more than 16 years of dormancy. Posts linking quantum with bitcoin or crypto fell about 23% from the US session, and Zcash posts fell about 34%.",
-            "th": "Vitalik Buterin บอกว่า Glamsterdam จะทำให้เพิ่ม gas limit ได้ราว 3 เท่า ซึ่งช่วยให้ Ethereum รองรับลายเซ็นแบบ post-quantum ที่ใหญ่ขึ้นได้ ก่อนจะมีแบบที่ใช้ทรัพยากรน้อยกว่าออกมา Wu Blockchain รายงานว่า Zcash Foundation ปล่อย Zebra 8.0.0 ก่อนอัปเกรด NU8 ที่จะเพิ่มธุรกรรมแบบ transparent ที่ทน quantum และจะเปิดที่บล็อก 3,685,000 คาดว่าตรงกับ 17 ธ.ค. Lookonchain เจอ wallet ของ miner อีกรายที่ย้าย 50 BTC (ราว $2.23M) ไป 10 wallet ใหม่ หลังไม่ขยับมากว่า 16 ปี โพสต์ที่พูดถึง quantum คู่กับ bitcoin หรือ crypto ลดลงราว 23% จากช่วงตลาดสหรัฐฯ ส่วนโพสต์เรื่อง Zcash ลดลงราว 34%"
-          },
-          "dir": "fading",
-          "momentum": null,
-          "src": [
-            {
-              "n": "Vitalik Buterin (Glamsterdam gas limit)",
-              "u": "https://x.com/VitalikButerin/status/2132980134206656588",
-              "tier": "T1"
-            },
-            {
-              "n": "Wu Blockchain (Zcash Zebra 8.0.0, NU8)",
-              "u": "https://x.com/WuBlockchain/status/2133010285955092922",
-              "tier": "T2"
-            },
-            {
-              "n": "Lookonchain (miner wallet wakes after 16 years)",
-              "u": "https://x.com/lookonchain/status/2133030071116112207",
-              "tier": "T2"
-            },
-            {
-              "n": "X post counts (approx.)",
-              "u": "https://x.com/search?q=bitcoin&f=live",
-              "tier": "T2"
-            }
-          ],
-          "story": "crypto-post-quantum",
-          "syms": [
-            "ETH",
-            "ZEC",
-            "BTC"
-          ]
-        },
-        {
-          "title": {
-            "en": "Stablecoin rules move from paper to licenses",
-            "th": "กฎ stablecoin เริ่มใช้จริง เปิดรับใบอนุญาตแล้ว"
-          },
-          "body": {
-            "en": "A quiet Asia and Europe day for stablecoin news. Posts mostly recapped the Bank of England's final sterling stablecoin rules, the OCC opening GENIUS Act applications and senators questioning the OCC over World Liberty Financial's bank charter. No new T1 or T2 stablecoin announcement was found in the window. Stablecoin posts fell about 28% from the US session.",
-            "th": "ช่วงเอเชียและยุโรปข่าว stablecoin เงียบ โพสต์ส่วนใหญ่เป็นการสรุปเรื่องเดิม ทั้งกฎ stablecoin สกุลเงินปอนด์ฉบับสุดท้ายของ Bank of England การเปิดรับใบอนุญาตตาม GENIUS Act ของ OCC และที่ ส.ว. สหรัฐฯ ซักถาม OCC เรื่องใบอนุญาตธนาคารของ World Liberty Financial ในช่วงนี้เราไม่เจอประกาศใหม่เรื่อง stablecoin จากแหล่ง T1 หรือ T2 โพสต์เรื่อง stablecoin ลดลงราว 28% จากช่วงตลาดสหรัฐฯ"
-          },
-          "dir": "fading",
-          "momentum": null,
-          "src": [
-            {
-              "n": "X post counts (approx.)",
-              "u": "https://x.com/search?q=bitcoin&f=live",
-              "tier": "T2"
-            },
-            {
-              "n": "The Block (daily newsletter, Dec 16)",
-              "u": "https://www.theblock.co/newsletters/the-daily/2026-12-16-bitcoin-worst-bear-market-since-2015-senators-scrutinize-wlfis-bank-charter-more-crypto-news-455704",
-              "tier": "T2"
-            }
-          ],
-          "story": "genius-act-rules",
-          "syms": []
-        },
-        {
-          "title": {
-            "en": "Exchanges push onchain products",
-            "th": "กระดานเทรดดันโปรดักต์ onchain"
-          },
-          "body": {
-            "en": "No major new exchange launch was found in this window. Discussion continued around Coinbase's 57 US stock and ETF perpetual futures and the legal fight over single-stock perps. Binance raised its Lite Loan borrowing limit from 3,500 to 5,000 USDT. X news summaries said Base now has 510 tokenized stocks, but we did not verify that figure with a T1 or T2 source.",
-            "th": "ช่วงนี้ไม่เจอการเปิดตัวโปรดักต์ใหญ่ใหม่จากกระดานเทรด คนยังคุยกันต่อเรื่อง perp หุ้นและ ETF 57 ตัวที่ Coinbase เปิดให้คนอเมริกันเทรด และคดีความเรื่องอำนาจกำกับ perp หุ้นรายตัว Binance ปรับวงเงินกู้ Lite Loan จาก 3,500 เป็น 5,000 USDT ส่วนบทสรุปข่าวบน X บอกว่า Base มีหุ้นโทเคนแล้ว 510 ตัว แต่เรายังไม่ได้เช็กตัวเลขนี้กับแหล่ง T1 หรือ T2"
-          },
-          "dir": "fading",
-          "momentum": null,
-          "src": [
-            {
-              "n": "Binance (Lite Loan limit)",
-              "u": "https://x.com/binance/status/2133117438740889807",
-              "tier": "T1"
-            },
-            {
-              "n": "The Block (Coinbase stock perps)",
-              "u": "https://www.theblock.co/news/business/2026-12-15-coinbase-stock-perps-the-us-57-listings-jpmorgan-visa-tesla-455631",
-              "tier": "T2"
-            }
-          ],
-          "story": "kraken-onchain-borrow",
-          "syms": []
-        },
-        {
-          "title": {
-            "en": "Tokenized stocks go mainstream",
-            "th": "หุ้นโทเคนเริ่มเข้ากระแสหลัก"
-          },
-          "body": {
-            "en": "CoinDesk repeated the overnight news that the SEC cleared WisdomTree to issue both traditional and tokenized shares within the same ETF, with identical NAV, voting rights and dividends, convertible one for one. X news summaries also covered Superstate bringing about $1B of tokenized funds to Avalanche and Banque de France and Euroclear launching a ledger for tokenized commercial paper. Tokenization posts fell about 35% from the US session.",
-            "th": "CoinDesk นำข่าวเมื่อคืนมาลงซ้ำว่า SEC ไฟเขียวให้ WisdomTree ออกหุ้น ETF ตัวเดียวกันได้ทั้งแบบปกติและแบบโทเคน โดยมี NAV สิทธิโหวตและเงินปันผลเหมือนกัน และแปลงกลับไปมาได้ 1:1 บทสรุปข่าวบน X ยังพูดถึง Superstate ที่นำกองทุนโทเคนราว $1B ขึ้น Avalanche และ Banque de France กับ Euroclear ที่เปิดระบบ ledger สำหรับตั๋วเงินโทเคน โพสต์เรื่อง tokenization ลดลงราว 35% จากช่วงตลาดสหรัฐฯ"
-          },
-          "dir": "fading",
-          "momentum": null,
-          "src": [
-            {
-              "n": "CoinDesk (SEC greenlights WisdomTree)",
-              "u": "https://x.com/CoinDesk/status/2133140744714027366",
-              "tier": "T2"
-            },
-            {
-              "n": "X post counts (approx.)",
-              "u": "https://x.com/search?q=bitcoin&f=live",
-              "tier": "T2"
-            }
-          ],
-          "story": "tokenized-equities-push",
-          "syms": []
-        }
-      ],
-      "macro": [
-        {
-          "title": {
-            "en": "Wall Street fades, Oracle beats",
-            "th": "หุ้นสหรัฐฯ ขายคืน Oracle งบดี"
-          },
-          "body": {
-            "en": "US stock futures rebounded before Wednesday's open. Barron's said Nasdaq 100 futures rose 1.2%, S&P 500 futures 0.8% and Dow futures 201 points, or 0.4%, led by chip, memory and networking stocks, but noted that early rallies faded on Monday and Tuesday. Yahoo Finance said Nvidia traded higher premarket despite new reports about CEO Jensen Huang. The Kobeissi Letter said the NYSE and Nasdaq have gone 74 straight sessions with more stocks at 52-week lows than highs, the longest streak since at least 2016. In Tokyo, the Nikkei fell as low as 56,803.63 early, down 2.4%, then closed at 58,033.11, down 165 points or 0.3% from 58,198.21 (Nikkei Indexes). Kyodo said worries about AI stocks and the coming Bank of Japan decision weighed on the morning session.",
-            "th": "futures หุ้นสหรัฐฯ เด้งขึ้นก่อนเปิดตลาดวันพุธ Barron's บอกว่า Nasdaq 100 futures +1.2% S&P 500 futures +0.8% และ Dow futures +201 จุด หรือ 0.4% นำโดยหุ้นชิป หน่วยความจำและเน็ตเวิร์ก แต่ก็เตือนว่าวันจันทร์กับอังคารที่เด้งตอนเช้าก็โดนขายคืนทีหลัง Yahoo Finance บอกว่า Nvidia บวกใน premarket แม้จะมีข่าวใหม่เรื่อง CEO Jensen Huang The Kobeissi Letter ชี้ว่า NYSE กับ Nasdaq มีหุ้นทำ low 52 สัปดาห์มากกว่าหุ้นทำ high ติดต่อกัน 74 วันทำการ นานสุดอย่างน้อยตั้งแต่ปี 2016 ฝั่งโตเกียว Nikkei เคยลงไปถึง 56,803.63 ช่วงเช้า หรือ −2.4% แล้วปิดที่ 58,033.11 ลดลง 165 จุด หรือ 0.3% จาก 58,198.21 (Nikkei Indexes) Kyodo บอกว่าความกังวลเรื่องหุ้น AI และการประชุม BOJ ที่ใกล้เข้ามา กดตลาดช่วงเช้า"
-          },
-          "src": [
-            {
-              "n": "Barron's (stock futures rebound)",
-              "u": "https://www.barrons.com/livecoverage/stock-market-news-today-121626",
-              "tier": "T2"
-            },
-            {
-              "n": "Yahoo Finance (futures drift higher)",
-              "u": "https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-16-dow-sp-500-nasdaq-093640971.html",
-              "tier": "T2"
-            },
-            {
-              "n": "The Kobeissi Letter (market breadth)",
-              "u": "https://x.com/KobeissiLetter/status/2133026474265375145",
-              "tier": "T2"
-            },
-            {
-              "n": "Nikkei Indexes (daily data)",
-              "u": "https://indexes.nikkei.co.jp/en/nkave/archives/data?list=daily",
-              "tier": "T1"
-            },
-            {
-              "n": "Mainichi / Kyodo (Tokyo stocks Wednesday morning)",
-              "u": "https://mainichi.jp/english/articles/20261216/p2g/00m/0bu/016000c",
-              "tier": "T2"
-            }
-          ],
-          "story": "us-stocks-selloff"
-        },
-        {
-          "title": {
-            "en": "Fed hawks keep the dollar strong",
-            "th": "Fed สายเหยี่ยวหนุนดอลลาร์แข็ง"
-          },
-          "body": {
-            "en": "Reuters said Goldman Sachs moved up its call for the final Fed rate hike of this cycle to January from March, after New York Fed President Williams suggested the Fed was less likely to keep hiking at an every-other-meeting pace. Most peers still expect hikes through March. Traders saw an 82% chance of a January hike on CME FedWatch. TokenPost said the dollar index moved back toward a 21-month high. Bloomberg said UK inflation unexpectedly held at 3.6% in November, complicating the case for back-to-back Bank of England hikes, and the pound fell to a fresh 20-month low. Kyodo said the dollar traded in the upper 161 yen range in Tokyo.",
-            "th": "Reuters รายงานว่า Goldman Sachs เลื่อนคาดการณ์การขึ้นดอกเบี้ยครั้งสุดท้ายของ Fed รอบนี้ จากเดือน มี.ค. มาเป็นเดือน ม.ค. หลัง Williams ประธาน Fed สาขานิวยอร์ก ส่งสัญญาณว่า Fed อาจไม่ขึ้นแบบเว้นประชุมเหมือนที่คิด ส่วนใหญ่ของเจ้าอื่นยังมองว่าจะขึ้นต่อไปถึงเดือน มี.ค. CME FedWatch บอกว่าตลาดให้โอกาสขึ้นดอกเบี้ยเดือน ม.ค. ไว้ 82% TokenPost บอกว่าดัชนีดอลลาร์กลับขึ้นไปใกล้ระดับสูงสุดในรอบ 21 เดือน Bloomberg รายงานว่าเงินเฟ้ออังกฤษเดือน พ.ย. ทรงตัวที่ 3.6% ผิดจากที่คาด ทำให้ BoE ขึ้นดอกเบี้ยติดกันยากขึ้น และเงินปอนด์ลงไป low ใหม่ในรอบ 20 เดือน ส่วน Kyodo บอกว่าเงินดอลลาร์อยู่แถว 161 เยนปลาย ๆ ในตลาดโตเกียว"
-          },
-          "src": [
-            {
-              "n": "Reuters via Investing.com (Goldman moves hike call to January)",
-              "u": "https://www.investing.com/news/economy-news/goldman-sachs-shifts-fed-rate-hike-forecast-january-after-williams-remarks-5088892",
-              "tier": "T2"
-            },
-            {
-              "n": "Reuters (Goldman Sachs shifts Fed hike forecast)",
-              "u": "https://x.com/Reuters/status/2133127529963598022",
-              "tier": "T2"
-            },
-            {
-              "n": "TokenPost (BTC below $45K, four days of ETF outflows)",
-              "u": "https://www.tokenpost.com/news/investing/76505",
-              "tier": "T2"
-            },
-            {
-              "n": "Bloomberg (UK inflation holds at 3.6%)",
-              "u": "https://x.com/business/status/2133131297258184895",
-              "tier": "T2"
-            },
-            {
-              "n": "Bloomberg (pound at 20-month low)",
-              "u": "https://x.com/business/status/2133137592019255690",
-              "tier": "T2"
-            },
-            {
-              "n": "Mainichi / Kyodo (Tokyo stocks Wednesday morning)",
-              "u": "https://mainichi.jp/english/articles/20261216/p2g/00m/0bu/016000c",
-              "tier": "T2"
-            }
-          ],
-          "story": "fed-hawks-dollar"
-        },
-        {
-          "title": {
-            "en": "Busy last full week of 2026",
-            "th": "สัปดาห์เต็มสุดท้ายของปี 2026 ข่าวแน่น"
-          },
-          "body": {
-            "en": "Still ahead tonight: Binance spot pairs for PNUT end at 12:00 UTC (21:00 JST), followed by US retail sales at 22:30 JST, and Velocity (formerly Drift) goes reduce-only at 23:00 JST. Thursday brings ECB and Bank of England decisions and Micron earnings after the US close, and Zcash's NU8 upgrade is estimated for around 12:22 JST on Dec 17. The Bank of Japan decides on Friday, with a hike to 1.5% widely expected.",
-            "th": "คืนนี้ยังมีต่อ: Binance จะปิดคู่เทรด spot ของ PNUT ตอน 12:00 UTC (21:00 น.) และยอดค้าปลีกสหรัฐฯ ออก 22:30 น. และ Velocity (ชื่อเดิม Drift) เข้าโหมด reduce-only ตอน 23:00 น. วันพฤหัสฯ มีผลประชุม ECB กับ BoE และงบ Micron หลังตลาดสหรัฐฯ ปิด ส่วนอัปเกรด NU8 ของ Zcash คาดว่าจะเปิดราว 12:22 น. วันที่ 17 ธ.ค. วันศุกร์ BOJ ประชุม ซึ่งตลาดคาดกันมากว่าจะขึ้นดอกเบี้ยเป็น 1.5%"
-          },
-          "src": [
-            {
-              "n": "BLS (PPI November 2026)",
-              "u": "https://www.bls.gov/news.release/archives/ppi_12152026.htm",
-              "tier": "T1"
-            },
-            {
-              "n": "CFTC",
-              "u": "https://x.com/CFTC/status/2132551226197770727",
-              "tier": "T1"
-            },
-            {
-              "n": "CoinMarketCap (Glamsterdam live on Hoodi)",
-              "u": "https://coinmarketcap.com/academy/article/ethereum-glamsterdam-live-hoodi-testnet",
-              "tier": "T2"
-            },
-            {
-              "n": "The Defiant (Glamsterdam on final testnet)",
-              "u": "https://thedefiant.io/news/blockchains/ethereum-s-glamsterdam-goes-live-on-final-testnet",
-              "tier": "T2"
-            },
-            {
-              "n": "Velocity (wind-down)",
-              "u": "https://x.com/VelocityDEX/status/2132478442402902411",
-              "tier": "T1"
-            }
-          ],
-          "story": "us-week-ahead-dec14"
-        }
-      ],
-      "mentions": {
-        "comparison": "explicit",
-        "window": {
-          "from": "2026-12-15T23:00:00Z",
-          "to": "2026-12-16T11:00:00Z"
-        },
-        "previous_window": {
-          "from": "2026-12-15T11:00:00Z",
-          "to": "2026-12-15T23:00:00Z"
-        },
-        "note": {
-          "en": "Approximate X keyword counts (excluding retweets) for this edition's 12 hours, 23:00 UTC Dec 15 to 11:00 UTC Dec 16 (08:00 to 20:00 JST), versus the 12 hours just before (20:00 to 08:00 JST), pulled in one hourly request per query so both windows use the same counting. The earlier window's recount matches last edition's figures within about 1%. Queries match last edition. Asia and Europe hours were quieter almost everywhere: CPI/PPI −63%, STRK −50%, LEDGER −48%, SOL −37%, LIQ −37%, MON −36%, TOKEN −35%, ZEC −34%, STABLE −28%, ETH −27%, QBTC −23%, BTC −20%, HYPE −19%. Conflux posts rose about 20% from a small base. Older security stories stayed quiet: BAMBOO 3 posts, ETHERSCAN −58%, HYLO −55%. Counts include bots, paid campaigns, recycled posts and unrelated word matches (SOL is a common word).",
-          "th": "จำนวนโพสต์บน X แบบคร่าว ๆ (ไม่นับรีทวีต) ช่วง 12 ชม. ของฉบับนี้ 23:00 UTC วันที่ 15 ธ.ค. ถึง 11:00 UTC วันที่ 16 ธ.ค. (08:00 ถึง 20:00 น. เวลาญี่ปุ่น) เทียบกับ 12 ชม. ก่อนหน้า (20:00 ถึง 08:00 น.) ดึงรายชั่วโมงทีละคำค้นในครั้งเดียว ให้ 2 ช่วงนับแบบเดียวกัน ตัวเลขช่วงก่อนหน้าที่นับใหม่ต่างจากฉบับก่อนไม่ถึง 1% คำค้นเหมือนฉบับก่อน ช่วงเอเชียกับยุโรปเงียบลงเกือบทุกหัวข้อ CPI/PPI −63% STRK −50% LEDGER −48% SOL −37% LIQ −37% MON −36% TOKEN −35% ZEC −34% STABLE −28% ETH −27% QBTC −23% BTC −20% HYPE −19% โพสต์เรื่อง Conflux เพิ่มราว 20% แต่ฐานน้อย ข่าวความปลอดภัยเก่ายังเงียบ BAMBOO มีแค่ 3 โพสต์ ETHERSCAN −58% HYLO −55% ตัวเลขนับรวมบอท แคมเปญจ้างโพสต์ โพสต์รีไซเคิล และคำที่ไม่เกี่ยว (SOL เป็นคำทั่วไป)"
-        },
-        "items": [
-          {
-            "sym": "BTC",
-            "n": 43465,
-            "prev": 54569
-          },
-          {
-            "sym": "ETH",
-            "n": 11291,
-            "prev": 15558
-          },
-          {
-            "sym": "SOL",
-            "n": 28379,
-            "prev": 45176
-          },
-          {
-            "sym": "HYPE",
-            "n": 1729,
-            "prev": 2137
-          },
-          {
-            "sym": "LIQ",
-            "n": 915,
-            "prev": 1452
-          },
-          {
-            "sym": "STABLE",
-            "n": 3172,
-            "prev": 4382
-          },
-          {
-            "sym": "QBTC",
-            "n": 2017,
-            "prev": 2630
-          },
-          {
-            "sym": "STRK",
-            "n": 681,
-            "prev": 1354
-          },
-          {
-            "sym": "ZEC",
-            "n": 1629,
-            "prev": 2465
-          },
-          {
-            "sym": "FOMC",
-            "n": 180,
-            "prev": 239
-          },
-          {
-            "sym": "TOKEN",
-            "n": 2493,
-            "prev": 3805
-          },
-          {
-            "sym": "CPI",
-            "n": 527,
-            "prev": 1425
-          },
-          {
-            "sym": "LEDGER",
-            "n": 319,
-            "prev": 617
-          },
-          {
-            "sym": "HYLO",
-            "n": 37,
-            "prev": 82
-          },
-          {
-            "sym": "MON",
-            "n": 359,
-            "prev": 559
-          },
-          {
-            "sym": "BAMBOO",
-            "n": 3,
-            "prev": 13
-          },
-          {
-            "sym": "CFX",
-            "n": 77,
-            "prev": 64
-          },
-          {
-            "sym": "BTW",
-            "n": 12,
-            "prev": 20
-          },
-          {
-            "sym": "ETHERSCAN",
-            "n": 73,
-            "prev": 173
-          }
-        ]
-      },
-      "catalysts": [
-        {
-          "date": "2026-12-16",
-          "title": {
-            "en": "Coinbase begins rotating additional BTC wallets (large on-chain moves expected)",
-            "th": "Coinbase เริ่มย้ายกระเป๋า BTC ชุดเพิ่ม (จะเห็นเงินก้อนใหญ่ขยับบนเชน)"
-          },
-          "src": [
-            {
-              "n": "Coinbase blog",
-              "u": "https://www.coinbase.com/blog/coinbases-product-readiness-for-post-quantum-and-other-cryptography-updates",
-              "tier": "T1"
-            }
-          ]
-        },
-        {
-          "date": "2026-12-16",
-          "at": "2026-12-16T12:00:00Z",
-          "title": {
-            "en": "Binance delists PNUT spot pairs (12:00 UTC)",
-            "th": "Binance ปิดคู่เทรด spot ของ PNUT (12:00 UTC)"
-          },
-          "src": [
-            {
-              "n": "Binance (PNUT delisting)",
-              "u": "https://x.com/binance/status/2132893184577695968",
-              "tier": "T1"
-            }
-          ]
-        },
-        {
-          "date": "2026-12-16",
-          "at": "2026-12-16T13:30:00Z",
-          "title": {
-            "en": "US retail sales",
-            "th": "ยอดค้าปลีกสหรัฐฯ"
-          },
-          "src": [
-            {
-              "n": "FXEmpire (week ahead)",
-              "u": "https://www.fxempire.com/forecasts/article/the-week-ahead-oracle-micron-earnings-and-retail-sales-test-stocks-1651899",
-              "tier": "T2"
-            }
-          ]
-        },
-        {
-          "date": "2026-12-16",
-          "at": "2026-12-16T14:00:00Z",
-          "title": {
-            "en": "Velocity (formerly Drift) goes reduce-only ahead of its Dec 31 shutdown",
-            "th": "Velocity (ชื่อเดิม Drift) เข้าโหมด reduce-only ก่อนปิดตัว 31 ธ.ค."
-          },
-          "src": [
-            {
-              "n": "Velocity (wind-down)",
-              "u": "https://x.com/VelocityDEX/status/2132478442402902411",
-              "tier": "T1"
-            }
-          ]
-        },
-        {
-          "date": "2026-12-17",
-          "title": {
-            "en": "Commerce Secretary Lutnick before Senate Banking (subpoena voted)",
-            "th": "Lutnick รมต.พาณิชย์ ให้การกับ Senate Banking (โหวตออกหมายเรียกแล้ว)"
-          },
-          "src": [
-            {
-              "n": "CoinDesk",
-              "u": "https://www.coindesk.com/markets/2026/12/03/live-updates-bitcoin-nosedives-below-usd53-000-as-quantum-fears-grip-crypto",
-              "tier": "T2"
-            }
-          ]
-        },
-        {
-          "date": "2026-12-17",
-          "title": {
-            "en": "ECB and Bank of England decisions; Micron earnings after the US close",
-            "th": "ECB กับ BoE ประกาศดอกเบี้ย และ Micron ประกาศงบหลังตลาดสหรัฐฯ ปิด"
-          },
-          "src": [
-            {
-              "n": "Reuters via Investing.com",
-              "u": "https://www.investing.com/news/economy-news/take-five-2026s-last-act-5081251",
-              "tier": "T2"
-            },
-            {
-              "n": "FXEmpire (week ahead)",
-              "u": "https://www.fxempire.com/forecasts/article/the-week-ahead-oracle-micron-earnings-and-retail-sales-test-stocks-1651899",
-              "tier": "T2"
-            }
-          ]
-        },
-        {
-          "date": "2026-12-17",
-          "at": "2026-12-17T03:22:00Z",
-          "title": {
-            "en": "Zcash NU8 activates on mainnet (block 3,685,000, estimated)",
-            "th": "Zcash เปิดอัปเกรด NU8 บน mainnet (บล็อก 3,685,000 เวลาโดยประมาณ)"
-          },
-          "src": [
-            {
-              "n": "Zcash",
-              "u": "https://x.com/Zcash/status/2132479213450182794",
-              "tier": "T1"
-            }
-          ]
-        },
-        {
-          "date": "2026-12-18",
-          "title": {
-            "en": "Bank of Japan decision (Dec 17–18 meeting); Kyodo says a hike to 1.5% is planned",
-            "th": "BOJ ประกาศผลประชุม 17–18 ธ.ค. Kyodo รายงานว่าเตรียมขึ้นดอกเบี้ยเป็น 1.5%"
-          },
-          "src": [
-            {
-              "n": "Kyodo News",
-              "u": "https://english.kyodonews.net/articles/-/93644",
-              "tier": "T2"
-            },
-            {
-              "n": "Reuters (via Investing.com)",
-              "u": "https://www.investing.com/news/economy-news/bojhas-told-japan-government-it-plans-to-raise-rate-to-15-next-week-kyodo-reports-5069540",
-              "tier": "T2"
-            }
-          ]
-        },
-        {
-          "date": "2026-12-21",
-          "title": {
-            "en": "ICE Futures U.S. rule allowing USDC as customer margin takes effect",
-            "th": "กฎใหม่ ICE Futures U.S. ให้ใช้ USDC เป็น margin ได้ เริ่มมีผล"
-          },
-          "src": [
-            {
-              "n": "ICE Futures U.S. filing (CFTC)",
-              "u": "https://www.ice.com/publicdocs/regulatory_filings/26-172_Amendmwnts_to_Rule_5.03%28j%29.pdf",
-              "tier": "T1"
-            },
-            {
-              "n": "CoinDesk",
-              "u": "https://www.coindesk.com/markets/2026/12/07/nyse-owner-ice-turns-to-circle-s-usdc-for-futures-collateral-as-wall-street-embraces-longer-hours",
-              "tier": "T2"
-            }
-          ]
-        },
-        {
-          "date": "2026-12-22",
-          "title": {
-            "en": "Bamboo first creditors' meeting (11:00 AWST)",
-            "th": "Bamboo ประชุมเจ้าหนี้ครั้งแรก (11:00 น. เวลาออสเตรเลียตะวันตก)"
-          },
-          "src": [
-            {
-              "n": "ASIC notice (Bamboo 61 Pty Ltd)",
-              "u": "https://publishednotices.asic.gov.au/browsesearch-notices/notice-details/Bamboo-61-Pty-Ltd-626100981/df434509-e5d0-4ade-942d-8a65d044f005",
-              "tier": "T1"
-            },
-            {
-              "n": "CoinDesk",
-              "u": "https://www.coindesk.com/business/2026/12/12/australian-crypto-app-bamboo-freezes-withdrawals-leaving-usd18-5-million-of-customer-funds-in-limbo",
-              "tier": "T2"
-            }
-          ]
-        },
-        {
-          "date": "2026-12-25",
-          "title": {
-            "en": "MON token unlock",
-            "th": "MON unlock"
-          },
-          "src": [
-            {
-              "n": "KMS daily update (judgment.json)",
-              "u": "https://nongbirb.github.io/crypto-watch/judgment.json",
-              "tier": "T2"
-            }
-          ]
-        },
-        {
-          "date": "2027-01-18",
-          "title": {
-            "en": "Starknet L1 public testnet target (40 days after the Dec 9 code release)",
-            "th": "Starknet L1 ตั้งเป้าเปิด testnet สาธารณะ (40 วันหลังปล่อยโค้ด 9 ธ.ค.)"
-          },
-          "src": [
-            {
-              "n": "Starknet",
-              "u": "https://x.com/Starknet/status/2130656639560950204",
-              "tier": "T1"
-            }
-          ]
-        },
-        {
-          "date": "2027-01-18",
-          "title": {
-            "en": "GENIUS Act stablecoin rules take effect",
-            "th": "กฎ stablecoin ตาม GENIUS Act เริ่มมีผล"
-          },
-          "src": [
-            {
-              "n": "ABA Banking Journal",
-              "u": "https://bankingjournal.aba.com/2026/12/fdic-finalizes-its-genius-act-implementation-framework/",
-              "tier": "T2"
-            }
-          ]
-        },
-        {
-          "date": "2027-01-19",
-          "title": {
-            "en": "Coinbase target: 100% of stored BTC quantum-resistant",
-            "th": "Coinbase ตั้งเป้า BTC ที่เก็บไว้ 100% กัน quantum ได้"
-          },
-          "src": [
-            {
-              "n": "Coinbase blog",
-              "u": "https://www.coinbase.com/blog/coinbases-product-readiness-for-post-quantum-and-other-cryptography-updates",
-              "tier": "T1"
-            }
-          ]
-        },
-        {
-          "date": "2027-01-25",
-          "title": {
-            "en": "UK Treasury Committee stablecoin and digital pound inquiry: written submissions close",
-            "th": "ปิดรับความเห็นการไต่สวนเรื่อง stablecoin และเงินปอนด์ดิจิทัลของสภาอังกฤษ"
-          },
-          "src": [
-            {
-              "n": "CoinDesk (UK inquiry)",
-              "u": "https://x.com/CoinDesk/status/2132551199341551778",
-              "tier": "T2"
-            }
-          ]
-        },
-        {
-          "date": "2027-01-26",
-          "title": {
-            "en": "Ethereum Glamsterdam mainnet target (if Hoodi goes well)",
-            "th": "Ethereum ตั้งเป้าอัปเกรด Glamsterdam บน mainnet (ถ้า Hoodi ผ่าน)"
-          },
-          "src": [
-            {
-              "n": "CoinDesk",
-              "u": "https://x.com/CoinDesk/status/2128894696462455127",
-              "tier": "T2"
-            },
-            {
-              "n": "CoinDesk",
-              "u": "https://www.coindesk.com/tech/2026/12/04/ethereum-puts-quantum-security-first-shelves-centerpiece-of-its-2027-upgrade",
-              "tier": "T2"
-            }
-          ]
-        },
-        {
-          "date": "2027-01-31",
-          "title": {
-            "en": "Bitcoin Core developers' target for draft post-quantum proposals (end of January)",
-            "th": "dev Bitcoin Core ตั้งเป้าร่างข้อเสนอ post-quantum (สิ้น ม.ค.)"
-          },
-          "src": [
-            {
-              "n": "Matt Corallo (Bitcoin Core)",
-              "u": "https://x.com/TheBlueMatt/status/2128598941738709310",
-              "tier": "T1"
-            },
-            {
-              "n": "CoinDesk",
-              "u": "https://www.coindesk.com/markets/2026/12/03/bitcoin-core-developers-promise-quantum-fix-proposals-by-end-january-2027",
-              "tier": "T2"
-            }
-          ]
-        },
-        {
-          "date": "2027-02-28",
-          "title": {
-            "en": "Coinbase target: 85% of all stored assets quantum-resistant",
-            "th": "Coinbase ตั้งเป้าสินทรัพย์ที่เก็บไว้ 85% กัน quantum ได้"
-          },
-          "src": [
-            {
-              "n": "Coinbase blog",
-              "u": "https://www.coinbase.com/blog/coinbases-product-readiness-for-post-quantum-and-other-cryptography-updates",
-              "tier": "T1"
-            }
-          ]
-        },
-        {
-          "date": "2027-03-19",
-          "title": {
-            "en": "US stopgap funding runs out (next shutdown deadline)",
-            "th": "งบชั่วคราวสหรัฐฯ หมดอายุ (เส้นตายชัตดาวน์รอบถัดไป)"
-          },
-          "src": [
-            {
-              "n": "AP",
-              "u": "https://apnews.com/article/trump-government-shutdown-funding-march-deadline-f13c82f6a5b1f25e14dc8a0cf4792a03",
-              "tier": "T2"
-            }
-          ]
-        },
-        {
-          "date": "2027-03-31",
-          "title": {
-            "en": "Hyperliquid post-quantum technical proposal due (Q1 2027); Solana mainnet post-quantum target",
-            "th": "Hyperliquid จะออก proposal post-quantum (Q1 2027) และ Solana ตั้งเป้า post-quantum บน mainnet"
-          },
-          "src": [
-            {
-              "n": "Hyperliquid",
-              "u": "https://x.com/HyperliquidX/status/2128757622732197970",
-              "tier": "T1"
-            },
-            {
-              "n": "Solana Foundation",
-              "u": "https://solana.com/news/announcing-solanas-post-quantum-working-group",
-              "tier": "T1"
-            }
-          ]
-        },
-        {
-          "date": "2027-03-31",
-          "title": {
-            "en": "Circle target to harden its most sensitive keys for the post-quantum era",
-            "th": "Circle ตั้งเป้าอัปเกรด key สำคัญให้ทน quantum"
-          },
-          "src": [
-            {
-              "n": "Circle",
-              "u": "https://x.com/circle/status/2132476955509576133",
-              "tier": "T1"
-            }
-          ]
-        }
-      ],
-      "winners": [
-        {
-          "sym": "HYPE",
-          "chg": "+2.3% 08:00 → 20:00 JST (Hyperliquid)",
-          "why": {
-            "en": "From about $62.60 to $64.05, low $61.20 around 10:00 JST and high $64.30 around 17:15 JST. Strongest of our nine tokens. crypto.news said HYPE rose 5% over 24 hours to $63.33, that wallets linked to Arthur Hayes bought about $4.52M of HYPE since Dec 8, and that US spot Hyperliquid ETFs took in about $741K on Tuesday. Lookonchain said Hayes is ahead in his bet with Kyle Samani on HYPE versus SOL.",
-            "th": "จากราว $62.60 ขึ้นไป $64.05 low $61.20 ราว 10:00 น. high $64.30 ราว 17:15 น. แรงสุดใน 9 เหรียญที่เราดู crypto.news บอกว่า HYPE บวก 5% ใน 24 ชม. ไปที่ $63.33 wallet ที่โยงกับ Arthur Hayes ซื้อ HYPE ไปราว $4.52M ตั้งแต่ 8 ธ.ค. และ ETF Hyperliquid แบบ spot ของสหรัฐฯ มีเงินไหลเข้าในวันอังคารราว $741K ส่วน Lookonchain บอกว่า Hayes นำอยู่ในการเดิมพัน HYPE ปะทะ SOL กับ Kyle Samani"
-          },
-          "src": [
-            {
-              "n": "Hyperliquid",
-              "u": "https://app.hyperliquid.xyz/trade/HYPE",
-              "tier": "T1"
-            },
-            {
-              "n": "crypto.news (HYPE, whale buying and ETF inflows)",
-              "u": "https://crypto.news/hyperliquid-price-jumps-5-as-whale-buying-and-etf-inflows-return/",
-              "tier": "T2"
-            },
-            {
-              "n": "Lookonchain (Hayes vs Samani bet)",
-              "u": "https://x.com/lookonchain/status/2133078035255681174",
-              "tier": "T2"
-            }
-          ]
-        },
-        {
-          "sym": "MON",
-          "chg": "+0.5% 08:00 → 20:00 JST (Hyperliquid)",
-          "why": {
-            "en": "From about $0.00731 to $0.00735, low $0.007043 around 10:15 JST and high $0.007485 around 17:15 JST. Edged up while BTC fell, after dropping 7.3% overnight. No specific news found in the window. Monad posts fell about 36%.",
-            "th": "จากราว $0.00731 ขึ้นไป $0.00735 low $0.007043 ราว 10:15 น. high $0.007485 ราว 17:15 น. ขยับขึ้นเล็กน้อยตอน BTC ลง หลังจากเมื่อคืนลงไป 7.3% ไม่เจอข่าวเฉพาะในช่วงนี้ โพสต์เรื่อง Monad ลดลงราว 36%"
-          },
-          "src": [
-            {
-              "n": "Hyperliquid",
-              "u": "https://app.hyperliquid.xyz/trade/MON",
-              "tier": "T1"
-            },
-            {
-              "n": "X post counts (approx.)",
-              "u": "https://x.com/search?q=bitcoin&f=live",
-              "tier": "T2"
-            }
-          ]
-        }
-      ],
-      "losers": [
-        {
-          "sym": "NEAR",
-          "chg": "−3.3% 08:00 → 20:00 JST (Hyperliquid)",
-          "why": {
-            "en": "From about $2.342 to $2.265, high $2.376 around 11:45 JST, then slid through the afternoon to a low of $2.234 around 18:15 JST. Weakest of our nine tokens. No specific news found in the window.",
-            "th": "จากราว $2.342 เหลือ $2.265 high $2.376 ราว 11:45 น. แล้วไหลลงช่วงบ่ายไป low $2.234 ราว 18:15 น. อ่อนสุดใน 9 เหรียญที่เราดู ไม่เจอข่าวเฉพาะในช่วงนี้"
-          },
-          "src": [
-            {
-              "n": "Hyperliquid",
-              "u": "https://app.hyperliquid.xyz/trade/NEAR",
-              "tier": "T1"
-            }
-          ]
-        },
-        {
-          "sym": "BTC",
-          "chg": "−3.0% 08:00 → 20:00 JST (Hyperliquid)",
-          "why": {
-            "en": "From $45,046 to $43,710, high $45,216 around 13:00 JST and low $43,334 at 18:15 JST. Spot bitcoin ETFs logged a fourth straight day of outflows.",
-            "th": "จาก $45,046 เหลือ $43,710 high $45,216 ราว 13:00 น. low $43,334 ตอน 18:15 น. ETF bitcoin แบบ spot โดนถอนเงินวันที่ 4 ติดกัน"
-          },
-          "src": [
-            {
-              "n": "Hyperliquid",
-              "u": "https://app.hyperliquid.xyz/trade/BTC",
-              "tier": "T1"
-            },
-            {
-              "n": "Farside Investors (BTC ETF flow Dec 15)",
-              "u": "https://x.com/FarsideUK/status/2133064655740211251",
-              "tier": "T2"
-            }
-          ]
-        }
-      ],
-      "concerns": [
-        {
-          "title": {
-            "en": "PoolTogether legacy Pod exploit",
-            "th": "Pod รุ่นเก่าของ PoolTogether โดนเจาะ"
-          },
-          "body": {
-            "en": "Revoke.cash said on Dec 15 (05:51 JST Dec 16) that old PoolTogether Pod contracts on Ethereum were drained of about $157K in USDC and DAI from 478 wallets. It said an old deployer key was used to take over the contracts and that an unknown address still controls them. DefiLlama listed the incident on Dec 15 and described an access-control failure involving an EIP-7702 authorization on an old deployer account. Revoke.cash's checker page shows $165K stolen, and the current prize pools were not affected. This happened before the window, but earlier editions did not cover it.",
-            "th": "Revoke.cash แจ้งเมื่อ 15 ธ.ค. (05:51 น. วันที่ 16 ธ.ค.) ว่าสัญญา Pod รุ่นเก่าของ PoolTogether บน Ethereum โดนดูด USDC กับ DAI ไปราว $157K จาก 478 wallet โดยใช้ key ของ deployer เก่าเข้ายึดสัญญา และตอนนี้ยังมี address ที่ไม่รู้ว่าเป็นใครคุมสัญญาอยู่ DefiLlama บันทึกเหตุนี้ไว้วันที่ 15 ธ.ค. และอธิบายว่าเกิดจากช่องโหว่การควบคุมสิทธิ์ที่เกี่ยวกับการอนุญาตแบบ EIP-7702 ของบัญชี deployer เก่า หน้าเช็กของ Revoke.cash แสดงยอดที่โดนขโมย $165K ส่วน prize pool ปัจจุบันไม่ได้รับผลกระทบ เหตุเกิดก่อนช่วงของฉบับนี้ แต่ฉบับก่อน ๆ ยังไม่ได้รายงาน"
-          },
-          "src": [
-            {
-              "n": "Revoke.cash (PoolTogether Pod exploit)",
-              "u": "https://x.com/RevokeCash/status/2132941522748199369",
-              "tier": "T2"
-            },
-            {
-              "n": "Revoke.cash (PoolTogether Pod hack page)",
-              "u": "https://revoke.cash/exploits/pooltogether",
-              "tier": "T2"
-            },
-            {
-              "n": "DefiLlama (hacks database)",
-              "u": "https://defillama.com/hacks",
-              "tier": "T2"
-            }
-          ],
-          "confirmed": true,
-          "story": "pooltogether-pod-exploit",
-          "syms": [
-            "ETH"
-          ]
-        },
-        {
-          "title": {
-            "en": "Chainflip recovery fund after November exploit",
-            "th": "Chainflip ตั้งกองทุนเยียวยาหลังโดนเจาะเมื่อ พ.ย."
-          },
-          "body": {
-            "en": "The Block said Chainflip unveiled a recovery fund for about $8.5M in claims after November's $12.3M exploit of its Bitcoin and Ethereum vaults. Swappers are set to be fully reimbursed and other eligible claims to get at least 60%, with registration opening in January. Crypto Briefing said Chainflip Labs is seeding the fund with 12.5M FLIP from its treasury.",
-            "th": "The Block รายงานว่า Chainflip เปิดตัวกองทุนเยียวยาสำหรับเคลมราว $8.5M หลัง vault บน Bitcoin และ Ethereum โดนเจาะเมื่อ พ.ย. เสียหาย $12.3M คนที่ swap ค้างไว้จะได้เงินคืนเต็ม ส่วนเคลมอื่นที่มีสิทธิ์จะได้อย่างน้อย 60% และจะเปิดให้ลงทะเบียนเดือน ม.ค. Crypto Briefing บอกว่า Chainflip Labs ใส่ FLIP 12.5M เหรียญจาก treasury เข้ากองทุนเป็นก้อนแรก"
-          },
-          "src": [
-            {
-              "n": "The Block (Chainflip recovery fund)",
-              "u": "https://x.com/TheBlockCo/status/2133144199705031134",
-              "tier": "T2"
-            },
-            {
-              "n": "Chainflip (Recovery Fund)",
-              "u": "https://chainflip.io/blog/introducing-the-chainflip-recovery-fund",
-              "tier": "T1"
-            },
-            {
-              "n": "Crypto Briefing (Chainflip recovery fund)",
-              "u": "https://cryptobriefing.com/chainflip-recovery-fund-12-3m-exploit/",
-              "tier": "T2"
-            }
-          ],
-          "confirmed": true,
-          "story": "chainflip-recovery",
-          "syms": []
-        },
-        {
-          "title": {
-            "en": "Menese Protocol exploit on the Internet Computer",
-            "th": "Menese Protocol บน Internet Computer โดนเจาะ"
-          },
-          "body": {
-            "en": "Menese Protocol, a multichain asset platform on the Internet Computer, said an attacker stole 17,078 ICP from its private ICP pool early on Dec 15 and blamed a flaw in its own code, not the network. It said its private ckBTC pool lost no funds but asked users not to deposit into either pool for now. It traced 9,170 ICP to KuCoin and 9,000 ICP to what appears to be a Gate address and asked both exchanges to freeze funds. The two transfers add up to 1,092 ICP more than the reported theft, which Menese has not explained. It offered the attacker a 10% bounty to return 90% by Dec 17, 18:00 UTC (Dec 18, 03:00 JST). The disclosure came around 20:00 JST, at the start of the previous window. No new official update was found in this window.",
-            "th": "Menese Protocol แพลตฟอร์มสินทรัพย์หลายเชนบน Internet Computer แจ้งว่าโดนขโมย ICP ไป 17,078 เหรียญจาก private ICP pool ในช่วงเช้าวันที่ 15 ธ.ค. และบอกว่าเกิดจากช่องโหว่ในโค้ดของตัวเอง ไม่ใช่ที่ตัวเครือข่าย ทีมบอกว่า private ckBTC pool ไม่มีเงินหาย แต่ขอให้ผู้ใช้ยังไม่ฝากเงินเข้าทั้งสองพูลไปก่อน ทีมตามรอยเจอ 9,170 ICP ที่ส่งไป KuCoin และ 9,000 ICP ที่ส่งไป address ที่น่าจะเป็นของ Gate จึงขอให้ทั้งสองกระดานอายัดเงินไว้ แต่ยอดโอนสองก้อนนี้รวมกันมากกว่ายอดที่แจ้งว่าโดนขโมยอยู่ 1,092 ICP ซึ่ง Menese ยังไม่ได้อธิบาย Menese เสนอรางวัล 10% ให้แฮ็กเกอร์ถ้าคืนเงิน 90% ภายใน 17 ธ.ค. 18:00 UTC (18 ธ.ค. 03:00 น.) เรื่องนี้ถูกเปิดเผยราว 20:00 น. ช่วงต้นของฉบับก่อนหน้า ในช่วงนี้ไม่เจออัปเดตใหม่จากทีม"
-          },
-          "src": [
-            {
-              "n": "Menese Protocol (statement)",
-              "u": "https://x.com/meneseprotocol/status/2132772785910927627",
-              "tier": "T1"
-            },
-            {
-              "n": "Internet Computer News (Menese)",
-              "u": "https://internetcomputer.news/news/menese-protocol-hack-17078-icp-stolen",
-              "tier": "T2"
-            },
-            {
-              "n": "The Crypto Times (Menese exploit)",
-              "u": "https://www.cryptotimes.io/2026/12/15/menese-protocol-exploit-17078-icp-stolen-from-private-pool-10-bounty-offered/",
-              "tier": "T2"
-            }
-          ],
-          "confirmed": true,
-          "story": "menese-icp-exploit"
-        },
-        {
-          "title": {
-            "en": "Lavarage exploit on Solana",
-            "th": "Lavarage บน Solana โดนเจาะ"
-          },
-          "body": {
-            "en": "Lavarage said that at 21:12 UTC on Dec 14 (06:12 JST Dec 15) the lending portion of its SOL and USDC staking pools was exploited and drained. It paused the protocol, is investigating with the Solana Incident Response Network led by Asymmetric Research, and said it will make affected stakers whole. TokenPost said about 3,352 SOL and 72,400 USDC, about $258K, moved to one address. Lavarage later said the attacker bridged the funds to Ethereum and moved most through Tornado Cash, and offered a 10% bounty if 90% is returned by Dec 17, 02:00 UTC (11:00 JST). Selling and repayment stayed open. No new Lavarage update was found in this window.",
-            "th": "Lavarage แจ้งว่าเมื่อ 21:12 UTC วันที่ 14 ธ.ค. (06:12 น. วันที่ 15 ธ.ค.) ฝั่งปล่อยกู้ในพูล staking SOL และ USDC โดนเจาะและดูดเงินไป จึงหยุดโปรโตคอล และตรวจสอบร่วมกับ Solana Incident Response Network ที่ Asymmetric Research เป็นผู้นำ พร้อมรับปากว่าจะชดเชยให้คนฝากที่เสียหายครบ TokenPost บอกว่ามี SOL ราว 3,352 เหรียญและ USDC ราว 72,400 หรือรวมราว $258K ถูกย้ายไปที่ address เดียว ต่อมา Lavarage บอกว่าแฮ็กเกอร์บริดจ์เงินไป Ethereum และส่งผ่าน Tornado Cash เป็นส่วนใหญ่ จึงเสนอรางวัล 10% ถ้าคืนเงิน 90% ภายใน 17 ธ.ค. 02:00 UTC (11:00 น.) ระหว่างนี้ยังขายและชำระหนี้ได้ ในช่วงนี้ไม่เจออัปเดตใหม่จาก Lavarage"
-          },
-          "src": [
-            {
-              "n": "Lavarage (exploit)",
-              "u": "https://x.com/Lavaragexyz/status/2132709558993002959",
-              "tier": "T1"
-            },
-            {
-              "n": "Lavarage (update)",
-              "u": "https://x.com/Lavaragexyz/status/2132765646178131995",
-              "tier": "T1"
-            },
-            {
-              "n": "TokenPost (Lavarage ~$258K)",
-              "u": "https://www.tokenpost.com/news/technology/75326",
-              "tier": "T2"
-            }
-          ],
-          "confirmed": true,
-          "story": "lavarage-exploit",
-          "syms": [
-            "SOL"
-          ]
-        },
-        {
-          "title": {
-            "en": "Omnipair V1 exploit on Solana",
-            "th": "Omnipair V1 บน Solana โดนเจาะ"
-          },
-          "body": {
-            "en": "Omnipair said its v1 was exploited on Dec 14 and about $165K was taken from 26 pools. V1 is now reduce-only: no new borrows or LP deposits, while LPs can withdraw and borrowers can withdraw collateral once repaid. It offered the exploiter a 10% bounty to return 90% by Friday, Dec 18, 12:00 UTC, said it traced funds across Solana, Ethereum, BSC and Zcash, and reported the case to SEAL 911. A post-mortem and an LP recovery path are promised. No new Omnipair update was found in this window. No new official update was found in this window.",
-            "th": "Omnipair แจ้งว่า v1 โดนเจาะเมื่อ 14 ธ.ค. เงินหายจาก 26 พูลราว $165K ตอนนี้ V1 อยู่ในโหมด reduce-only เปิดกู้ใหม่หรือฝากสภาพคล่องเพิ่มไม่ได้ แต่คนฝากถอนได้ และคนกู้ถอนหลักประกันได้เมื่อคืนครบ Omnipair เสนอรางวัล 10% ให้แฮ็กเกอร์ถ้าคืนเงิน 90% ภายในวันศุกร์ที่ 18 ธ.ค. 12:00 UTC และบอกว่าตามรอยเงินไปถึง Solana, Ethereum, BSC และ Zcash แล้ว พร้อมแจ้งเรื่องให้ SEAL 911 ทีมรับปากว่าจะออกรายงานสาเหตุและแนวทางเยียวยาคนฝากสภาพคล่อง ในช่วงนี้ไม่เจออัปเดตใหม่จาก Omnipair ในช่วงนี้ไม่เจออัปเดตใหม่จากทีม"
-          },
-          "src": [
-            {
-              "n": "Omnipair (exploit)",
-              "u": "https://x.com/omnipair/status/2132701573134630996",
-              "tier": "T1"
-            },
-            {
-              "n": "Omnipair (bounty deadline)",
-              "u": "https://x.com/omnipair/status/2132701574871040203",
-              "tier": "T1"
-            }
-          ],
-          "confirmed": true,
-          "story": "omnipair-exploit",
-          "syms": [
-            "SOL"
-          ]
-        },
-        {
-          "title": {
-            "en": "Dymension Hub exploit",
-            "th": "Dymension Hub โดนเจาะ"
-          },
-          "body": {
-            "en": "Dymension said that at about 18:13 UTC on Dec 14 (03:13 JST Dec 15) an exploit on its Hub drained about $379K in bridged USDC, USDT and WETH from selected liquidity pools and Hub accounts. It said DYM, staking and rollapp funds were not affected and that the attack path was identified and blocked with an eIBC circuit breaker. No post-mortem had been published by the end of the window. No new official update was found in this window.",
-            "th": "Dymension แจ้งว่าราว 18:13 UTC วันที่ 14 ธ.ค. (03:13 น. วันที่ 15 ธ.ค.) Hub โดนเจาะ เงินที่บริดจ์มาอย่าง USDC, USDT และ WETH หายไปราว $379K จากพูลสภาพคล่องบางส่วนและบัญชีบน Hub ทีมบอกว่า DYM, การ staking และเงินของ rollapp ไม่โดนผลกระทบ และเจอช่องทางโจมตีแล้ว ปิดไว้ด้วย eIBC circuit breaker จนจบช่วงนี้ยังไม่มีรายงานสาเหตุฉบับเต็ม ในช่วงนี้ไม่เจออัปเดตใหม่จากทีม"
-          },
-          "src": [
-            {
-              "n": "Dymension (Hub exploit)",
-              "u": "https://x.com/dymension/status/2132611392121278973",
-              "tier": "T1"
-            },
-            {
-              "n": "The Defiant (Dymension)",
-              "u": "https://thedefiant.io/news/hacks/dymension-says-hub-exploit-drained-about-379-000",
-              "tier": "T2"
-            }
-          ],
-          "confirmed": true,
-          "story": "dymension-hub-exploit",
-          "syms": []
-        },
-        {
-          "title": {
-            "en": "Ledger Taproot flaw: technical report follow-up",
-            "th": "ช่องโหว่ Taproot ของ Ledger: อัปเดตหลังรายงานเทคนิค"
-          },
-          "body": {
-            "en": "No new Ledger statement was found in this window. In replies, Ledger repeated its guidance: update Ledger OS and device apps through Ledger Wallet, and for Bitcoin only Taproot (bc1p) accounts that sent bitcoin with an older Ledger Bitcoin app are affected. Native SegWit, nested SegWit, legacy and receive-only Taproot accounts are not. It also said the secret recovery phrase is not affected. Ledger-plus-Bitcoin posts fell about 48% from the US session.",
-            "th": "ในช่วงนี้ไม่เจอประกาศใหม่จาก Ledger ใน reply ทาง Ledger ย้ำคำแนะนำเดิม ให้อัปเดต Ledger OS และแอปบนเครื่องผ่าน Ledger Wallet และสำหรับ Bitcoin จะกระทบเฉพาะบัญชี Taproot (bc1p) ที่เคยส่ง bitcoin ด้วยแอป Bitcoin รุ่นเก่าของ Ledger ส่วนบัญชี Native SegWit, nested SegWit, legacy และบัญชี Taproot ที่แค่รับ bitcoin เข้ามาไม่ได้รับผลกระทบ และยืนยันว่า secret recovery phrase ไม่ได้รับผลกระทบ โพสต์ที่พูดถึง Ledger คู่กับ Bitcoin ลดลงราว 48% จากช่วงตลาดสหรัฐฯ"
-          },
-          "src": [
-            {
-              "n": "Ledger (reply on affected accounts)",
-              "u": "https://x.com/Ledger/status/2133137457029722175",
-              "tier": "T1"
-            },
-            {
-              "n": "Ledger (technical report)",
-              "u": "https://x.com/Ledger/status/2132787556467036267",
-              "tier": "T1"
-            },
-            {
-              "n": "Ledger technical report",
-              "u": "https://www.ledger.com/blog-os-randomness-signatures-technical-report",
-              "tier": "T1"
-            }
-          ],
-          "confirmed": true,
-          "story": "ledger-taproot-flaw",
-          "syms": [
-            "BTC"
-          ]
-        },
-        {
-          "title": {
-            "en": "Velocity (formerly Drift) shutting down",
-            "th": "Velocity (ชื่อเดิม Drift) เตรียมปิดตัว"
-          },
-          "body": {
-            "en": "Velocity, the Solana perps exchange rebuilt after Drift's $295M exploit in April, said on Dec 14 that it is winding down because trading stayed well below what it needs. It goes reduce-only on Dec 16 at 14:00 UTC (23:00 JST) and the app goes offline at 00:00 UTC on Dec 31, with remaining balances returned Jan 1 to 7. CoinMarketCap said the partner recovery package of up to nearly $150M was never deployed because revenue never reached the required level, and that DRIFT and the DFX recovery claims continue separately. The reduce-only switch is set for 23:00 JST tonight.",
-            "th": "Velocity กระดาน perp บน Solana ที่สร้างใหม่หลัง Drift โดนเจาะเสียหาย $295M เมื่อเดือน เม.ย. ประกาศเมื่อ 14 ธ.ค. ว่าจะปิดตัว เพราะยอดเทรดต่ำกว่าที่ต้องใช้มาก จะเข้าโหมด reduce-only วันที่ 16 ธ.ค. 14:00 UTC (23:00 น.) และปิดแอป 00:00 UTC วันที่ 31 ธ.ค. ยอดคงเหลือจะคืนให้ช่วง 1 ถึง 7 ม.ค. CoinMarketCap บอกว่าแพ็กเกจเยียวยาจากพาร์ทเนอร์ที่สูงสุดเกือบ $150M ไม่เคยได้จ่าย เพราะรายได้ไม่ถึงเกณฑ์ ส่วน DRIFT และการเคลมเยียวยาผ่าน DFX ยังดำเนินต่อแยกต่างหาก การเข้าโหมด reduce-only จะเริ่มคืนนี้ 23:00 น."
-          },
-          "src": [
-            {
-              "n": "Velocity (wind-down)",
-              "u": "https://x.com/VelocityDEX/status/2132478442402902411",
-              "tier": "T1"
-            },
-            {
-              "n": "CoinMarketCap (Velocity shutdown)",
-              "u": "https://coinmarketcap.com/academy/article/velocity-drift-exchange-shutdown-recovery-package",
-              "tier": "T2"
-            }
-          ],
-          "confirmed": true,
-          "story": "velocity-drift-shutdown",
-          "syms": [
-            "SOL"
-          ]
-        },
-        {
-          "title": {
-            "en": "Binance to delist PNUT",
-            "th": "Binance เตรียม delist PNUT"
-          },
-          "body": {
-            "en": "Binance said it would delist PNUT (Peanut the Squirrel) on Dec 16, and X news summaries said spot pairs end at 12:00 UTC (21:00 JST), just after this window ends. X news summaries said PNUT fell more than 30% after the announcement. We did not verify the size of that drop with a primary or T2 price source.",
-            "th": "Binance ประกาศว่าจะ delist PNUT (Peanut the Squirrel) ในวันที่ 16 ธ.ค. บทสรุปข่าวบน X บอกว่าคู่เทรด spot จะปิดตอน 12:00 UTC (21:00 น.) หลังช่วงของฉบับนี้จบไปไม่นาน และ PNUT ร่วงกว่า 30% หลังประกาศ แต่เรายังไม่ได้เช็กขนาดที่ร่วงกับแหล่งราคาหลักหรือ T2"
-          },
-          "src": [
-            {
-              "n": "Binance (PNUT delisting)",
-              "u": "https://x.com/binance/status/2132893184577695968",
-              "tier": "T1"
-            }
-          ],
-          "confirmed": true,
-          "story": "binance-pnut-delisting"
-        }
-      ],
-      "posts": [
-        {
-          "h": "FarsideUK",
-          "tier": "T2",
-          "u": "https://x.com/FarsideUK/status/2133064655740211251",
-          "at": "2026-12-16T05:00:00Z",
-          "likes": 5,
-          "t": "Bitcoin ETF Flow (US$ million) – 2026-12-15 TOTAL NET FLOW: -250.8 IBIT: -140.7 FBTC: -111.4 ... HODL: 1.3"
-        },
-        {
-          "h": "WuBlockchain",
-          "tier": "T2",
-          "u": "https://x.com/WuBlockchain/status/2133092578979709397",
-          "at": "2026-12-16T06:51:00Z",
-          "likes": 35,
-          "t": "On December 15 (ET), Bitcoin spot ETFs recorded a total net outflow of $251 million, marking the fourth consecutive day of net outflows."
-        },
-        {
-          "h": "cryptoquant_com",
-          "tier": "T2",
-          "u": "https://x.com/cryptoquant_com/status/2133131654541787139",
-          "at": "2026-12-16T09:26:00Z",
-          "likes": 35,
-          "t": "Bitcoin Exchanges See 21,909 BTC in Net Outflows as Open Interest Hits a One-Year Low"
-        },
-        {
-          "h": "lookonchain",
-          "tier": "T2",
-          "u": "https://x.com/lookonchain/status/2133009861508276261",
-          "at": "2026-12-16T01:22:00Z",
-          "likes": 285,
-          "t": "A whale just deposited 6,245 $BTC ($281.6M) to #Binance over the past 14 hours."
-        },
-        {
-          "h": "lookonchain",
-          "tier": "T2",
-          "u": "https://x.com/lookonchain/status/2133006255308636617",
-          "at": "2026-12-16T01:08:00Z",
-          "likes": 334,
-          "t": "MetaPlanet deposited another 8,410 $BTC ($379M) into #CoinbasePrime over the past 18 hours."
-        },
-        {
-          "h": "lookonchain",
-          "tier": "T2",
-          "u": "https://x.com/lookonchain/status/2133008096893263989",
-          "at": "2026-12-16T01:15:00Z",
-          "likes": 213,
-          "t": "Trump Media deposited another 150 $BTC ($6.67M) into #Binance, bringing its total deposits to 750 $BTC ($35.1M)."
-        },
-        {
-          "h": "lookonchain",
-          "tier": "T2",
-          "u": "https://x.com/lookonchain/status/2133068685292294627",
-          "at": "2026-12-16T05:16:00Z",
-          "likes": 140,
-          "t": "Galaxy Digital deposited 36,000 $ETH ($50.29M) into #OKX and #Bybit 2 hours ago."
-        },
-        {
-          "h": "lookonchain",
-          "tier": "T2",
-          "u": "https://x.com/lookonchain/status/2133078035255681174",
-          "at": "2026-12-16T05:53:00Z",
-          "likes": 171,
-          "t": "In the $100K bet between Arthur Hayes ($HYPE) and Kyle Samani ($SOL), Arthur Hayes is currently in the lead."
-        },
-        {
-          "h": "EmberCN",
-          "tier": "T2",
-          "u": "https://x.com/EmberCN/status/2133147752234401880",
-          "at": "2026-12-16T10:30:00Z",
-          "likes": 14,
-          "t": "This ETH lending whale was liquidated of another 11,878 ETH ($16.07M) an hour ago. Since 12/5 it has been liquidated of 221,000 ETH ($300M) in total."
-        },
-        {
-          "h": "Strategy",
-          "tier": "T1",
-          "u": "https://x.com/Strategy/status/2133004191211876357",
-          "at": "2026-12-16T01:00:00Z",
-          "likes": 719,
-          "t": "Stretch Dividend Rate maintained at 12.00% for January 2027. $STRC"
-        },
-        {
-          "h": "VitalikButerin",
-          "tier": "T1",
-          "u": "https://x.com/VitalikButerin/status/2132980134206656588",
-          "at": "2026-12-15T23:24:00Z",
-          "likes": 1472,
-          "t": "Reminder that glamsterdam will enable ~3x gas limit rise."
-        },
-        {
-          "h": "KobeissiLetter",
-          "tier": "T2",
-          "u": "https://x.com/KobeissiLetter/status/2133026474265375145",
-          "at": "2026-12-16T02:28:00Z",
-          "likes": 993,
-          "t": "The NYSE and NASDAQ have recorded 74 consecutive trading sessions with more stocks hitting new 52-week lows than new highs, the longest streak since at least 2016."
-        },
-        {
-          "h": "CoinDesk",
-          "tier": "T2",
-          "u": "https://x.com/CoinDesk/status/2133140744714027366",
-          "at": "2026-12-16T10:02:00Z",
-          "likes": 87,
-          "t": "NEW: The @SECGov greenlights @WisdomTreeFunds to issue both traditional and tokenized shares within the same ETF"
-        },
-        {
-          "h": "WuBlockchain",
-          "tier": "T2",
-          "u": "https://x.com/WuBlockchain/status/2133010285955092922",
-          "at": "2026-12-16T01:24:00Z",
-          "likes": 58,
-          "t": "Zcash Foundation Releases Zebra 8.0.0; NU8 Network Upgrade to Introduce Quantum-Resistant Transparent Transactions"
-        },
-        {
-          "h": "TheBlockCo",
-          "tier": "T2",
-          "u": "https://x.com/TheBlockCo/status/2133144199705031134",
-          "at": "2026-12-16T10:16:00Z",
-          "likes": 5,
-          "t": "Chainflip unveiled a recovery fund to address around $8.5 million in claims following November's $12.3 million exploit."
         }
       ]
     }
