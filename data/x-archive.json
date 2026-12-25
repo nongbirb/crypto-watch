@@ -1,0 +1,436 @@
+{
+ "_help": "X narratives, one entry per round (08:00, 16:00, 23:00 JST), newest first, 7 days. Written by .github/workflows/x-gate.yml from the ai/x branch; see docs/grok-x-now.md.",
+ "updated": "2026-12-25T01:41:37.224Z",
+ "rounds": [
+  {
+   "schema": 1,
+   "id": "2026-12-25-08",
+   "date": "2026-12-25",
+   "slot": 8,
+   "generated_at": "2026-12-25T10:41:04+09:00",
+   "window": {
+    "from": "2026-12-24T23:00:00+09:00",
+    "to": "2026-12-25T10:41:04+09:00"
+   },
+   "narratives": [
+    {
+     "id": "btc-near-50k",
+     "title": {
+      "en": "Bitcoin knocks on $50K, then gets rejected",
+      "th": "BTC เคาะ $50K แล้วโดนเทกลับ"
+     },
+     "summary": {
+      "en": "Posts track Bitcoin's Christmas Eve run to about $49,965, just short of $50,000, and the pullback that followed. Many tie the move to thin holiday liquidity and the large options expiry on Christmas Day.",
+      "th": "หลายโพสต์ตามการวิ่งของ BTC คืนคริสต์มาสอีฟที่ขึ้นไปแถว $49,965 เกือบแตะ $50K แล้วโดนเทกลับ หลายคนโยงกับสภาพคล่องช่วงวันหยุดที่บาง และ options expiry ก้อนใหญ่ในวันคริสต์มาส"
+     },
+     "trend": "new",
+     "posts_n": 1841,
+     "posts_prev": null,
+     "coins": [
+      "BTC"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Cointelegraph",
+      "u": "https://cointelegraph.com/markets/bitcoin-nears-50k-as-global-tensions-ease-but-christmas-rally-faces-risks"
+     },
+     "posts": [
+      {
+       "h": "AshCrypto",
+       "u": "https://x.com/AshCrypto/status/2136114589247135989",
+       "at": "2026-12-24T23:59:39+09:00",
+       "t": {
+        "en": "Says Bitcoin broke above $49,000 as quantum fears faded, adding about $60 billion in market value in 24 hours.",
+        "th": "บอกว่า BTC ทะลุ $49,000 หลังความกังวลเรื่อง quantum เริ่มคลาย และมูลค่าตลาดเพิ่มราว $60B ใน 24 ชม."
+       },
+       "likes": 2191
+      },
+      {
+       "h": "CoinDesk",
+       "u": "https://x.com/CoinDesk/status/2136138582511468922",
+       "at": "2026-12-25T01:35:00+09:00",
+       "t": {
+        "en": "Notes traders are watching for a possible breakout toward $50,000.",
+        "th": "บอกว่าเทรดเดอร์กำลังจับตาว่า BTC จะ breakout ไปทาง $50,000 ได้ไหม"
+       },
+       "likes": 45
+      },
+      {
+       "h": "maztradesfx",
+       "u": "https://x.com/maztradesfx/status/2136175588893483332",
+       "at": "2026-12-25T04:02:00+09:00",
+       "t": {
+        "en": "Says Bitcoin touched $49,965, was rejected below $50,000 again, and slipped back near $48,600 ahead of about $9.3 billion in Deribit options expiring.",
+        "th": "บอกว่า BTC แตะ $49,965 แต่โดนปฏิเสธใต้ $50K อีกรอบ แล้วย่อกลับมาแถว $48,600 ก่อน options บน Deribit ราว $9.3B หมดอายุ"
+       },
+       "likes": 50
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Traders are focused on how close Bitcoin got to $50,000, with posts citing highs around $49,965.",
+        "Some call the bounce a short squeeze, noting most of the day's liquidations were shorts.",
+        "Others point to the Christmas Day options expiry, often cited around $9.3 billion to $10 billion, as the next test."
+       ],
+       "th": [
+        "เทรดเดอร์โฟกัสว่า BTC เข้าใกล้ $50K แค่ไหน หลายโพสต์บอกว่า high อยู่ราว $49,965",
+        "บางคนมองว่าที่เด้งมาเป็น short squeeze เพราะ liquidation ส่วนใหญ่ของวันเป็นฝั่ง short",
+        "อีกกลุ่มชี้ไปที่ options expiry วันคริสต์มาส ที่มักพูดถึงกันราว $9.3B ถึง $10B ว่าเป็นบททดสอบถัดไป"
+       ]
+      },
+      "other": {
+       "en": "The other side says $50,000 was rejected again, holiday books are thin, and Fear & Greed is still in extreme fear.",
+       "th": "อีกฝั่งบอกว่า $50K โดนปฏิเสธอีกรอบ สภาพคล่องช่วงวันหยุดบาง และ Fear & Greed ยังอยู่ในโซน extreme fear"
+      }
+     }
+    },
+    {
+     "id": "bitcoin-quantum-readiness",
+     "title": {
+      "en": "Bitcoin's quantum exposure keeps shrinking",
+      "th": "BTC ที่เสี่ยงต่อ quantum ลดลงต่อเนื่อง"
+     },
+     "summary": {
+      "en": "Posts say about 1.15 million BTC moved out of addresses with exposed public keys, and that Binance moved coins to cut its own exposure. Others discuss Tether's post-quantum plans and the cost of upgrades for small holders.",
+      "th": "หลายโพสต์บอกว่ามี BTC ราว 1.15 ล้านเหรียญถูกย้ายออกจาก address ที่ public key เปิดเผย และ Binance ก็ย้ายเหรียญเพื่อลดความเสี่ยงของตัวเอง อีกส่วนคุยแผน post-quantum ของ Tether และต้นทุนการอัปเกรดของรายย่อย"
+     },
+     "trend": "new",
+     "posts_n": 1262,
+     "posts_prev": null,
+     "coins": [
+      "BTC"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "The Block",
+      "u": "https://www.theblock.co/research/intelligence/crypto-industry-preparing-for-quantum-era-456700"
+     },
+     "posts": [
+      {
+       "h": "Cointelegraph",
+       "u": "https://x.com/Cointelegraph/status/2136190313106382933",
+       "at": "2026-12-25T05:00:33+09:00",
+       "t": {
+        "en": "Reports Binance moved 506,000 BTC to new addresses, cutting public key exposure from 81% to 21%, per CryptoQuant.",
+        "th": "รายงานว่า Binance ย้าย BTC 506,000 เหรียญไป address ใหม่ ทำให้ public key ที่เปิดเผยลดจาก 81% เหลือ 21% ตามข้อมูล CryptoQuant"
+       },
+       "likes": 427
+      },
+      {
+       "h": "BitcoinArchive",
+       "u": "https://x.com/BitcoinArchive/status/2136142255865930165",
+       "at": "2026-12-25T01:49:36+09:00",
+       "t": {
+        "en": "Says 1.15 million BTC moved out of quantum-exposed keys, bringing total exposed coins down to 5.50 million BTC.",
+        "th": "บอกว่ามี BTC 1.15 ล้านเหรียญถูกย้ายออกจาก key ที่เสี่ยงต่อ quantum ทำให้ยอดที่ยังเสี่ยงเหลือ 5.50 ล้านเหรียญ"
+       },
+       "likes": 261
+      },
+      {
+       "h": "Werkman",
+       "u": "https://x.com/Werkman/status/2136140525396762704",
+       "at": "2026-12-25T01:42:00+09:00",
+       "t": {
+        "en": "Says exposed-key Bitcoin fell from 6.65 million BTC on Dec. 11 to 5.50 million, before any protocol upgrade.",
+        "th": "บอกว่า BTC ที่ public key เปิดเผยลดจาก 6.65 ล้านเหรียญเมื่อ 11 ธ.ค. เหลือ 5.50 ล้านเหรียญ ทั้งที่ยังไม่มีการอัปเกรด protocol"
+       },
+       "likes": 141
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Much of the talk is that holders and exchanges are already moving coins off reused addresses, without waiting for a protocol change.",
+        "Binance's move of 506,000 BTC, and Strive's figure of 1.15 million BTC leaving exposed keys, are the numbers being shared.",
+        "Tether's comment about post-quantum solutions by early 2027, and Binance's quantum readiness AMA, keep the topic going."
+       ],
+       "th": [
+        "ประเด็นหลักคือผู้ถือและ exchange เริ่มย้ายเหรียญออกจาก address ที่ใช้ซ้ำกันแล้ว โดยไม่รอให้ protocol เปลี่ยน",
+        "ตัวเลขที่แชร์กันคือ Binance ย้าย BTC 506,000 เหรียญ และตัวเลขจาก Strive ที่บอกว่ามี 1.15 ล้านเหรียญออกจาก key ที่เสี่ยง",
+        "คำพูดของ Tether เรื่อง post-quantum ภายในต้นปี 2027 และ AMA เรื่อง quantum readiness ของ Binance ทำให้เรื่องนี้ยังถูกพูดต่อ"
+       ]
+      },
+      "other": {
+       "en": "The other side notes Bitcoin still has no agreed migration path, and that post-quantum signatures could make spending small balances expensive.",
+       "th": "อีกฝั่งชี้ว่า BTC ยังไม่มีแผนย้ายระบบที่ตกลงกันได้ และลายเซ็นแบบ post-quantum อาจทำให้การโอนยอดเล็ก ๆ แพงขึ้น"
+      }
+     }
+    },
+    {
+     "id": "zcash-rally-anthropic",
+     "title": {
+      "en": "Zcash keeps leading the bounce after the Anthropic notes",
+      "th": "ZEC ยังนำตลาดเด้ง หลังโน้ตจาก Anthropic"
+     },
+     "summary": {
+      "en": "Posts say Zcash is still outpacing other large coins on Christmas night, days after Anthropic's Claude notes praised its cryptography. Some point to rising open interest and ask whether the move has follow-through.",
+      "th": "หลายโพสต์บอกว่า ZEC ยังวิ่งนำเหรียญใหญ่ตัวอื่นในคืนคริสต์มาส หลังโน้ตของ Claude จาก Anthropic ชมเรื่อง cryptography ของ Zcash ไปไม่กี่วันก่อน บางคนชี้ว่า OI เพิ่มขึ้น และตั้งคำถามว่าแรงนี้จะไปต่อได้ไหม"
+     },
+     "trend": "new",
+     "posts_n": 3257,
+     "posts_prev": null,
+     "coins": [
+      "ZEC"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Decrypt",
+      "u": "https://decrypt.co/385624/zcash-bitcoin-surge-as-anthropic-highlights-post-quantum-cryptography-efforts"
+     },
+     "posts": [
+      {
+       "h": "CryptoCurb",
+       "u": "https://x.com/CryptoCurb/status/2136175075011531012",
+       "at": "2026-12-25T04:00:00+09:00",
+       "t": {
+        "en": "Calls the Zcash chart a textbook breakout and retest after years of accumulation.",
+        "th": "มองว่ากราฟ Zcash เป็น breakout แล้ว retest แบบ textbook หลังสะสมมานานหลายปี"
+       },
+       "likes": 142
+      },
+      {
+       "h": "gandreou007",
+       "u": "https://x.com/gandreou007/status/2136262649877053668",
+       "at": "2026-12-25T09:48:00+09:00",
+       "t": {
+        "en": "Says Zcash is the Christmas night leader, up 13.7%, with nothing else close.",
+        "th": "บอกว่า Zcash นำตลาดในคืนคริสต์มาส ขึ้น 13.7% และไม่มีเหรียญไหนตามทัน"
+       },
+       "likes": 2
+      },
+      {
+       "h": "bitcoinBroTen",
+       "u": "https://x.com/bitcoinBroTen/status/2136254866267734505",
+       "at": "2026-12-25T09:17:04+09:00",
+       "t": {
+        "en": "Says ZEC is around $809 and up about 13% on the day.",
+        "th": "บอกว่า ZEC อยู่แถว $809 และขึ้นราว 13% ในวันนั้น"
+       },
+       "likes": 2
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Traders are sharing that Zcash is up again and leading the Christmas bounce.",
+        "Many still credit Anthropic's Claude notes, which called Zcash's cryptography perhaps the most sophisticated ever deployed.",
+        "Some posts highlight rising open interest and Grayscale's Zcash ETF inflows."
+       ],
+       "th": [
+        "เทรดเดอร์แชร์กันว่า Zcash ขึ้นอีกรอบ และนำการเด้งช่วงคริสต์มาส",
+        "หลายคนยังยกเครดิตให้โน้ตของ Claude จาก Anthropic ที่บอกว่า cryptography ของ Zcash เป็นหนึ่งในแบบที่ซับซ้อนที่สุดเท่าที่เคยใช้จริง",
+        "บางโพสต์ชูเรื่อง OI ที่เพิ่มขึ้น และเงินไหลเข้า ETF Zcash ของ Grayscale"
+       ]
+      },
+      "other": {
+       "en": "The other side says the notes were rough research rather than a Zcash upgrade, and that a fast narrative pump can fade once early buyers take profit.",
+       "th": "อีกฝั่งบอกว่าโน้ตพวกนั้นเป็นงานวิจัยคร่าว ๆ ไม่ใช่การอัปเกรดของ Zcash และ pump จากกระแสข่าวแบบนี้อาจแผ่วได้เมื่อคนเข้าก่อนเริ่มขายทำกำไร"
+      }
+     }
+    },
+    {
+     "id": "butter-network-exploit",
+     "title": {
+      "en": "Butter Network exploit drains wallets through old approvals",
+      "th": "Butter Network โดน exploit ดูดเงินผ่าน approval เก่า"
+     },
+     "summary": {
+      "en": "Posts say the Butter Network exploit drained about $3 million or more from wallets that had approved its Router V3 contract. Wallets and the project are telling users who used Butter to revoke those approvals.",
+      "th": "หลายโพสต์บอกว่า exploit ของ Butter Network ดูดเงินจากกระเป๋าที่เคย approve ให้ Router V3 ไปราว $3M ขึ้นไป ฝั่ง wallet และตัวโปรเจกต์เตือนคนที่เคยใช้ Butter ให้ revoke approval เหล่านั้น"
+     },
+     "trend": "new",
+     "posts_n": 283,
+     "posts_prev": null,
+     "coins": [],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Cointelegraph",
+      "u": "https://cointelegraph.com/news/butter-network-urges-users-to-revoke-token-approvals-as-exploit-losses-top-3-million"
+     },
+     "posts": [
+      {
+       "h": "Cointelegraph",
+       "u": "https://x.com/Cointelegraph/status/2136099711970877715",
+       "at": "2026-12-24T23:00:32+09:00",
+       "t": {
+        "en": "Reports Blockaid detected an ongoing Butter Network exploit, with losses around $2.8 million from 179 wallets.",
+        "th": "รายงานว่า Blockaid ตรวจพบ exploit ของ Butter Network ที่ยังดำเนินอยู่ ความเสียหายราว $2.8M จาก 179 กระเป๋า"
+       },
+       "likes": 111
+      },
+      {
+       "h": "TokenPocket_TP",
+       "u": "https://x.com/TokenPocket_TP/status/2136120175221190711",
+       "at": "2026-12-25T00:21:51+09:00",
+       "t": {
+        "en": "Says TokenPocket was unaffected and tells people who used Butter Network directly to revoke outstanding approvals.",
+        "th": "บอกว่า TokenPocket ไม่ได้รับผลกระทบ และแนะนำคนที่เคยใช้ Butter Network โดยตรงให้ revoke approval ที่ยังค้างอยู่"
+       },
+       "likes": 18
+      },
+      {
+       "h": "TransitFinance",
+       "u": "https://x.com/TransitFinance/status/2136113635013660764",
+       "at": "2026-12-24T23:55:52+09:00",
+       "t": {
+        "en": "Says Transit users were unaffected and notes it defaults to exact approvals rather than unlimited allowances.",
+        "th": "บอกว่าผู้ใช้ Transit ไม่ได้รับผลกระทบ และย้ำว่า Transit ตั้งค่าเริ่มต้นเป็น exact approval ไม่ใช่ unlimited allowance"
+       },
+       "likes": 17
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "The main message is that old token approvals, not stolen private keys, let the attacker drain wallets.",
+        "Loss estimates in posts range from about $2.8 million early on to about $3.2 million later.",
+        "Wallet apps are posting that their own users were unaffected and showing how to review approvals."
+       ],
+       "th": [
+        "ใจความหลักคือ approval เก่าที่ค้างอยู่ ไม่ใช่ private key ที่ถูกขโมย ที่ทำให้ผู้โจมตีดูดเงินจากกระเป๋าได้",
+        "ตัวเลขความเสียหายในโพสต์เริ่มที่ราว $2.8M แล้วขึ้นไปถึงราว $3.2M ในเวลาต่อมา",
+        "แอป wallet หลายเจ้าออกมาโพสต์ว่าผู้ใช้ของตัวเองไม่โดน และสอนวิธีเช็ก approval"
+       ]
+      },
+      "other": {
+       "en": "Some posts stress the damage is limited to people who approved Butter's router, so users of other apps do not need to panic.",
+       "th": "บางโพสต์ย้ำว่าความเสียหายจำกัดอยู่ที่คนที่เคย approve router ของ Butter คนที่ใช้แอปอื่นจึงไม่ต้องตื่นตระหนก"
+      }
+     }
+    },
+    {
+     "id": "sberbank-crypto-trading",
+     "title": {
+      "en": "Sberbank opens Bitcoin and Ether trading in its app",
+      "th": "Sberbank เปิดเทรด BTC และ ETH ในแอปธนาคาร"
+     },
+     "summary": {
+      "en": "Posts say Russia's largest bank, Sberbank, now lets customers trade Bitcoin and Ether for rubles inside its banking app. Many cite more than 40,000 crypto wallet applications already received.",
+      "th": "หลายโพสต์บอกว่า Sberbank ธนาคารใหญ่สุดของรัสเซีย เปิดให้ลูกค้าเทรด BTC และ ETH ด้วยรูเบิลในแอปธนาคารได้แล้ว หลายโพสต์อ้างว่ามีคนยื่นขอเปิดกระเป๋าคริปโตแล้วกว่า 40,000 ราย"
+     },
+     "trend": "new",
+     "posts_n": 320,
+     "posts_prev": null,
+     "coins": [
+      "BTC",
+      "ETH"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Cointelegraph",
+      "u": "https://cointelegraph.com/news/russia-sberbank-bitcoin-trading-live"
+     },
+     "posts": [
+      {
+       "h": "Cointelegraph",
+       "u": "https://x.com/Cointelegraph/status/2136145050077692225",
+       "at": "2026-12-25T02:00:42+09:00",
+       "t": {
+        "en": "Reports Sberbank launched Bitcoin and Ethereum trading for all customers, with over 40,000 crypto wallet applications received.",
+        "th": "รายงานว่า Sberbank เปิดเทรด Bitcoin และ Ethereum ให้ลูกค้าทุกคน และมีคนยื่นขอเปิดกระเป๋าคริปโตแล้วกว่า 40,000 ราย"
+       },
+       "likes": 185
+      },
+      {
+       "h": "MartinHo99999",
+       "u": "https://x.com/MartinHo99999/status/2136273226816798989",
+       "at": "2026-12-25T10:30:01+09:00",
+       "t": {
+        "en": "Says customers can swap rubles for BTC and ETH, open a crypto wallet and trade in one place, on Android and the Sberbank Online website.",
+        "th": "บอกว่าลูกค้าแลกรูเบิลเป็น BTC และ ETH เปิดกระเป๋าคริปโต และเทรดได้ในที่เดียว ผ่าน Android และเว็บ Sberbank Online"
+       },
+       "likes": 5
+      },
+      {
+       "h": "Bitcoin_Xoe",
+       "u": "https://x.com/Bitcoin_Xoe/status/2136102375706284074",
+       "at": "2026-12-24T23:11:00+09:00",
+       "t": {
+        "en": "Says Sberbank launched Bitcoin trading in Sberbank Online for Android and web users, with iOS to follow.",
+        "th": "บอกว่า Sberbank เปิดเทรด Bitcoin ใน Sberbank Online สำหรับผู้ใช้ Android และเว็บ ส่วน iOS จะตามมาทีหลัง"
+       },
+       "likes": 4
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts frame it as a large bank putting crypto trading inside an app people already use.",
+        "The figure repeated most is more than 40,000 wallet applications since early December.",
+        "Some note USDT and transfers to outside wallets are planned for 2027."
+       ],
+       "th": [
+        "โพสต์ส่วนใหญ่มองว่านี่คือธนาคารใหญ่ที่เอาคริปโตมาไว้ในแอปที่คนใช้อยู่แล้ว",
+        "ตัวเลขที่ถูกพูดถึงบ่อยสุดคือมีคนยื่นขอเปิดกระเป๋ากว่า 40,000 รายตั้งแต่ต้นธันวาคม",
+        "บางโพสต์บอกว่า USDT และการโอนออกไปกระเป๋าภายนอกมีแผนมาในปี 2027"
+       ]
+      },
+      "other": {
+       "en": "Others note the service starts on Android and web only, and that trading inside a bank app is not the same as holding coins yourself.",
+       "th": "อีกฝั่งชี้ว่าช่วงแรกใช้ได้แค่บน Android กับเว็บ และการเทรดในแอปธนาคารก็ไม่เหมือนกับการถือเหรียญเอง"
+      }
+     }
+    },
+    {
+     "id": "eight-crypto-etfs-closing",
+     "title": {
+      "en": "Eight US crypto ETFs set to close in January",
+      "th": "ETF คริปโตในสหรัฐฯ 8 กองเตรียมปิดในเดือนมกราคม"
+     },
+     "summary": {
+      "en": "Posts say 21Shares and ProShares will close eight US crypto ETFs in early January, including leveraged altcoin funds and two Bitcoin and Ether futures funds.",
+      "th": "หลายโพสต์บอกว่า 21Shares และ ProShares จะปิด ETF คริปโตในสหรัฐฯ 8 กองช่วงต้นมกราคม รวมถึงกอง altcoin แบบ leveraged และกอง futures ของ BTC กับ ETH อีก 2 กอง"
+     },
+     "trend": "new",
+     "posts_n": 107,
+     "posts_prev": null,
+     "coins": [
+      "BTC",
+      "ETH",
+      "DOGE",
+      "SUI",
+      "HYPE"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "CoinMarketCap",
+      "u": "https://coinmarketcap.com/academy/article/crypto-etfs-closing-21shares-proshares-january"
+     },
+     "posts": [
+      {
+       "h": "CryptoPatel",
+       "u": "https://x.com/CryptoPatel/status/2136099584090730695",
+       "at": "2026-12-24T23:00:00+09:00",
+       "t": {
+        "en": "Lists the eight funds, including 21Shares' 2x long HYPE, SUI and DOGE funds, with final trading days on January 4 and 5.",
+        "th": "ไล่รายชื่อกองทั้ง 8 รวมถึงกอง 2x long HYPE, SUI และ DOGE ของ 21Shares โดยวันซื้อขายสุดท้ายคือ 4 และ 5 มกราคม"
+       },
+       "likes": 181
+      },
+      {
+       "h": "BitcoinArchive",
+       "u": "https://x.com/BitcoinArchive/status/2136121053873049984",
+       "at": "2026-12-25T00:25:21+09:00",
+       "t": {
+        "en": "Says ProShares and 21Shares are closing Bitcoin and Ether futures ETFs, while ProShares keeps BITO and 21Shares keeps its spot BTC fund.",
+        "th": "บอกว่า ProShares และ 21Shares ปิด ETF futures ของ Bitcoin และ Ether แต่ ProShares ยังเก็บ BITO และ 21Shares ยังเก็บกอง spot BTC ไว้"
+       },
+       "likes": 87
+      },
+      {
+       "h": "WuBlockchain",
+       "u": "https://x.com/WuBlockchain/status/2136118591875633521",
+       "at": "2026-12-25T00:15:34+09:00",
+       "t": {
+        "en": "Reports 21Shares and ProShares will close eight US crypto ETFs, with final trading on January 4 or 5, 2027.",
+        "th": "รายงานว่า 21Shares และ ProShares จะปิด ETF คริปโตในสหรัฐฯ 8 กอง โดยวันซื้อขายสุดท้ายคือ 4 หรือ 5 มกราคม 2027"
+       },
+       "likes": 31
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
