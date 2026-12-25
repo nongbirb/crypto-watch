@@ -1,7 +1,489 @@
 {
  "_help": "X narratives, one entry per round (08:00, 16:00, 23:00 JST), newest first, 7 days. Written by .github/workflows/x-gate.yml from the ai/x branch; see docs/grok-x-now.md.",
- "updated": "2026-12-25T07:29:34.346Z",
+ "updated": "2026-12-25T14:34:36.472Z",
  "rounds": [
+  {
+   "schema": 1,
+   "id": "2026-12-25-23",
+   "date": "2026-12-25",
+   "slot": 23,
+   "generated_at": "2026-12-25T23:33:46+09:00",
+   "window": {
+    "from": "2026-12-25T16:00:00+09:00",
+    "to": "2026-12-25T23:33:46+09:00"
+   },
+   "narratives": [
+    {
+     "id": "btc-near-50k",
+     "title": {
+      "en": "Bitcoin is back above $50,000 on Christmas",
+      "th": "BTC กลับขึ้นเหนือ $50K ในวันคริสต์มาส"
+     },
+     "summary": {
+      "en": "Posts say Bitcoin reclaimed $50,000 on Christmas Day, its highest level in about two weeks, and tie the move to a holiday bounce and spot ETF inflows.",
+      "th": "หลายโพสต์บอกว่า BTC กลับขึ้นเหนือ $50K ในวันคริสต์มาส สูงสุดในรอบประมาณสองสัปดาห์ และโยงกับแรงเด้งช่วงวันหยุดกับเงินไหลเข้า ETF แบบ spot"
+     },
+     "trend": "rising",
+     "posts_n": 3776,
+     "posts_prev": 1197,
+     "coins": [
+      "BTC"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Cointelegraph",
+      "u": "https://cointelegraph.com/markets/bitcoin-taps-50k-first-time-two-weeks-btc-price-santa-rally-holds"
+     },
+     "posts": [
+      {
+       "h": "WatcherGuru",
+       "u": "https://x.com/WatcherGuru/status/2136370230561779856",
+       "at": "2026-12-25T16:55:29+09:00",
+       "t": {
+        "en": "Says Bitcoin reclaimed $50,000.",
+        "th": "บอกว่า BTC กลับขึ้นเหนือ $50K"
+       },
+       "likes": 6434
+      },
+      {
+       "h": "Cointelegraph",
+       "u": "https://x.com/Cointelegraph/status/2136425682356125886",
+       "at": "2026-12-25T20:35:50+09:00",
+       "t": {
+        "en": "Says BTC surged past $50,000 and asks if the Santa Claus rally is here.",
+        "th": "บอกว่า BTC พุ่งผ่าน $50K และถามว่า Santa rally มาถึงแล้วหรือยัง"
+       },
+       "likes": 182
+      },
+      {
+       "h": "BSCNews",
+       "u": "https://x.com/BSCNews/status/2136398212638691334",
+       "at": "2026-12-25T18:46:40+09:00",
+       "t": {
+        "en": "Says BTC broke above $50,000.",
+        "th": "บอกว่า BTC ทะลุ $50K"
+       },
+       "likes": 105
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts say Bitcoin moved back above $50,000 on Christmas Day.",
+        "Several accounts frame it as the highest level in about two weeks, after a holiday bounce.",
+        "Some link the move to spot Bitcoin ETF inflows reported for Christmas Eve."
+       ],
+       "th": [
+        "หลายโพสต์บอกว่า BTC กลับขึ้นเหนือ $50K ในวันคริสต์มาส",
+        "บางบัญชีมองว่าเป็นระดับสูงสุดในรอบประมาณสองสัปดาห์ หลังเด้งช่วงวันหยุด",
+        "บางคนโยงกับเงินไหลเข้า ETF Bitcoin แบบ spot ของวันคริสต์มาสอีฟ"
+       ]
+      },
+      "other": {
+       "en": "Other posts note thin holiday trading and say a later death cross could still weigh on the move.",
+       "th": "อีกฝั่งบอกว่าช่วงวันหยุดสภาพคล่องบาง และยังมีคนพูดถึง death cross ที่อาจกดราคาในภายหลัง"
+      }
+     }
+    },
+    {
+     "id": "coinbase-corporate-exploit",
+     "title": {
+      "en": "Coinbase says a platform bug led to stolen corporate cash",
+      "th": "Coinbase ยันมีเงินบริษัทถูกขโมยจากบั๊กบนแพลตฟอร์ม"
+     },
+     "summary": {
+      "en": "Posts say Coinbase confirmed corporate funds were stolen through a platform bug, while customer funds were not affected. On-chain accounts put the outflow near $80M to $86M, mostly swapped into ETH.",
+      "th": "หลายโพสต์บอกว่า Coinbase ยืนยันว่ามีเงินของบริษัทถูกขโมยจากบั๊กบนแพลตฟอร์ม แต่เงินลูกค้าไม่โดน สาย on-chain ประเมินยอดไหลออกแถว $80M ถึง $86M และส่วนใหญ่ถูกสลับเป็น ETH"
+     },
+     "trend": "new",
+     "posts_n": 1124,
+     "posts_prev": null,
+     "coins": [
+      "ETH"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Cointelegraph",
+      "u": "https://cointelegraph.com/news/coinbase-christmas-day-exploit-user-funds-safe"
+     },
+     "posts": [
+      {
+       "h": "WatcherGuru",
+       "u": "https://x.com/WatcherGuru/status/2136448541086331070",
+       "at": "2026-12-25T22:06:40+09:00",
+       "t": {
+        "en": "Says Coinbase confirmed $80 million of corporate cash was taken through a now-patched bug.",
+        "th": "บอกว่า Coinbase ยืนยันเงินบริษัท $80M ถูกขโมยผ่านบั๊กที่แพตช์แล้ว"
+       },
+       "likes": 2683
+      },
+      {
+       "h": "Cointelegraph",
+       "u": "https://x.com/Cointelegraph/status/2136446390372913542",
+       "at": "2026-12-25T21:58:07+09:00",
+       "t": {
+        "en": "Says a platform exploit led to theft of Coinbase corporate funds, the bug is patched, and customer funds are unaffected.",
+        "th": "บอกว่า exploit บนแพลตฟอร์มทำให้เงินบริษัทของ Coinbase ถูกขโมย บั๊กถูกแพตช์แล้ว และเงินลูกค้าไม่โดน"
+       },
+       "likes": 285
+      },
+      {
+       "h": "lookonchain",
+       "u": "https://x.com/lookonchain/status/2136456151743267327",
+       "at": "2026-12-25T22:36:54+09:00",
+       "t": {
+        "en": "Says Coinbase confirmed the theft of corporate funds and on-chain data shows about $85.6M swapped into ETH and DAI.",
+        "th": "บอกว่า Coinbase ยืนยันเงินบริษัทถูกขโมย และข้อมูล on-chain ชี้ราว $85.6M ถูกสลับเป็น ETH กับ DAI"
+       },
+       "likes": 158
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts say Coinbase confirmed corporate cash was stolen through a platform bug on Christmas Day.",
+        "Coinbase's statement, as shared on X, says the bug is patched and customer funds are unaffected.",
+        "On-chain trackers say roughly $80M to $86M left Coinbase and was mostly swapped into ETH and DAI."
+       ],
+       "th": [
+        "หลายโพสต์บอกว่า Coinbase ยืนยันเงินบริษัทถูกขโมยจากบั๊กบนแพลตฟอร์มในวันคริสต์มาส",
+        "ตามที่แชร์กันบน X Coinbase บอกว่าแพตช์บั๊กแล้ว และเงินลูกค้าไม่ได้รับผลกระทบ",
+        "สายตาม on-chain บอกว่ายอดที่ออกจาก Coinbase อยู่ราว $80M ถึง $86M และส่วนใหญ่ถูกสลับเป็น ETH กับ DAI"
+       ]
+      },
+      "other": {
+       "en": "Some posts note Coinbase described the loss as a small amount of corporate cash, while on-chain estimates are closer to $80M to $86M.",
+       "th": "บางโพสต์ชี้ว่า Coinbase เรียกความเสียหายว่าเป็นเงินบริษัทจำนวนไม่มาก ขณะที่ยอดจาก on-chain อยู่ใกล้ $80M ถึง $86M"
+      }
+     }
+    },
+    {
+     "id": "zcash-rally-anthropic",
+     "title": {
+      "en": "Zcash is still holding above $800",
+      "th": "ZEC ยังยืนเหนือ $800"
+     },
+     "summary": {
+      "en": "Posts say Zcash is still above $800 after a double-digit Christmas move, and point to short liquidations and inflows into Grayscale's Zcash ETF.",
+      "th": "หลายโพสต์บอกว่า ZEC ยังอยู่เหนือ $800 หลังขึ้นเป็นเลขสองหลักช่วงคริสต์มาส และพูดถึง short ที่โดนล้างกับเงินไหลเข้า ETF Zcash ของ Grayscale"
+     },
+     "trend": "rising",
+     "posts_n": 2022,
+     "posts_prev": 1776,
+     "coins": [
+      "ZEC"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "crypto.news",
+      "u": "https://crypto.news/zcash-reclaims-800-short-liquidations/"
+     },
+     "posts": [
+      {
+       "h": "MrWhale",
+       "u": "https://x.com/MrWhale/status/2136407906413367781",
+       "at": "2026-12-25T19:25:12+09:00",
+       "t": {
+        "en": "Says ZEC rose about 15% and climbed above $800, ahead of several major coins.",
+        "th": "บอกว่า ZEC ขึ้นประมาณ 15% จนเหนือ $800 และนำเหรียญใหญ่อื่นหลายตัว"
+       },
+       "likes": 42
+      },
+      {
+       "h": "ThorTorrens",
+       "u": "https://x.com/ThorTorrens/status/2136457185286619607",
+       "at": "2026-12-25T22:41:01+09:00",
+       "t": {
+        "en": "Says ZEC rose over 15% on Christmas Day as a short squeeze liquidated about $370 million.",
+        "th": "บอกว่า ZEC ขึ้นเกิน 15% ในวันคริสต์มาส หลัง short squeeze ทำให้โดนล้างราว $370M"
+       },
+       "likes": 24
+      },
+      {
+       "h": "gandreou007",
+       "u": "https://x.com/gandreou007/status/2136370394638790706",
+       "at": "2026-12-25T16:56:08+09:00",
+       "t": {
+        "en": "Says investors keep buying the spot Zcash ETF, with ZEC up about 12% near $813.",
+        "th": "บอกว่านักลงทุนยังซื้อ ETF Zcash แบบ spot ต่อเนื่อง ขณะที่ ZEC ขึ้นประมาณ 12% มาแถว $813"
+       },
+       "likes": 21
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts say ZEC is still above $800 after a gain of roughly 12% to 15%.",
+        "Some credit a short squeeze and large short liquidations for the Christmas move.",
+        "Others point to continued buying of Grayscale's spot Zcash ETF."
+       ],
+       "th": [
+        "หลายโพสต์บอกว่า ZEC ยังยืนเหนือ $800 หลังบวกประมาณ 12% ถึง 15%",
+        "บางคนมองว่า short squeeze และการล้าง short ก้อนใหญ่เป็นแรงหนุนช่วงคริสต์มาส",
+        "อีกส่วนพูดถึงการซื้อ ETF Zcash แบบ spot ของ Grayscale ที่ยังมีต่อ"
+       ]
+      },
+      "other": {
+       "en": "Some posts treat the move as a squeeze-driven spike and focus on whether ZEC stays above $800 rather than on a new catalyst.",
+       "th": "บางโพสต์มองว่าแรงขึ้นรอบนี้มาจาก squeeze และจับตาว่า ZEC จะยืนเหนือ $800 ได้ต่อไหม มากกว่าจะมี catalyst ใหม่"
+      }
+     }
+    },
+    {
+     "id": "bitcoin-etf-inflows",
+     "title": {
+      "en": "Spot Bitcoin ETFs took in about $282M on Christmas Eve",
+      "th": "ETF Bitcoin แบบ spot มีเงินไหลเข้าประมาณ $282M วันคริสต์มาสอีฟ"
+     },
+     "summary": {
+      "en": "Posts say US spot Bitcoin ETFs took in about $281.7M on December 24, led by Fidelity and BlackRock, and that the day flipped the week positive.",
+      "th": "หลายโพสต์บอกว่า ETF Bitcoin แบบ spot ในสหรัฐฯ มีเงินไหลเข้าประมาณ $281.7M เมื่อ 24 ธ.ค. นำโดย Fidelity กับ BlackRock และทำให้ทั้งสัปดาห์กลับมาเป็นบวก"
+     },
+     "trend": "rising",
+     "posts_n": 494,
+     "posts_prev": 206,
+     "coins": [
+      "BTC"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Cointelegraph",
+      "u": "https://cointelegraph.com/news/bitcoin-etfs-281m-christmas-reverse-weekly-losses"
+     },
+     "posts": [
+      {
+       "h": "BitcoinMagazine",
+       "u": "https://x.com/BitcoinMagazine/status/2136467423343608135",
+       "at": "2026-12-25T23:21:42+09:00",
+       "t": {
+        "en": "Says US spot Bitcoin ETFs pulled in $281.7 million on Christmas Eve, flipping the week positive.",
+        "th": "บอกว่า ETF Bitcoin แบบ spot ในสหรัฐฯ มีเงินไหลเข้า $281.7M วันคริสต์มาสอีฟ ทำให้ทั้งสัปดาห์กลับเป็นบวก"
+       },
+       "likes": 73
+      },
+      {
+       "h": "nehalzzzz1",
+       "u": "https://x.com/nehalzzzz1/status/2136360170523709621",
+       "at": "2026-12-25T16:15:30+09:00",
+       "t": {
+        "en": "Says Bitcoin ETFs had $281.7M in net inflows and Ethereum ETFs had $36.4M on December 24.",
+        "th": "บอกว่า ETF Bitcoin มีเงินไหลเข้าสุทธิ $281.7M และ ETF Ethereum มี $36.4M เมื่อ 24 ธ.ค."
+       },
+       "likes": 48
+      },
+      {
+       "h": "CoinInsiderX",
+       "u": "https://x.com/CoinInsiderX/status/2136364068365640184",
+       "at": "2026-12-25T16:31:00+09:00",
+       "t": {
+        "en": "Says spot Bitcoin ETFs attracted $281.7 million, led by Fidelity with $140.8 million and BlackRock with $135.7 million.",
+        "th": "บอกว่า ETF Bitcoin แบบ spot มีเงินไหลเข้า $281.7M นำโดย Fidelity $140.8M และ BlackRock $135.7M"
+       },
+       "likes": 12
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts say spot Bitcoin ETFs took in about $281.7M on Christmas Eve.",
+        "Fidelity and BlackRock are named as the largest contributors.",
+        "Some posts say that inflow flipped the week from outflows to a net gain."
+       ],
+       "th": [
+        "หลายโพสต์บอกว่า ETF Bitcoin แบบ spot มีเงินไหลเข้าประมาณ $281.7M วันคริสต์มาสอีฟ",
+        "Fidelity กับ BlackRock ถูกพูดถึงว่าเป็นกองที่รับเงินเข้ามากสุด",
+        "บางโพสต์บอกว่าเงินก้อนนี้ทำให้ทั้งสัปดาห์พลิกจากไหลออกเป็นไหลเข้าสุทธิ"
+       ]
+      },
+      "other": {
+       "en": "Other posts note US ETF markets are shut for Christmas and that the weekly picture was still weak before this one day.",
+       "th": "อีกฝั่งบอกว่าตลาด ETF สหรัฐฯ ปิดช่วงคริสต์มาส และภาพทั้งสัปดาห์ก่อนหน้าวันนั้นยังอ่อน"
+      }
+     }
+    },
+    {
+     "id": "bitcoin-quantum-readiness",
+     "title": {
+      "en": "Bitcoin's quantum exposure is still being discussed",
+      "th": "คนยังคุยเรื่อง BTC ที่เสี่ยงต่อ quantum"
+     },
+     "summary": {
+      "en": "Posts say about 1.8 million BTC moved to addresses with hidden public keys in 30 days, and that Bitcoin's quantum exposure is at a low. Others say a large amount is still exposed.",
+      "th": "หลายโพสต์บอกว่า BTC ราว 1.8 ล้านเหรียญย้ายไป address ที่ซ่อน public key ใน 30 วัน และความเสี่ยง quantum ของ Bitcoin ลงมาต่ำ อีกฝั่งบอกว่ายังมีอีกจำนวนมากที่เปิดเผยอยู่"
+     },
+     "trend": "steady",
+     "posts_n": 610,
+     "posts_prev": 518,
+     "coins": [
+      "BTC"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "BSC News",
+      "u": "https://bsc.news/news/bitcoin-btc-quantum-exposed-1-8-million"
+     },
+     "posts": [
+      {
+       "h": "wiseadvicesumit",
+       "u": "https://x.com/wiseadvicesumit/status/2136386957844639862",
+       "at": "2026-12-25T18:01:57+09:00",
+       "t": {
+        "en": "Says quantum fears cooled after AI experts said recent breakthroughs do not crack Bitcoin's encryption.",
+        "th": "บอกว่าความกังวลเรื่อง quantum คลายลง หลังผู้เชี่ยวชาญ AI บอกว่าความคืบหน้าล่าสุดยังเจาะการเข้ารหัสของ Bitcoin ไม่ได้"
+       },
+       "likes": 26
+      },
+      {
+       "h": "BTCNewsGlobal",
+       "u": "https://x.com/BTCNewsGlobal/status/2136398731448553759",
+       "at": "2026-12-25T18:48:44+09:00",
+       "t": {
+        "en": "Says about 1.8 million BTC moved to hidden-key addresses in 30 days, taking quantum exposure to an all-time low.",
+        "th": "บอกว่า BTC ราว 1.8 ล้านเหรียญย้ายไป address ที่ซ่อน key ใน 30 วัน ทำให้ความเสี่ยง quantum ต่ำสุดเป็นประวัติการณ์"
+       },
+       "likes": 15
+      },
+      {
+       "h": "mdmominul337",
+       "u": "https://x.com/mdmominul337/status/2136380366621384935",
+       "at": "2026-12-25T17:35:46+09:00",
+       "t": {
+        "en": "Says about 30.2% of bitcoin already has its public key exposed, citing Glassnode figures shared by Quip Network.",
+        "th": "บอกว่า BTC ประมาณ 30.2% มี public key เปิดอยู่แล้ว โดยอ้างตัวเลข Glassnode ที่ Quip Network แชร์"
+       },
+       "likes": 19
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts say a large amount of BTC moved to addresses with hidden public keys over the past month.",
+        "Some say that pushed Bitcoin's quantum exposure to an all-time low.",
+        "Others say quantum fears cooled after comments that recent breakthroughs do not break Bitcoin's encryption."
+       ],
+       "th": [
+        "หลายโพสต์บอกว่า BTC จำนวนมากย้ายไป address ที่ซ่อน public key ในเดือนที่ผ่านมา",
+        "บางคนบอกว่าทำให้ความเสี่ยง quantum ของ Bitcoin ต่ำสุดเป็นประวัติการณ์",
+        "อีกส่วนบอกว่าความกังวลคลายลง หลังมีคนบอกว่าความคืบหน้าล่าสุดยังไม่ทำลายการเข้ารหัสของ Bitcoin"
+       ]
+      },
+      "other": {
+       "en": "Other posts stress that about 30% of bitcoin still has its public key exposed, so the risk is lower but not gone.",
+       "th": "อีกฝั่งย้ำว่า BTC ราว 30% ยังมี public key เปิดอยู่ ความเสี่ยงจึงลดลงแต่ยังไม่หมด"
+      }
+     }
+    },
+    {
+     "id": "christmas-options-expiry",
+     "title": {
+      "en": "Christmas options expiry is still being unpacked",
+      "th": "คนยังไล่ดูผล options หมดอายุวันคริสต์มาส"
+     },
+     "summary": {
+      "en": "Posts say about $10.83B in Bitcoin and Ethereum options expired on Christmas, a large share of Deribit's book, and discuss dealer hedging in thin holiday trading.",
+      "th": "หลายโพสต์บอกว่า options ของ Bitcoin และ Ethereum ราว $10.83B หมดอายุวันคริสต์มาส คิดเป็นสัดส่วนใหญ่ของ Deribit และคุยเรื่องการ hedge ของดีลเลอร์ในช่วงที่สภาพคล่องบาง"
+     },
+     "trend": "steady",
+     "posts_n": 864,
+     "posts_prev": 426,
+     "coins": [
+      "BTC",
+      "ETH"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Crypto Briefing",
+      "u": "https://cryptobriefing.com/bitcoin-ethereum-options-10-83-billion-expiry/"
+     },
+     "posts": [
+      {
+       "h": "cryptogems555",
+       "u": "https://x.com/cryptogems555/status/2136404891992019225",
+       "at": "2026-12-25T19:13:13+09:00",
+       "t": {
+        "en": "Says $10.83B in BTC and ETH options expire this Christmas morning, alongside the ETF inflow.",
+        "th": "บอกว่า options ของ BTC และ ETH ราว $10.83B หมดอายุเช้าวันคริสต์มาส พร้อมกับเงินไหลเข้า ETF"
+       },
+       "likes": 156
+      },
+      {
+       "h": "KongBTC",
+       "u": "https://x.com/KongBTC/status/2136434281614307334",
+       "at": "2026-12-25T21:10:00+09:00",
+       "t": {
+        "en": "Says options expiry pinning is market makers hedging, with price sitting near where the most contracts expire worthless.",
+        "th": "บอกว่าการที่ราคาถูกตรึงช่วง options หมดอายุมาจากการ hedge ของ market maker และราคามักอยู่ใกล้จุดที่สัญญาหมดค่ามากสุด"
+       },
+       "likes": 12
+      },
+      {
+       "h": "crypto_birb",
+       "u": "https://x.com/crypto_birb/status/2136446874613874821",
+       "at": "2026-12-25T22:00:02+09:00",
+       "t": {
+        "en": "Says about 200,000 BTC in options expired on Deribit, roughly 40% of open Bitcoin options there, and dealers can unwind hedges into thin books.",
+        "th": "บอกว่า options ประมาณ 200,000 BTC หมดอายุบน Deribit ราว 40% ของ Bitcoin options ที่เปิดอยู่ และดีลเลอร์อาจคลาย hedge ในตลาดที่บาง"
+       },
+       "likes": 5
+      }
+     ]
+    },
+    {
+     "id": "variational-var-tge",
+     "title": {
+      "en": "Variational's January 20 VAR launch is still being debated",
+      "th": "คนยังเถียงกันเรื่องเปิดตัว VAR ของ Variational วันที่ 20 ม.ค."
+     },
+     "summary": {
+      "en": "Posts discuss Variational setting the VAR token launch for January 20, 2027, including the delay past 2026 and how the supply is split between the community, team and investors.",
+      "th": "หลายโพสต์คุยเรื่อง Variational กำหนดเปิดตัวโทเคน VAR วันที่ 20 ม.ค. 2027 ทั้งประเด็นเลื่อนออกจากปี 2026 และการแบ่ง supply ระหว่าง community ทีม และนักลงทุน"
+     },
+     "trend": "steady",
+     "posts_n": 399,
+     "posts_prev": 282,
+     "coins": [
+      "VAR"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Crypto Briefing",
+      "u": "https://cryptobriefing.com/variational-var-token-launch-january-2027/"
+     },
+     "posts": [
+      {
+       "h": "pasheur",
+       "u": "https://x.com/pasheur/status/2136388415209849190",
+       "at": "2026-12-25T18:07:45+09:00",
+       "t": {
+        "en": "Says people are upset about the TGE delay, but calls it only a couple of weeks now that there is an exact date.",
+        "th": "บอกว่าหลายคนไม่พอใจที่ TGE เลื่อน แต่เห็นว่าเป็นแค่ไม่กี่สัปดาห์ และตอนนี้มีวันชัดแล้ว"
+       },
+       "likes": 50
+      },
+      {
+       "h": "Picolas_Caged",
+       "u": "https://x.com/Picolas_Caged/status/2136434236156473518",
+       "at": "2026-12-25T21:09:49+09:00",
+       "t": {
+        "en": "Says concerns about the TGE being delayed about 20 days do not change the product or the token.",
+        "th": "บอกว่าความกังวลเรื่อง TGE เลื่อนราว 20 วัน ไม่ได้เปลี่ยนตัวโปรดักต์หรือโทเคน"
+       },
+       "likes": 40
+      },
+      {
+       "h": "AlphaInsiders",
+       "u": "https://x.com/AlphaInsiders/status/2136366202586796112",
+       "at": "2026-12-25T16:39:29+09:00",
+       "t": {
+        "en": "Says Variational announced VAR tokenomics and a TGE date of January 20, 2027, with a 1 billion supply.",
+        "th": "บอกว่า Variational ประกาศ tokenomics ของ VAR และวัน TGE 20 ม.ค. 2027 โดยมี supply 1 พันล้าน"
+       },
+       "likes": 15
+      }
+     ]
+    }
+   ]
+  },
   {
    "schema": 1,
    "id": "2026-12-25-16",
