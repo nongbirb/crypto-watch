@@ -18,7 +18,12 @@ fs.writeFileSync(path.join(T, 'data/telegram.json'), JSON.stringify(TG));
 fs.writeFileSync(path.join(T, 'data/hacks.json'), JSON.stringify({ incidents: [{ date: '2026-12-17', name: 'EVAA Protocol', usd: 1171793, chains: ['TON'] }] }));
 { // the test adds its own 2026-12-17-pm edition: drop real editions from that time on, so the test does not depend on today's data
   const f = path.join(T, 'narrative.json'), n = JSON.parse(fs.readFileSync(f, 'utf8'));
-  n.editions = n.editions.filter((e) => Date.parse(e.generated_at) < Date.parse('2026-12-17T08:00:00+09:00')); fs.writeFileSync(f, JSON.stringify(n)); }
+  const before = (e) => Date.parse(e.generated_at) < Date.parse('2026-12-17T08:00:00+09:00');
+  n.editions = n.editions.filter(before);
+  // narrative.json keeps 14 editions, so once those are all newer than Dec 17 the older ones come from the archive
+  const arc = JSON.parse(fs.readFileSync(path.join(R, 'data/narrative-archive.json'), 'utf8')).editions.filter((e) => before(e) && !n.editions.some((x) => x.id === e.id))
+    .map((e) => ({ macro: [], concerns: [], catalysts: [], winners: [], losers: [], ...e, top: { en: ['a', 'b', 'c'], th: ['ก', 'ข', 'ค'], src: [] } })); // the archive is compact: give each the fields an edition has
+  n.editions = [...n.editions, ...arc].sort((a, b) => Date.parse(b.generated_at) - Date.parse(a.generated_at)).slice(0, 13); fs.writeFileSync(f, JSON.stringify(n)); }
 const git = (...a) => execFileSync('git', a, { cwd: T, stdio: 'pipe' });
 git('init', '-q'); git('-c', 'user.email=t@t', '-c', 'user.name=t', 'add', '-A'); git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'base');
 

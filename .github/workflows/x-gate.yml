@@ -1,0 +1,59 @@
+name: x gate
+# v118: the Grok agent (docs/grok-x-now.md) reads X at 08:00, 16:00 and 23:00 JST and pushes x_now.json to the ai/x branch, never to main.
+# This job takes only x_now.json from ai/x, checks it (scripts/check_x.mjs: shape, limits, X post links, wording, news links),
+# adds it to data/x-archive.json (7 days, scripts/x_archive.mjs), checks the News page renders it, and publishes the archive to main.
+# It is separate from the Google "ai gate": a bad or missing X round never blocks the news edition or the coin pages.
+# A failed check publishes nothing: the run turns red and GitHub emails the person whose push started it.
+on:
+  push:
+    branches: ['ai/x']
+    paths: [x_now.json]
+  workflow_dispatch:
+    inputs:
+      dry_run: { description: 'Check only, publish nothing', type: boolean, default: true }
+permissions: { contents: write }
+concurrency:
+  group: x-gate
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Take x_now.json from ai/x
+        id: take
+        run: |
+          git fetch -q origin ai/x
+          SRC=$(git rev-parse FETCH_HEAD); BASE=$(git merge-base HEAD "$SRC")
+          other=$(git diff --name-only "$BASE" "$SRC" | grep -vx 'x_now.json' | tr '\n' ' ')
+          [ -n "$other" ] && echo "::warning::Ignored on ai/x (the X agent may change only x_now.json): $other"
+          git show "$SRC:x_now.json" > x_now.json || { echo "::error::ai/x has no x_now.json"; exit 1; }
+          echo "src=$SRC" >> "$GITHUB_OUTPUT"
+          echo "### x_now.json from ai/x ${SRC:0:7}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the round
+        run: |
+          set -o pipefail
+          node scripts/check_x.mjs x_now.json --links | tee check.txt
+          { echo '### check_x'; echo '```'; tail -40 check.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Add it to the archive
+        run: node scripts/x_archive.mjs x_now.json data/x-archive.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: News page renders the card (EN desktop, TH phone)
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          python3 -m http.server 8787 >/dev/null 2>&1 &
+          sleep 1
+          node tests/xnow-ui.mjs http://localhost:8787/ data/x-archive.json
+      - name: Publish to main
+        if: github.event.inputs.dry_run != 'true'
+        run: |
+          SRC="${{ steps.take.outputs.src }}"; ID=$(node -p "require('./x_now.json').id")
+          git config user.name "data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/x-archive.json
+          git diff --cached --quiet && { echo "Same as main, nothing to publish."; exit 0; }
+          git commit -q -m "X update: round $ID (ai/x ${SRC:0:7})"
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs && git push -q && break; sleep $((i * 5)); [ "$i" = 4 ] && exit 1; done
+          echo "Published $(git rev-parse --short HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
