@@ -351,10 +351,13 @@ function pNarrative(soft) {
         <ol class="ntop">${topOl}</ol>
         <div class="nhero-src">${nSrc(e.top.src)}</div>
       </section>
-      <section class="nhero-sent card">
-        <h3>${esc(T('nSent'))}</h3>
-        ${nSentBody(e)}
-      </section>
+      <div class="nhero-col">
+        <section class="nhero-sent card">
+          <h3>${esc(T('nSent'))}</h3>
+          ${nSentBody(e)}
+        </section>
+        ${!NX.sel ? '<div id="nX" class="nx-slot"></div>' : ''}
+      </div>
     </div>
 
     <section class="ndiff-wrap card" data-ndiff>
@@ -408,6 +411,7 @@ function pNarrative(soft) {
     keep.more.forEach((k) => { const b = document.querySelector(`.nmain [data-nsec="${k}"] [data-nmore]`); if (b) b.click(); });
   }
   nPaint(); nFetchPx();
+  if (typeof xMount === 'function') xMount(); // v118: the X card (xnow.js)
   const filterChanged = NX._prevFilter !== F;
   NX._prevFilter = F;
   if (filterChanged && F !== 'all') {
@@ -425,4 +429,4 @@ function pNarrative(soft) {
 })();
 if (/^#\/narrative\b/.test(location.hash)) S.route = 'narrative';
 
-setInterval(() => { if (S.route !== 'narrative' || document.hidden || !NX.d) return; if (Date.now() - NX.loaded > 5 * 6e4) nLoad(); else { const el = $('#nFresh'); if (el) el.innerHTML = NX.sel ? '' : nFreshness(NX.d.editions[0]); } }, 60e3);
+setInterval(() => { if (S.route !== 'narrative' || document.hidden || !NX.d) return; if (Date.now() - NX.loaded > 5 * 6e4) nLoad(); else { const el = $('#nFresh'); if (el) el.innerHTML = NX.sel ? '' : nFreshness(NX.d.editions[0]); if (typeof xMount === 'function' && !document.querySelector('#nX .xn-it.open, #dlg[open]')) xMount(); } }, 60e3);

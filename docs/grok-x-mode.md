@@ -1,5 +1,8 @@
 # X mode (Grok): archived instructions
 
+> Since v118 Grok has a new, separate job: the "On X right now" card, three rounds a day (`docs/grok-x-now.md`). The steps below are the
+> old X steps for the News edition and coin pages, which stay with Google.
+
 From v114 the morning and evening routines run without X (docs/antigravity.md). These are the X steps they used until
 2026-12-16, kept word for word so they can be switched back on if a runner with X access (Grok, or the X API) is available again.
 
