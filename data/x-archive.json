@@ -1,7 +1,598 @@
 {
  "_help": "X narratives, one entry per round (08:00, 16:00, 23:00 JST), newest first, 7 days. Written by .github/workflows/x-gate.yml from the ai/x branch; see docs/grok-x-now.md.",
- "updated": "2026-12-26T14:22:20.505Z",
+ "updated": "2026-12-26T23:30:36.392Z",
  "rounds": [
+  {
+   "schema": 1,
+   "id": "2026-12-27-08",
+   "date": "2026-12-27",
+   "slot": 8,
+   "generated_at": "2026-12-27T08:32:00+09:00",
+   "window": {
+    "from": "2026-12-26T23:00:00+09:00",
+    "to": "2026-12-27T08:32:00+09:00"
+   },
+   "narratives": [
+    {
+     "id": "zcash-rally-anthropic",
+     "title": {
+      "en": "Zcash is still talked about around $800, with a large long drawing attention",
+      "th": "ZEC ยังถูกพูดถึงแถว $800 และมีคนจับตา long ก้อนใหญ่"
+     },
+     "summary": {
+      "en": "Posts say ZEC is holding above $800, and one widely shared post describes a trader adding a large leveraged long after an earlier gain.",
+      "th": "หลายโพสต์บอกว่า ZEC ยังยืนเหนือ $800 และมีโพสต์ที่แชร์กันเยอะเล่าว่าเทรดเดอร์เปิด long แบบเลเวอเรจก้อนใหญ่เพิ่ม หลังเพิ่งทำกำไรไปก่อนหน้า"
+     },
+     "trend": "rising",
+     "posts_n": 1823,
+     "posts_prev": 1209,
+     "coins": [
+      "ZEC"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "crypto.news",
+      "u": "https://crypto.news/zcash-reclaims-800-short-liquidations/"
+     },
+     "posts": [
+      {
+       "h": "ThorTorrens",
+       "u": "https://x.com/ThorTorrens/status/2136846506267209818",
+       "at": "2026-12-27T00:28:02+09:00",
+       "t": {
+        "en": "Says a trader who made $2.56M on Zcash added a $11.76M 10x long, with ZEC holding above $800.",
+        "th": "บอกว่าเทรดเดอร์ที่เพิ่งได้ $2.56M จาก Zcash เปิด long 10x เพิ่มอีก $11.76M ขณะที่ ZEC ยังอยู่เหนือ $800"
+       },
+       "likes": 162
+      },
+      {
+       "h": "Alaouicapital",
+       "u": "https://x.com/Alaouicapital/status/2136844564522791059",
+       "at": "2026-12-27T00:20:19+09:00",
+       "t": {
+        "en": "Says ZEC recovered from the $600 zone to $800 and that the liquidation heatmap still looks loaded.",
+        "th": "บอกว่า ZEC เด้งจากโซน $600 มาถึง $800 และ liquidation heatmap ยังดูแน่นอยู่"
+       },
+       "likes": 81
+      },
+      {
+       "h": "yoshi_v1",
+       "u": "https://x.com/yoshi_v1/status/2136899175724024008",
+       "at": "2026-12-27T03:57:19+09:00",
+       "t": {
+        "en": "Says people calling a double top at $800 were too scared to buy ZEC near $590 a few days earlier.",
+        "th": "บอกว่าคนที่ร้องว่า $800 เป็น double top ตอน ZEC แถว $590 เมื่อไม่กี่วันก่อนกลับไม่กล้าซื้อ"
+       },
+       "likes": 47
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts say Zcash is still holding above $800 after the climb from the $600 area.",
+        "A widely shared post describes a trader adding a large 10x long after making about $2.56M on ZEC.",
+        "Others point to privacy coins getting attention again after Zcash moved above $800."
+       ],
+       "th": [
+        "หลายโพสต์บอกว่า Zcash ยังยืนเหนือ $800 หลังเด้งขึ้นมาจากโซน $600",
+        "มีโพสต์ที่แชร์กันเยอะเล่าว่าเทรดเดอร์เปิด long 10x ก้อนใหญ่เพิ่ม หลังทำกำไรจาก ZEC ไปราว $2.56M",
+        "อีกหลายโพสต์บอกว่าเหรียญสาย privacy กลับมาเป็นที่สนใจ หลัง Zcash ขึ้นเหนือ $800"
+       ]
+      },
+      "other": {
+       "en": "Other posts still talk about a double top near $800, and some liquidation maps are described as loaded on both sides.",
+       "th": "อีกฝั่งยังพูดถึง double top แถว $800 และบางโพสต์บอกว่าแผนที่ liquidation ยังแน่นทั้งสองฝั่ง"
+      }
+     }
+    },
+    {
+     "id": "btc-near-50k",
+     "title": {
+      "en": "Bitcoin is still discussed around $49,000 after the Christmas move above $50,000 faded",
+      "th": "BTC ยังถูกพูดถึงแถว $49K หลังจังหวะขึ้นเหนือ $50K วันคริสต์มาสแผ่วลง"
+     },
+     "summary": {
+      "en": "Posts note Bitcoin trading near $49,000 after losing $50,000, while Glassnode says the move higher held up over Christmas on thin holiday volume.",
+      "th": "หลายโพสต์บอกว่า BTC อยู่แถว $49K หลังหลุด $50K ส่วน Glassnode มองว่าจังหวะขึ้นยังยืนได้ช่วงคริสต์มาส แม้ volume ช่วงวันหยุดจะบาง"
+     },
+     "trend": "steady",
+     "posts_n": 1530,
+     "posts_prev": 1638,
+     "coins": [
+      "BTC"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Maxbit",
+      "u": "https://maxbit.cc/news/bitcoin-slides-48705-saturday-christmas-50000-fades"
+     },
+     "posts": [
+      {
+       "h": "glassnode",
+       "u": "https://x.com/glassnode/status/2136825142730998248",
+       "at": "2026-12-26T23:03:08+09:00",
+       "t": {
+        "en": "Says Bitcoin is trading at the top of its range and held up over Christmas after breaking higher.",
+        "th": "บอกว่า BTC อยู่แถวบนของกรอบ และยังยืนได้ช่วงคริสต์มาสหลังเบรกขึ้น"
+       },
+       "likes": 444
+      },
+      {
+       "h": "glassnode",
+       "u": "https://x.com/glassnode/status/2136842735164506565",
+       "at": "2026-12-27T00:13:03+09:00",
+       "t": {
+        "en": "Says Bitcoin's move higher came on thin holiday volume, in line with past holiday seasons.",
+        "th": "บอกว่าจังหวะที่ BTC ขึ้นมาเกิดบน volume วันหยุดที่บาง ซึ่งใกล้กับช่วงวันหยุดปีก่อน ๆ"
+       },
+       "likes": 223
+      },
+      {
+       "h": "CryptoReviewing",
+       "u": "https://x.com/CryptoReviewing/status/2136877200419004851",
+       "at": "2026-12-27T02:30:00+09:00",
+       "t": {
+        "en": "Says Peter Schiff told bitcoiners not to miss selling above $50,000, and that Bitcoin lost that level in the same hour.",
+        "th": "บอกว่า Peter Schiff เตือนให้ขายตอน BTC เหนือ $50K และชั่วโมงเดียวกันนั้นราคาก็หลุดระดับนี้"
+       },
+       "likes": 47
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts say Bitcoin is back around $49,000 after the Christmas push above $50,000 faded.",
+        "Price tickers and trader posts keep citing the $49,000 area over the weekend.",
+        "Some posts repeat Peter Schiff's Christmas comment about selling above $50,000."
+       ],
+       "th": [
+        "หลายโพสต์บอกว่า BTC กลับมาแถว $49K หลังจังหวะขึ้นเหนือ $50K วันคริสต์มาสแผ่วลง",
+        "โพสต์ราคาและโพสต์ของเทรดเดอร์ยังอ้างโซน $49K ตลอดช่วงสุดสัปดาห์",
+        "บางโพสต์ยกคำพูดของ Peter Schiff วันคริสต์มาสที่พูดถึงการขายตอนราคาเหนือ $50K"
+       ]
+      },
+      "other": {
+       "en": "Glassnode says Bitcoin is at the top of its recent range and held up over Christmas, though spot volume stayed thin.",
+       "th": "อีกฝั่งอย่าง Glassnode มองว่า BTC อยู่แถวบนของกรอบล่าสุด และยังยืนได้ช่วงคริสต์มาส แม้ spot volume จะยังบาง"
+      }
+     }
+    },
+    {
+     "id": "bitcoin-quantum-readiness",
+     "title": {
+      "en": "Glassnode's record drop in quantum-exposed Bitcoin is being shared",
+      "th": "ตัวเลข Glassnode ที่ BTC ออกจากที่อยู่เสี่ยง quantum มากสุดเป็นประวัติการณ์ ถูกแชร์กัน"
+     },
+     "summary": {
+      "en": "Posts cite Glassnode saying 1.77 million BTC left quantum-exposed addresses in 30 days, while 5.46 million BTC are still described as exposed.",
+      "th": "หลายโพสต์อ้าง Glassnode ว่าใน 30 วันมี BTC 1.77 ล้านเหรียญย้ายออกจากที่อยู่ที่เสี่ยงต่อ quantum แต่ยังเหลืออีก 5.46 ล้านเหรียญที่ถูกจัดว่าเสี่ยง"
+     },
+     "trend": "rising",
+     "posts_n": 987,
+     "posts_prev": 637,
+     "coins": [
+      "BTC",
+      "XTZ"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Crypto Briefing",
+      "u": "https://cryptobriefing.com/glassnode-bitcoin-quantum-exposure-record-decline/"
+     },
+     "posts": [
+      {
+       "h": "Cointelegraph",
+       "u": "https://x.com/Cointelegraph/status/2136922705140044272",
+       "at": "2026-12-27T05:30:49+09:00",
+       "t": {
+        "en": "Says 1.77M BTC moved out of quantum danger in 30 days, the biggest monthly drop on record, with 5.46M BTC still exposed.",
+        "th": "บอกว่าใน 30 วันมี BTC 1.77 ล้านเหรียญย้ายออกจากความเสี่ยง quantum มากสุดเป็นประวัติการณ์ และยังเหลือ 5.46 ล้านเหรียญที่เสี่ยง"
+       },
+       "likes": 223
+      },
+      {
+       "h": "potionalpha",
+       "u": "https://x.com/potionalpha/status/2136934081795338656",
+       "at": "2026-12-27T06:16:02+09:00",
+       "t": {
+        "en": "Says 1.77M Bitcoin left quantum-exposed addresses in 30 days, and 5.46M BTC, about 27.1%, are still exposed.",
+        "th": "บอกว่าใน 30 วันมี Bitcoin 1.77 ล้านเหรียญออกจากที่อยู่ที่เสี่ยง quantum และยังเหลือ 5.46 ล้านเหรียญ หรือราว 27.1%"
+       },
+       "likes": 54
+      },
+      {
+       "h": "Cointelegraph",
+       "u": "https://x.com/Cointelegraph/status/2136937808111501615",
+       "at": "2026-12-27T06:30:50+09:00",
+       "t": {
+        "en": "Says Tezos wants quantum protection live by late February, with two upgrade proposals already up for a vote.",
+        "th": "บอกว่า Tezos อยากให้ระบบกัน quantum ใช้งานได้ภายในปลายกุมภาพันธ์ และมีข้อเสนออัปเกรดสองชุดเปิดโหวตแล้ว"
+       },
+       "likes": 102
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts cite Glassnode saying 1.77 million BTC left quantum-exposed addresses in 30 days, the largest monthly drop on record.",
+        "The same posts say about 5.46 million BTC, roughly 27% of supply, are still exposed.",
+        "Some posts also mention Tezos putting quantum-protection upgrades up for a vote."
+       ],
+       "th": [
+        "หลายโพสต์อ้าง Glassnode ว่าใน 30 วันมี BTC 1.77 ล้านเหรียญย้ายออกจากที่อยู่ที่เสี่ยง quantum มากสุดเป็นประวัติการณ์",
+        "โพสต์ชุดเดียวกันบอกว่ายังมี BTC ราว 5.46 ล้านเหรียญ หรือประมาณ 27% ของซัพพลาย ที่ยังเสี่ยงอยู่",
+        "บางโพสต์พูดถึง Tezos ที่เปิดโหวตอัปเกรดเพื่อกัน quantum ด้วย"
+       ]
+      },
+      "other": {
+       "en": "Other posts note that millions of BTC remain exposed, including coins linked to Satoshi, and that no quantum attack has been shown.",
+       "th": "อีกฝั่งชี้ว่ายังมี BTC อีกหลายล้านเหรียญที่เสี่ยง รวมถึงเหรียญที่โยงกับ Satoshi และยังไม่มีใครโชว์ว่าโดนโจมตีด้วย quantum จริง"
+      }
+     }
+    },
+    {
+     "id": "lido-launchnodes-breach",
+     "title": {
+      "en": "Lido's Launchnodes validators are still being discussed as they exit after the breach",
+      "th": "validator ของ Launchnodes บน Lido ยังถูกพูดถึง ระหว่างทยอยออกหลังโดนเจาะระบบ"
+     },
+     "summary": {
+      "en": "Posts say Lido is helping Launchnodes exit its validators after an infrastructure compromise, and that stETH holders do not need to act.",
+      "th": "หลายโพสต์บอกว่า Lido กำลังช่วยให้ validator ของ Launchnodes ทยอยออก หลังโครงสร้างพื้นฐานโดนเจาะ และผู้ถือ stETH ไม่ต้องทำอะไร"
+     },
+     "trend": "rising",
+     "posts_n": 916,
+     "posts_prev": 462,
+     "coins": [
+      "ETH",
+      "LDO"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Cointelegraph",
+      "u": "https://cointelegraph.com/news/lido-operator-launchnodes-exit-ethereum-validators-security-breach"
+     },
+     "posts": [
+      {
+       "h": "ChainGPT_Pad",
+       "u": "https://x.com/ChainGPT_Pad/status/2136854579019161998",
+       "at": "2026-12-27T01:00:07+09:00",
+       "t": {
+        "en": "Says Lido told stETH holders no action is needed after the Launchnodes breach, and that most of that ETH stays staked with other operators.",
+        "th": "บอกว่า Lido แจ้งผู้ถือ stETH ว่าไม่ต้องทำอะไรหลัง Launchnodes โดนเจาะ และ ETH ส่วนใหญ่ยัง stake ต่อกับผู้ดูแลรายอื่น"
+       },
+       "likes": 115
+      },
+      {
+       "h": "DegenerateNews",
+       "u": "https://x.com/DegenerateNews/status/2136889292865892751",
+       "at": "2026-12-27T03:18:03+09:00",
+       "t": {
+        "en": "Says 1,144 Lido validators holding 259,596 ETH are exiting after an infrastructure compromise at Launchnodes.",
+        "th": "บอกว่า validator ของ Lido 1,144 ตัวที่ถือ ETH 259,596 กำลังทยอยออก หลังโครงสร้างพื้นฐานของ Launchnodes โดนเจาะ"
+       },
+       "likes": 115
+      },
+      {
+       "h": "LidoFinance",
+       "u": "https://x.com/LidoFinance/status/2136859614469911009",
+       "at": "2026-12-27T01:20:07+09:00",
+       "t": {
+        "en": "Says Lido contributors are assisting Launchnodes with an orderly exit of its validators after an infrastructure compromise.",
+        "th": "บอกว่าทีม Lido กำลังช่วย Launchnodes ให้ validator ทยอยออกอย่างเป็นระเบียบ หลังโครงสร้างพื้นฐานโดนเจาะ"
+       },
+       "likes": 98
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts say Launchnodes is exiting the validators it runs for Lido after an infrastructure compromise.",
+        "Accounts cite about 1,144 validators and roughly 259,596 ETH, with a large share described as offline.",
+        "Lido's own post describes the exits as a precaution."
+       ],
+       "th": [
+        "หลายโพสต์บอกว่า Launchnodes กำลังถอน validator ที่ดูแลให้ Lido หลังโครงสร้างพื้นฐานโดนเจาะ",
+        "มีโพสต์อ้าง validator ราว 1,144 ตัว และ ETH ประมาณ 259,596 โดยบอกว่าส่วนใหญ่ offline",
+        "โพสต์ของ Lido เองบอกว่าการทยอยออกครั้งนี้เป็นการป้องกันไว้ก่อน"
+       ]
+      },
+      "other": {
+       "en": "Other posts say stETH holders do not need to do anything, and that most of the ETH stays staked with other Lido operators.",
+       "th": "อีกฝั่งบอกว่าผู้ถือ stETH ไม่ต้องทำอะไร และ ETH ส่วนใหญ่ยัง stake ต่อกับผู้ดูแลรายอื่นของ Lido"
+      }
+     }
+    },
+    {
+     "id": "banks-ai-cyberattacks",
+     "title": {
+      "en": "Bank and payment cyberattacks are still being listed, now including Chinese payment firms",
+      "th": "ข่าวธนาคารและบริษัทจ่ายเงินโดนไซเบอร์โจมตียังถูกไล่รายชื่อ และมีบริษัทจ่ายเงินในจีนเพิ่มเข้ามา"
+     },
+     "summary": {
+      "en": "Posts still mention Bank of India switching off online transfers, and widely shared posts say more than 50 Chinese payment firms were hit by an AI cyberattack.",
+      "th": "หลายโพสต์ยังพูดถึง Bank of India ที่ปิดโอนออนไลน์ และมีโพสต์ที่แชร์กันเยอะบอกว่าบริษัทจ่ายเงินในจีนกว่า 50 แห่งโดนไซเบอร์โจมตีที่ใช้ AI"
+     },
+     "trend": "steady",
+     "posts_n": 429,
+     "posts_prev": 368,
+     "coins": [
+      "BTC"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "The Hindu",
+      "u": "https://www.thehindu.com/business/banking-cyberattacks-mount-as-boi-csb-bank-report-security-breaches/article71853812.ece"
+     },
+     "posts": [
+      {
+       "h": "WatcherGuru",
+       "u": "https://x.com/WatcherGuru/status/2136852555804348517",
+       "at": "2026-12-27T00:52:04+09:00",
+       "t": {
+        "en": "Says more than 50 Chinese payment firms were hit by an AI cyberattack and hackers stole millions of yuan.",
+        "th": "บอกว่าบริษัทจ่ายเงินในจีนกว่า 50 แห่งโดนไซเบอร์โจมตีที่ใช้ AI และแฮ็กเกอร์ขโมยเงินไปหลายล้านหยวน"
+       },
+       "likes": 5600
+      },
+      {
+       "h": "VersanAljarrah",
+       "u": "https://x.com/VersanAljarrah/status/2136828126260855164",
+       "at": "2026-12-26T23:15:00+09:00",
+       "t": {
+        "en": "Says Bank of India switched off online transfers after a suspected cyberattack, and at least 34 banks in Bangladesh cut online services.",
+        "th": "บอกว่า Bank of India ปิดโอนออนไลน์หลังสงสัยว่าโดนไซเบอร์โจมตี และธนาคารในบังกลาเทศอย่างน้อย 34 แห่งก็ตัดบริการออนไลน์"
+       },
+       "likes": 293
+      },
+      {
+       "h": "xsuchanti",
+       "u": "https://x.com/xsuchanti/status/2136862602206859405",
+       "at": "2026-12-27T01:32:00+09:00",
+       "t": {
+        "en": "Says the AI hacking wave reached mainland China, hitting more than 50 payment firms, and lists Bank of India among earlier targets.",
+        "th": "บอกว่าคลื่นแฮ็กที่ใช้ AI มาถึงจีนแผ่นดินใหญ่ โดนบริษัทจ่ายเงินกว่า 50 แห่ง และไล่ชื่อ Bank of India เป็นหนึ่งในเป้าก่อนหน้า"
+       },
+       "likes": 15
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts list banks and payment firms hit by cyberattacks, including Bank of India pausing online transfers.",
+        "A widely shared post says more than 50 Chinese payment firms were hit by an AI cyberattack.",
+        "Some posts tie the latest cases to the same wave of AI-assisted attacks."
+       ],
+       "th": [
+        "หลายโพสต์ไล่รายชื่อธนาคารและบริษัทจ่ายเงินที่โดนไซเบอร์โจมตี รวมถึง Bank of India ที่พักการโอนออนไลน์",
+        "มีโพสต์ที่แชร์กันเยอะบอกว่าบริษัทจ่ายเงินในจีนกว่า 50 แห่งโดนไซเบอร์โจมตีที่ใช้ AI",
+        "บางโพสต์โยงเคสล่าสุดเข้ากับคลื่นการโจมตีที่ใช้ AI ชุดเดียวกัน"
+       ]
+      },
+      "other": {
+       "en": "Other posts focus on customer access, asking what happens to balances if people cannot move money while online transfers are off.",
+       "th": "อีกฝั่งโฟกัสที่ลูกค้า ว่าถ้าโอนออนไลน์ไม่ได้ เงินในบัญชีจะใช้ยังไง"
+      }
+     }
+    },
+    {
+     "id": "eth-staking-exit-queue",
+     "title": {
+      "en": "Ethereum's staking exit queue is being compared with a much smaller entry queue",
+      "th": "คิวถอน stake ของ Ethereum ถูกเอามาเทียบกับคิวเข้าที่เล็กกว่ามาก"
+     },
+     "summary": {
+      "en": "Posts say nearly 8 times more ETH is waiting to unstake than to enter staking, with exit waits above 22 days.",
+      "th": "หลายโพสต์บอกว่า ETH ที่รอ unstake มากกว่าฝั่งที่รอเข้า stake เกือบ 8 เท่า และคิวออกใช้เวลามากกว่า 22 วัน"
+     },
+     "trend": "new",
+     "posts_n": 389,
+     "posts_prev": null,
+     "coins": [
+      "ETH"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Crypto Briefing",
+      "u": "https://cryptobriefing.com/ethereum-staking-exit-queue-8x-entry/"
+     },
+     "posts": [
+      {
+       "h": "Cointelegraph",
+       "u": "https://x.com/Cointelegraph/status/2136851335228092846",
+       "at": "2026-12-27T00:47:13+09:00",
+       "t": {
+        "en": "Says almost 8x more ETH is trying to leave staking than get in, with leaving taking over 22 days and entry under 3.",
+        "th": "บอกว่า ETH ที่พยายามออกจาก staking มากกว่าฝั่งเข้าเกือบ 8 เท่า ขาออกใช้เกิน 22 วัน ส่วนขาเข้าไม่ถึง 3 วัน"
+       },
+       "likes": 278
+      },
+      {
+       "h": "scottmelker",
+       "u": "https://x.com/scottmelker/status/2136865911571406966",
+       "at": "2026-12-27T01:45:09+09:00",
+       "t": {
+        "en": "Says 1.24 million ETH sits in the exit queue versus 160,171 ETH waiting to stake, with exit waits topping 22 days.",
+        "th": "บอกว่ามี ETH 1.24 ล้านอยู่ในคิวออก เทียบกับ 160,171 ETH ที่รอเข้า stake และคิวออกรอนานเกิน 22 วัน"
+       },
+       "likes": 136
+      },
+      {
+       "h": "alistairmilne",
+       "u": "https://x.com/alistairmilne/status/2136893417669943394",
+       "at": "2026-12-27T03:34:26+09:00",
+       "t": {
+        "en": "Says the exit queue is nearly 8x the entry queue, with over 1.2 million ETH waiting more than 22 days to unstake.",
+        "th": "บอกว่าคิวออกใหญ่กว่าคิวเข้าเกือบ 8 เท่า และมี ETH กว่า 1.2 ล้านที่ต้องรอ unstake นานเกิน 22 วัน"
+       },
+       "likes": 58
+      }
+     ]
+    },
+    {
+     "id": "coinbase-corporate-exploit",
+     "title": {
+      "en": "Coinbase's Christmas deposit-bug exploit is still being discussed, including a small Bybit freeze",
+      "th": "เหตุ Coinbase โดน exploit จากบั๊กฝากเงินวันคริสต์มาสยังถูกพูดถึง รวมถึงยอดที่ Bybit อายัดได้ไม่มาก"
+     },
+     "summary": {
+      "en": "Posts say the Christmas exploit took about $86 million in corporate funds, and that Bybit froze about $604,000 in USDC tied to it.",
+      "th": "หลายโพสต์บอกว่าเหตุ exploit วันคริสต์มาสทำให้เงินบริษัทหายไปราว $86M และ Bybit อายัด USDC ที่โยงกับเหตุนี้ได้ราว $604,000"
+     },
+     "trend": "steady",
+     "posts_n": 348,
+     "posts_prev": 364,
+     "coins": [
+      "ETH"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "The Block",
+      "u": "https://www.theblock.co/news/business/2026-12-26-coinbase-loses-86-million-more-than-last-quarters-operating-income-to-christmas-day-hack-onchain-data-457852"
+     },
+     "posts": [
+      {
+       "h": "BSCNews",
+       "u": "https://x.com/BSCNews/status/2136950683425292465",
+       "at": "2026-12-27T07:22:00+09:00",
+       "t": {
+        "en": "Says Bybit froze about $604,000 in USDC tied to the Coinbase exploit, less than 1% of the estimated $86 million taken.",
+        "th": "บอกว่า Bybit อายัด USDC ที่โยงกับเหตุ Coinbase ได้ราว $604,000 ไม่ถึง 1% ของยอดที่ประเมินว่าหายไป $86M"
+       },
+       "likes": 58
+      },
+      {
+       "h": "BleepinComputer",
+       "u": "https://x.com/BleepinComputer/status/2136847715002675609",
+       "at": "2026-12-27T00:32:50+09:00",
+       "t": {
+        "en": "Says Coinbase confirmed a Christmas Day exploit after about $80 million in crypto withdrawals.",
+        "th": "บอกว่า Coinbase ยืนยันเหตุ exploit วันคริสต์มาส หลังมีการถอนคริปโตราว $80M"
+       },
+       "likes": 43
+      },
+      {
+       "h": "officer_secret",
+       "u": "https://x.com/officer_secret/status/2136880271911711134",
+       "at": "2026-12-27T02:42:12+09:00",
+       "t": {
+        "en": "Says Coinbase confirmed a deposit-processing bug on corporate funds, patched, with customer funds safe and recovery underway.",
+        "th": "บอกว่า Coinbase ยืนยันบั๊กตอนประมวลผลเงินฝากของบริษัท ซึ่งแพตช์แล้ว เงินลูกค้าปลอดภัย และกำลังตามคืน"
+       },
+       "likes": 34
+      }
+     ]
+    },
+    {
+     "id": "world-liberty-uae-exit",
+     "title": {
+      "en": "UAE investors giving up 49% stakes in World Liberty Financial are being discussed",
+      "th": "ข่าวนักลงทุน UAE ถอนหุ้น 49% ใน World Liberty Financial กำลังถูกพูดถึง"
+     },
+     "summary": {
+      "en": "Posts say an investment group tied to Sheikh Tahnoon gave up its 49% stake in World Liberty Financial, including the proposed bank.",
+      "th": "หลายโพสต์บอกว่ากลุ่มลงทุนที่โยงกับ Sheikh Tahnoon ถอนหุ้น 49% ใน World Liberty Financial รวมถึงธนาคารที่เสนอไว้"
+     },
+     "trend": "new",
+     "posts_n": 197,
+     "posts_prev": null,
+     "coins": [
+      "WLFI"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "The Block",
+      "u": "https://www.theblock.co/news/business/2026-12-26-uae-spy-sheikh-gives-up-49-stakes-in-trump-backed-world-liberty-financial-and-its-proposed-bank-reports-457863"
+     },
+     "posts": [
+      {
+       "h": "drhossamsamy65",
+       "u": "https://x.com/drhossamsamy65/status/2136838795089576198",
+       "at": "2026-12-26T23:57:23+09:00",
+       "t": {
+        "en": "Says an investment group tied to Sheikh Tahnoon walked away from its 49% ownership stake in World Liberty Financial.",
+        "th": "บอกว่ากลุ่มลงทุนที่โยงกับ Sheikh Tahnoon ถอนตัวจากหุ้น 49% ใน World Liberty Financial"
+       },
+       "likes": 43
+      },
+      {
+       "h": "CryptoReviewing",
+       "u": "https://x.com/CryptoReviewing/status/2136854560602001699",
+       "at": "2026-12-27T01:00:02+09:00",
+       "t": {
+        "en": "Says UAE investors exited their 49% stake in Trump's crypto bank as well, and quotes that they are fully exited, bank included.",
+        "th": "บอกว่านักลงทุน UAE ถอนหุ้น 49% ในธนาคารคริปโตของ Trump ด้วย และอ้างว่าออกครบแล้ว รวมฝั่งธนาคาร"
+       },
+       "likes": 32
+      },
+      {
+       "h": "Crypt0earner",
+       "u": "https://x.com/Crypt0earner/status/2136884931896996214",
+       "at": "2026-12-27T03:00:43+09:00",
+       "t": {
+        "en": "Says Sheikh Tahnoon divested a 49% stake in World Liberty and that it was donated to a U.S. health and education trust.",
+        "th": "บอกว่า Sheikh Tahnoon ถอนหุ้น 49% ใน World Liberty และหุ้นนั้นถูกบริจาคให้ทรัสต์ด้านสุขภาพและการศึกษาในสหรัฐฯ"
+       },
+       "likes": 8
+      }
+     ]
+    },
+    {
+     "id": "binance-bhutan-asia",
+     "title": {
+      "en": "Binance's move of notified users to Binance Asia in Bhutan is still being discussed",
+      "th": "เรื่อง Binance ย้ายผู้ใช้ที่ได้รับแจ้งไป Binance Asia ในภูฏานยังถูกพูดถึง"
+     },
+     "summary": {
+      "en": "Posts say Binance is telling some users their accounts move to a Bhutan company on January 1, with new terms.",
+      "th": "หลายโพสต์บอกว่า Binance แจ้งผู้ใช้บางส่วนว่าบัญชีจะย้ายไปบริษัทในภูฏานวันที่ 1 ม.ค. พร้อมเงื่อนไขใหม่"
+     },
+     "trend": "fading",
+     "posts_n": 183,
+     "posts_prev": 283,
+     "coins": [
+      "BNB"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "99Bitcoins",
+      "u": "https://99bitcoins.com/news/binance-asia-bhutan-terms-january-1/"
+     },
+     "posts": [
+      {
+       "h": "BSCNews",
+       "u": "https://x.com/BSCNews/status/2136885252631171553",
+       "at": "2026-12-27T03:02:00+09:00",
+       "t": {
+        "en": "Says Binance is telling some users their accounts will move to a new company in Bhutan on January 1, with new terms and a new privacy notice.",
+        "th": "บอกว่า Binance แจ้งผู้ใช้บางส่วนว่าบัญชีจะย้ายไปบริษัทใหม่ในภูฏานวันที่ 1 ม.ค. พร้อมเงื่อนไขและประกาศความเป็นส่วนตัวใหม่"
+       },
+       "likes": 183
+      },
+      {
+       "h": "CryptoReviewing",
+       "u": "https://x.com/CryptoReviewing/status/2136907398648369161",
+       "at": "2026-12-27T04:30:00+09:00",
+       "t": {
+        "en": "Says Binance is moving users to a new company in Bhutan on January 1, and that the licence is not fully approved yet.",
+        "th": "บอกว่า Binance กำลังย้ายผู้ใช้ไปบริษัทใหม่ในภูฏานวันที่ 1 ม.ค. และใบอนุญาตยังไม่ได้อนุมัติครบ"
+       },
+       "likes": 55
+      },
+      {
+       "h": "BFB",
+       "u": "https://x.com/BFB/status/2136836472774783267",
+       "at": "2026-12-26T23:48:10+09:00",
+       "t": {
+        "en": "Says users notified in the app, mainly those previously linked to Abu Dhabi entities, will contract with Binance Asia.",
+        "th": "บอกว่าผู้ใช้ที่ได้รับแจ้งในแอป ซึ่งส่วนใหญ่เคยอยู่กับนิติบุคคลในอาบูดาบี จะไปทำสัญญากับ Binance Asia"
+       },
+       "likes": 22
+      }
+     ]
+    }
+   ]
+  },
   {
    "schema": 1,
    "id": "2026-12-26-23",
