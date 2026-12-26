@@ -1,31 +1,7 @@
 {
   "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
-  "updated": "2026-12-25T00:04:00Z",
+  "updated": "2026-12-26T00:10:00Z",
   "events": [
-    {
-      "date": "2026-11-26",
-      "type": "other",
-      "tokens": [
-        "PENDLE"
-      ],
-      "impact": "low",
-      "title": "Pendle deJAAA (Centrifuge) market maturity",
-      "th_title": "ครบกำหนดตลาด deJAAA (Centrifuge) บน Pendle",
-      "note": "Fixed-rate PT/YT market for tokenized Janus Henderson AAA CLO exposure on Base matures.",
-      "th_note": "ตลาดเรทคงที่ PT/YT สำหรับ exposure CLO AAA ของ Janus Henderson ที่โทเคนไนซ์บน Base ครบกำหนด",
-      "url": "https://cryptobriefing.com/centrifuge-pendle-fixed-rate-rwa-markets-base/"
-    },
-    {
-      "date": "2026-11-26",
-      "type": "macro",
-      "tokens": [],
-      "impact": "low",
-      "title": "US stock market closed for Thanksgiving (early 1 PM ET close Nov 27)",
-      "th_title": "ตลาดหุ้นสหรัฐฯ ปิดวัน Thanksgiving (27 พ.ย. ปิดเร็ว 13:00 ET)",
-      "note": "NYSE is closed Thursday Nov 26 and closes early at 1:00 PM ET on Friday Nov 27. Crypto keeps trading.",
-      "th_note": "NYSE ปิดวันพฤหัสที่ 26 พ.ย. และวันศุกร์ที่ 27 พ.ย. ปิดเร็วตอน 13:00 ET ส่วนคริปโตเทรดตามปกติ",
-      "url": "https://www.nyse.com/trade/hours-calendars"
-    },
     {
       "date": "2026-11-27",
       "time": "17:00",
@@ -678,6 +654,17 @@
       "url": "https://cryptoticker.io/en/lighter-lit-cftc-licence-application-november/"
     },
     {
+      "date": "2026-12-27",
+      "type": "other",
+      "tokens": [],
+      "impact": "low",
+      "title": "Butter Network MEV bot (wh1tehat.eth) $600K refund claim deadline",
+      "th_title": "เส้นตายเคลมเงินคืน $600K จากบอต MEV บน Butter Network (wh1tehat.eth)",
+      "note": "48-hour on-chain refund claim window announced Dec 25 for victims of the wh1tehat.eth swap-routing MEV bot.",
+      "th_note": "กรอบเวลา 48 ชม. ที่ประกาศเมื่อ 25 ธ.ค. สำหรับผู้เสียหายจากบอต MEV wh1tehat.eth ขอรับเงินคืนบนเชน",
+      "url": "https://crypto.news/butter-network-mev-bot-refund-claim/"
+    },
+    {
       "date": "2026-12-29",
       "time": "17:50",
       "type": "unlock",
@@ -707,6 +694,17 @@
       "th_note": "ทีมพัฒนาหลักวางกำหนดประชุม ACDE วันที่ 29 ธ.ค. (14:00 UTC / 23:00 JST) เป็นเป้าสรุปสเปกอัปเกรด Hegota ฉบับสมบูรณ์ (ตาม The Block)",
       "url": "https://www.theblock.co/news/ecosystems/2026-12-18-ethereum-developers-dump-20-hegota-proposals-prioritize-post-quantum-security-456159",
       "src": "The Block"
+    },
+    {
+      "date": "2026-12-29",
+      "type": "other",
+      "tokens": [],
+      "impact": "low",
+      "title": "Volatility Shares XRP ETF (XRPI) 1-for-10 reverse stock split effective",
+      "th_title": "Volatility Shares XRP ETF (XRPI) มีผลรวมพาร์หุ้นแบบ 1-for-10 reverse split",
+      "note": "Nasdaq corporate action effective Dec 29; XRPI shares consolidate 1-for-10 under a new CUSIP.",
+      "th_note": "มีผลบน Nasdaq วันที่ 29 ธ.ค. โดยรวมหุ้น XRPI ในอัตรา 10 หุ้นเดิมต่อ 1 หุ้นใหม่",
+      "url": "https://www.nasdaqtrader.com/TraderNews.aspx?id=ECA2026-993"
     },
     {
       "date": "2026-12-30",
@@ -781,6 +779,31 @@
       "th_note": "หน้าต่างเคลม DUSD จากการปิดตัวของ StandX ปิดวันที่ 31 ธ.ค. เวลา 08:00 UTC (17:00 JST) ส่วนที่ไม่ได้เคลมจะถูกตัดสิทธิ์",
       "url": "https://www.countdefi.com/blog/standx-dusd-airdrop-tax",
       "src": "CountDeFi"
+    },
+    {
+      "date": "2026-12-31",
+      "type": "other",
+      "tokens": [
+        "SOL",
+        "BTC"
+      ],
+      "impact": "low",
+      "title": "enish closes Solana treasury business & takes Dec 31 shareholder BTC/SOL lottery record date",
+      "th_title": "enish ปิดธุรกิจคลัง Solana และกำหนดวันจดทะเบียนผู้ถือหุ้นลุ้นรับ BTC/SOL (31 ธ.ค.)",
+      "note": "Tokyo-listed game studio shuts down its Solana DAT operation after selling all 5,932 SOL at a loss, keeping its year-end shareholder BTC/SOL campaign.",
+      "th_note": "สตูดิโอเกมในโตเกียวปิดธุรกิจคลัง SOL หลังขาย 5,932 SOL หมดแล้ว แต่คงสิทธิ์ลุ้นรางวัล BTC/SOL สำหรับผู้ถือหุ้นสิ้นปี",
+      "url": "https://crypto.news/enish-solana-treasury-crypto-investment-exit/"
+    },
+    {
+      "date": "2026-12-31",
+      "type": "macro",
+      "tokens": [],
+      "impact": "low",
+      "title": "UK HMRC CARF tax-residency declaration deadline for existing crypto accounts",
+      "th_title": "เส้นตายยื่นข้อมูลถิ่นที่อยู่ทางภาษีตามเกณฑ์ CARF ของ HMRC สหราชอาณาจักร",
+      "note": "Existing UK crypto exchange users must submit CARF tax-residency details by year-end or risk temporary account restrictions from Jan 1, 2027.",
+      "th_note": "ผู้ใช้งานกระดานเทรดคริปโตในสหราชอาณาจักรต้องยื่นข้อมูลถิ่นที่อยู่ทางภาษีภายในสิ้นปีเพื่อเลี่ยงการจำกัดบัญชีตั้งแต่ 1 ม.ค. 2027",
+      "url": "https://primexbt.com/news/uk-bitcoin-holders-could-face-exchange-delays-as-dec-31-tax-declaration-deadline/"
     },
     {
       "date": "2027-01-01",
@@ -939,6 +962,19 @@
       "src": "Altcoin Buzz"
     },
     {
+      "date": "2027-01-04",
+      "type": "other",
+      "tokens": [
+        "HYPE"
+      ],
+      "impact": "medium",
+      "title": "21Shares closes six US crypto ETFs including 2x Long HYPE (TXXH)",
+      "th_title": "21Shares ปิดกองทุน ETF คริปโตในสหรัฐฯ 6 กอง รวมถึง 2x Long HYPE (TXXH)",
+      "note": "Last trading day and liquidation window for 21Shares 2x Long HYPE (TXXH) alongside five other leveraged/altcoin US ETFs.",
+      "th_note": "วันซื้อขายสุดท้ายก่อนปิดและชำระบัญชีกองทุน 21Shares 2x Long HYPE (TXXH) พร้อมกองทุน ETF อื่นอีก 5 กองในสหรัฐฯ",
+      "url": "https://www.cryptopolitan.com/21shares-proshares-pull-eight-crypto-etf-us/"
+    },
+    {
       "date": "2027-01-05",
       "type": "unlock",
       "tokens": [],
@@ -963,6 +999,20 @@
       "note": "USTR proposed new tariffs on 14 economies, including up to 20% on China, 18% on Thailand and 15% on Japan and the EU. Written comments are due Jan 5, 2027 and hearings start Jan 25.",
       "th_note": "USTR เสนอภาษีใหม่กับ 14 เขตเศรษฐกิจ จีนสูงสุด 20% ไทย 18% ญี่ปุ่นกับ EU 15% ส่งความเห็นได้ถึง 5 ม.ค. 2027 และเริ่มไต่สวน 25 ม.ค.",
       "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/november/ustr-makes-determinations-and-proposes-actions-14-section-301-investigations-relating-structural"
+    },
+    {
+      "date": "2027-01-06",
+      "time": "16:00",
+      "type": "other",
+      "tokens": [
+        "ETH"
+      ],
+      "impact": "medium",
+      "title": "SBI VC Trade opens JPYSC yen stablecoin transfers on Ethereum mainnet",
+      "th_title": "SBI VC Trade เปิดฝาก-ถอน stablecoin เยน JPYSC บน Ethereum mainnet",
+      "note": "External deposits and withdrawals for JPYSC (¥32.5B supply) open at 16:00 JST (07:00 UTC) on Ethereum mainnet with zero fees; L2s excluded initially.",
+      "th_note": "เปิดโอนภายนอกสำหรับ JPYSC (ซัพพลาย 3.25 หมื่นล้านเยน) เวลา 16:00 JST บน Ethereum mainnet แบบไม่มีค่าธรรมเนียม",
+      "url": "https://crypto.news/sbi-to-open-jpysc-transfers-on-ethereum-as-supply-hits-%C2%A532-5-billion/"
     },
     {
       "date": "2027-01-06",
@@ -1008,6 +1058,20 @@
       "src": "crypto.news"
     },
     {
+      "date": "2027-01-06",
+      "type": "other",
+      "tokens": [
+        "BTC",
+        "ETH"
+      ],
+      "impact": "low",
+      "title": "ProShares suspends trading in BETE & BETH Bitcoin/Ether futures ETFs",
+      "th_title": "ProShares ระงับการซื้อขายกองทุน futures ETF อย่าง BETE และ BETH",
+      "note": "ProShares ceases trading in BETE and BETH Bitcoin/Ether futures ETFs ahead of final fund liquidation.",
+      "th_note": "ProShares หยุดซื้อขายกองทุน futures BTC/ETH (BETE และ BETH) ก่อนปิดกองทุนและคืนเงินผู้ถือหน่วย",
+      "url": "https://www.cryptopolitan.com/21shares-proshares-pull-eight-crypto-etf-us/"
+    },
+    {
       "date": "2027-01-07",
       "type": "exchange",
       "tokens": [],
@@ -1034,6 +1098,17 @@
       "vs_vol": 3.07,
       "url": "https://defillama.com/unlocks/stable",
       "src": "DefiLlama"
+    },
+    {
+      "date": "2027-01-08",
+      "type": "macro",
+      "tokens": [],
+      "impact": "medium",
+      "title": "US Supreme Court conference on Kalshi, Crypto.com & Robinhood prediction-market petitions",
+      "th_title": "ศาลฎีกาสหรัฐฯ ประชุมพิจารณาคำร้องคดีตลาดคาดการณ์ของ Kalshi, Crypto.com และ Robinhood",
+      "note": "Justices review cert petitions over federal CEA preemption vs state gambling rules for sports/event contracts.",
+      "th_note": "ผู้พิพากษาศาลฎีกาพิจารณารับคำร้องข้อพิพาทอำนาจกำกับดูแลสัญญา event-contract ระหว่างกฎหมายรัฐบาลกลางกับกฎหมายพนันระดับมลรัฐ",
+      "url": "https://coinmarketcap.com/academy/article/supreme-court-kalshi-crypto-com-robinhood-prediction-market-cases"
     },
     {
       "date": "2027-01-09",
@@ -1124,6 +1199,19 @@
       "th_note": "ปลดล็อกรายเดือนส่วนทีมและผู้ร่วมพัฒนา 127.0M STRK (1.6% ของหมุนเวียน ราว $6.75M ที่ราคา 7 ธ.ค.)",
       "url": "https://www.truehold.xyz/unlocks/month/january-2027",
       "src": "TrueHold"
+    },
+    {
+      "date": "2027-01-15",
+      "type": "other",
+      "tokens": [
+        "ETH"
+      ],
+      "impact": "low",
+      "title": "SBI & DigiFT planned launch of JYM tokenized yen money market fund",
+      "th_title": "กำหนดการเปิดตัวกองทุนตลาดเงินเยนแบบโทเคน JYM โดย SBI และ DigiFT",
+      "note": "Planned launch window for the JYM tokenized yen MMF; SBI noted it is exploring JPYSC settlement compatibility.",
+      "th_note": "กำหนดเปิดตัวกองทุนตลาดเงินสกุลเยนแบบโทเคน JYM โดย SBI กำลังศึกษาการใช้ JPYSC เป็นช่องทางชำระราคา",
+      "url": "https://crypto.news/sbi-to-open-jpysc-transfers-on-ethereum-as-supply-hits-%C2%A532-5-billion/"
     },
     {
       "date": "2027-01-16",
@@ -1475,6 +1563,17 @@
       "src": "ECB"
     },
     {
+      "date": "2027-02-08",
+      "type": "macro",
+      "tokens": [],
+      "impact": "low",
+      "title": "CFTC final prediction-market event-contract rule takes effect",
+      "th_title": "เกณฑ์กำกับดูแลสัญญาตลาดคาดการณ์ฉบับสมบูรณ์ของ CFTC มีผลบังคับใช้",
+      "note": "Final CFTC rule governing event contracts becomes effective Feb 8, 2027.",
+      "th_note": "กฎระเบียบสุดท้ายของ CFTC สำหรับสัญญา event-contract ในตลาดคาดการณ์เริ่มมีผลบังคับใช้",
+      "url": "https://coinmarketcap.com/academy/article/supreme-court-kalshi-crypto-com-robinhood-prediction-market-cases"
+    },
+    {
       "date": "2027-02-10",
       "time": "20:37",
       "type": "unlock",
@@ -1587,6 +1686,18 @@
       "th_note": "ปลดล็อกรายเดือนส่วนนักลงทุน 12.7M ZRO (1.9% ของหมุนเวียน ราว $8.09M ที่ราคา 14 ธ.ค.)",
       "url": "https://www.truehold.xyz/unlocks/month/february-2027",
       "src": "TrueHold"
+    },
+    {
+      "date": "2027-02-21",
+      "time": "15:00",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "high",
+      "title": "TON / GRAM 171 frozen early-mining wallets (~1.08B GRAM, ~20% supply) eligible for activation",
+      "th_title": "กระเป๋ายุคแรกของ TON / GRAM ที่ถูกอายัด 171 ใบ (~1.08B เหรียญ, ~20% ของซัพพลาย) ครบกำหนดปลดล็อก",
+      "note": "48-month governance freeze on 171 inactive early-mining wallets (~1.08B TON/GRAM) expires Feb 21 at 06:00 UTC (15:00 JST).",
+      "th_note": "ครบกำหนดอายัด 48 เดือนสำหรับกระเป๋าขุดยุคแรกที่ไม่เคลื่อนไหว 171 ใบ (~1.08 พันล้าน TON/GRAM) เวลา 15:00 JST",
+      "url": "https://www.bitcoin.com/price/toncoin/"
     }
   ]
 }
