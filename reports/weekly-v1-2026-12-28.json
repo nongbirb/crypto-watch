@@ -1,0 +1,679 @@
+{
+  "schema": 1,
+  "period": {
+    "start": 1797811200000,
+    "end": 1798416000000,
+    "baseline": 1797724800000
+  },
+  "from": "2026-12-21",
+  "to": "2026-12-27",
+  "to_monday": "2026-12-28",
+  "generated": "2026-12-28T00:19:44.601Z",
+  "watchlist": [
+    {
+      "symbol": "BTC",
+      "name": "Bitcoin",
+      "coingecko": "bitcoin",
+      "sources": [
+        {
+          "ex": "binance",
+          "pair": "BTCUSDT"
+        },
+        {
+          "ex": "bybit",
+          "pair": "BTCUSDT"
+        },
+        {
+          "ex": "okx",
+          "pair": "BTC-USDT"
+        }
+      ]
+    },
+    {
+      "symbol": "ETH",
+      "name": "Ethereum",
+      "coingecko": "ethereum",
+      "sources": [
+        {
+          "ex": "binance",
+          "pair": "ETHUSDT"
+        },
+        {
+          "ex": "bybit",
+          "pair": "ETHUSDT"
+        },
+        {
+          "ex": "okx",
+          "pair": "ETH-USDT"
+        }
+      ]
+    },
+    {
+      "symbol": "MON",
+      "name": "Monad",
+      "coingecko": "monad",
+      "sources": [
+        {
+          "ex": "bybit",
+          "pair": "MONUSDT"
+        },
+        {
+          "ex": "okx",
+          "pair": "MON-USDT"
+        }
+      ]
+    },
+    {
+      "symbol": "HYPE",
+      "name": "Hyperliquid",
+      "coingecko": "hyperliquid",
+      "sources": [
+        {
+          "ex": "binance",
+          "pair": "HYPEUSDT"
+        },
+        {
+          "ex": "hyperliquid",
+          "pair": "HYPE"
+        },
+        {
+          "ex": "bybit",
+          "pair": "HYPEUSDT"
+        }
+      ]
+    },
+    {
+      "symbol": "AAVE",
+      "name": "Aave",
+      "coingecko": "aave",
+      "sources": [
+        {
+          "ex": "binance",
+          "pair": "AAVEUSDT"
+        },
+        {
+          "ex": "bybit",
+          "pair": "AAVEUSDT"
+        },
+        {
+          "ex": "okx",
+          "pair": "AAVE-USDT"
+        }
+      ]
+    },
+    {
+      "symbol": "LIT",
+      "name": "Lighter",
+      "coingecko": "lighter",
+      "_note": "Binance LITUSDT is the old, delisted Litentry token, so it is not used.",
+      "sources": [
+        {
+          "ex": "bybit",
+          "pair": "LITUSDT"
+        },
+        {
+          "ex": "okx",
+          "pair": "LIT-USDT"
+        }
+      ]
+    },
+    {
+      "symbol": "SOL",
+      "name": "Solana",
+      "coingecko": "solana",
+      "sources": [
+        {
+          "ex": "binance",
+          "pair": "SOLUSDT"
+        },
+        {
+          "ex": "bybit",
+          "pair": "SOLUSDT"
+        },
+        {
+          "ex": "okx",
+          "pair": "SOL-USDT"
+        }
+      ]
+    },
+    {
+      "symbol": "NEAR",
+      "name": "Near",
+      "coingecko": "near",
+      "sources": [
+        {
+          "ex": "binance",
+          "pair": "NEARUSDT"
+        },
+        {
+          "ex": "bybit",
+          "pair": "NEARUSDT"
+        },
+        {
+          "ex": "okx",
+          "pair": "NEAR-USDT"
+        }
+      ]
+    },
+    {
+      "symbol": "PENDLE",
+      "name": "Pendle",
+      "coingecko": "pendle",
+      "sources": [
+        {
+          "ex": "binance",
+          "pair": "PENDLEUSDT"
+        },
+        {
+          "ex": "bybit",
+          "pair": "PENDLEUSDT"
+        },
+        {
+          "ex": "okx",
+          "pair": "PENDLE-USDT"
+        }
+      ]
+    }
+  ],
+  "performance": [
+    {
+      "symbol": "BTC",
+      "name": "Bitcoin",
+      "status": "unavailable",
+      "w": null,
+      "range_pct": null,
+      "reason": "binance: fetch failed | bybit: fetch failed | okx: fetch failed"
+    },
+    {
+      "symbol": "ETH",
+      "name": "Ethereum",
+      "status": "unavailable",
+      "w": null,
+      "range_pct": null,
+      "reason": "binance: fetch failed | bybit: fetch failed | okx: fetch failed"
+    },
+    {
+      "symbol": "MON",
+      "name": "Monad",
+      "status": "unavailable",
+      "w": null,
+      "range_pct": null,
+      "reason": "bybit: fetch failed | okx: fetch failed"
+    },
+    {
+      "symbol": "HYPE",
+      "name": "Hyperliquid",
+      "status": "ok",
+      "w": 3.001264786846214,
+      "range_pct": 11.320586265902831,
+      "prior_close": 67.205,
+      "open": 67.21,
+      "high": 70.955,
+      "low": 63.347,
+      "close": 69.222,
+      "candles": [
+        {
+          "t": 1797724800000,
+          "o": 66.554,
+          "h": 67.98,
+          "l": 65.389,
+          "c": 67.205
+        },
+        {
+          "t": 1797811200000,
+          "o": 67.21,
+          "h": 68.333,
+          "l": 64.052,
+          "c": 65.196
+        },
+        {
+          "t": 1797897600000,
+          "o": 65.202,
+          "h": 69.796,
+          "l": 63.347,
+          "c": 68.484
+        },
+        {
+          "t": 1797984000000,
+          "o": 68.497,
+          "h": 69.445,
+          "l": 65.111,
+          "c": 68.183
+        },
+        {
+          "t": 1798070400000,
+          "o": 68.166,
+          "h": 70.895,
+          "l": 67.928,
+          "c": 70.352
+        },
+        {
+          "t": 1798156800000,
+          "o": 70.38,
+          "h": 70.955,
+          "l": 68.6,
+          "c": 69.929
+        },
+        {
+          "t": 1798243200000,
+          "o": 69.928,
+          "h": 70.397,
+          "l": 68.475,
+          "c": 69.524
+        },
+        {
+          "t": 1798329600000,
+          "o": 69.52,
+          "h": 70.665,
+          "l": 68.554,
+          "c": 69.222
+        }
+      ],
+      "source": {
+        "exchange": "hyperliquid",
+        "pair": "HYPE",
+        "market": "perp",
+        "quote": "USD",
+        "url": "https://api.hyperliquid.xyz/info",
+        "observed_at": "2026-12-28T00:19:44.356Z"
+      }
+    },
+    {
+      "symbol": "AAVE",
+      "name": "Aave",
+      "status": "unavailable",
+      "w": null,
+      "range_pct": null,
+      "reason": "binance: fetch failed | bybit: fetch failed | okx: fetch failed"
+    },
+    {
+      "symbol": "LIT",
+      "name": "Lighter",
+      "status": "unavailable",
+      "w": null,
+      "range_pct": null,
+      "reason": "bybit: fetch failed | okx: fetch failed"
+    },
+    {
+      "symbol": "SOL",
+      "name": "Solana",
+      "status": "unavailable",
+      "w": null,
+      "range_pct": null,
+      "reason": "binance: fetch failed | bybit: fetch failed | okx: fetch failed"
+    },
+    {
+      "symbol": "NEAR",
+      "name": "Near",
+      "status": "unavailable",
+      "w": null,
+      "range_pct": null,
+      "reason": "binance: fetch failed | bybit: fetch failed | okx: fetch failed"
+    },
+    {
+      "symbol": "PENDLE",
+      "name": "Pendle",
+      "status": "unavailable",
+      "w": null,
+      "range_pct": null,
+      "reason": "binance: fetch failed | bybit: fetch failed | okx: fetch failed"
+    }
+  ],
+  "fear_greed": {
+    "status": "ok",
+    "observations": [
+      {
+        "at": "2026-12-21T00:00:00.000Z",
+        "value": 14
+      },
+      {
+        "at": "2026-12-22T00:00:00.000Z",
+        "value": 12
+      },
+      {
+        "at": "2026-12-23T00:00:00.000Z",
+        "value": 10
+      },
+      {
+        "at": "2026-12-24T00:00:00.000Z",
+        "value": 13
+      },
+      {
+        "at": "2026-12-25T00:00:00.000Z",
+        "value": 15
+      },
+      {
+        "at": "2026-12-26T00:00:00.000Z",
+        "value": 15
+      },
+      {
+        "at": "2026-12-27T00:00:00.000Z",
+        "value": 16
+      }
+    ],
+    "first": {
+      "at": "2026-12-21T00:00:00.000Z",
+      "value": 14
+    },
+    "last": {
+      "at": "2026-12-27T00:00:00.000Z",
+      "value": 16
+    },
+    "source": "https://api.alternative.me/fng/?limit=0",
+    "observed_at": "2026-12-28T00:19:44.599Z"
+  },
+  "ahead": [
+    {
+      "date": "2026-12-29",
+      "date_zone": "Asia/Tokyo",
+      "title": "Volatility Shares XRP ETF (XRPI) 1-for-10 reverse stock split effective",
+      "th": {
+        "title": "Volatility Shares XRP ETF (XRPI) มีผลรวมพาร์หุ้นแบบ 1-for-10 reverse split"
+      },
+      "tokens": [],
+      "type": "other",
+      "url": "https://www.nasdaqtrader.com/TraderNews.aspx?id=ECA2026-993",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2026-12-29",
+      "at": "2026-12-29T08:50:00.000Z",
+      "date_zone": null,
+      "title": "Falcon Finance (FF) cliff unlock: 75M FF (~$3.94M, 2.0% of float)",
+      "th": {
+        "title": "ปลดล็อก Falcon Finance (FF): 75M FF (~$3.94M, 2.0% ของหมุนเวียน)"
+      },
+      "tokens": [],
+      "type": "unlock",
+      "url": "https://defillama.com/unlocks/falcon-finance",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2026-12-29",
+      "at": "2026-12-29T14:00:00.000Z",
+      "date_zone": null,
+      "title": "Ethereum ACDE call targeting Hegota full spec freeze",
+      "th": {
+        "title": "ประชุม Ethereum ACDE ตั้งเป้าล็อกสเปกอัปเกรด Hegota"
+      },
+      "tokens": [
+        "ETH"
+      ],
+      "type": "upgrade",
+      "url": "https://www.theblock.co/news/ecosystems/2026-12-18-ethereum-developers-dump-20-hegota-proposals-prioritize-post-quantum-security-456159",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2026-12-30",
+      "at": "2026-12-29T16:00:00.000Z",
+      "date_zone": null,
+      "title": "LIT unlock: 13.89M LIT (~$31.25M, ~5.6% of float)",
+      "th": {
+        "title": "ปลดล็อก LIT: 13.89M LIT (~$31.25M, ~5.6% ของหมุนเวียน)"
+      },
+      "tokens": [
+        "LIT"
+      ],
+      "type": "unlock",
+      "url": "https://www.gate.com/news/detail/lighter-lit-unlocks-1389m-tokens-worth-3125m-on-december-30-26441363",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2026-12-30",
+      "date_zone": "Asia/Tokyo",
+      "title": "Binance discontinues Scroll network support for ETH, USDC, and SCR",
+      "th": {
+        "title": "Binance ยุติการรองรับเครือข่าย Scroll สำหรับ ETH, USDC และ SCR"
+      },
+      "tokens": [
+        "ETH"
+      ],
+      "type": "exchange",
+      "url": "https://t.me/binance_announcements/9275",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2026-12-30",
+      "at": "2026-12-30T01:00:00.000Z",
+      "date_zone": null,
+      "title": "Metaplanet adjourned shareholder vote on ¥55.6B capital reduction",
+      "th": {
+        "title": "ประชุมผู้ถือหุ้น Metaplanet โหวตลดทุน ¥55.6B (เลื่อนจาก 18 ธ.ค.)"
+      },
+      "tokens": [
+        "BTC"
+      ],
+      "type": "other",
+      "url": "https://crypto.news/metaplanet-capital-reduction-vote-delayed-december-30/",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2026-12-31",
+      "at": "2026-12-30T19:00:00.000Z",
+      "date_zone": null,
+      "title": "FOMC minutes (Dec 8-9 meeting)",
+      "th": {
+        "title": "รายงานการประชุม Fed (FOMC Minutes รอบ 8-9 ธ.ค.)"
+      },
+      "tokens": [],
+      "type": "macro",
+      "url": "https://www.federalreserve.gov/newsevents/2026-december.htm",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2026-12-31",
+      "date_zone": "Asia/Tokyo",
+      "title": "enish closes Solana treasury business & takes Dec 31 shareholder BTC/SOL lottery record date",
+      "th": {
+        "title": "enish ปิดธุรกิจคลัง Solana และกำหนดวันจดทะเบียนผู้ถือหุ้นลุ้นรับ BTC/SOL (31 ธ.ค.)"
+      },
+      "tokens": [
+        "SOL",
+        "BTC"
+      ],
+      "type": "other",
+      "url": "https://crypto.news/enish-solana-treasury-crypto-investment-exit/",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2026-12-31",
+      "date_zone": "Asia/Tokyo",
+      "title": "UK HMRC CARF tax-residency declaration deadline for existing crypto accounts",
+      "th": {
+        "title": "เส้นตายยื่นข้อมูลถิ่นที่อยู่ทางภาษีตามเกณฑ์ CARF ของ HMRC สหราชอาณาจักร"
+      },
+      "tokens": [],
+      "type": "macro",
+      "url": "https://primexbt.com/news/uk-bitcoin-holders-could-face-exchange-delays-as-dec-31-tax-declaration-deadline/",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2026-12-31",
+      "at": "2026-12-31T08:00:00.000Z",
+      "date_zone": null,
+      "title": "StandX DUSD airdrop claim closes",
+      "th": {
+        "title": "ปิดเคลม airdrop DUSD ของ StandX"
+      },
+      "tokens": [],
+      "type": "airdrop",
+      "url": "https://www.countdefi.com/blog/standx-dusd-airdrop-tax",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2027-01-01",
+      "at": "2026-12-31T23:59:00.000Z",
+      "date_zone": null,
+      "title": "Extended (XTEN) community airdrop terms acceptance closes",
+      "th": {
+        "title": "ปิดรับเงื่อนไขเคลม airdrop ชุมชน XTEN ของ Extended"
+      },
+      "tokens": [],
+      "type": "airdrop",
+      "url": "https://coinstats.app/news/3067c96a10a1dc58f1a2d5327cb4cdba1be0bff3a13fd5431d4d3d2c85b89f7d_Crypto-airdrops-week-52-StandX-and-Extended-close-on-New-Years-Eve",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2027-01-01",
+      "date_zone": "Asia/Tokyo",
+      "title": "SoSoValue (SOSO) linear unlock: 21.26M SOSO (~$5.1M, 5.79% of mcap)",
+      "th": {
+        "title": "ปลดล็อก SoSoValue (SOSO) แบบ linear: 21.26M SOSO (~$5.1M, 5.79% ของ mcap)"
+      },
+      "tokens": [],
+      "type": "unlock",
+      "url": "https://www.datawallet.com/token-unlock-calendar",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2027-01-01",
+      "date_zone": "Asia/Tokyo",
+      "title": "TRUMP linear unlock: 28.01M TRUMP (~$21.2M, 7.60% of mcap)",
+      "th": {
+        "title": "ปลดล็อก TRUMP แบบ linear: 28.01M เหรียญ (~$21.2M, 7.60% ของมาร์เก็ตแคป)"
+      },
+      "tokens": [],
+      "type": "unlock",
+      "url": "https://www.datawallet.com/token-unlock-calendar",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2027-01-01",
+      "date_zone": "Asia/Tokyo",
+      "title": "Trump decision deadline on US AI chip export bill (Export Controls Modernization Act)",
+      "th": {
+        "title": "เส้นตายทรัมป์ตัดสินใจร่างกฎหมายคุมส่งออกชิป AI (Export Controls Modernization Act)"
+      },
+      "tokens": [],
+      "type": "macro",
+      "url": "https://startupfortune.com/us-and-china-extend-their-trade-truce-to-july-10-2027-and-chip-stocks-jump/",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2027-01-01",
+      "date_zone": "Asia/Tokyo",
+      "title": "US stock markets closed for New Year's Day",
+      "th": {
+        "title": "ตลาดหุ้นสหรัฐฯ ปิดวันขึ้นปีใหม่"
+      },
+      "tokens": [],
+      "type": "macro",
+      "url": "https://www.nyse.com/trade/hours-calendars",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2027-01-01",
+      "date_zone": "Asia/Tokyo",
+      "title": "WLD linear unlock: 89.06M WLD (~$22.4M, 2.32% of mcap)",
+      "th": {
+        "title": "ปลดล็อก WLD แบบ linear: 89.06M เหรียญ (~$22.4M, 2.32% ของมาร์เก็ตแคป)"
+      },
+      "tokens": [],
+      "type": "unlock",
+      "url": "https://www.datawallet.com/token-unlock-calendar",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2027-01-01",
+      "at": "2027-01-01T10:07:00.000Z",
+      "date_zone": null,
+      "title": "XDC unlock: 841.18M XDC (~$20.3M, 2.4x vol)",
+      "th": {
+        "title": "ปลดล็อก XDC 841.18 ล้านเหรียญ (~$20.3M, 2.4 เท่าของวอลุ่มวัน)"
+      },
+      "tokens": [],
+      "type": "unlock",
+      "url": "https://defillama.com/unlocks/xdc-network",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2027-01-02",
+      "at": "2027-01-01T20:42:00.000Z",
+      "date_zone": null,
+      "title": "MemeCore (M) cliff unlock: 56.12M M (~$32.2M, 2.43% of float)",
+      "th": {
+        "title": "ปลดล็อก MemeCore (M): 56.12M M (~$32.2M, 2.43% ของหมุนเวียน)"
+      },
+      "tokens": [],
+      "type": "unlock",
+      "url": "https://defillama.com/unlocks/memecore",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    },
+    {
+      "date": "2027-01-03",
+      "date_zone": "Asia/Tokyo",
+      "title": "Perpl (Monad perp DEX) disables main app",
+      "th": {
+        "title": "Perpl (perp DEX บน Monad) ปิดหน้าแอปหลัก"
+      },
+      "tokens": [
+        "MON"
+      ],
+      "type": "other",
+      "url": "https://www.cryptopolitan.com/monads-perpl-end-trading-december-17/",
+      "calendar_file": "calendar.json",
+      "snapshot_at": "2026-12-28T00:20:00Z",
+      "source_observed_at": "2026-12-28T00:20:00Z"
+    }
+  ],
+  "calendar_snapshots": [
+    {
+      "file": "calendar.json",
+      "updated": "2026-12-28T00:20:00Z"
+    },
+    {
+      "file": "calendar_auto.json",
+      "updated": "2026-12-27T22:27:42Z"
+    }
+  ],
+  "title": "Weekly review: 2026-12-21 – 2026-12-27 (UTC)",
+  "summary": [
+    "1/9 tracked tokens have complete, verified candle windows. The archive records the shared watchlist at generation, not each viewer's personal list.",
+    "HYPE had the highest verified weekly return (3.0%); HYPE had the lowest (3.0%). Relative ranking does not mean a positive return.",
+    "Historical weekly statistics, not current quotes or trading signals. Calendar events reflect their dated snapshot, not knowledge frozen at the week close."
+  ],
+  "th": {
+    "title": "สรุปสัปดาห์ 2026-12-21 ถึง 2026-12-27 (UTC)",
+    "summary": [
+      "มีข้อมูลแท่งราคาครบ 1 จาก 9 เหรียญ ใช้รายชื่อที่ติดตามร่วมกัน ณ วันที่จัดทำ ไม่ใช่ลิสต์ส่วนตัวของแต่ละคน",
+      "HYPE ให้ผลตอบแทนสูงสุดในกลุ่มที่ข้อมูลครบ (3.0%) ส่วน HYPE ต่ำสุด (3.0%) อันดับสูงสุดไม่ได้แปลว่าราคาเป็นบวกเสมอไป",
+      "ตัวเลขเป็นสถิติของสัปดาห์ที่จบแล้ว ไม่ใช่ราคาปัจจุบันหรือสัญญาณเทรด กำหนดการอิง snapshot ตามวันที่ระบุ ไม่ใช่ข้อมูลที่รู้ ณ วันปิดสัปดาห์"
+    ]
+  }
+}

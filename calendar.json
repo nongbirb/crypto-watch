@@ -1,56 +1,7 @@
 {
   "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
-  "updated": "2026-12-26T00:10:00Z",
+  "updated": "2026-12-28T00:20:00Z",
   "events": [
-    {
-      "date": "2026-11-27",
-      "time": "17:00",
-      "type": "other",
-      "tokens": [
-        "BTC",
-        "ETH"
-      ],
-      "impact": "medium",
-      "title": "Deribit monthly BTC/ETH options expiry (~$6.8B in BTC options, max pain $70,000)",
-      "th_title": "options BTC/ETH รายเดือนบน Deribit หมดอายุ (options BTC ราว $6.8B max pain $70,000)",
-      "note": "08:00 UTC expiry. CoinDesk put the BTC options at about $7B; the busiest contracts in the prior 24h were puts, led by the $57,000 strike. US stocks close early the same day.",
-      "th_note": "หมดอายุ 08:00 UTC ตามข้อมูล CoinDesk มี options BTC ราว $7B และสัญญาที่เทรดเยอะสุดใน 24 ชม. ก่อนหน้าเป็น put นำโดย strike $57,000 วันเดียวกันหุ้นสหรัฐฯ ปิดเร็ว",
-      "url": "https://www.coindesk.com/markets/2026/11/26/bitcoin-little-changed-defi-tokens-lead-the-bounce-as-u-s-marks-thanksgiving"
-    },
-    {
-      "date": "2026-11-28",
-      "type": "airdrop",
-      "kind": "claim",
-      "tokens": [],
-      "impact": "low",
-      "title": "Doppler Finance XDP Genesis claim ends",
-      "th_title": "ปิดเคลม XDP Genesis ของ Doppler Finance",
-      "url": "https://airdrops.io/calendar/",
-      "time": "21:00",
-      "th_note": "ปิดเคลม XDP Genesis ของ Doppler Finance — เคลมก่อนหมดเวลา"
-    },
-    {
-      "date": "2026-11-28",
-      "type": "airdrop",
-      "kind": "claim",
-      "tokens": [],
-      "impact": "low",
-      "title": "Aster Stage 6 (100% vesting) claim ends",
-      "th_title": "ปิดเคลม Aster Stage 6 (แบบ vest 100%)",
-      "url": "https://airdrops.io/calendar/",
-      "th_note": "ปิดเคลม Aster Stage 6 แบบ vest 100% — อย่าพลาดหน้าต่างเคลม"
-    },
-    {
-      "date": "2026-11-28",
-      "type": "other",
-      "tokens": [],
-      "impact": "low",
-      "title": "Binance Blockchain Week, Bangkok (Nov 28–29)",
-      "th_title": "Binance Blockchain Week ที่กรุงเทพฯ (28–29 พ.ย.)",
-      "note": "Binance conference in Bangkok over two days. Exchange and project announcements often come during the event.",
-      "th_note": "งานคอนเฟอเรนซ์ของ Binance ที่กรุงเทพฯ 2 วัน มักมีประกาศจากกระดานและโปรเจกต์ช่วงงาน",
-      "url": "https://x.com/binance/status/2123358266348458434"
-    },
     {
       "date": "2026-11-30",
       "time": "01:00",
@@ -1073,6 +1024,20 @@
     },
     {
       "date": "2027-01-07",
+      "time": "09:00",
+      "type": "airdrop",
+      "kind": "deadline",
+      "tokens": [],
+      "impact": "medium",
+      "title": "Variational (VAR) initial airdrop registration and terms deadline",
+      "th_title": "Variational (VAR) ปิดลงทะเบียนและรับเงื่อนไขแอร์ดรอปรอบแรก",
+      "note": "Initial TGE recipient registration and terms acceptance close Jan 7 at 00:00 UTC (09:00 JST) ahead of the Jan 20 TGE (per KuCoin Flash).",
+      "th_note": "ปิดลงทะเบียนและยอมรับเงื่อนไขรับแอร์ดรอป VAR รอบแรก 09:00 JST ก่อนวัน TGE 20 ม.ค. (ตาม KuCoin Flash)",
+      "url": "https://www.kucoin.com/news/flash/variational-announces-tge-on-jan-20-2027-with-1-billion-var-supply",
+      "src": "KuCoin Flash"
+    },
+    {
+      "date": "2027-01-07",
       "type": "exchange",
       "tokens": [],
       "impact": "medium",
@@ -1169,6 +1134,20 @@
       "th_note": "ข้อมูล DefiLlama: ปลดล็อกแบบ cliff ประมาณ 23.43% ของหมุนเวียน (ราว $5.39M) วันที่ 15 ม.ค. 2027 เวลา 09:00 UTC",
       "url": "https://defillama.com/unlocks",
       "src": "DefiLlama"
+    },
+    {
+      "date": "2027-01-15",
+      "time": "09:00",
+      "type": "airdrop",
+      "kind": "snapshot",
+      "tokens": [],
+      "impact": "low",
+      "title": "Variational Points final distribution before TGE",
+      "th_title": "Variational แจก Points รอบสุดท้ายก่อน TGE",
+      "note": "Final distribution of ~11.55M estimated points closes Jan 15 at 00:00 UTC (09:00 JST) prior to sybil screening.",
+      "th_note": "แจก Points รอบสุดท้าย (~11.55M แต้ม) เวลา 09:00 JST ก่อนคัดกรอง sybil",
+      "url": "https://www.kucoin.com/news/flash/variational-announces-tge-on-jan-20-2027-with-1-billion-var-supply",
+      "src": "KuCoin Flash"
     },
     {
       "date": "2027-01-15",
@@ -1300,6 +1279,19 @@
       "th_note": "เอกสาร SEC วันที่ 21 ธ.ค. เลื่อนวันมีผลบังคับใช้ของ 8 กองทุน ETF 2x long และ 2x short บน BTC, ETH, XRP และ SOL จาก 23 ธ.ค. เป็น 20 ม.ค. 2027",
       "url": "https://coinpaper.com/41037/xrp-bitcoin-eth-and-solana-8-leveraged-crypto-et-fs-delayed-until-jan-2027",
       "src": "Coinpaper"
+    },
+    {
+      "date": "2027-01-20",
+      "type": "airdrop",
+      "kind": "tge",
+      "tokens": [],
+      "impact": "medium",
+      "title": "Variational (VAR) TGE on Circle Arc and Genesis airdrop (320M VAR, 32% supply)",
+      "th_title": "Variational (VAR) เปิด TGE บน Circle Arc พร้อมแจก Genesis 320M VAR (32%)",
+      "note": "Variational launches its 1B-supply VAR token on Circle Arc with 320M VAR allocated to Genesis Distribution.",
+      "th_note": "Variational เปิดตัวโทเคน VAR ซัพพลาย 1 พันล้านเหรียญบน Circle Arc พร้อมจัดสรร 320M VAR ในรอบ Genesis Distribution",
+      "url": "https://www.kucoin.com/news/flash/variational-announces-tge-on-jan-20-2027-with-1-billion-var-supply",
+      "src": "KuCoin Flash"
     },
     {
       "date": "2027-01-21",
@@ -1661,6 +1653,20 @@
       "src": "TrueHold"
     },
     {
+      "date": "2027-02-17",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "low",
+      "value_usd": 1000000,
+      "supply_pct": 1.5,
+      "title": "ZKsync (ZK) unlock: 173.4M ZK (~$1.00M, 1.5% of float)",
+      "th_title": "ปลดล็อก ZKsync (ZK): 173.4M ZK (~$1.00M, 1.5% ของหมุนเวียน)",
+      "note": "TrueHold monthly unlock for Investors (173.4M ZK, 1.5% of circulating supply, ~$1.00M at Dec 14 price).",
+      "th_note": "ปลดล็อกรายเดือนส่วนนักลงทุน 173.4M ZK (1.5% ของหมุนเวียน ราว $1.00M ที่ราคา 14 ธ.ค.)",
+      "url": "https://www.truehold.xyz/unlocks/month/february-2027",
+      "src": "TrueHold"
+    },
+    {
       "date": "2027-02-18",
       "time": "04:00",
       "type": "macro",
@@ -1698,6 +1704,33 @@
       "note": "48-month governance freeze on 171 inactive early-mining wallets (~1.08B TON/GRAM) expires Feb 21 at 06:00 UTC (15:00 JST).",
       "th_note": "ครบกำหนดอายัด 48 เดือนสำหรับกระเป๋าขุดยุคแรกที่ไม่เคลื่อนไหว 171 ใบ (~1.08 พันล้าน TON/GRAM) เวลา 15:00 JST",
       "url": "https://www.bitcoin.com/price/toncoin/"
+    },
+    {
+      "date": "2027-02-25",
+      "time": "22:30",
+      "type": "macro",
+      "tokens": [],
+      "impact": "high",
+      "title": "US Q4 2026 GDP (Second Estimate) + Jan PCE inflation",
+      "th_title": "ตัวเลข GDP สหรัฐฯ Q4 2026 (ประมาณการครั้งที่ 2) + เงินเฟ้อ PCE ม.ค.",
+      "note": "BEA releases Q4 2026 GDP (Second Estimate) and January 2027 Personal Income and Outlays (PCE) at 08:30 EST (22:30 JST).",
+      "th_note": "BEA ประกาศ GDP ไตรมาส 4 ปี 2026 (ครั้งที่ 2) และ PCE เดือน ม.ค. 2027 เวลา 08:30 EST (22:30 JST)",
+      "url": "https://www.bea.gov/news/schedule/next-year",
+      "src": "BEA"
+    },
+    {
+      "date": "2027-02-25",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 5920000,
+      "supply_pct": 4.6,
+      "title": "Plasma (XPL) unlock: 227.8M XPL (~$5.92M, 4.6% of float)",
+      "th_title": "ปลดล็อก Plasma (XPL): 227.8M XPL (~$5.92M, 4.6% ของหมุนเวียน)",
+      "note": "TrueHold monthly unlock for Ecosystem (227.8M XPL, 4.6% of circulating supply, ~$5.92M at Dec 14 price).",
+      "th_note": "ปลดล็อกรายเดือนส่วน Ecosystem จำนวน 227.8M XPL (4.6% ของหมุนเวียน ราว $5.92M ที่ราคา 14 ธ.ค.)",
+      "url": "https://www.truehold.xyz/unlocks/month/february-2027",
+      "src": "TrueHold"
     }
   ]
 }
