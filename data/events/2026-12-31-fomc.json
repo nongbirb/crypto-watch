@@ -372,7 +372,24 @@
   "lock_d1": {}
  },
  "pre": {
-  "implied": {}
+  "implied": {
+   "BTC": {
+    "pct": 3.157,
+    "iv": 60.31,
+    "method": "dvol30",
+    "at": "2026-12-30T18:55:00Z",
+    "src": "Deribit DVOL (30-day implied volatility index)",
+    "url": "https://www.deribit.com/statistics/BTC/volatility-index"
+   },
+   "ETH": {
+    "pct": 3.509,
+    "iv": 67.04,
+    "method": "dvol30",
+    "at": "2026-12-30T18:55:00Z",
+    "src": "Deribit DVOL (30-day implied volatility index)",
+    "url": "https://www.deribit.com/statistics/ETH/volatility-index"
+   }
+  }
  },
  "pos": {
   "BTC": {
@@ -559,15 +576,15 @@
    "status": "waiting",
    "before": {
     "d": "2026-12-30",
-    "v": 278679366073.11
+    "v": 278675209268.35
    },
    "latest": "2026-12-30",
    "src": "DefiLlama stablecoins (USD-pegged)",
    "url": "https://defillama.com/stablecoins",
    "data_url": "https://stablecoins.llama.fi/stablecoincharts/all",
-   "fetched_at": "2026-12-30T20:08:42.853Z",
+   "fetched_at": "2026-12-30T21:09:30.801Z",
    "weekly": false
   }
  },
- "scored_at": "2026-12-30T20:08:42.853Z"
+ "scored_at": "2026-12-30T21:09:30.801Z"
 }
