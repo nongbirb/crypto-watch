@@ -1,7 +1,540 @@
 {
  "_help": "X narratives, one entry per round (08:00, 16:00, 23:00 JST), newest first, 7 days. Written by .github/workflows/x-gate.yml from the ai/x branch; see docs/grok-x-now.md.",
- "updated": "2026-12-31T07:24:52.767Z",
+ "updated": "2026-12-31T14:45:39.650Z",
  "rounds": [
+  {
+   "schema": 1,
+   "id": "2026-12-31-23",
+   "date": "2026-12-31",
+   "slot": 23,
+   "generated_at": "2026-12-31T23:46:00+09:00",
+   "window": {
+    "from": "2026-12-31T16:00:00+09:00",
+    "to": "2026-12-31T23:46:00+09:00"
+   },
+   "narratives": [
+    {
+     "id": "zcash-rally-anthropic",
+     "title": {
+      "en": "Zcash is still being discussed around $1,000, with posts about whales buying",
+      "th": "ZEC ยังมีคนพูดถึงแถว $1,000 และมีโพสต์ว่า whale เข้าซื้อกันอยู่"
+     },
+     "summary": {
+      "en": "Posts say ZEC is still trading around $1,000 on the last day of 2026, and some point to whale buying and a strong week for privacy coins.",
+      "th": "หลายโพสต์บอกว่า ZEC ยังเทรดแถว $1,000 ในวันสุดท้ายของปี 2026 บางโพสต์ชี้ว่า whale เข้าซื้อ และเหรียญ privacy วิ่งแรงในสัปดาห์นี้"
+     },
+     "trend": "steady",
+     "posts_n": 3367,
+     "posts_prev": 3679,
+     "coins": [
+      "ZEC"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "CryptoGazette",
+      "u": "https://cryptogazette.com/zcash-1000-top-ten-privacy-rally-december-31/"
+     },
+     "posts": [
+      {
+       "h": "hiRavenCrypto",
+       "u": "https://x.com/hiRavenCrypto/status/2138587020423561344",
+       "at": "2026-12-31T19:44:13+09:00",
+       "t": {
+        "en": "Says ZEC broke above $1,000 for the first time in months and is up about 43% on the week.",
+        "th": "บอกว่า ZEC ขึ้นเหนือ $1,000 เป็นครั้งแรกในรอบหลายเดือน และบวกประมาณ 43% ในสัปดาห์นี้"
+       },
+       "likes": 164
+      },
+      {
+       "h": "CryptoCurb",
+       "u": "https://x.com/CryptoCurb/status/2138591009768616233",
+       "at": "2026-12-31T20:00:04+09:00",
+       "t": {
+        "en": "Says whales bought 23,862 ZEC, about $23.12 million, in under 24 hours.",
+        "th": "บอกว่า whale ซื้อ ZEC 23,862 เหรียญ ราว $23.12M ในเวลาไม่ถึง 24 ชม."
+       },
+       "likes": 71
+      },
+      {
+       "h": "LarkDavis",
+       "u": "https://x.com/LarkDavis/status/2138628786794992126",
+       "at": "2026-12-31T22:30:11+09:00",
+       "t": {
+        "en": "Says Zcash, not Bitcoin, led the last week of 2026 and is trading around $1,000.",
+        "th": "บอกว่าสัปดาห์สุดท้ายของปี 2026 เป็นของ Zcash ไม่ใช่ Bitcoin และตอนนี้เทรดแถว $1,000"
+       },
+       "likes": 19
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts say ZEC broke above $1,000 and is still discussed around that level on December 31.",
+        "Some posts credit whale buying, including about 23,862 ZEC worth about $23.12 million in under a day.",
+        "Other posts frame the move as privacy coins leading the last week of 2026, and mention the post-quantum Hinoki work."
+       ],
+       "th": [
+        "หลายโพสต์บอกว่า ZEC ขึ้นเหนือ $1,000 และยังมีคนพูดถึงแถวระดับนี้ในวันที่ 31 ธ.ค.",
+        "บางโพสต์บอกว่า whale เข้าซื้อ รวมถึงราว 23,862 ZEC มูลค่าประมาณ $23.12M ในเวลาไม่ถึงวัน",
+        "อีกหลายโพสต์มองว่าเหรียญ privacy นำตลาดในสัปดาห์สุดท้ายของปี 2026 และพูดถึงงาน post-quantum อย่าง Hinoki"
+       ]
+      },
+      "other": {
+       "en": "Other posts treat $1,050 to $1,100 as resistance, and one widely shared note says a large ZEC short was liquidated and then reopened.",
+       "th": "อีกฝั่งมองว่า $1,050 ถึง $1,100 เป็นแนวต้าน และมีโพสต์ที่แชร์กันบอกว่า short ZEC ก้อนใหญ่โดนล้าง แล้วเปิด short ใหม่"
+      }
+     }
+    },
+    {
+     "id": "btc-near-50k",
+     "title": {
+      "en": "Bitcoin is still being talked about above $50,000, near a four-week high",
+      "th": "BTC ยังมีคนพูดถึงตอนยืนเหนือ $50K และอยู่ใกล้จุดสูงสุดในรอบ 4 สัปดาห์"
+     },
+     "summary": {
+      "en": "Posts say Bitcoin is holding above $50,000 and reached a four-week high above $51,000, while spot Bitcoin ETFs took in about $53.2 million.",
+      "th": "หลายโพสต์บอกว่า BTC ยังยืนเหนือ $50K และขึ้นไปทำจุดสูงสุดในรอบ 4 สัปดาห์เหนือ $51K ขณะที่ spot Bitcoin ETF มีเงินไหลเข้าประมาณ $53.2M"
+     },
+     "trend": "fading",
+     "posts_n": 2329,
+     "posts_prev": 2759,
+     "coins": [
+      "BTC",
+      "ETH"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Crypto Economy",
+      "u": "https://crypto-economy.com/bitcoin-reaches-four-week-high/"
+     },
+     "posts": [
+      {
+       "h": "glassnode",
+       "u": "https://x.com/glassnode/status/2138613637875167647",
+       "at": "2026-12-31T21:29:59+09:00",
+       "t": {
+        "en": "Says Bitcoin's relative strength is back, after it rose over two days while the S&P 500 fell.",
+        "th": "บอกว่าความแข็งของ BTC กลับมา หลังขึ้นมา 2 วันขณะที่ S&P 500 ลง"
+       },
+       "likes": 253
+      },
+      {
+       "h": "BitcoinMagazine",
+       "u": "https://x.com/BitcoinMagazine/status/2138636668001456151",
+       "at": "2026-12-31T23:01:30+09:00",
+       "t": {
+        "en": "Says U.S. spot Bitcoin ETFs bought about 1,060 BTC, worth $53.2 million, yesterday.",
+        "th": "บอกว่า spot Bitcoin ETF ของสหรัฐฯ ซื้อ BTC ประมาณ 1,060 เหรียญ มูลค่า $53.2M เมื่อวาน"
+       },
+       "likes": 245
+      },
+      {
+       "h": "lookonchain",
+       "u": "https://x.com/lookonchain/status/2138571507093704923",
+       "at": "2026-12-31T18:42:34+09:00",
+       "t": {
+        "en": "Says the market is up, but some large traders opened or added to Bitcoin shorts.",
+        "th": "บอกว่าตลาดขึ้น แต่นักเทรดรายใหญ่บางรายเปิดหรือเพิ่ม short BTC"
+       },
+       "likes": 240
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts say Bitcoin is still above $50,000 on the last day of 2026, with a four-week high cited above $51,600.",
+        "Bitcoin Magazine and others point to about $53.2 million of net buying by U.S. spot Bitcoin ETFs.",
+        "Glassnode says Bitcoin rose over two sessions while the S&P 500 fell, and calls that relative strength."
+       ],
+       "th": [
+        "หลายโพสต์บอกว่า BTC ยังอยู่เหนือ $50K ในวันสุดท้ายของปี 2026 และมีคนพูดถึงจุดสูงสุดในรอบ 4 สัปดาห์เหนือ $51,600",
+        "Bitcoin Magazine และบัญชีอื่นชี้ว่า spot Bitcoin ETF ของสหรัฐฯ มีเงินไหลเข้าสุทธิประมาณ $53.2M",
+        "Glassnode บอกว่า BTC ขึ้นมา 2 วันขณะที่ S&P 500 ลง และมองว่านี่คือความแข็งเมื่อเทียบกับหุ้น"
+       ]
+      },
+      "other": {
+       "en": "Lookonchain says some large traders are going short even as the market is up, and other posts say a move above $51,000 still needs to hold.",
+       "th": "Lookonchain บอกว่านักเทรดรายใหญ่บางรายเปิด short ทั้งที่ตลาดขึ้น และบางโพสต์บอกว่าการขึ้นเหนือ $51K ยังต้องยืนให้ได้ก่อน"
+      }
+     }
+    },
+    {
+     "id": "bitcoin-quantum-readiness",
+     "title": {
+      "en": "Quantum security is still being discussed, from Waystone to the NSA warning",
+      "th": "เรื่องความปลอดภัย quantum ยังมีคนคุยต่อ ทั้งข้อเสนอ Waystone และคำเตือนจาก NSA"
+     },
+     "summary": {
+      "en": "Posts discuss Bitcoin developers keeping current signatures optional in the Waystone proposal, and US agencies urging a faster move to post-quantum cryptography.",
+      "th": "หลายโพสต์พูดถึงนักพัฒนา Bitcoin ที่ยังให้ใช้ลายเซ็นแบบเดิมได้ในข้อเสนอ Waystone และหน่วยงานสหรัฐฯ ที่เร่งให้ย้ายไปใช้ระบบ post-quantum"
+     },
+     "trend": "fading",
+     "posts_n": 1913,
+     "posts_prev": 2500,
+     "coins": [
+      "BTC",
+      "ETH"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Bitcoin Magazine",
+      "u": "https://bitcoinmagazine.com/news/waystone-compromise-bitcoin-post-quantum-upgrade"
+     },
+     "posts": [
+      {
+       "h": "crypto_banter",
+       "u": "https://x.com/crypto_banter/status/2138568249260318722",
+       "at": "2026-12-31T18:29:37+09:00",
+       "t": {
+        "en": "Says the NSA and other US agencies flagged pairing-based cryptography for immediate migration, and 256-bit curves such as Bitcoin's for a quick transition.",
+        "th": "บอกว่า NSA และหน่วยงานสหรัฐฯ ให้ย้ายออกจาก pairing-based cryptography ทันที และให้ curve 256-bit อย่างของ Bitcoin เปลี่ยนให้เร็ว"
+       },
+       "likes": 39
+      },
+      {
+       "h": "AlphaWireHQ",
+       "u": "https://x.com/AlphaWireHQ/status/2138567165913739480",
+       "at": "2026-12-31T18:25:19+09:00",
+       "t": {
+        "en": "Says rival Bitcoin developers agreed that Waystone security upgrades stay optional.",
+        "th": "บอกว่านักพัฒนา Bitcoin ที่เห็นต่างกันตกลงให้การอัปเกรดความปลอดภัยของ Waystone เป็นแบบเลือกได้"
+       },
+       "likes": 25
+      },
+      {
+       "h": "WuBlockchain",
+       "u": "https://x.com/WuBlockchain/status/2138626432884703651",
+       "at": "2026-12-31T22:20:50+09:00",
+       "t": {
+        "en": "Says Polymarket odds of a quantum-resistant Bitcoin upgrade by June 2027 rose from 19% last week to 35%.",
+        "th": "บอกว่าโอกาสบน Polymarket ที่ Bitcoin จะอัปเกรดแบบทน quantum ภายใน มิ.ย. 2027 เพิ่มจาก 19% เมื่อสัปดาห์ก่อนเป็น 35%"
+       },
+       "likes": 16
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts say the Waystone proposal was revised so current Bitcoin signatures stay optional, rather than forcing a migration.",
+        "Several posts repeat the joint warning from US agencies, including the NSA, to move faster to post-quantum cryptography.",
+        "WuBlockchain notes Polymarket odds of a quantum-resistant Bitcoin upgrade by June 2027 rose to 35% from 19% a week earlier."
+       ],
+       "th": [
+        "หลายโพสต์บอกว่าข้อเสนอ Waystone ถูกปรับให้ลายเซ็นแบบเดิมของ Bitcoin ยังใช้ได้ ไม่ได้บังคับย้าย",
+        "หลายโพสต์พูดถึงคำเตือนร่วมของหน่วยงานสหรัฐฯ รวมถึง NSA ที่ให้เร่งย้ายไปใช้ระบบ post-quantum",
+        "WuBlockchain บอกว่าโอกาสบน Polymarket ที่ Bitcoin จะอัปเกรดแบบทน quantum ภายใน มิ.ย. 2027 ขึ้นเป็น 35% จาก 19% เมื่อสัปดาห์ก่อน"
+       ]
+      },
+      "other": {
+       "en": "Other posts note the agency warning is about a migration timeline, and that keeping old signatures optional leaves vulnerable coins in place for now.",
+       "th": "อีกฝั่งบอกว่าคำเตือนของหน่วยงานเป็นเรื่องกรอบเวลาย้ายระบบ และการยังให้ใช้ลายเซ็นแบบเดิมได้ แปลว่าเหรียญที่ยังเปราะบางก็ยังอยู่แบบนั้นไปก่อน"
+      }
+     }
+    },
+    {
+     "id": "drake-privacy-pools-warning",
+     "title": {
+      "en": "Justin Drake's warning that about $500M in privacy pools could be at risk is being shared",
+      "th": "คำเตือนของ Justin Drake ว่าเงินราว $500M ใน privacy pool อาจเสี่ยง ถูกแชร์กันต่อ"
+     },
+     "summary": {
+      "en": "Posts share Justin Drake urging users of Tornado Cash, RAILGUN and Privacy Pools to withdraw safely, saying about $500 million could be at risk.",
+      "th": "หลายโพสต์แชร์ที่ Justin Drake เตือนผู้ใช้ Tornado Cash, RAILGUN และ Privacy Pools ให้ถอนเงินอย่างปลอดภัย เพราะเงินราว $500M อาจเสี่ยง"
+     },
+     "trend": "new",
+     "posts_n": 725,
+     "posts_prev": null,
+     "coins": [
+      "ETH"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Coin Edition",
+      "u": "https://coinedition.com/ethereums-researcher-justin-drake-urges-users-to-exit-privacy-protocols-amid-500m-risk/"
+     },
+     "posts": [
+      {
+       "h": "drakefjustin",
+       "u": "https://x.com/drakefjustin/status/2138571461627420929",
+       "at": "2026-12-31T18:42:23+09:00",
+       "t": {
+        "en": "Says this is a personal take, not an Ethereum Foundation view, and urges users of Tornado Cash and related privacy pools to act.",
+        "th": "บอกว่านี่เป็นความเห็นส่วนตัว ไม่ใช่ของ Ethereum Foundation และเตือนผู้ใช้ Tornado Cash กับ privacy pool ที่เกี่ยวข้อง"
+       },
+       "likes": 1039
+      },
+      {
+       "h": "alanrog3",
+       "u": "https://x.com/alanrog3/status/2138592055194460413",
+       "at": "2026-12-31T20:04:13+09:00",
+       "t": {
+        "en": "Says about $500 million in crypto privacy pools could be at risk, and that Drake urged users to withdraw safely.",
+        "th": "บอกว่าเงินราว $500M ใน privacy pool อาจเสี่ยง และ Drake เตือนให้ผู้ใช้ถอนอย่างปลอดภัย"
+       },
+       "likes": 170
+      },
+      {
+       "h": "Cointelegraph",
+       "u": "https://x.com/Cointelegraph/status/2138591132493729930",
+       "at": "2026-12-31T20:00:33+09:00",
+       "t": {
+        "en": "Says Drake warned the pools could be drained within days or weeks, while noting he provided no public proof.",
+        "th": "บอกว่า Drake เตือนว่า pool อาจโดนดูดเงินได้ในไม่กี่วันหรือไม่กี่สัปดาห์ แต่ยังไม่มีหลักฐานสาธารณะ"
+       },
+       "likes": 112
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Justin Drake posted that he strongly urges users of Tornado Cash, RAILGUN and Privacy Pools to withdraw funds safely.",
+        "Widely shared posts say roughly $500 million across those privacy pools could be at risk, possibly within days or weeks.",
+        "Drake called it a personal take, not an Ethereum Foundation statement, and said the evidence is his own word rather than a public proof."
+       ],
+       "th": [
+        "Justin Drake โพสต์เตือนผู้ใช้ Tornado Cash, RAILGUN และ Privacy Pools ให้ถอนเงินอย่างปลอดภัย",
+        "โพสต์ที่แชร์กันเยอะบอกว่าเงินราว $500M ใน privacy pool เหล่านี้อาจเสี่ยง และอาจเกิดได้ในไม่กี่วันหรือไม่กี่สัปดาห์",
+        "Drake บอกว่าเป็นความเห็นส่วนตัว ไม่ใช่แถลงของ Ethereum Foundation และหลักฐานคือคำพูดของเขาเอง ยังไม่มี proof สาธารณะ"
+       ]
+      },
+      "other": {
+       "en": "Other posts stress that Drake offered no public proof, and news coverage says he also warned users not to rush withdrawals in a panic.",
+       "th": "อีกฝั่งย้ำว่า Drake ยังไม่มีหลักฐานสาธารณะ และข่าวบอกว่าเขาเตือนไม่ให้รีบถอนจนตื่นตระหนก"
+      }
+     }
+    },
+    {
+     "id": "fed-minutes-more-hikes",
+     "title": {
+      "en": "Fed minutes saying nearly all officials expect more rate hikes are being shared",
+      "th": "รายงานการประชุม Fed ที่บอกว่าเจ้าหน้าที่เกือบทั้งหมดคาดว่าจะขึ้นดอกเบี้ยต่อ ถูกแชร์กัน"
+     },
+     "summary": {
+      "en": "Posts say the December Fed minutes show nearly all officials expect more rate hikes after the move to 4%-4.25%, and some call the minutes hawkish.",
+      "th": "หลายโพสต์บอกว่ารายงานการประชุม Fed เดือน ธ.ค. ชี้ว่าเจ้าหน้าที่เกือบทั้งหมดคาดว่าจะขึ้นดอกเบี้ยต่อ หลังขึ้นไปที่ 4%-4.25% และบางโพสต์มองว่าเนื้อหาออกแนว hawkish"
+     },
+     "trend": "new",
+     "posts_n": 979,
+     "posts_prev": null,
+     "coins": [],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "CNBC",
+      "u": "https://www.cnbc.com/2026/12/30/fed-officials-see-more-rate-hikes-ahead-with-some-open-to-bigger-moves-minutes-show.html"
+     },
+     "posts": [
+      {
+       "h": "Cointelegraph",
+       "u": "https://x.com/Cointelegraph/status/2138530753054937536",
+       "at": "2026-12-31T16:00:38+09:00",
+       "t": {
+        "en": "Says Fed minutes show nearly all officials expect more rate hikes, after unanimous support for December's increase to 4%-4.25%.",
+        "th": "บอกว่ารายงานการประชุม Fed ชี้ว่าเจ้าหน้าที่เกือบทั้งหมดคาดว่าจะขึ้นดอกเบี้ยต่อ หลังทุกคนเห็นด้วยกับการขึ้นเดือน ธ.ค. ไปที่ 4%-4.25%"
+       },
+       "likes": 299
+      },
+      {
+       "h": "XTexchange",
+       "u": "https://x.com/XTexchange/status/2138589482303778903",
+       "at": "2026-12-31T19:54:00+09:00",
+       "t": {
+        "en": "Says the December FOMC minutes point to possible further rate hikes, with the target range at 4.00%-4.25%.",
+        "th": "บอกว่ารายงาน FOMC เดือน ธ.ค. ชี้ว่าอาจขึ้นดอกเบี้ยต่อ โดยกรอบดอกเบี้ยอยู่ที่ 4.00%-4.25%"
+       },
+       "likes": 127
+      },
+      {
+       "h": "Investingcom",
+       "u": "https://x.com/Investingcom/status/2138599020427665896",
+       "at": "2026-12-31T20:31:54+09:00",
+       "t": {
+        "en": "Calls the minutes hawkish and says almost all officials see more hikes, while a couple saw merit in a 50 bp move in December.",
+        "th": "มองว่ารายงานออกแนว hawkish และบอกว่าเจ้าหน้าที่เกือบทั้งหมดเห็นว่าจะขึ้นต่อ ส่วนบางคนเห็นด้วยกับการขึ้น 50 bp ในเดือน ธ.ค."
+       },
+       "likes": 75
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Cointelegraph and other accounts posted that the Fed minutes show nearly all officials expect more rate hikes.",
+        "Posts note December's increase to 4%-4.25% had unanimous support.",
+        "Investing.com described the minutes as hawkish and said a couple of officials saw merit in a 50 basis-point hike."
+       ],
+       "th": [
+        "Cointelegraph และบัญชีอื่นโพสต์ว่ารายงานการประชุม Fed ชี้ว่าเจ้าหน้าที่เกือบทั้งหมดคาดว่าจะขึ้นดอกเบี้ยต่อ",
+        "หลายโพสต์บอกว่าการขึ้นดอกเบี้ยเดือน ธ.ค. ไปที่ 4%-4.25% ได้เสียงเห็นด้วยทั้งหมด",
+        "Investing.com มองว่ารายงานออกแนว hawkish และบอกว่ามีเจ้าหน้าที่บางคนเห็นด้วยกับการขึ้น 50 bp"
+       ]
+      },
+      "other": {
+       "en": "Other posts note Bitcoin rose on the same day, so the hawkish minutes were not the only thing people were watching.",
+       "th": "อีกฝั่งชี้ว่า BTC ขึ้นในวันเดียวกัน รายงานที่ออกแนว hawkish จึงไม่ใช่เรื่องเดียวที่คนจับตา"
+      }
+     }
+    },
+    {
+     "id": "bittensor-tao-exploit",
+     "title": {
+      "en": "Bittensor's wallet migration flaw and the TAO moved out of accounts are still being discussed",
+      "th": "ช่องโหว่ตอนย้าย wallet ของ Bittensor และ TAO ที่ถูกย้ายออกจากบัญชี ยังมีคนพูดถึง"
+     },
+     "summary": {
+      "en": "Posts say an attacker moved about 229,000 TAO through a post-quantum wallet migration flaw, and that nearly half has been repaid, with a co-founder pledging to compensate users.",
+      "th": "หลายโพสต์บอกว่าผู้โจมตีย้าย TAO ราว 229,000 เหรียญผ่านช่องโหว่ตอนย้ายไป wallet แบบ post-quantum และมีการคืนแล้วเกือบครึ่ง ส่วน co-founder ออกมาบอกว่าจะชดเชยผู้ใช้"
+     },
+     "trend": "steady",
+     "posts_n": 312,
+     "posts_prev": 352,
+     "coins": [
+      "TAO"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Bitcoinist",
+      "u": "https://bitcoinist.com/bittensor-hack-70000-tao/"
+     },
+     "posts": [
+      {
+       "h": "cointalkmarket",
+       "u": "https://x.com/cointalkmarket/status/2138560455819886758",
+       "at": "2026-12-31T17:58:39+09:00",
+       "t": {
+        "en": "Says Bittensor co-founder Jacob Steeves pledged to personally compensate users affected by an exploit estimated at $39 million.",
+        "th": "บอกว่า Jacob Steeves ผู้ร่วมก่อตั้ง Bittensor รับปากจะชดเชยผู้ใช้ที่โดนจากเหตุโจมตีราว $39M ด้วยตัวเอง"
+       },
+       "likes": 50
+      },
+      {
+       "h": "TheBlockCo",
+       "u": "https://x.com/TheBlockCo/status/2138541928618885378",
+       "at": "2026-12-31T16:45:02+09:00",
+       "t": {
+        "en": "Says an attacker moved about 229,000 TAO from five accounts through a post-quantum wallet migration flaw, and nearly half has been repaid.",
+        "th": "บอกว่าผู้โจมตีย้าย TAO ราว 229,000 เหรียญจาก 5 บัญชี ผ่านช่องโหว่ตอนย้าย wallet แบบ post-quantum และคืนแล้วเกือบครึ่ง"
+       },
+       "likes": 36
+      },
+      {
+       "h": "leeky_k_crypt",
+       "u": "https://x.com/leeky_k_crypt/status/2138545899483586704",
+       "at": "2026-12-31T17:00:49+09:00",
+       "t": {
+        "en": "Says about 229,000 TAO was taken from five accounts, nearly half was repaid, and a fix was available on Dec. 15 but not applied.",
+        "th": "บอกว่า TAO ราว 229,000 เหรียญถูกเอาไปจาก 5 บัญชี คืนแล้วเกือบครึ่ง และมีแพตช์ตั้งแต่ 15 ธ.ค. แต่ยังไม่ได้ใช้"
+       },
+       "likes": 31
+      }
+     ]
+    },
+    {
+     "id": "cryptocom-scylladb-breach",
+     "title": {
+      "en": "Crypto.com's disclosure of a ScyllaDB incident that may have exposed transaction data is being shared",
+      "th": "Crypto.com แจ้งเหตุที่ ScyllaDB ซึ่งอาจทำให้ข้อมูลธุรกรรมหลุด ถูกแชร์กันบน X"
+     },
+     "summary": {
+      "en": "Posts say Crypto.com disclosed a security incident at provider ScyllaDB that may have exposed some exchange customers' transaction data, and that customer funds were not at risk.",
+      "th": "หลายโพสต์บอกว่า Crypto.com แจ้งเหตุความปลอดภัยที่ผู้ให้บริการ ScyllaDB ซึ่งอาจทำให้ข้อมูลธุรกรรมของลูกค้า exchange บางส่วนหลุด และบอกว่าเงินลูกค้าไม่ได้รับผลกระทบ"
+     },
+     "trend": "new",
+     "posts_n": 183,
+     "posts_prev": null,
+     "coins": [],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "CryptoCoin.News",
+      "u": "https://cryptocoin.news/news/crypto-com-says-coins-are-safe-but-a-hack-may-have-exposed-transaction-records-227059/"
+     },
+     "posts": [
+      {
+       "h": "Cointelegraph",
+       "u": "https://x.com/Cointelegraph/status/2138576017287479798",
+       "at": "2026-12-31T19:00:29+09:00",
+       "t": {
+        "en": "Says a security incident at third-party provider ScyllaDB may have exposed exchange customers' transaction data, while funds were never at risk.",
+        "th": "บอกว่าเหตุที่ผู้ให้บริการ ScyllaDB อาจทำให้ข้อมูลธุรกรรมของลูกค้า exchange หลุด แต่เงินลูกค้าไม่เคยเสี่ยง"
+       },
+       "likes": 123
+      },
+      {
+       "h": "CryptosR_Us",
+       "u": "https://x.com/CryptosR_Us/status/2138626491952857380",
+       "at": "2026-12-31T22:21:04+09:00",
+       "t": {
+        "en": "Says the incident hit the database provider, not the exchange wallet layer, and customer funds were never at risk.",
+        "th": "บอกว่าเหตุเกิดที่ผู้ให้บริการฐานข้อมูล ไม่ใช่ชั้น wallet ของ exchange และเงินลูกค้าไม่เคยเสี่ยง"
+       },
+       "likes": 21
+      },
+      {
+       "h": "MSBIntel",
+       "u": "https://x.com/MSBIntel/status/2138592754087166450",
+       "at": "2026-12-31T20:07:00+09:00",
+       "t": {
+        "en": "Says Crypto.com told customers transaction data may have been exposed after a break-in at supplier ScyllaDB, and that money was never at risk.",
+        "th": "บอกว่า Crypto.com แจ้งลูกค้าว่าข้อมูลธุรกรรมอาจหลุดหลังผู้ให้บริการ ScyllaDB โดนเจาะ และเงินไม่เคยเสี่ยง"
+       },
+       "likes": 15
+      }
+     ]
+    },
+    {
+     "id": "crypto-theft-record-2026",
+     "title": {
+      "en": "Crypto theft reaching a record in 2026 is still being shared as the year ends",
+      "th": "ยอดคริปโตที่ถูกขโมยในปี 2026 ทำสถิติใหม่ ยังถูกแชร์ต่อช่วงสิ้นปี"
+     },
+     "summary": {
+      "en": "Posts say crypto theft hit a record in 2026, with figures around $9 billion to $10 billion depending on the source, and many point to the large Binance incident.",
+      "th": "หลายโพสต์บอกว่ายอดคริปโตที่ถูกขโมยในปี 2026 ทำสถิติใหม่ ตัวเลขอยู่ราว $9B ถึง $10B แล้วแต่แหล่ง และหลายโพสต์ชี้ไปที่เหตุใหญ่ของ Binance"
+     },
+     "trend": "rising",
+     "posts_n": 147,
+     "posts_prev": 125,
+     "coins": [
+      "BTC"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "CNBC",
+      "u": "https://www.cnbc.com/2026/12/31/crypto-hack-losses-2026.html"
+     },
+     "posts": [
+      {
+       "h": "Cryptic_Web3",
+       "u": "https://x.com/Cryptic_Web3/status/2138572878920765604",
+       "at": "2026-12-31T18:48:01+09:00",
+       "t": {
+        "en": "Says crypto theft surpassed $10 billion in 2026, citing Chainalysis, and calls it the worst year on record.",
+        "th": "บอกว่ายอดคริปโตที่ถูกขโมยในปี 2026 เกิน $10B อ้าง Chainalysis และเรียกว่าเป็นปีที่แย่ที่สุด"
+       },
+       "likes": 108
+      },
+      {
+       "h": "Nebraskangooner",
+       "u": "https://x.com/Nebraskangooner/status/2138630624109855165",
+       "at": "2026-12-31T22:37:29+09:00",
+       "t": {
+        "en": "Says 2026 stolen crypto was $9.06 billion, more than three times 2025, and $6.36 billion came from one Binance hack.",
+        "th": "บอกว่าปี 2026 มีคริปโตถูกขโมย $9.06B มากกว่าปี 2025 เกิน 3 เท่า และ $6.36B มาจากเหตุแฮ็ก Binance ครั้งเดียว"
+       },
+       "likes": 22
+      },
+      {
+       "h": "cryptowalax",
+       "u": "https://x.com/cryptowalax/status/2138582726479589784",
+       "at": "2026-12-31T19:27:09+09:00",
+       "t": {
+        "en": "Says crypto hacks hit a record $9.06 billion in 2026, per DefiLlama.",
+        "th": "บอกว่าปี 2026 การแฮ็กคริปโตทำสถิติที่ $9.06B ตามข้อมูล DefiLlama"
+       },
+       "likes": 9
+      }
+     ]
+    }
+   ]
+  },
   {
    "schema": 1,
    "id": "2026-12-31-16",
