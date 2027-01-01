@@ -1,45 +1,7 @@
 {
   "_help": "Upcoming events. date = YYYY-MM-DD in JST; time = HH:MM JST (optional). type = unlock|macro|listing|upgrade|exchange|other. tokens = affected symbols ([] = whole market). impact = high|medium|low. Each text has a th version. Remove past events after ~7 days. Unlock fields: value_usd, supply_pct (% of circulating), vs_vol (unlock value ÷ 24h volume, >1 = more than a day of trading). Airdrop: type=airdrop, kind=snapshot|claim|deadline|tge. Every unlock/airdrop needs a source url.",
-  "updated": "2026-12-31T00:14:04Z",
+  "updated": "2027-01-01T00:15:00Z",
   "events": [
-    {
-      "date": "2026-12-02",
-      "time": "00:00",
-      "type": "macro",
-      "tokens": [],
-      "impact": "low",
-      "title": "Fed Vice Chair for Supervision Bowman testifies on supervision and regulation (10:00 AM ET Dec 1)",
-      "th_title": "Bowman รองประธาน Fed ฝ่ายกำกับดูแล แถลงต่อสภาเรื่องการกำกับสถาบันการเงิน (10:00 ET 1 ธ.ค.)",
-      "note": "Testimony on supervision and regulation, live at 10:00 AM ET Dec 1 (Federal Reserve).",
-      "th_note": "แถลงต่อสภาเรื่องการกำกับดูแลสถาบันการเงิน ถ่ายทอดสด 10:00 ET วันที่ 1 ธ.ค. (Fed)",
-      "url": "https://x.com/federalreserve/status/2127523430367101246"
-    },
-    {
-      "date": "2026-12-02",
-      "time": "01:30",
-      "type": "macro",
-      "tokens": [],
-      "impact": "low",
-      "title": "Senate Banking Committee votes on SEC nominees Johnson and Levine (11:30 AM ET Dec 1)",
-      "th_title": "กรรมาธิการการธนาคารวุฒิสภาโหวตชื่อกรรมการ SEC (Johnson กับ Levine)",
-      "note": "Committee vote to advance Kristin Johnson and Steve Levine as SEC commissioners, reported by Eleanor Terrett. A full Senate vote would still be needed.",
-      "th_note": "โหวตในชั้นกรรมาธิการเพื่อดัน Kristin Johnson กับ Steve Levine เป็นกรรมการ SEC (Eleanor Terrett รายงาน) ผ่านแล้วต้องไปโหวตในวุฒิสภาเต็มคณะอีกรอบ",
-      "url": "https://x.com/EleanorTerrett/status/2126772710550163459"
-    },
-    {
-      "date": "2026-12-02",
-      "time": "19:00",
-      "type": "listing",
-      "tokens": [
-        "MON"
-      ],
-      "impact": "high",
-      "title": "Binance opens MON spot trading (MON/USDT, MON/USDC, MON/TRY) with a Seed Tag",
-      "th_title": "Binance เปิดเทรด MON spot (MON/USDT MON/USDC MON/TRY) ติด Seed Tag",
-      "note": "Spot trading opened Dec 2 at 10:00 UTC; deposits opened an hour earlier. Seed Tag users must pass a risk quiz every 90 days.",
-      "th_note": "เปิดเทรด spot 2 ธ.ค. 10:00 UTC เปิดฝากก่อนหนึ่งชั่วโมง เหรียญติด Seed Tag ต้องทำแบบทดสอบความเสี่ยงทุก 90 วัน",
-      "url": "https://www.binance.com/en/support/announcement/detail/05eeda9d94484204b67d2fb8dd7ebd38"
-    },
     {
       "date": "2026-12-03",
       "time": "19:00",
@@ -910,10 +872,25 @@
       "impact": "medium",
       "title": "CFTC 7-day compliance deadline on US court stay of single-stock perps",
       "th_title": "เส้นตาย 7 วันของ CFTC หลังศาลสหรัฐฯ สั่งระงับ single-stock perps",
-      "note": "US District Judge Lorna Schofield (SDNY) stayed CFTC approvals for single-stock perpetual futures on Kalshi, Coinbase Derivatives and Bitnomial on Dec 29 and gave the CFTC seven days to comply; CFTC Chair Michael Selig plans to appeal.",
-      "th_note": "ศาลเขตใต้ของนิวยอร์กสั่งระงับการอนุมัติ single-stock perp ของ CFTC บน Kalshi Coinbase และ Bitnomial เมื่อ 29 ธ.ค. พร้อมให้เวลา CFTC ปฏิบัติตาม 7 วัน ขณะที่ CFTC เตรียมยื่นอุทธรณ์",
+      "note": "US District Judge Lorna Schofield (SDNY) stayed CFTC approvals for single-stock perpetual futures on Kalshi, Coinbase Derivatives and Bitnomial on Dec 29 and gave the CFTC seven days to comply; CFTC Chair Michael Selig plans to appeal, and Coinbase filed a rule change on Dec 31 for dated security futures.",
+      "th_note": "ศาลเขตใต้ของนิวยอร์กสั่งระงับการอนุมัติ single-stock perp ของ CFTC บน Kalshi Coinbase และ Bitnomial เมื่อ 29 ธ.ค. พร้อมให้เวลา CFTC ปฏิบัติตาม 7 วัน ขณะที่ CFTC เตรียมยื่นอุทธรณ์และ Coinbase ยื่นขอเปิดสัญญาแบบมีวันหมดอายุแทน",
       "url": "https://www.theblock.co/news/regulation/2026-12-29-judge-halts-cftc-approval-single-stock-perpetual-futures-says-agency-acted-unlawfully-458004",
       "src": "The Block"
+    },
+    {
+      "date": "2027-01-05",
+      "type": "unlock",
+      "tokens": [],
+      "impact": "medium",
+      "value_usd": 27700000,
+      "supply_pct": 1.25,
+      "vs_vol": 0.72,
+      "title": "TON (GRAM) Believers Fund contract unlock: 36.6M GRAM (~$27.7M, 1.25% of float)",
+      "th_title": "ปลดล็อก TON (GRAM) จากสัญญา Believers Fund: 36.6M GRAM (~$27.7M, 1.25% ของหมุนเวียน)",
+      "note": "TON Believers Fund contract on Tonviewer pays out Jan 5, 2027 (rather than Dec 23 listed by some trackers) per CryptoLunar; ~0.72x 24h screener volume ($38.67M).",
+      "th_note": "สัญญา TON Believers Fund บน Tonviewer กำหนดจ่ายออกวันที่ 5 ม.ค. 2027 (เลื่อนจากวันที่ 23 ธ.ค. ที่บางปฏิทินลงไว้ ตาม CryptoLunar) มูลค่าราว 0.72 เท่าของวอลุ่ม 24 ชม. ($38.67M)",
+      "url": "https://cryptolunar.com/token-unlocks/",
+      "src": "CryptoLunar / Tonviewer"
     },
     {
       "date": "2027-01-05",
@@ -1542,6 +1519,21 @@
       "th_note": "วันสุดท้ายในการเคลม 225M CHIP บน Arbitrum (2.25% ของซัพพลาย ไม่มี lockup) เหรียญที่ไม่ได้เคลมหลังวันที่ 31 ม.ค. 2027 จะถูกริบคืน",
       "url": "https://www.tradingview.com/news/coinmarketcal:92fbcfa61094b:0-usd-ai-season-2-airdrop-claims-open-on-arbitrum-20-oct-2026-to-31-jan-2027/",
       "src": "CoinMarketCal / TradingView"
+    },
+    {
+      "date": "2027-01-31",
+      "time": null,
+      "type": "other",
+      "tokens": [
+        "ETH"
+      ],
+      "impact": "low",
+      "title": "IOTA Foundation shuts down Ethereum-compatible (IOTA EVM) blockchain",
+      "th_title": "IOTA Foundation ปิดเครือข่ายบล็อกเชนที่รองรับ Ethereum (IOTA EVM)",
+      "note": "IOTA Foundation scheduled the shutdown of its Ethereum-compatible blockchain for Jan 31, 2027 following ~$532K in exploit losses and declining usage (per Cryptopolitan).",
+      "th_note": "IOTA Foundation กำหนดปิดบล็อกเชนฝั่งที่รองรับ Ethereum วันที่ 31 ม.ค. 2027 หลังเผชิญเหตุแฮ็กเกือบ $532K และการใช้งานลดลง (ตาม Cryptopolitan)",
+      "url": "https://www.cryptopolitan.com/initia-shuts-blockchain-over-security-costs-after-6-8m-in-exploits/",
+      "src": "Cryptopolitan"
     },
     {
       "date": "2027-02-01",
