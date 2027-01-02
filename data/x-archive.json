@@ -1,7 +1,238 @@
 {
  "_help": "X narratives, one entry per round (08:00, 16:00, 23:00 JST), newest first, 7 days. Written by .github/workflows/x-gate.yml from the ai/x branch; see docs/grok-x-now.md.",
- "updated": "2027-01-01T23:30:40.282Z",
+ "updated": "2027-01-02T07:27:26.972Z",
  "rounds": [
+  {
+   "schema": 1,
+   "id": "2027-01-02-16",
+   "date": "2027-01-02",
+   "slot": 16,
+   "generated_at": "2027-01-02T16:27:00+09:00",
+   "window": {
+    "from": "2027-01-02T08:00:00+09:00",
+    "to": "2027-01-02T16:27:00+09:00"
+   },
+   "narratives": [
+    {
+     "id": "btc-iran-strikes-drop",
+     "title": {
+      "en": "Bitcoin's drop under $47K as the Iran war spreads is the main topic on X",
+      "th": "BTC หลุด $47K หลังสงครามอิหร่านลามไปในอ่าว ยังเป็นเรื่องหลักบน X"
+     },
+     "summary": {
+      "en": "Posts track Bitcoin falling under $47,000, with a low near $46,346, as the US and Israel resume strikes on Iran and the fighting spreads across the Gulf. Many also share hundreds of millions of dollars in liquidations, mostly longs.",
+      "th": "หลายโพสต์ตาม BTC ที่หลุด $47K และลงไปต่ำสุดแถว $46,346 หลังสหรัฐฯ กับอิสราเอลกลับมาโจมตีอิหร่าน และสงครามลามไปในอ่าว หลายคนแชร์ยอด liquidation หลายร้อยล้านดอลลาร์ ซึ่งส่วนใหญ่เป็นฝั่ง long"
+     },
+     "trend": "rising",
+     "posts_n": 3450,
+     "posts_prev": 1022,
+     "coins": [
+      "BTC",
+      "ETH"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Bitcoin Magazine",
+      "u": "https://bitcoinmagazine.com/markets/bitcoin-price-falls-below-47000-iran"
+     },
+     "posts": [
+      {
+       "h": "WatcherGuru",
+       "u": "https://x.com/WatcherGuru/status/2139154108955443213",
+       "at": "2027-01-02T09:17:37+09:00",
+       "t": {
+        "en": "Says Bitcoin fell under $47,000 as the US, Israel and Iran resumed war, with $350 million liquidated from the crypto market in the past 3 hours.",
+        "th": "บอกว่า BTC หลุด $47,000 หลังสหรัฐฯ อิสราเอล และอิหร่านกลับมาทำสงครามกัน และมี liquidation ในตลาดคริปโตราว $350M ใน 3 ชั่วโมง"
+       },
+       "likes": 3954
+      },
+      {
+       "h": "Cointelegraph",
+       "u": "https://x.com/Cointelegraph/status/2139195011635818871",
+       "at": "2027-01-02T12:00:09+09:00",
+       "t": {
+        "en": "Says the Iran war is spreading across the Gulf, with Saudi Arabia shooting down missiles from Iran, and that BTC has dropped as low as $46,346.",
+        "th": "บอกว่าสงครามอิหร่านลามไปในอ่าว ซาอุฯ ยิงขีปนาวุธจากอิหร่านตก และ BTC ลงไปต่ำสุดที่ $46,346"
+       },
+       "likes": 454
+      },
+      {
+       "h": "lookonchain",
+       "u": "https://x.com/lookonchain/status/2139168027593895956",
+       "at": "2027-01-02T10:12:56+09:00",
+       "t": {
+        "en": "Says the market drop wiped out a whale's long on 295.69 BTC, about $14 million, four hours after it was opened, leaving a $571K loss.",
+        "th": "บอกว่าตลาดร่วงจน long BTC ของ whale รายหนึ่ง 295.69 BTC ราว $14M โดนล้าง หลังเปิดสถานะได้แค่ 4 ชั่วโมง ขาดทุน $571K"
+       },
+       "likes": 140
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Watcher Guru posted that Bitcoin fell under $47,000 as the US, Israel and Iran resumed war, with about $350 million liquidated in 3 hours.",
+        "Cointelegraph said the fighting spread across the Gulf, with Saudi Arabia shooting down missiles fired from Iran, and that BTC dropped as low as $46,346.",
+        "Lookonchain showed one whale's 295.69 BTC long, about $14 million, wiped out four hours after it was opened. Cointelegraph also counted $465.61 million liquidated in 24 hours, 86% of it longs."
+       ],
+       "th": [
+        "Watcher Guru โพสต์ว่า BTC หลุด $47,000 หลังสหรัฐฯ อิสราเอล และอิหร่านกลับมาทำสงครามกัน และมี liquidation ราว $350M ใน 3 ชั่วโมง",
+        "Cointelegraph บอกว่าสงครามลามไปในอ่าว ซาอุฯ ยิงขีปนาวุธจากอิหร่านตก และ BTC ลงไปต่ำสุดที่ $46,346",
+        "Lookonchain โชว์ว่า long BTC ของ whale รายหนึ่ง 295.69 BTC ราว $14M โดนล้างหลังเปิดได้แค่ 4 ชั่วโมง ส่วน Cointelegraph นับ liquidation ใน 24 ชั่วโมงได้ $465.61M ซึ่ง 86% เป็นฝั่ง long"
+       ]
+      },
+      "other": {
+       "en": "On the other side, Lookonchain said whale 0x212d kept adding to a BTC long as the market dropped, holding 1,506 BTC worth about $70.2 million, with more long orders at $45,000 and $46,000.",
+       "th": "อีกฝั่ง Lookonchain บอกว่า whale 0x212d ยังเพิ่ม long BTC ระหว่างที่ตลาดร่วง ถืออยู่ 1,506 BTC ราว $70.2M และวางคำสั่ง long เพิ่มที่ $45,000 กับ $46,000"
+      }
+     }
+    },
+    {
+     "id": "relay-protocol-exploit",
+     "title": {
+      "en": "Relay Protocol's exploit is still being discussed, including which funds were hit",
+      "th": "เรื่อง Relay Protocol โดน exploit ยังถูกพูดถึง รวมถึงว่าเงินที่หายเป็นของใคร"
+     },
+     "summary": {
+      "en": "Posts repeat the suspected exploit, with figures around $10.9 million to $12 million, and share that Relay says user funds were not affected. Some note Binance Wallet suspended its Relay route.",
+      "th": "หลายโพสต์ยังพูดถึงเหตุที่สงสัยว่าโดน exploit ตัวเลขอยู่ราว $10.9M ถึง $12M และแชร์ว่า Relay บอกว่าเงินผู้ใช้ไม่ได้รับผลกระทบ บางโพสต์ชี้ว่า Binance Wallet ระงับเส้นทางผ่าน Relay"
+     },
+     "trend": "fading",
+     "posts_n": 237,
+     "posts_prev": 589,
+     "coins": [],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Stalkchain",
+      "u": "https://stalkchain.com/news/relay-protocol-suspected-10-9m-exploit-halts-bridging"
+     },
+     "posts": [
+      {
+       "h": "Moneyz0x",
+       "u": "https://x.com/Moneyz0x/status/2139224892855996781",
+       "at": "2027-01-02T13:58:53+09:00",
+       "t": {
+        "en": "Says Revoke.cash found no user wallets affected by the $10.9M Relay hack, and that the funds came from Relay's own deposit contracts and solver wallets.",
+        "th": "บอกว่า Revoke.cash เช็กแล้วไม่เจอว่ากระเป๋าผู้ใช้โดนจากเหตุ Relay ราว $10.9M เงินที่หายมาจาก deposit contract และ solver wallet ของ Relay เอง"
+       },
+       "likes": 16
+      },
+      {
+       "h": "AriseAura",
+       "u": "https://x.com/AriseAura/status/2139247969979511205",
+       "at": "2027-01-02T15:30:36+09:00",
+       "t": {
+        "en": "Looks at the Relay Protocol exploit and asks which security assumption failed, not only how much was stolen.",
+        "th": "ไล่ดูเหตุ exploit ของ Relay Protocol แล้วถามว่าสมมติฐานด้านความปลอดภัยข้อไหนพัง ไม่ได้ดูแค่ยอดที่โดนขโมย"
+       },
+       "likes": 20
+      },
+      {
+       "h": "toscale_io",
+       "u": "https://x.com/toscale_io/status/2139153032445075623",
+       "at": "2027-01-02T09:13:21+09:00",
+       "t": {
+        "en": "Includes the Relay exploit, put at about $11 million, in a digest and says it raises credibility questions.",
+        "th": "รวมเหตุ Relay โดน exploit ราว $11M ไว้ในสรุปข่าว และบอกว่าเรื่องนี้ทำให้ความน่าเชื่อถือถูกตั้งคำถาม"
+       },
+       "likes": 28
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts still recap Relay's January 1 incident, with early estimates near $10.9 million and Relay's later figure around $12 million, mostly solver capital.",
+        "Moneyz0x shared Revoke.cash's finding that the funds came from Relay's deposit contracts and solver wallets, not user wallets.",
+        "Other posts note that Binance Wallet suspended its Relay route, while Relay has said users do not need to revoke approvals."
+       ],
+       "th": [
+        "หลายโพสต์ยังสรุปเหตุของ Relay เมื่อวันที่ 1 ม.ค. ช่วงแรกประเมินราว $10.9M ต่อมา Relay ระบุราว $12M ซึ่งส่วนใหญ่เป็นเงินของ solver",
+        "Moneyz0x แชร์ผลของ Revoke.cash ว่าเงินที่หายมาจาก deposit contract และ solver wallet ของ Relay ไม่ใช่กระเป๋าผู้ใช้",
+        "บางโพสต์ชี้ว่า Binance Wallet ระงับเส้นทางผ่าน Relay ขณะที่ Relay บอกว่าผู้ใช้ไม่ต้องเพิกถอน approval"
+       ]
+      },
+      "other": {
+       "en": "On the other side, some posts say restoration is not closure because a detailed post-mortem is still pending, and they point to the gap between Relay saying approvals need not be revoked and Binance Wallet telling users to review them.",
+       "th": "อีกฝั่ง บางโพสต์บอกว่าการเปิดบริการคืนยังไม่ใช่การปิดเรื่อง เพราะยังไม่มีรายงานชันสูตรแบบละเอียด และชี้ว่า Relay บอกไม่ต้องเพิกถอน approval แต่ Binance Wallet ให้ผู้ใช้ไปตรวจ"
+      }
+     }
+    },
+    {
+     "id": "spot-etf-2026-outflows",
+     "title": {
+      "en": "US spot Bitcoin ETFs' first year of net outflows is still being shared",
+      "th": "ETF Bitcoin spot สหรัฐฯ ที่ไหลออกสุทธิทั้งปี 2026 ยังถูกแชร์ต่อ"
+     },
+     "summary": {
+      "en": "Posts repeat that US spot Bitcoin ETFs ended 2026 with net outflows, their first such year, with figures around $7.3 billion to $8 billion. Some note there was no fresh ETF flow on January 1 because US markets were closed.",
+      "th": "หลายโพสต์ย้ำว่า ETF Bitcoin spot สหรัฐฯ ปิดปี 2026 ด้วยเงินไหลออกสุทธิ เป็นปีแรกที่เกิดแบบนี้ ตัวเลขอยู่ราว $7.3B ถึง $8B บางโพสต์บอกว่าวันที่ 1 ม.ค. ไม่มีตัวเลข ETF ใหม่ เพราะตลาดสหรัฐฯ ปิด"
+     },
+     "trend": "fading",
+     "posts_n": 212,
+     "posts_prev": 498,
+     "coins": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "XRP"
+     ],
+     "confirmed": true,
+     "confirm_src": {
+      "n": "Cointelegraph",
+      "u": "https://cointelegraph.com/news/bitcoin-etfs-2026-first-year-net-sales"
+     },
+     "posts": [
+      {
+       "h": "CryptoPatel",
+       "u": "https://x.com/CryptoPatel/status/2139247821685756077",
+       "at": "2027-01-02T15:30:00+09:00",
+       "t": {
+        "en": "Says there was no fresh ETF flow on January 1 because US markets were closed, and that US spot crypto ETFs saw about $7.48 billion of net outflows in 2026.",
+        "th": "บอกว่าวันที่ 1 ม.ค. ไม่มีตัวเลข ETF ใหม่เพราะตลาดสหรัฐฯ ปิด และปี 2026 ETF คริปโต spot สหรัฐฯ มีเงินไหลออกสุทธิราว $7.48B"
+       },
+       "likes": 84
+      },
+      {
+       "h": "x_MrXvn",
+       "u": "https://x.com/x_MrXvn/status/2139137090617012382",
+       "at": "2027-01-02T08:10:00+09:00",
+       "t": {
+        "en": "Says US spot Bitcoin ETFs finished a calendar year as net sellers for the first time since launch, citing Glassnode figures of about $8 billion out in 2026.",
+        "th": "บอกว่า ETF Bitcoin spot สหรัฐฯ ปิดปีแบบเงินไหลออกสุทธิเป็นครั้งแรกนับตั้งแต่เปิดตัว และอ้างตัวเลข Glassnode ว่าปี 2026 ไหลออกราว $8B"
+       },
+       "likes": 4
+      },
+      {
+       "h": "LaurenceOrban",
+       "u": "https://x.com/LaurenceOrban/status/2139251915015782828",
+       "at": "2027-01-02T15:46:16+09:00",
+       "t": {
+        "en": "Says US spot Bitcoin ETFs posted their first net outflow year, with $7.29 billion more leaving than arriving in 2026, including a record $6.2 billion in November.",
+        "th": "บอกว่า ETF Bitcoin spot สหรัฐฯ เจอปีที่เงินไหลออกสุทธิเป็นครั้งแรก ปี 2026 ไหลออกมากกว่าไหลเข้าราว $7.29B และเดือน พ.ย. อย่างเดียวออกไป $6.2B"
+       },
+       "likes": 2
+      }
+     ],
+     "detail": {
+      "says": {
+       "en": [
+        "Posts keep sharing that 2026 was the first calendar year of net outflows for US spot Bitcoin ETFs.",
+        "Figures in the posts range from about $7.29 billion to about $8 billion, and several point to November's roughly $6.2 billion as the biggest monthly exit.",
+        "CryptoPatel noted there was no fresh ETF flow on January 1 because US markets were closed."
+       ],
+       "th": [
+        "หลายโพสต์ยังแชร์ว่าปี 2026 เป็นปีแรกที่ ETF Bitcoin spot สหรัฐฯ มีเงินไหลออกสุทธิ",
+        "ตัวเลขในโพสต์อยู่ราว $7.29B ถึง $8B และหลายโพสต์ชี้ว่าเดือน พ.ย. ไหลออกราว $6.2B ซึ่งหนักสุดของปี",
+        "CryptoPatel บอกว่าวันที่ 1 ม.ค. ไม่มีตัวเลข ETF ใหม่ เพราะตลาดสหรัฐฯ ปิด"
+       ]
+      },
+      "other": {
+       "en": "On the other side, some posts note that SOL, XRP and LINK ETFs attracted inflows in 2026, so the outflow year was not the same across every spot crypto ETF.",
+       "th": "อีกฝั่ง บางโพสต์ชี้ว่า ETF ของ SOL, XRP และ LINK ยังมีเงินไหลเข้าในปี 2026 ดังนั้นปีที่ไหลออกไม่ได้เกิดกับ ETF คริปโต spot ทุกตัว"
+      }
+     }
+    }
+   ]
+  },
   {
    "schema": 1,
    "id": "2027-01-02-08",
